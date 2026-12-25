@@ -32,7 +32,7 @@ export async function loadCatalog(
 // when an unchanged seed is applied concurrently with a takedown.
 export async function publish(db: Database, inputs: unknown[]) {
 	const records = inputs
-		.map(validateEdition)
+		.map((input) => validateEdition(input))
 		.filter((r) => !retired.includes(r.id));
 	if (!inputs.length) throw new Error("Empty publication");
 	return db.transaction(async (tx) => {
