@@ -146,6 +146,10 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 		else requested.ideas.push(e.key);
 	}
 	const catalog = await readerCatalog(tx, requested);
+	// Preference edits send the full sample list, including previously retired ideas.
+	const retainedSamples = new Set(
+		current.data.taste.samples.filter((id) => archivedIdeas.has(id)),
+	);
 	const invalid: number[] = [];
 	const valid: ReaderEvent[] = [];
 	parsed.forEach((result, index) => {
@@ -161,7 +165,7 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 			current.data[event.kind].includes(event.key);
 		if (
 			event.at > Date.now() + 60000 ||
-			(!removing && !allowsEvent(event, catalog))
+			(!removing && !allowsEvent(event, catalog, retainedSamples))
 		) {
 			invalid.push(index);
 			return;

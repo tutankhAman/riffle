@@ -154,3 +154,64 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 		}
 	}
 });
+
+test("a new account can edit preferences after importing a retired sample", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use an isolated test database");
+	const db = connect(url, 1);
+	const owner = crypto.randomUUID();
+	const base = { owner, epoch: 0, revision: 0 };
+	const sample = "the-rain-yard-v1-1";
+	const data = empty();
+	data.taste.samples = [sample];
+	try {
+		await db
+			.insert(tables.user)
+			.values({ id: owner, name: "Reader", email: owner + "@example.com" });
+		const merged = await synchronize(db, owner, {
+			...base,
+			kind: "merge",
+			id: crypto.randomUUID(),
+			guest: { ...base, data, positions: {}, modes: {} },
+			choice: "guest",
+		});
+		if ("error" in merged) throw Error(merged.error);
+		expect(merged.data.taste.samples).toEqual([sample]);
+		const edit = (revision: number, samples: string[]) =>
+			synchronize(db, owner, {
+				...base,
+				revision,
+				kind: "events",
+				events: [
+					{
+						kind: "taste",
+						id: crypto.randomUUID(),
+						visit: crypto.randomUUID(),
+						at: Date.now(),
+						version: 1,
+						taste: { ...data.taste, large: true, samples },
+					},
+				],
+			});
+		const changed = await edit(merged.revision, [sample, "meditations-v1-1"]);
+		if ("error" in changed) throw Error(changed.error);
+		expect(changed.data.taste.large).toBe(true);
+		expect(changed.invalid).toEqual([]);
+		expect(
+			await edit(changed.revision, [sample, "the-rain-yard-v1-2"]),
+		).toMatchObject({ invalid: [0] });
+		const removed = await edit(changed.revision, []);
+		if ("error" in removed) throw Error(removed.error);
+		expect(removed.data.taste.samples).toEqual([]);
+		expect(await edit(removed.revision, [sample])).toMatchObject({
+			invalid: [0],
+		});
+	} finally {
+		try {
+			await db.delete(tables.user).where(eq(tables.user.id, owner));
+		} finally {
+			await db.$client.close();
+		}
+	}
+});

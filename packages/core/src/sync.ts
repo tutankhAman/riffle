@@ -80,9 +80,12 @@ export type ReaderEvent = z.infer<typeof eventInput>;
 export function allowsEvent(
 	event: ReaderEvent,
 	{ byIdea, books }: SyncCatalog,
+	retainedSamples?: ReadonlySet<string>,
 ) {
 	if (event.kind === "taste")
-		return event.taste.samples.every((key) => byIdea.has(key));
+		return event.taste.samples.every(
+			(key) => byIdea.has(key) || retainedSamples?.has(key),
+		);
 	if ("key" in event)
 		return event.kind === "likes"
 			? books.has(event.key)
