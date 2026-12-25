@@ -1,3 +1,4 @@
+import { account } from "../account/port";
 import { get, set } from "idb-keyval";
 import { bookOrder, type Story } from "@riffle/core/catalog";
 
@@ -22,21 +23,28 @@ export function validPosition(story: Story, value: unknown): value is Position {
 		value.paragraph <= item.passage.en.length
 	);
 }
-export function rememberMode(story: Story) {
+export async function rememberMode(story: Story) {
+	if (account) return account.position(story);
 	return set(scope("mode:v1:" + story.bookId), story.id, db);
 }
 export async function resumeMode(story: Story) {
-	const id = await get<unknown>(scope("mode:v1:" + story.bookId), db);
+	const id = account
+		? account.snapshot.modes[story.bookId]?.id
+		: await get<unknown>(scope("mode:v1:" + story.bookId), db);
 	return bookOrder(story).find((item) => item.id === id);
 }
 export async function resume(story: Story) {
-	const value = await get<unknown>(positionKey(story), db);
+	const value = account
+		? account.snapshot.positions[story.bookId]
+		: await get<unknown>(positionKey(story), db);
 	return validPosition(story, value) ? value : undefined;
 }
-export function remember(story: Story, paragraph: number) {
+export async function remember(story: Story, paragraph: number) {
+	if (account) return account.position(story, paragraph);
 	return set(positionKey(story), { id: story.id, paragraph }, db);
 }
 export function report(story: Story, paragraph: number, reason: string) {
+	if (account) return account.report(story, paragraph, reason);
 	return set(
 		scope("mismatch:v1:" + story.id + ":" + paragraph),
 		{

@@ -83,3 +83,26 @@ test("one retry restarts a clip that failed while playing", async ({
 	await page.getByRole("button", { name: "Retry audio" }).click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
+test("font reflow keeps the same paragraph across bilingual reloads", async ({
+	page,
+}) => {
+	for (let pass = 0; pass < 4; pass++) {
+		await page.goto("/?visit=" + pass + "#/source/mirror/3");
+		await page.getByText("Options").click();
+		await page
+			.locator("details")
+			.getByRole("button", { name: pass % 2 ? "English" : "हिन्दी" })
+			.click();
+		await page.evaluate(() => document.fonts.ready);
+		await expect(page.getByText("¶ 3")).toBeVisible();
+		await expect
+			.poll(() =>
+				page
+					.locator("#mirror-3")
+					.evaluate((el) =>
+						Math.abs(el.getBoundingClientRect().top - innerHeight * 0.23),
+					),
+			)
+			.toBeLessThan(3);
+	}
+});

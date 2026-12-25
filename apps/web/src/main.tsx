@@ -1,3 +1,4 @@
+import { live } from "./account/port";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
@@ -11,4 +12,12 @@ history.scrollRestoration = "manual";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
 const view = createRoot(root);
-void initialize().then(() => view.render(<App />));
+async function start() {
+	await initialize();
+	if (live) {
+		const { restore } = await import("./account/remote");
+		await restore();
+	}
+	view.render(<App />);
+}
+void start();

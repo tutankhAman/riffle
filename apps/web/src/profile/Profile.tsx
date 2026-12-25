@@ -1,3 +1,5 @@
+import { live } from "../account/port";
+import { lazy, Suspense } from "react";
 import { statistics } from "../recall/model";
 import { ReviewLink } from "../recall/Recall";
 import { useState } from "react";
@@ -7,6 +9,7 @@ import { uniqueBooks, ConfirmErase, ResumeLink } from "../library/Library";
 import { summary, metrics } from "@riffle/core/library";
 import { useSession, switchReader } from "../library/session";
 
+const CloudAccount = lazy(() => import("../account/Account"));
 function Account() {
 	const { owner } = useSession();
 	const [consent, setConsent] = useState(false);
@@ -83,7 +86,13 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 	const current = started.filter((item) => !completed.includes(item));
 	return (
 		<>
-			<h1>{owner === "guest" ? "Guest reader" : "Local test account"}</h1>
+			<h1>
+				{owner === "guest"
+					? "Guest reader"
+					: owner === "account"
+						? "Your reading"
+						: "Local test account"}
+			</h1>
 			<div className="stats">
 				{[
 					[books.length, "Discovered"],
@@ -146,7 +155,13 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 			</div>
 			<h2>Account and history</h2>
 			<div className="actions">
-				<Account />
+				{live ? (
+					<Suspense fallback={<span role="status">Loading account…</span>}>
+						<CloudAccount />
+					</Suspense>
+				) : (
+					<Account />
+				)}
 				<ConfirmErase />
 			</div>
 		</>

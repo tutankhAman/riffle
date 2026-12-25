@@ -63,3 +63,7 @@ Profile offers a clearly labeled local test account. The preview can keep local 
 Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds choose **Recall an idea**. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
 
 See the [browser acceptance report](docs/web-acceptance.md) for reproduction steps, captures and limitations.
+
+## Accounts and synchronized reading
+
+The default build keeps the local preview. For authenticated sessions, follow the [API and database guide](docs/account-sync.md). The API and background services use server-only environment variables. Only the public feature switch belongs in Vite configuration.
