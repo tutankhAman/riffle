@@ -1,3 +1,4 @@
+import { prepared } from "../account/port";
 import { useEffect, useState } from "react";
 import { resume, type Position } from "../reader/positions";
 import { BookLink } from "../feed/Card";
@@ -125,6 +126,11 @@ export function LibraryView({
 	return (
 		<>
 			<h1>Library</h1>
+			{prepared && (
+				<a href="#/room" className="primary" onClick={openLink}>
+					Reading room · Browse all books
+				</a>
+			)}
 			<div className="actions">
 				{filters.map((item) => (
 					<button

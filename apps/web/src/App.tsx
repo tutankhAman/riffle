@@ -30,6 +30,7 @@ import type { Selection } from "./feed/prepared";
 const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
 );
+const Room = lazy(() => import("./library/Room"));
 const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
 const editorial = catalog.feed();
@@ -119,7 +120,11 @@ function Shell({ selection }: { selection?: Selection }) {
 			? undefined
 			: story,
 	);
-	const canGoBack = detail || page === "preferences" || page === "onboarding";
+	const canGoBack =
+		page === "room" ||
+		detail ||
+		page === "preferences" ||
+		page === "onboarding";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
 	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
@@ -134,11 +139,13 @@ function Shell({ selection }: { selection?: Selection }) {
 			(detail || (page === "mode" && story)
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
-					(page === "preferences"
-						? "Preferences"
-						: page === "onboarding"
-							? "Interests"
-							: "Page unavailable"))) + " · Riffle";
+					(page === "room"
+						? "Reading room"
+						: page === "preferences"
+							? "Preferences"
+							: page === "onboarding"
+								? "Interests"
+								: "Page unavailable"))) + " · Riffle";
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
@@ -210,6 +217,12 @@ function Shell({ selection }: { selection?: Selection }) {
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
 
+		if (page === "room" && prepared)
+			return (
+				<Suspense fallback={<p role="status">Opening reading room…</p>}>
+					<Room />
+				</Suspense>
+			);
 		if (page === "library")
 			return <LibraryView data={data} stories={allStories} />;
 		if (page === "profile") return <Profile stories={allStories} />;

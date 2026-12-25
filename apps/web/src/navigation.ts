@@ -5,7 +5,13 @@ type Route =
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
 	| {
-			kind: "onboarding" | "preferences" | "library" | "profile" | "missing";
+			kind:
+				| "onboarding"
+				| "preferences"
+				| "library"
+				| "room"
+				| "profile"
+				| "missing";
 	  };
 
 export function parseRoute(
@@ -32,6 +38,7 @@ export function parseRoute(
 	}
 	if (!hash.startsWith("#/") || extra !== undefined) return { kind: "missing" };
 	switch (page) {
+		case "room":
 		case "library":
 		case "profile":
 		case "onboarding":
