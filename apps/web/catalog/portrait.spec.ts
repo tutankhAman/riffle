@@ -48,15 +48,16 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 	).toBeVisible();
 
 	async function checkLayout() {
-		const poster = card.locator(".art img");
+		const poster = card.locator(".art .print.panel");
 		await expect(poster).toBeVisible();
 		await expect
 			.poll(() =>
 				poster.evaluate(
 					(img) =>
-						img instanceof HTMLImageElement &&
-						img.complete &&
-						img.naturalWidth > 0,
+						img instanceof SVGElement ||
+						(img instanceof HTMLImageElement &&
+							img.complete &&
+							img.naturalWidth > 0),
 				),
 			)
 			.toBe(true);

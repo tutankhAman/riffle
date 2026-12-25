@@ -27,8 +27,8 @@ test("all reviewed variants survive a batch restart and reach only their release
 	try {
 		const catalog = () => catalogClips(db);
 		const clips = await catalog();
-		expect(clips).toHaveLength(1440);
-		expect(new Set(clips.map((c) => c.idea)).size).toBe(720);
+		expect(clips).toHaveLength(1860);
+		expect(new Set(clips.map((c) => c.idea)).size).toBe(930);
 		const origin = "http://127.0.0.1:4175";
 		const read = (clip: Clip) =>
 			new Request(origin + "/v1/audio/" + clip.idea + "/" + clip.locale);

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { withSetup } from "./index";
 
-test("each of the 720 seeded ideas has its own opening in source order", async () => {
+test("each seeded idea has its own opening in source order", async () => {
 	const root = import.meta.dir + "/../../../../catalog";
 	const originals = new Map<string, string[]>();
 	for (const path of new Bun.Glob("*.json").scanSync(import.meta.dir)) {
@@ -13,7 +13,7 @@ test("each of the 720 seeded ideas has its own opening in source order", async (
 			originals.set(edition, lines);
 		}
 	}
-	expect(originals.size).toBe(24);
+	expect(originals.size).toBe(31);
 	const ids = new Set<string>();
 	const setups = new Set<string>();
 	for (const path of new Bun.Glob("*/*/edition.json").scanSync(root)) {
@@ -31,8 +31,8 @@ test("each of the 720 seeded ideas has its own opening in source order", async (
 			setups.add(setup.trim());
 		}
 	}
-	expect(ids.size).toBe(720);
-	expect(setups.size).toBe(720);
+	expect(ids.size).toBe(930);
+	expect(setups.size).toBe(930);
 });
 
 test("a new edition never inherits an older edition’s opening", () => {
