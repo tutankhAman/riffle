@@ -15,6 +15,8 @@
 		"drizzle-kit": "0.31.11"
 	},
 	"exports": {
+		"./jobs": "./src/jobs.ts",
+		"./prepared": "./src/prepared.ts",
 		".": "./src/index.ts"
 	}
 }

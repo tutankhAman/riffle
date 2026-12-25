@@ -247,3 +247,49 @@ export const supports = pgTable(
 		index().on(t.topic),
 	],
 );
+export const jobs = pgTable(
+	"processing_jobs",
+	{
+		id: text().primaryKey(),
+		kind: text({ enum: ["parse", "analyze", "flux"] }).notNull(),
+		editionId: text("edition_id").notNull(),
+		input: text().notNull(),
+		status: text({ enum: ["queued", "running", "ready", "dead", "withdrawn"] })
+			.notNull()
+			.default("queued"),
+		attempts: integer().notNull().default(0),
+		lease: text(),
+		available: date("available").notNull().defaultNow(),
+		output: text(),
+		error: text(),
+		...timestamps(),
+	},
+	(t) => [
+		index().on(t.status, t.available),
+		index().on(t.editionId),
+		check("job_lease", sql`(${t.status}='running')=(${t.lease} is not null)`),
+	],
+);
+export const outbox = pgTable(
+	"processing_outbox",
+	{
+		id: text()
+			.primaryKey()
+			.references(() => jobs.id),
+		due: date("due").notNull().defaultNow(),
+	},
+	(t) => [index().on(t.due)],
+);
+export const synthesis = pgTable("synthesis_calls", {
+	id: text().primaryKey(),
+	jobId: text("job_id")
+		.notNull()
+		.references(() => jobs.id),
+	ideaId: text("idea_id")
+		.notNull()
+		.references(() => ideas.id),
+	locale: text({ enum: ["en", "hi"] }).notNull(),
+	provider: text().notNull(),
+	characters: integer().notNull(),
+	createdAt: date("created_at").notNull().defaultNow(),
+});
