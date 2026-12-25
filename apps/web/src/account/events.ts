@@ -36,7 +36,11 @@ export function changes(before: ReaderData, after: ReaderData) {
 	if (before.history !== after.history) {
 		for (const story of allStories) {
 			const attempt = after.history[story.bookId]?.attempts[story.id];
-			if (attempt && !before.history[story.bookId]?.attempts[story.id])
+			if (
+				attempt &&
+				before.history[story.bookId]?.attempts[story.id]?.delay !==
+					attempt.delay
+			)
 				events.push({ ...reference(story), kind: "recall", attempt });
 		}
 	}

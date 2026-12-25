@@ -1,3 +1,4 @@
+import { reviewAt } from "./library";
 import type { Entry, ReaderData } from "./library";
 
 export type Candidate = {
@@ -143,7 +144,7 @@ export function rankPage(
 		const entry = data?.history[row.book];
 		const finished = entry?.finished[row.id];
 		const attempt = entry?.attempts[row.id];
-		const due = finished !== undefined && !attempt && now - finished >= 30000;
+		const due = now >= reviewAt(finished, attempt);
 		const topic = topics.get(row.topic) ?? 0;
 		const pool: Pool = due
 			? "recall"

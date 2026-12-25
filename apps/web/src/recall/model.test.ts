@@ -80,3 +80,19 @@ test("an exact reference match tolerates casing and spacing but preserves meanin
 	expect(matchesReference("1.5", "15")).toBe(false);
 	expect(matchesReference("-", "")).toBe(false);
 });
+
+test("review intervals adapt to the latest outcome and never drift from the read timestamp", () => {
+	const missed = complete(read, crow, "incorrect", 32000);
+	expect(due(missed, 631999)).toBeUndefined();
+	expect(due(missed, 632000)).toBe(crow);
+	const partial = complete(missed, crow, "partial", 632000);
+	const tomorrow = 632000 + 86400000;
+	expect(due(partial, tomorrow - 1)).toBeUndefined();
+	expect(due(partial, tomorrow)).toBe(crow);
+	const success = complete(partial, crow, "success", tomorrow);
+	expect(due(success, tomorrow + 6 * 86400000)).toBeUndefined();
+	expect(due(success, tomorrow + 7 * 86400000)).toBe(crow);
+	expect(
+		due(complete(partial, crow, "skip", tomorrow), Number.MAX_SAFE_INTEGER),
+	).toBeUndefined();
+});

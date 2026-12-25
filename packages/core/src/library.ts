@@ -76,6 +76,20 @@ export const attempt = z
 		}
 		return { outcome, delay };
 	});
+// Store the latest elapsed time from the original read, never a transcript.
+export function reviewAt(
+	read: number | undefined,
+	previous?: z.output<typeof attempt>,
+) {
+	if (read === undefined || previous?.outcome === "skip") return Infinity;
+	if (!previous) return read + 30000;
+	const interval = previous.incorrect
+		? 10 * 60000
+		: previous.outcome === "success"
+			? 7 * 86400000
+			: 86400000;
+	return read + previous.delay + interval;
+}
 export type Outcome = z.input<typeof attempt>["outcome"];
 const firstByIdea = z.record(z.string(), z.int().nonnegative()).optional();
 const historySchema = z.object({
@@ -273,12 +287,13 @@ export function summary(
 	data: ReaderData,
 	books: readonly Story[],
 	today: Date,
+	windowDays = 30,
 ) {
 	const dayTotals = new Map<string, number>();
 	const byGenre = new Map<string, number>();
 	const recent = new Set<string>();
 	const date = new Date(today);
-	for (let i = 0; i < 30; i++) {
+	for (let i = 0; i < windowDays; i++) {
 		recent.add(dayKey(date));
 		date.setDate(date.getDate() - 1);
 	}
