@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-blue-kitchen-v1",
+	"bookId": "the-blue-kitchen",
+	"version": 1,
+	"title": "The Blue Kitchen",
+	"author": "Riffle",
+	"genre": "psychology",
+	"depth": "excerpt",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Only the first thirty scenes are included in the reading sample.",
+	"rights": {
+		"excerpt": true,
+		"full": false,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "3361ce58f78369463c93fe4613f4d8a77a1c698b9fdb0681f8ead0d82a7a740a",
+	"blocks": [
+		{
+			"id": "the-blue-kitchen-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "My brother and I drew our childhood kitchen on separate napkins. His sink faced the street. Mine faced a birdbath that never appeared in his drawing."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "We spread the old photographs across a diner table. The only picture of the sink showed a yellow curtain drawn tight against the afternoon sun."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "Our waitress set down two glasses of milk. I suddenly saw the chipped blue jug, right down to the tooth missing from its painted smile."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Ravi could hear the kitchen clock click before it struck. He tapped the rhythm with a spoon, and I found myself counting to six."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "We called our sister. Before we could ask about the window she said, quite firmly, that nobody was getting her share of the jug."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "I asked if she remembered the blue paint. She said yes immediately. Ravi covered the receiver and asked me which blue I meant."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "We tried again with our aunt. Asked to describe the walls, she pictured green squares and a brown burn in the shape of a pear."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "The burn was mine. I had been twelve, balancing a birthday sparkler over the cake, and had told everyone it was a faulty switch."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Ravi laughed so hard his tea spilled. For years he had unplugged every appliance in that room before he went to bed."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "Our aunt sent a picture of the tiles in a paper envelope. The green squares belonged to a tablecloth hanging behind the birthday cake."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "I turned the photograph over. My mother's pencil had left a date and two words, new place, under a smear of apricot jam."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "We had moved in June of my tenth year. Both landlords had painted their front doors red, and I had kept one house in my head."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Ravi sorted the pictures by our dog's ears. One ear folded over when he was a puppy and stood straight up by winter."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "The folded ear appeared beside a woman washing carrots. In the puddle at her feet floated the upside-down reflection of a passing bus."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "I enlarged the shadow under the bus until the little squares dissolved into gray. I still wanted a pigeon or a rim of stone."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "Our sister arrived carrying a biscuit tin. Inside lay three rent receipts and a postcard of a garden with a stone basin."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "The handwriting on the postcard was mine. I had sent it home from camp with a request for a basin exactly like that one."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "Ravi proposed a wager over dessert. I almost took it, then noticed that each time he smiled I became more certain of the stone."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "Our sister quietly drew a rectangle around the postcard date. Camp had ended two weeks before we moved into the second house."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "We drove past the first address. A bakery occupied the ground floor, and the baker let us stand where he kept his cooling racks."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "From the rack I could see the bus stop. I also knew without looking that a shallow step waited behind my left heel."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "Ravi stepped down and ducked at the same time. The baker looked up at the empty space where a copper pan once hung."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "At the second house a girl was tying ribbons to a fence. She offered to fetch her grandfather when we mentioned the garden."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The grandfather pointed to a round patch in the lawn. Every spring he planted it with marigolds because grass grew poorly over buried concrete."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "He remembered lifting a cracked stone bowl from that base. A boy next door had used it for a fort until the frost split it."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "I reached for Ravi's hand in triumph. Our sister was already at the window, bending at the waist to look past a brick wall."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "The grandfather produced a wedding photograph. Behind the bride stood the wall, already shoulder high, three summers before our family arrived."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "I climbed onto the low wooden bench under the sill. Above the bricks appeared a ring of marigolds and the whole back fence."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help."
+		},
+		{
+			"id": "the-blue-kitchen-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "We framed the two napkins together. Under mine Ravi wrote washing bowl. Under his I wrote first house, leaving room for another correction."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-blue-kitchen-v1-1",
+			"block": 0,
+			"quote": "My brother and I drew our childhood kitchen on separate napkins. His sink faced the street. Mine faced a birdbath that never appeared in his drawing.",
+			"hook": "How could one sink have two views?",
+			"hookHi": "एक ही खिड़की से दो नज़ारे कैसे दिखे?",
+			"reveal": "I pictured a birdbath where my brother pictured a street.",
+			"topic": "Memory",
+			"prompt": "What did I remember outside the sink window?",
+			"answer": "I pictured a birdbath where my brother pictured a street."
+		},
+		{
+			"id": "the-blue-kitchen-v1-2",
+			"block": 1,
+			"quote": "We spread the old photographs across a diner table. The only picture of the sink showed a yellow curtain drawn tight against the afternoon sun.",
+			"hook": "What did the photograph settle?",
+			"hookHi": "तस्वीर से क्या तय हुआ?",
+			"reveal": "A closed yellow curtain hid the view.",
+			"topic": "Evidence",
+			"prompt": "Why couldn't we see outside in the photograph?",
+			"answer": "A closed yellow curtain hid the view."
+		},
+		{
+			"id": "the-blue-kitchen-v1-3",
+			"block": 2,
+			"quote": "Our waitress set down two glasses of milk. I suddenly saw the chipped blue jug, right down to the tooth missing from its painted smile.",
+			"hook": "What brought the jug back?",
+			"hookHi": "सुराही की याद कैसे लौटी?",
+			"reveal": "Two glasses of milk brought back the blue jug.",
+			"topic": "Association",
+			"prompt": "What arrived just before I pictured the jug?",
+			"answer": "Two glasses of milk brought back the blue jug."
+		},
+		{
+			"id": "the-blue-kitchen-v1-4",
+			"block": 3,
+			"quote": "Ravi could hear the kitchen clock click before it struck. He tapped the rhythm with a spoon, and I found myself counting to six.",
+			"hook": "Why did I start counting?",
+			"hookHi": "मैं गिनने क्यों लगा?",
+			"reveal": "He tapped out the kitchen clock's familiar rhythm.",
+			"topic": "Sound",
+			"prompt": "What sound did Ravi imitate with his spoon?",
+			"answer": "He tapped out the kitchen clock's familiar rhythm."
+		},
+		{
+			"id": "the-blue-kitchen-v1-5",
+			"block": 4,
+			"quote": "We called our sister. Before we could ask about the window she said, quite firmly, that nobody was getting her share of the jug.",
+			"hook": "What was our sister protecting?",
+			"hookHi": "हमारी बहन किस चीज़ पर अपना हक़ जता रही थी?",
+			"reveal": "She wanted her share of the old jug.",
+			"topic": "Attachment",
+			"prompt": "Which object did our sister claim?",
+			"answer": "She wanted her share of the old jug."
+		},
+		{
+			"id": "the-blue-kitchen-v1-6",
+			"block": 5,
+			"quote": "I asked if she remembered the blue paint. She said yes immediately. Ravi covered the receiver and asked me which blue I meant.",
+			"hook": "What had I put into my question?",
+			"hookHi": "मेरे सवाल में ही क्या छिपा था?",
+			"reveal": "I supplied the color blue before she could name it herself.",
+			"topic": "Suggestion",
+			"prompt": "Which detail did I supply before my sister answered?",
+			"answer": "I supplied the color blue before she could name it herself."
+		},
+		{
+			"id": "the-blue-kitchen-v1-7",
+			"block": 6,
+			"quote": "We tried again with our aunt. Asked to describe the walls, she pictured green squares and a brown burn in the shape of a pear.",
+			"hook": "What color did our aunt volunteer?",
+			"hookHi": "मौसी ने खुद कौन सा रंग बताया?",
+			"reveal": "She remembered green squares around a pear-shaped burn.",
+			"topic": "Description",
+			"prompt": "What pattern did our aunt recall on the walls?",
+			"answer": "She remembered green squares around a pear-shaped burn."
+		},
+		{
+			"id": "the-blue-kitchen-v1-8",
+			"block": 7,
+			"quote": "The burn was mine. I had been twelve, balancing a birthday sparkler over the cake, and had told everyone it was a faulty switch.",
+			"hook": "Why did the pear embarrass me?",
+			"hookHi": "नाशपाती का ज़िक्र सुनकर मुझे शर्म क्यों आई?",
+			"reveal": "My birthday sparkler made the burn I blamed on a switch.",
+			"topic": "Shame",
+			"prompt": "What really made the mark on the wall?",
+			"answer": "My birthday sparkler made the burn I blamed on a switch."
+		},
+		{
+			"id": "the-blue-kitchen-v1-9",
+			"block": 8,
+			"quote": "Ravi laughed so hard his tea spilled. For years he had unplugged every appliance in that room before he went to bed.",
+			"hook": "What had my excuse cost Ravi?",
+			"hookHi": "मेरे बहाने की कीमत रवि ने कैसे चुकाई?",
+			"reveal": "My story about the switch had him unplugging every appliance each night.",
+			"topic": "Belief",
+			"prompt": "What nightly precaution did Ravi take?",
+			"answer": "My story about the switch had him unplugging every appliance each night."
+		},
+		{
+			"id": "the-blue-kitchen-v1-10",
+			"block": 9,
+			"quote": "Our aunt sent a picture of the tiles in a paper envelope. The green squares belonged to a tablecloth hanging behind the birthday cake.",
+			"hook": "Where had the green squares gone?",
+			"hookHi": "हरे चौखाने कहाँ निकले?",
+			"reveal": "The squares were on a hanging tablecloth behind the cake.",
+			"topic": "Attribution",
+			"prompt": "What actually carried the green pattern?",
+			"answer": "The squares were on a hanging tablecloth behind the cake."
+		},
+		{
+			"id": "the-blue-kitchen-v1-11",
+			"block": 10,
+			"quote": "I turned the photograph over. My mother's pencil had left a date and two words, new place, under a smear of apricot jam.",
+			"hook": "Which clue was on the back?",
+			"hookHi": "तस्वीर के पीछे क्या सुराग था?",
+			"reveal": "Mother had labeled the photograph new place.",
+			"topic": "Context",
+			"prompt": "What had Mother written beside the date?",
+			"answer": "Mother had labeled the photograph new place."
+		},
+		{
+			"id": "the-blue-kitchen-v1-12",
+			"block": 11,
+			"quote": "We had moved in June of my tenth year. Both landlords had painted their front doors red, and I had kept one house in my head.",
+			"hook": "Why had two houses become one?",
+			"hookHi": "दो घर एक कैसे बन गए?",
+			"reveal": "Both houses had red front doors that blended together in my memory.",
+			"topic": "Similarity",
+			"prompt": "Which matching detail linked the houses for me?",
+			"answer": "Both houses had red front doors that blended together in my memory."
+		},
+		{
+			"id": "the-blue-kitchen-v1-13",
+			"block": 12,
+			"quote": "Ravi sorted the pictures by our dog's ears. One ear folded over when he was a puppy and stood straight up by winter.",
+			"hook": "How could a dog date a picture?",
+			"hookHi": "कुत्ते से तस्वीर का समय कैसे पता चला?",
+			"reveal": "His folded ear stood upright, giving Ravi a rough timeline.",
+			"topic": "Sequence",
+			"prompt": "What changed about the puppy by winter?",
+			"answer": "His folded ear stood upright, giving Ravi a rough timeline."
+		},
+		{
+			"id": "the-blue-kitchen-v1-14",
+			"block": 13,
+			"quote": "The folded ear appeared beside a woman washing carrots. In the puddle at her feet floated the upside-down reflection of a passing bus.",
+			"hook": "What passed our first kitchen?",
+			"hookHi": "हमारी पहली रसोई के बाहर से क्या गुज़रा?",
+			"reveal": "A reflected bus put a road outside the first kitchen.",
+			"topic": "Inference",
+			"prompt": "Which vehicle appeared in the puddle?",
+			"answer": "A reflected bus put a road outside the first kitchen."
+		},
+		{
+			"id": "the-blue-kitchen-v1-15",
+			"block": 14,
+			"quote": "I enlarged the shadow under the bus until the little squares dissolved into gray. I still wanted a pigeon or a rim of stone.",
+			"hook": "Why keep enlarging a puddle?",
+			"hookHi": "पानी के छोटे से गड्ढे की तस्वीर बार-बार बड़ी क्यों की?",
+			"reveal": "I wanted evidence of my birdbath even in the bus photograph.",
+			"topic": "Expectation",
+			"prompt": "What was I hoping the photograph would confirm?",
+			"answer": "I wanted evidence of my birdbath even in the bus photograph."
+		},
+		{
+			"id": "the-blue-kitchen-v1-16",
+			"block": 15,
+			"quote": "Our sister arrived carrying a biscuit tin. Inside lay three rent receipts and a postcard of a garden with a stone basin.",
+			"hook": "Where did a garden turn up?",
+			"hookHi": "बाग़ की तस्वीर कहाँ मिली?",
+			"reveal": "A garden postcard showed a stone basin.",
+			"topic": "Discovery",
+			"prompt": "What did our sister find beside the receipts?",
+			"answer": "A garden postcard showed a stone basin."
+		},
+		{
+			"id": "the-blue-kitchen-v1-17",
+			"block": 16,
+			"quote": "The handwriting on the postcard was mine. I had sent it home from camp with a request for a basin exactly like that one.",
+			"hook": "What did my old request complicate?",
+			"hookHi": "मेरी पुरानी फ़रमाइश ने क्या उलझा दिया?",
+			"reveal": "I asked for the very birdbath I thought we already owned.",
+			"topic": "Desire",
+			"prompt": "What did I ask for from camp?",
+			"answer": "I asked for the very birdbath I thought we already owned."
+		},
+		{
+			"id": "the-blue-kitchen-v1-18",
+			"block": 17,
+			"quote": "Ravi proposed a wager over dessert. I almost took it, then noticed that each time he smiled I became more certain of the stone.",
+			"hook": "Why did certainty rise over dessert?",
+			"hookHi": "मिठाई खाते हुए मेरा यक़ीन क्यों बढ़ा?",
+			"reveal": "Ravi's competitive smile made me more determined to defend the birdbath.",
+			"topic": "Competition",
+			"prompt": "Whose expression made me want to defend my memory?",
+			"answer": "Ravi's competitive smile made me more determined to defend the birdbath."
+		},
+		{
+			"id": "the-blue-kitchen-v1-19",
+			"block": 18,
+			"quote": "Our sister quietly drew a rectangle around the postcard date. Camp had ended two weeks before we moved into the second house.",
+			"hook": "Which detail reopened the case?",
+			"hookHi": "किस बात से फिर उम्मीद जगी?",
+			"reveal": "Camp ended two weeks before the move, leaving time for a new birdbath.",
+			"topic": "Timing",
+			"prompt": "When did camp end relative to the move?",
+			"answer": "Camp ended two weeks before the move, leaving time for a new birdbath."
+		},
+		{
+			"id": "the-blue-kitchen-v1-20",
+			"block": 19,
+			"quote": "We drove past the first address. A bakery occupied the ground floor, and the baker let us stand where he kept his cooling racks.",
+			"hook": "Who held the key to our first home?",
+			"hookHi": "हमारे पहले घर की चाबी किसके पास थी?",
+			"reveal": "A baker now kept his cooling racks in our first home.",
+			"topic": "Place",
+			"prompt": "What business now occupied the old kitchen?",
+			"answer": "A baker now kept his cooling racks in our first home."
+		},
+		{
+			"id": "the-blue-kitchen-v1-21",
+			"block": 20,
+			"quote": "From the rack I could see the bus stop. I also knew without looking that a shallow step waited behind my left heel.",
+			"hook": "What did my feet remember?",
+			"hookHi": "मेरे पैरों को क्या याद था?",
+			"reveal": "I still knew the position of the shallow step.",
+			"topic": "Familiarity",
+			"prompt": "What feature could I locate without looking?",
+			"answer": "I still knew the position of the shallow step."
+		},
+		{
+			"id": "the-blue-kitchen-v1-22",
+			"block": 21,
+			"quote": "Ravi stepped down and ducked at the same time. The baker looked up at the empty space where a copper pan once hung.",
+			"hook": "Why duck under an empty ceiling?",
+			"hookHi": "खाली छत के नीचे रवि ने सिर क्यों झुकाया?",
+			"reveal": "Ravi ducked out of habit beneath a long-gone copper pan.",
+			"topic": "Habit",
+			"prompt": "What used to hang over the step?",
+			"answer": "Ravi ducked out of habit beneath a long-gone copper pan."
+		},
+		{
+			"id": "the-blue-kitchen-v1-23",
+			"block": 22,
+			"quote": "At the second house a girl was tying ribbons to a fence. She offered to fetch her grandfather when we mentioned the garden.",
+			"hook": "Who could tell us about the garden?",
+			"hookHi": "बाग़ के बारे में कौन बता सकता था?",
+			"reveal": "The girl offered to bring her grandfather.",
+			"topic": "Inquiry",
+			"prompt": "Whom did the girl offer to fetch?",
+			"answer": "The girl offered to bring her grandfather."
+		},
+		{
+			"id": "the-blue-kitchen-v1-24",
+			"block": 23,
+			"quote": "The grandfather pointed to a round patch in the lawn. Every spring he planted it with marigolds because grass grew poorly over buried concrete.",
+			"hook": "Why a perfect circle of flowers?",
+			"hookHi": "फूलों की क्यारी बिल्कुल गोल क्यों थी?",
+			"reveal": "Buried concrete left a round patch where grass struggled to grow.",
+			"topic": "Traces",
+			"prompt": "What lay under the marigolds?",
+			"answer": "Buried concrete left a round patch where grass struggled to grow."
+		},
+		{
+			"id": "the-blue-kitchen-v1-25",
+			"block": 24,
+			"quote": "He remembered lifting a cracked stone bowl from that base. A boy next door had used it for a fort until the frost split it.",
+			"hook": "What had stood on the concrete?",
+			"hookHi": "उस कंक्रीट पर क्या रखा था?",
+			"reveal": "He lifted away a cracked stone bowl.",
+			"topic": "Corroboration",
+			"prompt": "What did the grandfather remove from the base?",
+			"answer": "He lifted away a cracked stone bowl."
+		},
+		{
+			"id": "the-blue-kitchen-v1-26",
+			"block": 25,
+			"quote": "I reached for Ravi's hand in triumph. Our sister was already at the window, bending at the waist to look past a brick wall.",
+			"hook": "What still blocked my victory?",
+			"hookHi": "मेरी जीत के रास्ते में अब क्या था?",
+			"reveal": "A brick wall obstructed the view of the garden.",
+			"topic": "Perspective",
+			"prompt": "What interrupted the view from the window?",
+			"answer": "A brick wall obstructed the view of the garden."
+		},
+		{
+			"id": "the-blue-kitchen-v1-27",
+			"block": 26,
+			"quote": "The grandfather produced a wedding photograph. Behind the bride stood the wall, already shoulder high, three summers before our family arrived.",
+			"hook": "Could the wall have come later?",
+			"hookHi": "क्या दीवार बाद में बनी होगी?",
+			"reveal": "A wedding photograph placed the wall there at least three years earlier.",
+			"topic": "Verification",
+			"prompt": "How old was the wall when we arrived?",
+			"answer": "A wedding photograph placed the wall there at least three years earlier."
+		},
+		{
+			"id": "the-blue-kitchen-v1-28",
+			"block": 27,
+			"quote": "I climbed onto the low wooden bench under the sill. Above the bricks appeared a ring of marigolds and the whole back fence.",
+			"hook": "How did I finally see the flowers?",
+			"hookHi": "आख़िर मुझे फूल कैसे दिखे?",
+			"reveal": "Standing on the window bench raised my eyes above the bricks.",
+			"topic": "Viewpoint",
+			"prompt": "Where did I stand to see over the wall?",
+			"answer": "Standing on the window bench raised my eyes above the bricks."
+		},
+		{
+			"id": "the-blue-kitchen-v1-29",
+			"block": 28,
+			"quote": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help.",
+			"hook": "Which sink had been mine?",
+			"hookHi": "मेरे हिस्से का सिंक कौन सा था?",
+			"reveal": "My washing place was a bowl on the bench facing the garden.",
+			"topic": "Reconstruction",
+			"prompt": "Where did Mother let me wash things?",
+			"answer": "My washing place was a bowl on the bench facing the garden."
+		},
+		{
+			"id": "the-blue-kitchen-v1-30",
+			"block": 29,
+			"quote": "We framed the two napkins together. Under mine Ravi wrote washing bowl. Under his I wrote first house, leaving room for another correction.",
+			"hook": "Why leave space in the frame?",
+			"hookHi": "फ़्रेम में खाली जगह क्यों छोड़ी?",
+			"reveal": "We left room for another correction to our shared history.",
+			"topic": "Uncertainty",
+			"prompt": "What might we add under the drawings later?",
+			"answer": "We left room for another correction to our shared history."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "41940f638a28e73c262a370c10b212dca73171e25474d0b223433ae1351bcb3c"
+	}
+}

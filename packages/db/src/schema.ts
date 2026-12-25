@@ -1,4 +1,5 @@
 import {
+	foreignKey,
 	boolean,
 	check,
 	index,
@@ -127,7 +128,7 @@ export const ideas = pgTable(
 		uniqueIndex().on(t.editionId, t.ordinal),
 		check(
 			"aligned_blocks",
-			sql`jsonb_array_length(${t.paragraphs})>0 and jsonb_array_length(${t.paragraphs})=jsonb_array_length(${t.paragraphsHi})`,
+			sql`jsonb_array_length(${t.paragraphs})>0 and jsonb_array_length(${t.paragraphsHi}) in (0,jsonb_array_length(${t.paragraphs}))`,
 		),
 	],
 );
@@ -193,4 +194,53 @@ export const activityWindows = pgTable(
 		spans: multirange().notNull(),
 	},
 	(t) => [primaryKey({ columns: [t.userId, t.bookId, t.day] })],
+);
+
+type Edition = import("@riffle/core/edition").Edition;
+export const manifests = pgTable("catalog_manifests", {
+	editionId: text("edition_id")
+		.primaryKey()
+		.references(() => editions.id),
+	metadata: jsonb().$type<Omit<Edition, "blocks" | "ideas">>().notNull(),
+});
+export const segments = pgTable(
+	"source_segments",
+	{
+		editionId: text("edition_id")
+			.notNull()
+			.references(() => manifests.editionId),
+		ordinal: integer().notNull(),
+		id: text().notNull(),
+		chapter: text().notNull(),
+		page: integer(),
+		content: text().notNull(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.editionId, t.ordinal] }),
+		uniqueIndex().on(t.editionId, t.id),
+	],
+);
+export const supports = pgTable(
+	"idea_support",
+	{
+		ideaId: text("idea_id")
+			.primaryKey()
+			.references(() => ideas.id),
+		editionId: text("edition_id").notNull(),
+		ordinal: integer().notNull(),
+		start: integer().notNull(),
+		end: integer().notNull(),
+		topic: text().notNull(),
+		reveal: text().notNull(),
+		prompt: text().notNull(),
+		answer: text().notNull(),
+	},
+	(t) => [
+		foreignKey({
+			columns: [t.editionId, t.ordinal],
+			foreignColumns: [segments.editionId, segments.ordinal],
+		}),
+		check("valid_span", sql`${t.start}>=0 and ${t.end}>${t.start}`),
+		index().on(t.topic),
+	],
 );
