@@ -1,0 +1,67 @@
+import { Database } from "bun:sqlite";
+
+// Micro-rupees. Count cached input at full price and allow another 20% for tax.
+// A timed-out request may still be billed, so only a valid receipt releases funds.
+function estimate(input: number, output: number) {
+	return input * 12 + output * 30;
+}
+const context = 131072;
+export class Ledger {
+	private db: Database;
+	private limit: number;
+	constructor(path: string, rupees: number) {
+		this.limit = Math.floor(rupees * 1e6);
+		if (!Number.isSafeInteger(this.limit) || this.limit <= 0)
+			throw new Error("105B spending disabled");
+		this.db = new Database(path, { create: true, strict: true });
+		this.db.exec(`pragma busy_timeout=5000;
+ create table if not exists calls(
+ id integer primary key, book text not null,stage text not null,
+ requested_at text default current_timestamp, max_output integer not null,
+ amount integer not null, input integer,output integer)`);
+	}
+	total() {
+		return (
+			this.db
+				.query<{ amount: number }, []>(
+					"select coalesce(sum(amount),0) amount from calls",
+				)
+				.get()?.amount ?? 0
+		);
+	}
+	reserve(book: string, stage: string, maxOutput: number) {
+		if (!Number.isInteger(maxOutput) || maxOutput < 1 || maxOutput > 16384)
+			throw new Error("Invalid 105B output limit");
+		return this.db
+			.transaction(() => {
+				const amount = estimate(context, maxOutput);
+				if (this.total() + amount > this.limit)
+					throw new Error("105B budget exhausted");
+				return this.db.run(
+					"insert into calls(book,stage,max_output,amount) values(?,?,?,?)",
+					[book, stage, maxOutput, amount],
+				).lastInsertRowid;
+			})
+			.immediate();
+	}
+	settle(
+		id: number | bigint,
+		{ input, output }: { input: number; output: number },
+	) {
+		if (
+			!Number.isInteger(input) ||
+			input <= 0 ||
+			input > context ||
+			!Number.isInteger(output) ||
+			output < 0 ||
+			this.db.run(
+				"update calls set input=?,output=?,amount=? where id=? and input is null and max_output>=?",
+				[input, output, estimate(input, output), id, output],
+			).changes !== 1
+		)
+			throw new Error("Invalid or duplicate 105B receipt");
+	}
+	close() {
+		this.db.close();
+	}
+}

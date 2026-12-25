@@ -1,0 +1,20 @@
+{
+	"name": "@riffle/ai",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./analysis": {
+			"browser": null,
+			"react-native": null,
+			"default": "./src/analysis.ts"
+		}
+	},
+	"scripts": {
+		"test": "bun test src",
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
+	}
+}

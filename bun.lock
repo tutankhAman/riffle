@@ -49,6 +49,12 @@
         "vite": "8.4.6",
       },
     },
+    "packages/ai": {
+      "name": "@riffle/ai",
+      "dependencies": {
+        "zod": "4.6.7",
+      },
+    },
     "packages/api-client": {
       "name": "@riffle/api-client",
       "dependencies": {
@@ -211,6 +217,8 @@
     "@oxc-project/types": ["@oxc-project/types@0.164.0", "", {}, "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g=="],
 
     "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
+
+    "@riffle/ai": ["@riffle/ai@workspace:packages/ai"],
 
     "@riffle/api": ["@riffle/api@workspace:apps/api"],
 

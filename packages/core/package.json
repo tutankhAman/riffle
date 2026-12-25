@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./edition": "./src/edition.ts",
 		"./progress": "./src/progress.ts",
 		"./catalog": "./src/fixtures/catalog.ts",
 		"./hindi": "./src/fixtures/hindi.ts",
