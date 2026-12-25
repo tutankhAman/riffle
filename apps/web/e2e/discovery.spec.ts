@@ -50,7 +50,9 @@ test("wheel paging silences the old card, and Back restores the active action", 
 	expect(
 		await player?.evaluate((el) => el instanceof HTMLAudioElement && el.paused),
 	).toBe(true);
-	await expect(page.locator("audio")).toHaveCount(0);
+	await expect(page.locator("audio")).toHaveCount(1);
+	await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+	await expect(page.locator("audio")).not.toHaveAttribute("src", "/crow.wav");
 	await page.keyboard.press("ArrowRight");
 	await expect(page).toHaveURL(/read\/tide$/);
 	await page.goBack();
@@ -141,7 +143,9 @@ test("discovery walkthrough", async ({ page }, info) => {
 	await page.locator(".rail").hover();
 	await page.mouse.wheel(0, 680);
 	await expect(page).toHaveURL(/discover\/tide$/);
-	await expect(page.locator("audio")).toHaveCount(0);
+	await expect(page.locator("audio")).toHaveCount(1);
+	await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+	await expect(page.locator("audio")).not.toHaveAttribute("src", "/crow.wav");
 	await page.locator(".rail").hover();
 	await page.mouse.wheel(0, 680);
 	await expect(page).toHaveURL(/discover\/bell$/);

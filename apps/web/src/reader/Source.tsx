@@ -1,3 +1,6 @@
+import { translations } from "../fixtures/hindi";
+import { switchText, Player } from "../narration/Player";
+import { useSession } from "../library/session";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
 import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
 import { openLink } from "../navigation";
@@ -51,6 +54,7 @@ export function Source({
 	toggleSize,
 	mixed,
 }: SourceProps) {
+	const { hindi } = useSession().data.taste;
 	const chapters = useMemo(() => bookOrder(story), [story]);
 	const root = useRef<HTMLElement>(null);
 	const [failed, setFailed] = useState(false);
@@ -124,7 +128,7 @@ export function Source({
 			window.removeEventListener("resize", restore);
 			cancelAnimationFrame(frame);
 		};
-	}, [story, paragraph, chapters, large]);
+	}, [story, paragraph, chapters, large, hindi]);
 	return (
 		<>
 			<div className="reader-tools">
@@ -157,6 +161,9 @@ export function Source({
 				<details className="reader-menu" key={current.id + position.paragraph}>
 					<summary>Options</summary>
 					<div className="reader-popover">
+						<button type="button" className="pill" onClick={switchText}>
+							{hindi ? "English" : "हिन्दी"}
+						</button>
 						<Report
 							key={current.id + position.paragraph}
 							story={current}
@@ -173,14 +180,21 @@ export function Source({
 			</div>
 			{failed && <p role="status">Position could not be saved.</p>}
 			<article ref={root}>
-				<span className="label">Original · {story.author}</span>
+				<span className="label">
+					{hindi ? "Hindi translation" : "Original"} · {story.author}
+				</span>
 				<h1>{story.title}</h1>
+				<Player story={current} layer="read" />
 				{chapters.map((chapter) => (
 					<section key={chapter.id}>
 						<h2>{sourceLabel(chapter)}</h2>
-						{chapter.passage.en.map((line, i) => (
+						{(hindi
+							? translations[chapter.id].passage
+							: chapter.passage.en
+						).map((line, i) => (
 							<p
-								key={line}
+								lang={hindi ? "hi" : "en"}
+								key={chapter.id + i}
 								data-chapter={chapter.id}
 								data-paragraph={i + 1}
 								id={chapter.id + "-" + (i + 1)}

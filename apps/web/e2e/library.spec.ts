@@ -17,9 +17,7 @@ test("onboarding tunes discovery without liking samples", async ({
 		fullPage: info.project.name === "desktop",
 	});
 	await page.getByText("Show my feed").click();
-	await expect(
-		page.getByRole("link", { name: "Open the ledger" }),
-	).toBeVisible();
+	await expect(page.getByRole("link", { name: "बही खोलें" })).toBeVisible();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.getByText("Liked", { exact: true }).click();
 	await expect(page.getByText(/No books here/)).toBeVisible();

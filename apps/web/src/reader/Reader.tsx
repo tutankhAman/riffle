@@ -1,3 +1,5 @@
+import { Player } from "../narration/Player";
+import { translations } from "../fixtures/hindi";
 import { animate } from "motion/mini";
 import { useLayoutEffect, useRef } from "react";
 import { type Story, sourceLabel } from "../fixtures/catalog";
@@ -34,25 +36,26 @@ export function Reader({
 		);
 		return () => animation.stop();
 	}, []);
-	const translated = hindi && "hi" in story.passage;
-	const paragraphs = translated ? story.passage.hi : story.passage.en;
+	const translated = hindi;
+	const paragraphs = translated
+		? translations[story.id].passage
+		: story.passage.en;
 	return (
 		<article ref={article}>
 			<div className="flex flex-wrap justify-between items-center gap-3">
 				<span className="label">
 					{translated ? "Hindi translation" : credit(story)}
 				</span>
-				{"hi" in story.passage && (
-					<button className="pill" type="button" onClick={toggle}>
-						{translated ? "English" : <span lang="hi">हिन्दी</span>}
-					</button>
-				)}
+				<button className="pill" type="button" onClick={toggle}>
+					{translated ? "English" : <span lang="hi">हिन्दी</span>}
+				</button>
 			</div>
 			<h1>{story.title}</h1>
+			<Player story={story} layer="read" />
 			<section lang={translated ? "hi" : "en"}>
 				{paragraphs.map((line, i) => (
-					<p key={line} data-chapter={story.id} data-paragraph={i + 1}>
-						{story.format === "Quote" && story.hook === line ? (
+					<p key={story.id + i} data-chapter={story.id} data-paragraph={i + 1}>
+						{story.format === "Quote" && story.quoteIndex === i ? (
 							<mark>{line}</mark>
 						) : (
 							line

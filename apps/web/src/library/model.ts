@@ -24,6 +24,7 @@ const tasteSchema = z.object({
 	genres: z.array(z.enum(genres)),
 	samples: z.array(z.string()),
 	hindi: z.boolean(),
+	narrateHindi: z.boolean().default(false),
 	large: z.boolean(),
 	introduced: z.boolean(),
 });
@@ -33,6 +34,7 @@ export function defaults(): Taste {
 		genres: [],
 		samples: [],
 		hindi: false,
+		narrateHindi: false,
 		large: false,
 		introduced: false,
 	};

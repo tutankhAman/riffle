@@ -213,6 +213,16 @@ function Shell() {
 						>
 							Prefer Hindi
 						</button>
+						<button
+							type="button"
+							className="pill"
+							aria-pressed={taste.narrateHindi}
+							onClick={() =>
+								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
+							}
+						>
+							Hindi narration
+						</button>
 					</div>
 				</>
 			);
