@@ -15,7 +15,7 @@
 		"narrate": true,
 		"distribute": true
 	},
-	"sourceHash": "4037c9f927bd3ca03f249ae30a3454255b0f7232af24baf07761217409171cb6",
+	"sourceHash": "cf50255a9a93baf42ce4a35adebca563bb1b9d41170f039bf6ee6a286bd3a153",
 	"blocks": [
 		{
 			"id": "the-absent-bell-v1-s1",
@@ -93,7 +93,7 @@
 			"id": "the-absent-bell-v1-s13",
 			"chapter": "Chapter 13",
 			"page": null,
-			"text": "We found the book cart in the library with dry wheels and a sleeping cat. Its wheels had been removed for repairs the previous week and lay on a shelf."
+			"text": "We found a cat asleep in the book cart in the library. The wheels had been removed for repairs the previous week and lay on a shelf."
 		},
 		{
 			"id": "the-absent-bell-v1-s14",
@@ -334,7 +334,7 @@
 		{
 			"id": "the-absent-bell-v1-13",
 			"block": 12,
-			"quote": "We found the book cart in the library with dry wheels and a sleeping cat. Its wheels had been removed for repairs the previous week and lay on a shelf.",
+			"quote": "We found a cat asleep in the book cart in the library. The wheels had been removed for repairs the previous week and lay on a shelf.",
 			"hook": "What cleared the library cart immediately?",
 			"hookHi": "किताबों की गाड़ी पर से शक तुरंत कैसे हटा?",
 			"reveal": "Its wheels had been on a shelf awaiting repairs for a week.",
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "90b8e81051dc0e9e47b29d54cfbea136dc87c9b12d1c1d8ee2f08904a7e82b62"
+		"hash": "dca7b6258c5f1b353101c56729c1d31709b822a9c108f112290940011a08179b"
 	}
 }

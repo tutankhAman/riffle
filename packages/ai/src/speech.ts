@@ -1,3 +1,5 @@
+import { reserveSpeech } from "./budget";
+import { mp3 } from "./mp3";
 import { Buffer } from "node:buffer";
 export type Clip = {
 	locale: "en" | "hi";
@@ -6,7 +8,7 @@ export type Clip = {
 	idea: string;
 };
 type Provider = "flux" | "bulbul";
-type Send = (url: string, options: RequestInit) => Promise<Response>;
+
 const voices = {
 	flux: { en: "flux-haley-en", hi: "flux-divya-hi" },
 	bulbul: { en: "shubh_enhi_ads", hi: "shubh_enhi_ads" },
@@ -32,19 +34,16 @@ export function speechKey(
 	return provider + "/" + hash + ".mp3";
 }
 const limit = 8 * 1024 * 1024;
-async function post(
-	send: Send,
-	url: string,
-	headers: Record<string, string>,
-	body: object,
-) {
-	const res = await send(url, {
+function post(url: string, headers: Record<string, string>, body: object) {
+	return fetch(url, {
 		method: "POST",
 		redirect: "error",
 		headers: { ...headers, "content-type": "application/json" },
 		body: JSON.stringify(body),
 		signal: AbortSignal.timeout(45000),
 	});
+}
+async function readAudio(res: Response) {
 	if (res.status !== 200 || res.headers.has("content-range") || !res.body) {
 		await res.body?.cancel();
 		throw new Error("Speech HTTP " + res.status);
@@ -64,81 +63,48 @@ async function post(
 	}
 	return Buffer.concat(chunks);
 }
-// Walk MPEG Layer III frames before accepting a chunked response. A header
-// alone also appears on partial provider responses interrupted mid-frame.
-const v1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
-const v2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
-function mp3(bytes: Buffer) {
-	const invalid = new Error("Invalid speech audio");
-	let offset = 0;
-	if (bytes.toString("ascii", 0, 3) === "ID3") {
-		if (bytes.length < 10) throw invalid;
-		for (const byte of bytes.subarray(6, 10)) {
-			if (byte >= 128) throw invalid;
-			offset = offset * 128 + byte;
-		}
-		offset += 10;
-	}
-	let frames = 0;
-	while (offset + 4 <= bytes.length) {
-		const header = bytes.readUInt32BE(offset);
-		const version = (header >>> 19) & 3;
-		if (header >>> 21 !== 2047 || version === 1 || ((header >>> 17) & 3) !== 1)
-			throw invalid;
-		const rate = [44100, 48000, 32000][(header >>> 10) & 3];
-		const bitrate = (version === 3 ? v1 : v2)[(header >>> 12) & 15];
-		if (!rate || !bitrate) throw invalid;
-		const hz = rate / (version === 3 ? 1 : version === 2 ? 2 : 4);
-		offset +=
-			Math.floor(((version === 3 ? 144000 : 72000) * bitrate) / hz) +
-			((header >>> 9) & 1);
-		frames++;
-	}
-	if (offset !== bytes.length || frames < 4) throw invalid;
-	return bytes;
-}
-export async function flux(
-	{ text, locale }: Clip,
-	key: string,
-	send: Send = fetch,
-) {
-	if (
-		send === fetch &&
-		(process.env.RIFFLE_DEEPGRAM_ENABLED !== "true" ||
-			process.env.NODE_ENV === "production" ||
-			process.env.CI)
-	)
-		throw new Error("Development speech disabled");
-	if (!key || !text.trim() || text.length > 2000)
-		throw new Error("Invalid Flux input");
-	const url =
+export function fluxURL(locale: Clip["locale"]) {
+	return (
 		"https://api.deepgram.com/v2/speak?model=" +
 		voices.flux[locale] +
-		"&encoding=mp3&mip_opt_out=true";
-	return mp3(
-		await post(send, url, { Authorization: "Token " + key }, { text }),
+		"&encoding=mp3&mip_opt_out=true"
 	);
 }
-export async function bulbul(
-	{ text, locale }: Clip,
-	key: string,
-	send: Send = fetch,
-) {
-	if (send === fetch) throw new Error("Live Bulbul budget unavailable");
-	if (!key || !text.trim() || text.length > 2500)
-		throw new Error("Invalid Bulbul input");
-	const response = await post(
-		send,
-		"https://api.sarvam.ai/text-to-speech",
-		{ "api-subscription-key": key },
-		{
-			text,
-			model: "bulbul:v4-flash",
-			speaker: voices.bulbul[locale],
-			target_language_code: locale + "-IN",
-			output_audio_codec: "mp3",
-		},
+export async function flux(clip: Clip, key: string) {
+	if (
+		process.env.RIFFLE_DEEPGRAM_ENABLED !== "true" ||
+		process.env.NODE_ENV === "production" ||
+		process.env.CI
+	)
+		throw Error("Development speech disabled");
+	const { text, locale } = clip;
+	if (!key || !text.trim() || text.length > 2000)
+		throw Error("Invalid Flux input");
+	reserveSpeech(
+		".riffle/flux.sqlite",
+		process.env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT,
+		speechKey("flux", clip),
+		Array.from(text).length,
 	);
+	return decodeSpeech(
+		"flux",
+		await post(fluxURL(locale), { Authorization: "Token " + key }, { text }),
+	);
+}
+export function bulbulPayload({ text, locale }: Clip) {
+	if (!text.trim() || text.length > 2500) throw Error("Invalid Bulbul input");
+	return {
+		text,
+		model: "bulbul:v4-flash",
+		speaker: voices.bulbul[locale],
+		language_code: locale + "-IN",
+		output_audio_codec: "mp3",
+	};
+}
+export async function decodeSpeech(provider: Provider, res: Response) {
+	const response = await readAudio(res);
+	if (provider === "flux") return mp3(response);
+
 	let data: unknown;
 	try {
 		data = JSON.parse(response.toString()).audios;

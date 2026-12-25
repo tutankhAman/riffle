@@ -65,3 +65,43 @@ export class Ledger {
 		this.db.close();
 	}
 }
+
+// Separate character accounting for development speech. A missing policy
+// always disables delivery. Retain attempts even when no audio arrives.
+export function reserveSpeech(
+	path: string,
+	policy: string | undefined,
+	asset: string,
+	characters: number,
+) {
+	const ceiling =
+		policy === "unlimited" ? Number.MAX_SAFE_INTEGER : Number(policy);
+	if (
+		!Number.isSafeInteger(ceiling) ||
+		ceiling <= 0 ||
+		!Number.isSafeInteger(characters) ||
+		characters < 1
+	)
+		throw Error("Development speech disabled");
+	const db = new Database(path, { create: true, strict: true });
+	try {
+		db.exec(
+			"pragma busy_timeout=5000;create table if not exists speech(asset text not null, characters integer not null, requested_at text default current_timestamp)",
+		);
+		db.transaction(() => {
+			const tally = db
+				.query<{ total: number }, []>(
+					"select coalesce(sum(characters),0) total from speech",
+				)
+				.get()!;
+			if (tally.total + characters > ceiling)
+				throw Error("Speech budget exhausted");
+			db.run("insert into speech(asset,characters) values(?,?)", [
+				asset,
+				characters,
+			]);
+		}).immediate();
+	} finally {
+		db.close();
+	}
+}

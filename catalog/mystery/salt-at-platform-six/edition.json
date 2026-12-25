@@ -434,12 +434,12 @@
 			"id": "salt-at-platform-six-v1-22",
 			"block": 21,
 			"quote": "Only his dresser had known about the belt. She stitched it tightly around him before the porter arrived, using the same orange silk as the suitcase lining.",
-			"hook": "Who knew exactly where the wages were hidden?",
-			"hookHi": "मज़दूरी के पैसे कहाँ छिपे थे यह किसे मालूम था?",
-			"reveal": "His dresser knew the hiding place because she sewed the belt around him.",
+			"hook": "Who knew about the manager's belt before the porter arrived?",
+			"hookHi": "कुली के आने से पहले मैनेजर के कमरपट्टे के बारे में किसे पता था?",
+			"reveal": "His dresser knew about the belt because she had stitched it around his waist.",
 			"topic": "access",
-			"prompt": "Who stitched the canvas belt around the manager?",
-			"answer": "His dresser knew the hiding place because she sewed the belt around him."
+			"prompt": "Who stitched the belt around the manager's waist?",
+			"answer": "His dresser knew about the belt because she had stitched it around his waist."
 		},
 		{
 			"id": "salt-at-platform-six-v1-23",
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "faa234be11cb2526c42d9b164681938d0040905f05002328c69931d451da0b7a"
+		"hash": "f6e5071374a56b8a8dd71702acc33bfc1ffb5cd5ba689a7fb7a15d7e9e916505"
 	}
 }

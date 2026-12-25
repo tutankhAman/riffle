@@ -489,8 +489,8 @@
 			"id": "a-chair-for-the-crossing-v1-27",
 			"block": 26,
 			"quote": "I pictured my sons having to lift that chair aboard again if the new shop failed. Then I pictured eight hours a day looking at pumps.",
-			"hook": "Which view made a heavy chair worth moving twice?",
-			"hookHi": "कौन सा नज़ारा देखकर भारी कुर्सी दोबारा उठाना भी मंज़ूर था?",
+			"hook": "What view put the barber off the new shop ashore?",
+			"hookHi": "किस नज़ारे की कल्पना से नाई का मन किनारे की नई दुकान से उचट गया?",
 			"reveal": "The prospect of staring at agricultural pumps all day put him off the land shop.",
 			"topic": "choice",
 			"prompt": "What would the barber have to look at for eight hours ashore?",
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "b93b8a277e9561ee9b2e92b14e099f94f41360fb88a9b0f19d37552689c19c35"
+		"hash": "973c1339eaa9ea364ee831d8f004f7e15d78f20ec60269763ebeb814ec549215"
 	}
 }

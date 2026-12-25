@@ -416,7 +416,7 @@
 			"hookHi": "साठ की बोली चुनौती क्यों लगी?",
 			"reveal": "The dentist who won the judge's desk was bidding again.",
 			"topic": "Rivalry",
-			"prompt": "Who placed the opening bid on the brown desk?",
+			"prompt": "Who made the bid of sixty?",
 			"answer": "The dentist who won the judge's desk was bidding again."
 		},
 		{
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "d04e9776665bc5c12153558df9b72862fc20812d2af8826129fb98a503592dcc"
+		"hash": "0f3243c91f46562e412b5da69e36bbe85835ac3bfc3bd74dd316f1955f1db665"
 	}
 }

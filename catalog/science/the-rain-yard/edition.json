@@ -15,7 +15,7 @@
 		"narrate": true,
 		"distribute": true
 	},
-	"sourceHash": "ffdc86ffc3802c4b7c0d4bc468f04fa4e69f447cc0b39dfc3c2dc8b03f8c9b1c",
+	"sourceHash": "847844c9e6f8c2b6cee4e06818041768b7ee36378bcbd6e9fc1dc8a1c4aa21b4",
 	"blocks": [
 		{
 			"id": "the-rain-yard-v1-s1",
@@ -69,7 +69,7 @@
 			"id": "the-rain-yard-v1-s9",
 			"chapter": "Chapter 9",
 			"page": null,
-			"text": "She tried two jars in the open. The one with shoulders showed deeper water. Its mouth was wide enough to swallow the other jar's lid."
+			"text": "Mina set two jars side by side in the open. One had straight sides. The other caught rain in a wide, flared mouth that fed a much narrower body. Its water rose higher."
 		},
 		{
 			"id": "the-rain-yard-v1-s10",
@@ -290,7 +290,7 @@
 		{
 			"id": "the-rain-yard-v1-9",
 			"block": 8,
-			"quote": "She tried two jars in the open. The one with shoulders showed deeper water. Its mouth was wide enough to swallow the other jar's lid.",
+			"quote": "Mina set two jars side by side in the open. One had straight sides. The other caught rain in a wide, flared mouth that fed a much narrower body. Its water rose higher.",
 			"hook": "Why did two open jars disagree about the rain?",
 			"hookHi": "खुले में रखे दो मर्तबानों में बारिश का माप अलग क्यों था?",
 			"reveal": "The jar with deeper water had a much wider mouth feeding its narrower body.",
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "57f0a2e961c4c93774bdc5d260ab84cc9b974fc463384e00fc8d86cc425f339f"
+		"hash": "cb4bd95ea28e5b75ff9aa33ce51f7a25c44bd6f781b44e4412c3eb186facf3ef"
 	}
 }
