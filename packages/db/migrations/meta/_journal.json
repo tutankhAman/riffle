@@ -43,6 +43,13 @@
 			"when": 1798193711333,
 			"tag": "0005_feed_sessions",
 			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1798200000000,
+			"tag": "0006_narration_assets",
+			"breakpoints": true
 		}
 	]
 }

@@ -103,6 +103,9 @@ async function fixture(run: (f: Fixture) => Promise<void>) {
 				await tx.delete(jobs).where(eq(jobs.editionId, editionId));
 				await tx.delete(ideas).where(eq(ideas.id, ideaId));
 				await tx.delete(manifests).where(eq(manifests.editionId, editionId));
+				await tx
+					.delete(tables.narrationAssets)
+					.where(eq(tables.narrationAssets.editionId, editionId));
 				await tx.delete(editions).where(eq(editions.id, editionId));
 				await tx.delete(books).where(eq(books.id, bookId));
 			});
@@ -260,4 +263,17 @@ test("withdrawing a reviewed edition purges both release languages even without 
 		}
 		await withdraw(db, editionId, store);
 		expect(store.files.size).toBe(0);
+	}));
+
+test("withdrawal purges on-demand hooks and audiobook segments from the private store", () =>
+	fixture(async ({ db, editionId, store }) => {
+		const live = new MemoryStore();
+		for (const key of ["live/bulbul/a.mp3", "live/flux/b.mp3"]) {
+			live.files.set(key, new Uint8Array([1]));
+			await db
+				.insert(tables.narrationAssets)
+				.values({ key, editionId, reservedUntil: new Date() });
+		}
+		await withdraw(db, editionId, store, live);
+		expect(live.files.size).toBe(0);
 	}));

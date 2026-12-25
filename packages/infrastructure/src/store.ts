@@ -202,3 +202,17 @@ export class R2Store implements Store {
 		}
 	}
 }
+
+export function narrationStore() {
+	const env = process.env;
+	if (env.RIFFLE_CLOUD !== "enabled") return new LocalStore(".riffle/media");
+	if (!env.R2_PRIVATE_BUCKET || env.R2_PRIVATE_BUCKET === env.R2_PUBLIC_BUCKET)
+		throw Error("Private media bucket required");
+	return new R2Store({
+		accountId: env.CLOUDFLARE_ACCOUNT_ID ?? "",
+		bucket: env.R2_PRIVATE_BUCKET,
+		accessKeyId: env.R2_ACCESS_KEY_ID ?? "",
+		secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "",
+		prefix: "narration",
+	});
+}

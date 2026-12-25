@@ -1,9 +1,10 @@
-import { test, expect } from "bun:test";
+import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { type Clip, speechKey } from "@riffle/ai/speech";
 import { connect } from "@riffle/db";
-import { speechKey, type Clip } from "@riffle/ai/speech";
+import { editorialCopy } from "@riffle/db/editorial";
 import { LocalStore } from "@riffle/infrastructure";
 import { catalogClips, resolveClip } from "@riffle/media/jobs";
 import { release } from "@riffle/media/release";
@@ -27,8 +28,13 @@ test("all reviewed variants survive a batch restart and reach only their release
 	try {
 		const catalog = () => catalogClips(db);
 		const clips = await catalog();
-		expect(clips).toHaveLength(420);
-		expect(new Set(clips.map((c) => c.idea)).size).toBe(210);
+		expect(clips).toHaveLength(1440);
+		for (const clip of clips) {
+			const edit = editorialCopy(clip.idea);
+			const expected = clip.locale === "en" ? edit?.hook : edit?.hookHi;
+			if (expected) expect(clip.text).toBe(expected);
+		}
+		expect(new Set(clips.map((c) => c.idea)).size).toBe(720);
 		const origin = "http://127.0.0.1:4175";
 		const read = (clip: Clip) =>
 			new Request(origin + "/v1/audio/" + clip.idea + "/" + clip.locale);
@@ -64,7 +70,9 @@ test("all reviewed variants survive a batch restart and reach only their release
 		expect(preview.missing).toBe(0);
 		if (!preview.reviewHash) throw Error("Missing review digest");
 		const sample = clips[0]!;
-		const api = audioRoutes(db, origin, reopened, false);
+		const api = audioRoutes(db, origin, reopened, false, async () => {
+			throw Error("Disabled");
+		});
 		expect((await api.handle(read(sample))).status).toBe(404);
 		const activated = await release(reopened, catalog, {
 			kind: "activate",

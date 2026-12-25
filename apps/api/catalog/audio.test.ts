@@ -1,61 +1,86 @@
 import { expect, test } from "bun:test";
 import { connect, tables } from "@riffle/db";
 import { eq } from "drizzle-orm";
-import { resolveClip } from "@riffle/media/jobs";
-import { claim, finish } from "@riffle/db/jobs";
 import { audioRoutes } from "../src/audio";
-test("audio requires explicit play, coalesces, rechecks rights and isolates development files", async () => {
+
+test("only approved hooks and book segments stream, coalesce and survive cache-only restarts", async () => {
 	const url = process.env.DATABASE_URL;
 	if (!url || !new URL(url).pathname.endsWith("_test"))
 		throw Error("Use isolated _test database");
 	const db = connect(url);
 	const origin = "http://127.0.0.1:4175";
 	const idea = "the-prince-v1-2";
-	const path = origin + "/v1/audio/" + idea + "/hi";
-	const { id, key } = await resolveClip(db, idea, "hi");
-	const bytes = new Uint8Array([5, 6, 7]);
-	let reads = 0;
+	const path = origin + "/v1/audio/" + idea;
+	const files = new Map<string, Uint8Array>();
 	const store = {
-		get: async (k: string) => {
-			reads++;
-			return k === key ? bytes : null;
+		get: async (k: string) => files.get(k) ?? null,
+		put: async (k: string, b: Uint8Array) => {
+			files.set(k, b);
 		},
-		put: async () => {},
-		remove: async () => {},
+		remove: async (k: string) => {
+			files.delete(k);
+		},
 	};
-	const dev = audioRoutes(db, origin, store, true);
-	const prod = audioRoutes(db, origin, store, false);
-	const request = (method = "GET", sender = origin) =>
-		new Request(path, { method, headers: { origin: sender } });
+	const bytes = new Uint8Array(144 * 6);
+	for (let i = 0; i < bytes.length; i += 144)
+		bytes.set([255, 243, 100, 196], i);
+	let calls = 0;
+	const dev = audioRoutes(db, origin, store, true, async () => {
+		calls++;
+		return new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
+	});
+	const disabled = async () => {
+		throw Error("Disabled");
+	};
+	const prod = audioRoutes(db, origin, store, false, disabled);
+	const request = (suffix = "/hi", method = "POST", sender = origin) =>
+		new Request(path + suffix, { method, headers: { origin: sender } });
 	const filter = eq(tables.ideas.id, idea);
 	try {
-		expect((await dev.handle(request())).status).toBe(404);
-		expect(reads).toBe(0);
+		expect((await dev.handle(request("/hi", "GET"))).status).toBe(404);
 		expect(
-			(await dev.handle(request("POST", "https://example.org"))).status,
+			(await dev.handle(request("/hi", "POST", "https://example.org"))).status,
 		).toBe(403);
-		expect((await prod.handle(request("POST"))).status).toBe(503);
-		expect(await claim(db, id)).toBeUndefined();
-		const attempts = await Promise.all([
-			dev.handle(request("POST")),
-			dev.handle(request("POST")),
+		expect((await dev.handle(request("/hi?part=book"))).status).toBe(400);
+		expect((await dev.handle(request("/en?part=book&block=-1"))).status).toBe(
+			422,
+		);
+		expect(
+			(await dev.handle(request("/en?part=book&block=900000"))).status,
+		).toBe(404);
+		expect(calls).toBe(0);
+		const results = await Promise.all([
+			dev.handle(request()),
+			dev.handle(request()),
 		]);
-		expect(attempts.map((r) => r.status)).toEqual([202, 202]);
-		const job = await claim(db, id);
-		if (!job) throw Error("expected pending narration");
-		expect(await claim(db, id)).toBeUndefined();
-		expect(await finish(db, job, { output: key })).toBe(true);
-		expect((await dev.handle(request("POST"))).status).toBe(200);
-		const audio = await dev.handle(request());
-		expect(audio.headers.get("content-type")).toBe("audio/mpeg");
+		for (const response of results) {
+			expect(response.status).toBe(200);
+			expect(await response.bytes()).toEqual(bytes);
+		}
+		expect(calls).toBe(1);
+		const cached = await dev.handle(request("/hi", "GET"));
+		expect(cached.headers.get("content-type")).toBe("audio/mpeg");
+		expect(await cached.bytes()).toEqual(bytes);
+		expect((await prod.handle(request("/hi", "GET"))).status).toBe(404);
+		expect((await prod.handle(request())).status).toBe(503);
+		const book = "/en?part=book&block=0&segment=0";
+		const audio = await dev.handle(request(book));
+		expect(
+			decodeURIComponent(audio.headers.get("x-speech-text")!),
+		).toBeTruthy();
+		expect(audio.headers.get("x-speech-offset")).toBe("0");
+		expect(audio.headers.get("x-block")).toBe("0");
+		expect(audio.headers.get("x-segment")).toBe("0");
+		expect(audio.headers.get("x-next-block")).not.toBeNull();
 		expect(await audio.bytes()).toEqual(bytes);
-		expect((await prod.handle(request())).status).toBe(404);
+		expect(calls).toBe(2);
+		const reopened = audioRoutes(db, origin, store, true, disabled);
+		expect(await (await reopened.handle(request(book))).bytes()).toEqual(bytes);
 		await db.update(tables.ideas).set({ published: false }).where(filter);
-		expect((await dev.handle(request())).status).toBe(404);
+		expect((await dev.handle(request("/hi", "GET"))).status).toBe(404);
+		expect((await dev.handle(request(book))).status).toBe(404);
 	} finally {
 		await db.update(tables.ideas).set({ published: true }).where(filter);
-		await db.delete(tables.outbox).where(eq(tables.outbox.id, id));
-		await db.delete(tables.jobs).where(eq(tables.jobs.id, id));
 		await db.$client.close();
 	}
 });

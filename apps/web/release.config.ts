@@ -6,11 +6,14 @@ export default defineConfig({
 		"release.spec.ts",
 		"performance.spec.ts",
 		"development.spec.ts",
+		"listen-live.spec.ts",
 	],
 	workers: 1,
 	timeout: 90000,
 	expect: { timeout: 12000 },
-	use: { baseURL: "http://127.0.0.1:4176" },
+	use: {
+		baseURL: "http://127.0.0.1:" + (process.env.RIFFLE_LOCAL_PORT ?? "4176"),
+	},
 	projects: [
 		{ name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
 		{ name: "phone", use: { viewport: { width: 390, height: 844 } } },

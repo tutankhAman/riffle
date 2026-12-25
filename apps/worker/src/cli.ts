@@ -8,7 +8,12 @@ import { report } from "./health";
 import { jobHealth, resume } from "@riffle/db/jobs";
 import { publish, RetiredEditionError } from "@riffle/db/prepared";
 import { validateEdition } from "@riffle/core/edition";
-import { CloudflareQueue, LocalStore, R2Store } from "@riffle/infrastructure";
+import {
+	narrationStore,
+	CloudflareQueue,
+	LocalStore,
+	R2Store,
+} from "@riffle/infrastructure";
 import {
 	getJob,
 	submit,
@@ -167,7 +172,7 @@ async function operate(
 			return data.length;
 		}
 		case "withdraw":
-			return withdraw(db, id, mediaStore);
+			return withdraw(db, id, mediaStore, narrationStore());
 		case "work":
 			return tick(db, (job) => run(s, job), queue);
 		case "serve": {

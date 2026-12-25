@@ -189,9 +189,9 @@ Keep the accepted web screens as the visual reference. Replace each fixture oper
 
 **Outcome.** A web reader can hear, understand, and revisit a passage using live services.
 
-- Preview the Bulbul v4 Flash batch with actual character counts and estimated spend. Switch release hook narration to Sarvam by generating missing English and Hindi clips for approved cards. Leave reviewed text, reading progress, and development assets intact.
-- Verify the release manifest against approved hooks, about 1,440 variants at target size. Resume interrupted jobs and rerun the batch to demonstrate zero duplicate synthesis. Activate the manifest only after validation.
-- Connect prepared assets and queued variants to the audio controller. Verify cross-language anchors, cache reuse, stale-request cancellation, and fallback to available text.
+- Automatically narrate the active settled hook by default. Persist mute and stop on mute, swipe or language change. Provide a gesture fallback. Never generate all variants.
+- Stream approved text on demand, share server cache misses, reject truncated results and preserve punctuation without an LLM. Test Deepgram first, then Bulbul with a ₹30 test ceiling.
+- Add continuous book listening from a source anchor with bounded lookahead, pause, resume, speed, cancellation and readable fallback. Verify cache reuse and withdrawal.
 - Select due ideas from actual history. Assess submitted typed answers directly with Sarvam Prism against the authorized source. Keep skip available.
 - Show the captured idea, missed detail if supported, and original passage. Route uncertain results to self-review. Update recall statistics without counting skipped or unassessed attempts.
 - Validate privacy boundaries for reflections. Ensure the budget limits applied to catalog generation also cover interactive calls.
@@ -199,7 +199,7 @@ Keep the accepted web screens as the visual reference. Replace each fixture oper
 **Deliverables**
 
 - A working multilingual web session with real narration, a typed reflection, and a later source-linked review.
-- An integration matrix covering supported language pairs, cache reuse, interrupted batch recovery, uncertain scoring, network failure, and credit exhaustion.
+- An integration matrix covering autoplay, mute, language pairs, segment transitions, cache reuse, interruption, uncertain scoring, network failure and credit exhaustion.
 
 **Exit check.** Changing languages or replaying audio preserves reading coverage. A switched card cannot start a stale clip. A reader can complete recall with speech recognition disabled. Production playback makes zero Deepgram calls.
 

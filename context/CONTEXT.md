@@ -75,7 +75,7 @@ The target is 24 books across eight genres, with three titles per genre. Prepare
 
 The catalog loads reviewed content from versioned files. Reseeding it costs no model calls. The repository also contains the design for a reusable processing pipeline. An operator can supply a new book for analysis, quote verification, card creation, translation, and narration. The private reader upload screen is a separate extension.
 
-Use recorded fixtures for automated checks and Deepgram Flux TTS for live development narration on demand. Store each generated clip in R2 and reuse it. Before release, generate the approved hooks with Sarvam Bulbul v4 Flash. The switch preserves card text, source references, and reading history. Generate longer narration only on request.
+Narrate the settled Discover hook automatically unless muted. Remember mute and respect browser autoplay restrictions. Offer continuous AI reading from the current book passage. Generate only requested audio, cache completed segments server-side and reuse them. Use fixtures in CI, Deepgram for development checks and Sarvam Bulbul for release. No catalog-wide synthesis is required.
 
 Narration reads text aloud. Speech recognition only transcribes an optional spoken answer. Typed recall uses Sarvam Prism directly. The baseline needs no microphone or Deepgram speech recognition.
 

@@ -31,8 +31,19 @@ test("explicit play queues once and polls for the ready recording", async () => 
 	expect(await blob.text()).toBe("fixture");
 	expect(calls).toEqual(["POST", "GET", "GET", "GET"]);
 });
-test("an already prepared job needs just one retrieval", async () => {
-	const { calls, send } = fixture([200, 200]);
+test("a fresh stream is forwarded immediately without a follow-up GET", async () => {
+	const { calls, send } = fixture([200]);
+	const result = await prepareHook(url, new AbortController().signal, send);
+	expect(result).toBeInstanceOf(Response);
+	expect(await result.text()).toBe("fixture");
+	expect(calls).toEqual(["POST"]);
+});
+test("a legacy ready response needs just one retrieval", async () => {
+	const { calls, send: fixtureSend } = fixture([200, 200]);
+	const send = async (url: string, init: RequestInit) => {
+		const result = await fixtureSend(url, init);
+		return init.method === "POST" ? Response.json({ ready: true }) : result;
+	};
 	await prepareHook(url, new AbortController().signal, send, async () => {
 		throw Error("unexpected delay");
 	});

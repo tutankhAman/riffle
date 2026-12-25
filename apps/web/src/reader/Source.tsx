@@ -1,3 +1,4 @@
+import { FollowNarration, SpokenLine } from "../narration/Spoken";
 import { ReaderToolbar } from "./ReaderToolbar";
 import { account } from "../account/port";
 import { translations } from "@riffle/core/hindi";
@@ -233,46 +234,56 @@ export function Source({
 				</details>
 			</ReaderToolbar>
 			{failed && <p role="status">Position could not be saved.</p>}
-			<article ref={root}>
-				<span className="label">
-					{translated
-						? "Hindi translation"
-						: prepared
-							? "English original"
-							: "Original"}{" "}
-					· {story.author}
-				</span>
-				<h1>{story.title}</h1>
-				<Player story={current} layer="read" />
-				{chapters.map((chapter) => (
-					<section key={chapter.id}>
-						<h2>{sourceLabel(chapter)}</h2>
-						{(translated
-							? (translations[chapter.id]?.passage ?? chapter.passage.en)
-							: chapter.passage.en
-						).map((line, i) => (
-							<p
-								lang={translated ? "hi" : "en"}
-								key={chapter.id + i}
-								data-chapter={chapter.id}
-								data-paragraph={i + 1}
-								id={chapter.id + "-" + (i + 1)}
-							>
-								{chapter.format === "Quote" && chapter.quoteIndex === i ? (
-									<mark>{line}</mark>
-								) : (
-									line
-								)}
-							</p>
-						))}
-					</section>
-				))}
-				<h2>
-					{story.access === "excerpt"
-						? "End of available excerpt"
-						: "End of book"}
-				</h2>
-			</article>
+			<FollowNarration>
+				<article ref={root}>
+					<span className="label">
+						{translated
+							? "Hindi translation"
+							: prepared
+								? "English original"
+								: "Original"}{" "}
+						· {story.author}
+					</span>
+					<h1>{story.title}</h1>
+					<Player story={current} layer="read" />
+					{chapters.map((chapter) => (
+						<section key={chapter.id}>
+							<h2>{sourceLabel(chapter)}</h2>
+							{(translated
+								? (translations[chapter.id]?.passage ?? chapter.passage.en)
+								: chapter.passage.en
+							).map((line, i) => (
+								<p
+									lang={translated ? "hi" : "en"}
+									key={chapter.id + i}
+									data-chapter={chapter.id}
+									data-source-block={
+										isPrepared(chapter) ? chapter.sourceOrdinal : undefined
+									}
+									data-paragraph={i + 1}
+									id={chapter.id + "-" + (i + 1)}
+								>
+									{chapter.format === "Quote" && chapter.quoteIndex === i ? (
+										<mark>{line}</mark>
+									) : (
+										<SpokenLine
+											line={line}
+											block={
+												isPrepared(chapter) ? chapter.sourceOrdinal : undefined
+											}
+										/>
+									)}
+								</p>
+							))}
+						</section>
+					))}
+					<h2>
+						{story.access === "excerpt"
+							? "End of available excerpt"
+							: "End of book"}
+					</h2>
+				</article>
+			</FollowNarration>
 			<div className="actions">
 				<a className="pill" onClick={openLink} href={"#/mode/" + current.id}>
 					Book Mode

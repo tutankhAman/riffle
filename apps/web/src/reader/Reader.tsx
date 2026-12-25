@@ -1,10 +1,11 @@
-import { Player } from "../narration/Player";
+import { FollowNarration, SpokenLine } from "../narration/Spoken";
+import { isPrepared, type Story, sourceLabel } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { animate } from "motion/mini";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { type Story, isPrepared, sourceLabel } from "@riffle/core/catalog";
-import { openLink } from "../navigation";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { BookLink } from "../feed/Card";
+import { Player } from "../narration/Player";
+import { openLink } from "../navigation";
 
 function credit(story: Story) {
 	if (story.access === "excerpt") return "Original excerpt";
@@ -44,101 +45,118 @@ export function Reader({
 	const paragraphs = translated ? translation.passage : story.passage.en;
 	const hindiHook = prepared && hindi && !!story.hookHi;
 	return (
-		<article ref={article}>
-			<div className="flex flex-wrap justify-between items-center gap-3">
-				<span className="label">
-					{prepared
-						? story.topic
-						: translated
-							? "Hindi translation"
-							: credit(story)}
-				</span>
-				{(prepared ? story.hookHi : translation?.passage.length) ? (
-					<button className="pill" type="button" onClick={toggle}>
-						{prepared ? (
-							hindiHook ? (
-								"Question in English"
-							) : (
-								<span lang="hi">प्रश्न हिन्दी में</span>
-							)
-						) : translated ? (
-							"English"
-						) : (
-							<span lang="hi">हिन्दी</span>
-						)}
-					</button>
-				) : null}
-			</div>
-			{prepared ? (
-				<>
-					<h1 lang={hindiHook ? "hi" : "en"}>
-						{hindiHook ? story.hookHi : story.hook}
-					</h1>
-					{hindiHook && (
-						<span className="fine" lang="hi">
-							उत्तर और मूल पाठ अंग्रेज़ी में हैं।
-						</span>
-					)}
-					<p className="prepared-answer" lang="en">
-						{story.reveal}
-					</p>
-					<div className="prepared-source">
-						<span className="label">
-							English original · {sourceLabel(story)}
-						</span>
-						<h2>{story.title}</h2>
-					</div>
-				</>
-			) : (
-				<>
-					<h1>{story.title}</h1>
-					<Player story={story} layer="read" />
-				</>
-			)}
-			{passageNotice ?? (
-				<>
-					<section lang={translated ? "hi" : "en"}>
-						{paragraphs.map((line, i) => (
-							<p
-								key={story.id + i}
-								data-chapter={story.id}
-								data-paragraph={i + 1}
-							>
-								{story.format === "Quote" && story.quoteIndex === i ? (
-									<mark>{line}</mark>
+		<FollowNarration>
+			<article ref={article}>
+				<div className="flex flex-wrap justify-between items-center gap-3">
+					<span className="label">
+						{prepared
+							? story.topic
+							: translated
+								? "Hindi translation"
+								: credit(story)}
+					</span>
+					{(prepared ? story.hookHi : translation?.passage.length) ? (
+						<button className="pill" type="button" onClick={toggle}>
+							{prepared ? (
+								hindiHook ? (
+									"Intro in English"
 								) : (
-									line
-								)}
+									<span lang="hi">भूमिका हिन्दी में</span>
+								)
+							) : translated ? (
+								"English"
+							) : (
+								<span lang="hi">हिन्दी</span>
+							)}
+						</button>
+					) : null}
+				</div>
+				{prepared ? (
+					<>
+						{!hindiHook && story.setup && (
+							<p className="prepared-opening" lang="en">
+								{story.setup}
 							</p>
-						))}
-					</section>
-					{prepared && <Player story={story} layer="read" />}
-					{story.access === "retelling" && (
-						<p>Editorial retelling. Source text unavailable.</p>
-					)}
-					{story.access === "excerpt" && <h2>End of available excerpt</h2>}
-					<div className="actions">
-						{story.credit === "Original" && (
-							<a
-								className="primary"
-								onClick={openLink}
-								href={
-									"#/source/" +
-									story.id +
-									"/" +
-									(story.format === "Quote" ? story.quoteIndex + 1 : 1)
-								}
-							>
-								Read the passage
-							</a>
 						)}
-						<a className="pill" href={"#/book/" + story.id} onClick={openLink}>
-							Stay with this book
-						</a>
-					</div>
-				</>
-			)}
-			<BookLink story={story} />
-		</article>
+						<h1 lang={hindiHook ? "hi" : "en"}>
+							{hindiHook ? story.hookHi : story.hook}
+						</h1>
+						{hindiHook && (
+							<span className="fine" lang="hi">
+								व्याख्या और मूल पाठ अंग्रेज़ी में हैं।
+							</span>
+						)}
+						<p className="prepared-answer" lang="en">
+							{story.reveal}
+						</p>
+						<div className="prepared-source">
+							<span className="label">
+								English original · {sourceLabel(story)}
+							</span>
+							<h2>{story.title}</h2>
+						</div>
+					</>
+				) : (
+					<>
+						<h1>{story.title}</h1>
+						<Player story={story} layer="read" />
+					</>
+				)}
+				{passageNotice ?? (
+					<>
+						{prepared && <Player story={story} layer="read" />}
+						<section lang={translated ? "hi" : "en"}>
+							{paragraphs.map((line, i) => (
+								<p
+									key={story.id + i}
+									data-chapter={story.id}
+									data-source-block={prepared ? story.sourceOrdinal : undefined}
+									data-paragraph={i + 1}
+								>
+									{story.format === "Quote" && story.quoteIndex === i ? (
+										<mark>{line}</mark>
+									) : (
+										<SpokenLine
+											line={line}
+											block={
+												isPrepared(story) ? story.sourceOrdinal : undefined
+											}
+										/>
+									)}
+								</p>
+							))}
+						</section>
+						{story.access === "retelling" && (
+							<p>Editorial retelling. Source text unavailable.</p>
+						)}
+						{story.access === "excerpt" && <h2>End of available excerpt</h2>}
+						<div className="actions">
+							{story.credit === "Original" && (
+								<a
+									className="primary"
+									onClick={openLink}
+									href={
+										"#/source/" +
+										story.id +
+										"/" +
+										(story.format === "Quote" ? story.quoteIndex + 1 : 1)
+									}
+								>
+									Read the passage
+								</a>
+							)}
+							<a
+								className="pill"
+								href={"#/book/" + story.id}
+								onClick={openLink}
+							>
+								Stay with this book
+							</a>
+						</div>
+					</>
+				)}
+				<BookLink story={story} />
+			</article>
+		</FollowNarration>
 	);
 }

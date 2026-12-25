@@ -1,5 +1,6 @@
-import { speechKey, type Clip } from "@riffle/ai/speech";
-import { tables, type Database } from "@riffle/db";
+import { type Clip, speechKey } from "@riffle/ai/speech";
+import { type Database, tables } from "@riffle/db";
+import { editorialCopy } from "@riffle/db/editorial";
 import { enqueue } from "@riffle/db/jobs";
 import type { Store } from "@riffle/infrastructure";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -60,6 +61,8 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 		)
 		.for("share");
 	const rights = row?.metadata?.rights;
+	const field = locale === "en" ? "hook" : "hookHi";
+	const text = editorialCopy(ideaId)?.[field] ?? row?.text;
 	if (
 		!row ||
 		row.metadata?.id !== row.editionId ||
@@ -71,14 +74,14 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 		rights.distribute !== true ||
 		rights.excerpt !== true ||
 		(locale === "hi" && rights.translate !== true) ||
-		!row.text.trim() ||
-		row.text.length > 2000
+		!text?.trim() ||
+		text.length > 2000
 	)
 		throw new Unavailable();
 	const clip: Clip = {
 		idea: ideaId,
 		locale,
-		text: row.text,
+		text,
 		scope: "public/" + row.editionId,
 	};
 	const key = speechKey("flux", clip);
@@ -170,6 +173,7 @@ export async function withdraw(
 	db: Database,
 	editionId: string,
 	store: Store,
+	liveStore: Store = store,
 ): Promise<void> {
 	const clips = await db.transaction(async (tx) => {
 		await tx
@@ -199,11 +203,22 @@ export async function withdraw(
 			})
 			.from(ideas)
 			.where(eq(ideas.editionId, editionId));
+		const live = await tx
+			.select({ key: tables.narrationAssets.key })
+			.from(tables.narrationAssets)
+			.where(eq(tables.narrationAssets.editionId, editionId));
 		return [
+			...live.map((row) => row.key),
 			...changed
 				.filter((row) => row.kind === "flux" && /^[0-9a-f]{64}$/.test(row.id))
 				.map((row) => "flux/" + row.id + ".mp3"),
-			...content.flatMap(variants).map((clip) => speechKey("bulbul", clip)),
+			...new Set(
+				content.flatMap((row) => {
+					const clips = variants(row);
+					if (editorialCopy(row.id)) clips.push(...variants(row, false));
+					return clips.map((clip) => speechKey("bulbul", clip));
+				}),
+			),
 		];
 	});
 	// Use deterministic keys even for jobs interrupted before finish. Repeating
@@ -211,7 +226,7 @@ export async function withdraw(
 	let failed = false;
 	for (const key of clips) {
 		try {
-			await store.remove(key);
+			await (key.startsWith("live/") ? liveStore : store).remove(key);
 		} catch {
 			failed = true;
 		}
@@ -234,11 +249,13 @@ export function developmentAudio(
 
 function variants(
 	row: Pick<typeof ideas.$inferSelect, "id" | "hook" | "hookHi" | "editionId">,
+	current = true,
 ): Clip[] {
+	const edit = current ? editorialCopy(row.id) : undefined;
 	const base = { idea: row.id, scope: "public/" + row.editionId };
 	return [
-		{ ...base, locale: "en", text: row.hook },
-		{ ...base, locale: "hi", text: row.hookHi },
+		{ ...base, locale: "en", text: edit?.hook ?? row.hook },
+		{ ...base, locale: "hi", text: edit?.hookHi ?? row.hookHi },
 	];
 }
 
@@ -266,7 +283,7 @@ export async function catalogClips(db: Database) {
 			),
 		)
 		.orderBy(ideas.id);
-	return rows.flatMap(variants);
+	return rows.flatMap((row) => variants(row));
 }
 export async function resolveClip(
 	db: Database,

@@ -1,3 +1,5 @@
+import { BookPlayer } from "./BookPlayer";
+import { account } from "../account/port";
 import { useListen, usePlayback } from "./usePlayback";
 import { Headphones, Pause } from "lucide-react";
 import { useRef, useLayoutEffect, useState } from "react";
@@ -20,9 +22,10 @@ type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
 	if (isPrepared(story))
 		return layer === "hook" ? null : (
-			<span className="prepared-audio">
-				Narration unavailable for the original passage
-			</span>
+			<BookPlayer
+				story={story}
+				key={story.editionId + ":" + (account?.snapshot.epoch ?? "guest")}
+			/>
 		);
 	return <SamplePlayer story={story} layer={layer} />;
 }

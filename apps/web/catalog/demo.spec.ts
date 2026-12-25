@@ -25,6 +25,9 @@ test("From a ride in the rain to a remembered detail", async ({
 	}
 
 	await page.clock.install();
+	await page.addInitScript(() =>
+		localStorage.setItem("riffle:mute-hooks", "true"),
+	);
 	const generation: string[] = [];
 	await page.route("**/v1/audio/**", (route) => {
 		if (route.request().method() !== "GET")

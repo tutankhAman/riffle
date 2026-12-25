@@ -315,3 +315,15 @@ export const feedSessions = pgTable(
 		check("feed_owner", sql`(${t.userId} is null)<>(${t.guest} is null)`),
 	],
 );
+
+export const narrationAssets = pgTable(
+	"narration_assets",
+	{
+		key: text().primaryKey(),
+		editionId: text("edition_id")
+			.notNull()
+			.references(() => editions.id),
+		reservedUntil: date("reserved_until").notNull(),
+	},
+	(t) => [index().on(t.editionId)],
+);

@@ -1,8 +1,9 @@
 import type { Story } from "@riffle/core/catalog";
 import { useListen, usePlayback } from "./usePlayback";
-import { Headphones, Pause, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Headphones, Pause, Volume2, VolumeX, X } from "lucide-react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
+import { streamAudio } from "./stream";
 import { setNarration } from "./Player";
 
 type Locale = "en" | "hi";
@@ -15,6 +16,17 @@ const labels = {
 	failed: "Retry audio",
 };
 
+const muteKey = "riffle:mute-hooks";
+let sessionMuted: boolean | undefined;
+function readMute() {
+	if (sessionMuted !== undefined) return sessionMuted;
+	try {
+		return localStorage.getItem(muteKey) === "true";
+	} catch {
+		return false;
+	}
+}
+
 export function HookPlayer({
 	story,
 	locale,
@@ -23,6 +35,26 @@ export function HookPlayer({
 	locale: Locale;
 }) {
 	const onListen = useListen(story);
+	const [muted, setMuted] = useState(readMute);
+	const Volume = muted ? VolumeX : Volume2;
+	const label = muted ? "Unmute hooks" : "Mute hooks";
+	function toggleMute() {
+		setMuted(!muted);
+		try {
+			localStorage.setItem(muteKey, String(!muted));
+			sessionMuted = undefined;
+		} catch {
+			// Keep the setting for this session when storage is blocked.
+			sessionMuted = !muted;
+		}
+	}
+	useLayoutEffect(() => {
+		function sync(event: StorageEvent) {
+			if (event.key === muteKey || event.key === null) setMuted(readMute());
+		}
+		window.addEventListener("storage", sync);
+		return () => window.removeEventListener("storage", sync);
+	}, []);
 	const url = "/v1/audio/" + encodeURIComponent(story.id) + "/" + locale;
 	return (
 		<div className="hook-player" role="group" aria-label="Hook narration">
@@ -34,7 +66,16 @@ export function HookPlayer({
 				<option value="en">English</option>
 				<option value="hi">Hindi</option>
 			</select>
-			<Recording key={url} url={url} onListen={onListen} />
+			<button
+				type="button"
+				className="hook-mute"
+				aria-label={label}
+				title={label}
+				onClick={toggleMute}
+			>
+				<Volume aria-hidden="true" />
+			</button>
+			{!muted && <Recording key={url} url={url} onListen={onListen} />}
 		</div>
 	);
 }
@@ -43,46 +84,75 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 	const audio = useRef<HTMLAudioElement>(null);
 	const playback = usePlayback(audio, onListen);
 	const pending = useRef<AbortController | null>(null);
-	const preview = useRef<Promise<Blob | null | undefined> | null>(null);
+
 	const [state, setState] = useState<State>("idle");
 	const [duration, setDuration] = useState(0);
 	const [elapsed, setElapsed] = useState(0);
 	const [speed, setSpeed] = useState(1);
 
+	const autoplay = useEffectEvent(() => {
+		if (!document.hidden && state === "idle" && !pending.current)
+			void toggle(true);
+	});
+	const interrupt = useEffectEvent(() => {
+		if (state === "waiting" || state === "playing") void toggle();
+	});
 	useLayoutEffect(() => {
 		const player = audio.current;
-		const controller = new AbortController();
-		pending.current = controller;
-		// An unsuccessful background check never queues a job or starts playback.
-		preview.current = probeHook(url, controller.signal).catch(() => undefined);
+		if (!player) return;
+		let visible = false;
+		let timer: number | undefined;
+		function update() {
+			window.clearTimeout(timer);
+			if (document.hidden || !visible) interrupt();
+			else timer = window.setTimeout(autoplay, 300);
+		}
+		// Only the active card mounts this controller. Wait for the slide to
+		// settle too, so a quick series of swipes doesn't buy unheard audio.
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				visible = !!entry && entry.intersectionRatio >= 0.65;
+				update();
+			},
+			{ threshold: 0.65 },
+		);
+		observer.observe(player.closest(".slide") ?? player.parentElement!);
+		document.addEventListener("visibilitychange", update);
 		return () => {
+			window.clearTimeout(timer);
+			observer.disconnect();
+			document.removeEventListener("visibilitychange", update);
 			pending.current?.abort();
-			if (player) {
-				player.pause();
-				if (player.src) URL.revokeObjectURL(player.src);
-				player.removeAttribute("src");
-				player.load();
-			}
+			player.pause();
+			if (player.src) URL.revokeObjectURL(player.src);
+			player.removeAttribute("src");
+			player.load();
 		};
 	}, [url]);
 
-	async function toggle() {
+	async function toggle(automatic = false) {
 		const player = audio.current;
 		if (!player) return;
 		if (state === "waiting") {
 			playback.current?.cancel();
 			pending.current?.abort();
-			preview.current = null;
 			player.pause();
-			setState("idle");
+			if (player.src) {
+				URL.revokeObjectURL(player.src);
+				player.removeAttribute("src");
+				player.load();
+			}
+			setState("paused");
 			return;
 		}
-		if (!player.paused) {
+		if (state === "playing" || !player.paused) {
 			playback.current?.cancel();
 			player.pause();
+			setState("paused");
 			return;
 		}
 		if (state === "failed" && player.src) {
+			pending.current?.abort();
 			URL.revokeObjectURL(player.src);
 			player.removeAttribute("src");
 			setDuration(0);
@@ -95,17 +165,18 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 		pending.current = controller;
 		const { signal } = controller;
 		setState("waiting");
-		playback.current?.start();
+		// Automatic narration alone is not a signal of reading interest.
+		if (!automatic) playback.current?.start();
 		try {
 			if (!player.src) {
-				const cached = preview.current ? await preview.current : undefined;
+				const cached = await probeHook(url, signal);
 				signal.throwIfAborted();
-				preview.current = null;
-				const clip =
-					cached === undefined ? await probeHook(url, signal) : cached;
-				const recording = clip ?? (await prepareHook(url, signal));
+				const recording = cached ?? (await prepareHook(url, signal));
 				signal.throwIfAborted();
-				player.src = URL.createObjectURL(recording);
+				if (recording instanceof Response)
+					await streamAudio(player, recording, signal);
+				else player.src = URL.createObjectURL(recording);
+				signal.throwIfAborted();
 			}
 			player.playbackRate = speed;
 			await player.play();
@@ -125,6 +196,7 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 		<>
 			<audio
 				ref={audio}
+				data-speaking={playing || undefined}
 				preload="none"
 				onPlaying={() => setState("playing")}
 				onPause={() =>
@@ -138,9 +210,14 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 				}}
 				onTimeUpdate={(event) => setElapsed(event.currentTarget.currentTime)}
 			/>
-			<button type="button" className="listen" onClick={toggle}>
+			<button
+				type="button"
+				className="listen"
+				aria-label={labels[state]}
+				onClick={() => void toggle()}
+			>
 				<Icon aria-hidden="true" />
-				{labels[state]}
+				{state === "failed" ? "Retry" : labels[state]}
 			</button>
 			<span role="status">
 				{state === "waiting"

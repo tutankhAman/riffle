@@ -2,7 +2,7 @@
 
 [Open the running reader](http://127.0.0.1:4176) · [Phone walkthrough](visuals/release/riffle-phone-demo.webm) · [Setup](../README.md) · [Source and coverage report](catalog.md)
 
-The acceptance target is a single local host. The integrated build serves the prepared catalog, API and accounts on one loopback origin. There is no public deployment. Live Bulbul and Prism, physical devices and field performance remain unverified. Do not promote this build as a public release.
+The acceptance target is a single local host. The integrated build serves the prepared catalog, API and accounts on one loopback origin. There is no public deployment. Live Bulbul streaming has a separate [local trial](narration.md). Prism, physical devices and field performance remain unverified. Do not promote this build as a public release.
 
 ## Reader evidence
 
@@ -53,4 +53,4 @@ The site serves only the marked catalog build and hashed assets. Fixture media, 
 
 Back up the database, .riffle/reader.env, budget ledgers and media together while writes are stopped. Protect the backup as private data. Restore into a separate database first. This drill restored 24 books, 720 ideas, 720 source blocks and two ready audio jobs via pg_dump and pg_restore in the local container. A new database reused the stored audio without another synthesis. Stop the site and worker before switching snapshots. Keep the original volume until restoration is verified. To roll back this launcher, use revision 92f09b2 and its separate web and API commands. This change adds no schema migrations.
 
-Run `bun run local --health` against the running reader database to check job counts and budget ledgers without starting another worker. See [local alerts](operator.md#local-health-and-budget-alerts). Use [operator recovery](operator.md) for failures or withdrawal. Budget ledgers stop new paid requests at the configured caps. No external monitoring or alerts are configured. Before a public rollout, verify the release manifest, provider access and budgets, TLS and production cookie routing, backup rotation, distributed limits, cache withdrawal and alerts on the actual infrastructure.
+Run `bun run local --health` against the running reader database to check job counts and budget ledgers without starting another worker. See [local alerts](operator.md#local-health-and-budget-alerts). Use [operator recovery](operator.md) for failures or withdrawal. Budget ledgers stop new paid requests at the configured caps. No external monitoring or alerts are configured. Before a public rollout, verify on-demand cache access, provider access and budgets, TLS and production cookie routing, backup rotation, distributed limits, cache withdrawal and alerts on the actual infrastructure.
