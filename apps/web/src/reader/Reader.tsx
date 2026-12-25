@@ -1,6 +1,7 @@
 import { animate } from "motion/mini";
 import { useLayoutEffect, useRef } from "react";
 import { type Story, sourceLabel } from "../fixtures/catalog";
+import { openLink } from "../navigation";
 import { BookLink } from "../feed/Card";
 
 function credit(story: Story) {
@@ -62,6 +63,26 @@ export function Reader({
 			{story.access === "retelling" && (
 				<p>Editorial retelling. Source text unavailable.</p>
 			)}
+			{story.access === "excerpt" && <h2>End of available excerpt</h2>}
+			<div className="actions">
+				{story.credit === "Original" && (
+					<a
+						className="primary"
+						onClick={openLink}
+						href={
+							"#/source/" +
+							story.id +
+							"/" +
+							(story.format === "Quote" ? story.quoteIndex + 1 : 1)
+						}
+					>
+						Read the passage
+					</a>
+				)}
+				<a className="pill" href={"#/book/" + story.id} onClick={openLink}>
+					Stay with this book
+				</a>
+			</div>
 			<BookLink story={story} />
 		</article>
 	);

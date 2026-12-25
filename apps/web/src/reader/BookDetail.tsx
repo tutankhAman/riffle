@@ -1,0 +1,103 @@
+import { useState, useEffect } from "react";
+import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
+import { openLink } from "../navigation";
+import { resume, resumeMode, type Position } from "./positions";
+
+export function BookDetail({ story }: { story: Story }) {
+	const chapters = bookOrder(story);
+	const first = chapters[0] ?? story;
+	const [last, setLast] = useState<Position>();
+	const [mode, setMode] = useState<Story>();
+	const [failed, setFailed] = useState(false);
+	useEffect(() => {
+		let active = true;
+		Promise.all([resume(story), resumeMode(story)])
+			.then(([position, card]) => {
+				if (active) {
+					setLast(position);
+					setMode(card);
+				}
+			})
+			.catch(() => {
+				if (active) setFailed(true);
+			});
+		return () => {
+			active = false;
+		};
+	}, [story]);
+	const action =
+		story.access === "retelling"
+			? "Read retelling"
+			: story.access === "excerpt"
+				? "Read excerpt"
+				: "Read story";
+	return (
+		<>
+			<div className="edition">
+				<img className="cover" alt="" src={story.cover} />
+				<div>
+					<span className="label">{story.genre}</span>
+					<h1>{story.title}</h1>
+					<p>
+						{story.author} · {sourceLabel(story)}
+					</p>
+				</div>
+			</div>
+			<div className="actions">
+				<a onClick={openLink} className="primary" href={"#/read/" + story.id}>
+					{action}
+				</a>
+				{story.credit === "Original" && (
+					<a
+						onClick={openLink}
+						className="pill"
+						href={"#/source/" + first.id + "/1"}
+					>
+						Continuous reading
+					</a>
+				)}
+			</div>
+			<h2>Stay with this book</h2>
+			{story.access === "retelling" && (
+				<p>Editorial retellings in chapter order. Source text unavailable.</p>
+			)}
+			<div className="actions">
+				<a className="pill" onClick={openLink} href={"#/mode/" + first.id}>
+					Start at the beginning
+				</a>
+				{mode && (
+					<a className="pill" onClick={openLink} href={"#/mode/" + mode.id}>
+						Resume Book Mode
+					</a>
+				)}
+				{last && (
+					<a
+						className="pill"
+						onClick={openLink}
+						href={
+							story.credit === "Original"
+								? "#/source/" + last.id + "/" + last.paragraph
+								: "#/mode/" + last.id
+						}
+					>
+						Resume
+					</a>
+				)}
+			</div>
+			{failed && (
+				<p role="status">Reading position unavailable on this device.</p>
+			)}
+			{chapters.length > 1 && (
+				<ol className="chapters">
+					{chapters.map((item) => (
+						<li key={item.id}>
+							<a onClick={openLink} href={"#/mode/" + item.id}>
+								{sourceLabel(item)}
+							</a>
+						</li>
+					))}
+				</ol>
+			)}
+		</>
+	);
+}
