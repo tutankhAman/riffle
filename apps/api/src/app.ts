@@ -1,13 +1,30 @@
+import { allStories, isPrepared, storyEdition } from "@riffle/core/catalog";
+import { directoryRoutes, eligible as preparedAccess } from "./directory";
+import { feedRoutes } from "./feed";
 import { privateRoutes } from "./private";
 import { Elysia, t } from "elysia";
-import { and, eq, asc } from "drizzle-orm";
+import { and, eq, asc, or, isNull, isNotNull, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { createAuth } from "@riffle/auth/server";
 
 export function createApp(db: Database, origin: string, secret: string) {
 	const auth = createAuth(db, origin, secret);
-	const { books, editions, ideas } = tables;
-	const eligible = and(eq(editions.published, true), eq(ideas.published, true));
+	const { books, editions, ideas, manifests, supports } = tables;
+	// Only the built-in fixture pairs can be read without a catalog manifest.
+	const fixtures = allStories
+		.filter((item) => !isPrepared(item))
+		.map((item) =>
+			and(eq(ideas.id, item.id), eq(editions.id, storyEdition(item))),
+		);
+	const eligible = or(
+		and(preparedAccess, isNotNull(supports.ideaId)),
+		and(
+			isNull(manifests.editionId),
+			eq(editions.published, true),
+			eq(ideas.published, true),
+			or(...fixtures) ?? sql`false`,
+		),
+	);
 	return new Elysia({ serve: { maxRequestBodySize: 256 * 1024 } })
 		.onRequest(({ set }) => {
 			set.headers["x-request-id"] = crypto.randomUUID();
@@ -33,6 +50,8 @@ export function createApp(db: Database, origin: string, secret: string) {
 				.from(books)
 				.innerJoin(editions, eq(books.id, editions.bookId))
 				.innerJoin(ideas, eq(ideas.editionId, editions.id))
+				.leftJoin(manifests, eq(manifests.editionId, editions.id))
+				.leftJoin(supports, eq(supports.ideaId, ideas.id))
 				.where(and(eq(books.id, params.id), eligible))
 				.orderBy(asc(editions.version), asc(ideas.ordinal))
 				.limit(100);
@@ -53,6 +72,8 @@ export function createApp(db: Database, origin: string, secret: string) {
 					.select({ idea: ideas })
 					.from(editions)
 					.innerJoin(ideas, eq(ideas.editionId, editions.id))
+					.leftJoin(manifests, eq(manifests.editionId, editions.id))
+					.leftJoin(supports, eq(supports.ideaId, ideas.id))
 					.where(
 						and(
 							eligible,
@@ -78,6 +99,8 @@ export function createApp(db: Database, origin: string, secret: string) {
 				}),
 			},
 		)
+		.use(directoryRoutes(db))
+		.use(feedRoutes(db, auth))
 		.use(privateRoutes(db, auth, origin));
 }
 export type App = ReturnType<typeof createApp>;

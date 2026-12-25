@@ -1,0 +1,175 @@
+import { tables, type Database } from "@riffle/db";
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import type { DirectoryEntry } from "@riffle/core/catalog";
+import { Elysia, t } from "elysia";
+
+const { books, editions, ideas, manifests, supports, segments } = tables;
+export const eligible = and(
+	eq(ideas.published, true),
+	eq(editions.published, true),
+	eq(editions.original, true),
+	sql`${manifests.metadata}->>'id' = ${editions.id}`,
+	sql`${manifests.metadata}->>'depth' = ${editions.depth}`,
+	sql`${manifests.metadata}->'rights' @> '{"distribute":true,"excerpt":true,"translate":true}'::jsonb`,
+	or(
+		eq(editions.depth, "excerpt"),
+		sql`${manifests.metadata}->'rights' @> '{"full":true}'::jsonb`,
+	),
+);
+const sourceOrder = [
+	asc(supports.ordinal),
+	asc(supports.start),
+	asc(ideas.ordinal),
+];
+type Filter = { ideas?: string[]; books?: string[] };
+type Connection = Pick<Database, "select">;
+export async function directory(
+	db: Connection,
+	filter?: Filter,
+): Promise<DirectoryEntry[]> {
+	if (filter && !filter.ideas?.length && !filter.books?.length) return [];
+	const selected = or(
+		filter?.books?.length
+			? inArray(
+					segments.editionId,
+					db
+						.select({ id: editions.id })
+						.from(editions)
+						.where(inArray(editions.bookId, filter.books)),
+				)
+			: undefined,
+		filter?.ideas?.length
+			? inArray(
+					segments.editionId,
+					db
+						.select({ id: ideas.editionId })
+						.from(ideas)
+						.where(inArray(ideas.id, filter.ideas)),
+				)
+			: undefined,
+	);
+	// Weight source blocks before joining cards. An uncurated block still counts
+	// once, even when several ideas happen to cite the same neighboring block.
+	const weighted = db
+		.select({
+			editionId: segments.editionId,
+			ordinal: segments.ordinal,
+			weight: sql<number>`char_length(${segments.content})`.as("weight"),
+			totalWeight:
+				sql<number>`sum(char_length(${segments.content})) over (partition by ${segments.editionId})`
+					.mapWith(Number)
+					.as("total_weight"),
+		})
+		.from(segments)
+		.where(selected)
+		.as("weighted");
+	const rows = await db
+		.select({
+			id: ideas.id,
+			bookId: books.id,
+			title: books.title,
+			author: books.author,
+			genre: books.genre,
+			cover: books.cover,
+			access: editions.depth,
+			chapter: ideas.chapter,
+			number: ideas.ordinal,
+			editionId: editions.id,
+			blockCount: sql<number>`jsonb_array_length(${ideas.paragraphs})`,
+			weight: weighted.weight,
+			sourceOrdinal: weighted.ordinal,
+			totalWeight: weighted.totalWeight,
+			bookSize:
+				sql<number>`count(*) over (partition by ${editions.id})`.mapWith(
+					Number,
+				),
+		})
+		.from(books)
+		.innerJoin(editions, eq(books.id, editions.bookId))
+		.innerJoin(manifests, eq(manifests.editionId, editions.id))
+		.innerJoin(ideas, eq(ideas.editionId, editions.id))
+		.innerJoin(supports, eq(ideas.id, supports.ideaId))
+		.innerJoin(
+			weighted,
+			and(
+				eq(weighted.editionId, editions.id),
+				eq(weighted.ordinal, supports.ordinal),
+			),
+		)
+		.where(eligible)
+		.orderBy(asc(editions.id), ...sourceOrder);
+	return rows.flatMap((r) =>
+		r.access === "retelling"
+			? []
+			: [
+					{
+						...r,
+						access: r.access,
+						chapter: r.chapter ?? "Chapter " + r.number,
+					},
+				],
+	);
+}
+type DirectoryItem = Pick<
+	DirectoryEntry,
+	"id" | "number" | "weight" | "chapter" | "blockCount" | "sourceOrdinal"
+>;
+type DirectoryGroup = {
+	edition: Omit<DirectoryEntry, keyof DirectoryItem>;
+	items: DirectoryItem[];
+};
+export function directoryRoutes(db: Database) {
+	return new Elysia()
+		.get("/v1/directory", async () => {
+			const groups = new Map<string, DirectoryGroup>();
+			for (const {
+				id,
+				number,
+				weight,
+				chapter,
+				blockCount,
+				sourceOrdinal,
+				...edition
+			} of await directory(db)) {
+				let group = groups.get(edition.editionId);
+				if (!group) {
+					group = { edition, items: [] };
+					groups.set(edition.editionId, group);
+				}
+				group.items.push({
+					id,
+					number,
+					weight,
+					chapter,
+					blockCount,
+					...(sourceOrdinal === undefined ? {} : { sourceOrdinal }),
+				});
+			}
+			return [...groups.values()];
+		})
+		.get(
+			"/v1/editions/:id/text",
+			async ({ params, status }) => {
+				const chapters = await db
+					.select({
+						id: ideas.id,
+						hook: ideas.hook,
+						hookHi: ideas.hookHi,
+						reveal: supports.reveal,
+						topic: supports.topic,
+						prompt: supports.prompt,
+						answer: supports.answer,
+						en: ideas.paragraphs,
+					})
+					.from(editions)
+					.innerJoin(manifests, eq(manifests.editionId, editions.id))
+					.innerJoin(ideas, eq(ideas.editionId, editions.id))
+					.innerJoin(supports, eq(supports.ideaId, ideas.id))
+					.where(and(eligible, eq(editions.id, params.id)))
+					.orderBy(...sourceOrder);
+				if (!chapters.length) return status(404, { error: "missing" });
+				return chapters;
+			},
+			{ params: t.Object({ id: t.String({ maxLength: 80 }) }) },
+		);
+}

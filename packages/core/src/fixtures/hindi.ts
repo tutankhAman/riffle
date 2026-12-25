@@ -1,5 +1,11 @@
-import type { Story } from "./catalog";
-export const translations = {
+import type { FixtureStory } from "./catalog";
+export type Translation = {
+	hook: string;
+	question: string;
+	action: string;
+	passage: string[];
+};
+export const translations: Record<string, Translation> = {
 	crow: {
 		hook: "एक प्यासे कौए को घड़ा मिला। पानी उसकी चोंच की पहुँच से दूर था।",
 		question: "उसने पानी कैसे पिया?",
@@ -89,6 +95,6 @@ export const translations = {
 		],
 	},
 } satisfies Record<
-	Story["id"],
+	FixtureStory["id"],
 	{ hook: string; question: string; action: string; passage: string[] }
 >;

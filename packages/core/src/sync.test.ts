@@ -1,6 +1,16 @@
 import { expect, test } from "bun:test";
 import { empty } from "./library";
-import { applyEvent, eventSchema, mergeGuest, type Snapshot } from "./sync";
+import { makePrepared, allStories } from "./fixtures/catalog";
+import {
+	allowsEvent,
+	allowsGuest,
+	syncCatalog,
+	eventInput,
+	applyEvent,
+	eventSchema,
+	mergeGuest,
+	type Snapshot,
+} from "./sync";
 const state: Snapshot = {
 	epoch: 0,
 	revision: 0,
@@ -57,4 +67,117 @@ test("merge unions explicit signals and preserves separate locations", () => {
 	expect(next.data.saved).toEqual(["bell"]);
 	expect(next.data.likes).toEqual(["ledger"]);
 	expect(mergeGuest(next, guest, "guest").positions.ledger?.paragraph).toBe(3);
+});
+
+test("a prepared edition can replay against its own catalog without leaking into others", () => {
+	const story = prepared();
+	const visible = syncCatalog([story]);
+	const hidden = syncCatalog([]);
+	const position = eventInput.parse({
+		...meta,
+		idea: story.id,
+		edition: story.editionId,
+		kind: "position",
+		paragraph: 1,
+	});
+	expect(allowsEvent(position, visible)).toBe(true);
+	expect(allowsEvent(position, hidden)).toBe(false);
+	expect(
+		allowsEvent(eventInput.parse({ ...position, edition: "book-v1" }), visible),
+	).toBe(false);
+	expect(
+		allowsEvent(eventInput.parse({ ...position, paragraph: 2 }), visible),
+	).toBe(false);
+	const next = applyEvent({ ...state, data: empty() }, position, visible);
+	expect(next.positions.book?.id).toBe(story.id);
+	expect(applyEvent(state, position, hidden)).toBe(state);
+	expect(allowsGuest(next, visible)).toBe(true);
+	expect(allowsGuest(next, hidden)).toBe(false);
+});
+
+test("prepared guest merges reject mismatched books and non-canonical paragraph keys", () => {
+	const story = prepared();
+	const catalog = syncCatalog([story]);
+	const event = eventInput.parse({
+		...meta,
+		idea: story.id,
+		edition: story.editionId,
+		kind: "exposure",
+		blocks: [0],
+		context: true,
+		ms: 500,
+		day: "2026-12-26",
+	});
+	expect(allowsEvent(event, catalog)).toBe(true);
+	expect(
+		allowsEvent(eventInput.parse({ ...event, blocks: [1] }), catalog),
+	).toBe(false);
+	const seen = applyEvent({ ...state, data: empty() }, event, catalog);
+	expect(seen.data.history.book?.seen).toEqual([story.id + ":1"]);
+	expect(allowsGuest(seen, catalog)).toBe(true);
+	const entry = seen.data.history.book!;
+	for (const key of [
+		"other:1",
+		story.id + ":01",
+		story.id + ":2",
+		story.id + ":1:1",
+	]) {
+		const history = { book: { ...entry, seen: [key] } };
+		expect(
+			allowsGuest({ ...seen, data: { ...seen.data, history } }, catalog),
+		).toBe(false);
+	}
+	expect(
+		allowsGuest(
+			{ ...seen, data: { ...seen.data, history: { wrong: entry } } },
+			catalog,
+		),
+	).toBe(false);
+});
+function prepared() {
+	return makePrepared({
+		id: "book-v2-card",
+		bookId: "book",
+		title: "Book",
+		author: "Riffle",
+		genre: "fiction",
+		cover: "/cover.svg",
+		access: "complete",
+		chapter: "Start",
+		number: 1,
+		editionId: "book-v2",
+		blockCount: 1,
+		bookSize: 2,
+		weight: 15,
+		totalWeight: 30,
+	});
+}
+
+test("a pending event survives removal from the local directory and can replay when the edition returns", () => {
+	const story = prepared();
+	const event = eventInput.parse({
+		...meta,
+		idea: story.id,
+		edition: story.editionId,
+		kind: "mode",
+	});
+	expect(eventSchema.safeParse(event).success).toBe(false);
+	const saved = JSON.stringify(event);
+	allStories.push(story);
+	try {
+		const restored = eventInput.parse(JSON.parse(saved));
+		expect(eventSchema.safeParse(restored).success).toBe(true);
+		expect(applyEvent(state, restored).modes.book?.id).toBe(story.id);
+	} finally {
+		allStories.pop();
+	}
+	expect(eventInput.safeParse(JSON.parse(saved)).success).toBe(true);
+	expect(eventSchema.safeParse(event).success).toBe(false);
+});
+
+test("catalog identifiers reject invalid storage characters before DB lookup", () => {
+	for (const idea of ["bell\u0000", "/bell", "bell:2"])
+		expect(eventInput.safeParse({ ...meta, idea, kind: "visit" }).success).toBe(
+			false,
+		);
 });
