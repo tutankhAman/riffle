@@ -1,0 +1,20 @@
+{
+	"name": "@riffle/media",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src",
+		"test": "bun test src"
+	},
+	"dependencies": {
+		"@riffle/ai": "workspace:*",
+		"@riffle/db": "workspace:*",
+		"@riffle/infrastructure": "workspace:*",
+		"drizzle-orm": "0.45.4"
+	},
+	"exports": {
+		"./release": "./src/release.ts",
+		"./jobs": "./src/jobs.ts"
+	}
+}

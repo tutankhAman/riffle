@@ -9,7 +9,7 @@ type Claimed = typeof jobs.$inferSelect & { lease: string };
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Input = { ideaId: string; locale: Clip["locale"] };
 
-class Unavailable extends Error {
+export class Unavailable extends Error {
 	constructor() {
 		super("Clip unavailable");
 	}
@@ -45,6 +45,8 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 			editionId: editions.id,
 			text: locale === "en" ? ideas.hook : ideas.hookHi,
 			metadata: manifests.metadata,
+			depth: editions.depth,
+			original: editions.original,
 		})
 		.from(editions)
 		.innerJoin(ideas, eq(ideas.editionId, editions.id))
@@ -61,6 +63,9 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 	if (
 		!row ||
 		row.metadata?.id !== row.editionId ||
+		!row.original ||
+		row.depth !== row.metadata.depth ||
+		(row.depth === "complete" && rights?.full !== true) ||
 		!row.metadata.review?.by?.trim() ||
 		rights?.narrate !== true ||
 		rights.distribute !== true ||
@@ -185,19 +190,88 @@ export async function withdraw(
 					tx.select({ id: jobs.id }).from(jobs).where(matching),
 				),
 			);
-		return changed.filter(
-			(row) => row.kind === "flux" && /^[0-9a-f]{64}$/.test(row.id),
-		);
+		const content = await tx
+			.select({
+				id: ideas.id,
+				hook: ideas.hook,
+				hookHi: ideas.hookHi,
+				editionId: ideas.editionId,
+			})
+			.from(ideas)
+			.where(eq(ideas.editionId, editionId));
+		return [
+			...changed
+				.filter((row) => row.kind === "flux" && /^[0-9a-f]{64}$/.test(row.id))
+				.map((row) => "flux/" + row.id + ".mp3"),
+			...content.flatMap(variants).map((clip) => speechKey("bulbul", clip)),
+		];
 	});
 	// Use deterministic keys even for jobs interrupted before finish. Repeating
 	// withdrawal retries deletion while the durable publication gate stays shut.
 	let failed = false;
-	for (const { id } of clips) {
+	for (const key of clips) {
 		try {
-			await store.remove("flux/" + id + ".mp3");
+			await store.remove(key);
 		} catch {
 			failed = true;
 		}
 	}
 	if (failed) throw new Error("Clip withdrawal incomplete");
+}
+
+export function developmentAudio(
+	origin: string,
+	env: Record<string, string | undefined>,
+) {
+	return (
+		env.RIFFLE_AUDIO_MODE === "development" &&
+		env.RIFFLE_DEEPGRAM_ENABLED === "true" &&
+		!env.CI &&
+		env.NODE_ENV !== "production" &&
+		["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname)
+	);
+}
+
+function variants(
+	row: Pick<typeof ideas.$inferSelect, "id" | "hook" | "hookHi" | "editionId">,
+): Clip[] {
+	const base = { idea: row.id, scope: "public/" + row.editionId };
+	return [
+		{ ...base, locale: "en", text: row.hook },
+		{ ...base, locale: "hi", text: row.hookHi },
+	];
+}
+
+export async function catalogClips(db: Database) {
+	const rows = await db
+		.select({
+			id: ideas.id,
+			hook: ideas.hook,
+			hookHi: ideas.hookHi,
+			editionId: ideas.editionId,
+		})
+		.from(ideas)
+		.innerJoin(editions, eq(ideas.editionId, editions.id))
+		.innerJoin(manifests, eq(manifests.editionId, editions.id))
+		.where(
+			and(
+				eq(ideas.published, true),
+				eq(editions.published, true),
+				eq(editions.original, true),
+				sql`${manifests.metadata}->>'id' = ${editions.id}`,
+				sql`${manifests.metadata}->>'depth' = ${editions.depth}`,
+				sql`length(trim(${manifests.metadata}->'review'->>'by'))>0`,
+				sql`${manifests.metadata}->'rights' @> '{"narrate":true,"translate":true,"distribute":true,"excerpt":true}'::jsonb`,
+				sql`(${editions.depth}='excerpt' or ${manifests.metadata}->'rights' @> '{"full":true}'::jsonb)`,
+			),
+		)
+		.orderBy(ideas.id);
+	return rows.flatMap(variants);
+}
+export async function resolveClip(
+	db: Database,
+	ideaId: string,
+	locale: Clip["locale"],
+) {
+	return db.transaction((tx) => approved(tx, { ideaId, locale }));
 }

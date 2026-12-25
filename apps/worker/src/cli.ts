@@ -14,7 +14,7 @@ import {
 	approve,
 	type Services,
 } from "./process";
-import { requestClip, withdraw } from "./media";
+import { requestClip, withdraw } from "@riffle/media/jobs";
 import { tick, Blocked } from "./loop";
 
 function required(key: string) {
