@@ -48,6 +48,7 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 		const first = await ok(initial);
 		expect(cookie).toContain("riffle_guest=");
 		expect(first.cards).toHaveLength(15);
+		for (const card of first.cards) expect(card.setup).toBeTruthy();
 		expect(first.cards[0]).not.toHaveProperty("paragraphs");
 		expect(await ok(initial)).toEqual(first);
 		const next = {
@@ -91,6 +92,17 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 		});
 		expect(last.cursor).toBeNull();
 		expect(last.cards[14]?.id).toBe(book.edition + "-30");
+		const response = await app.handle(
+			new Request(origin + "/v1/editions/" + book.edition + "/text"),
+		);
+		expect(response.status).toBe(200);
+		const chapters = (await response.json()) as Card[];
+		const openings = (cards: Card[]) =>
+			cards.map(({ id, setup }) => ({ id, setup }));
+		for (const chapter of chapters) expect(chapter.setup).toBeTruthy();
+		expect(openings([...start.cards, ...last.cards])).toEqual(
+			openings(chapters),
+		);
 		const where = eq(tables.ideas.id, book.edition + "-1");
 		await db.update(tables.ideas).set({ published: false }).where(where);
 		try {

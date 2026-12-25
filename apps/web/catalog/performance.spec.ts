@@ -96,7 +96,7 @@ async function offlineSwipe(page: Page) {
 				if (
 					!target ||
 					!rail.contains(target) ||
-					target.closest("button,a,input,select,h1,.label,.time")
+					target.closest("button,a,input,select,h1,.setup")
 				)
 					continue;
 				rail.addEventListener(
@@ -236,8 +236,7 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 			ideas = 0;
 		for (let i = 0; i < 5; i++) {
 			const directory = page.waitForResponse("**/v1/directory");
-			const clip =
-				audio && i === 4 ? page.waitForResponse("**/v1/audio/*/en") : null;
+			const clip = audio ? page.waitForResponse("**/v1/audio/*/en") : null;
 			await page.goto("/", { waitUntil: "domcontentloaded" });
 			await page.waitForFunction(
 				() => performance.getEntriesByName("usable").length > 0,
@@ -257,7 +256,8 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 				const response = await clip;
 				expect(response.status()).toBe(200);
 				expect(await response.finished()).toBeNull();
-				playback = round(await preloadedPlayback(page));
+				// Finish each probe before navigating so a late response cannot match the next sample.
+				if (i === 4) playback = round(await preloadedPlayback(page));
 			}
 		}
 		await cdp.send("Network.emulateNetworkConditions", {

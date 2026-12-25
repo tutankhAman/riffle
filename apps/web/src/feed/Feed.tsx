@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronUp, ChevronDown } from "lucide-react";
 import { useLayoutEffect, useRef, type PointerEvent } from "react";
 import type { Story } from "@riffle/core/catalog";
 import { changeCard } from "../navigation";
@@ -28,6 +28,7 @@ export function Feed({
 	const scroller = useRef<HTMLDivElement>(null);
 	const current = useRef<HTMLDivElement>(null);
 	const userScroll = useRef(false);
+	const lastSlide = useRef<HTMLDivElement | null>(null);
 	const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
 	const previous = feed[index - 1],
 		next = feed[index + 1];
@@ -36,6 +37,29 @@ export function Feed({
 		const rail = scroller.current,
 			slide = current.current;
 		if (!rail || !slide) return;
+		const old = lastSlide.current;
+		lastSlide.current = slide;
+		const direction =
+			old === slide.previousElementSibling
+				? 1
+				: old === slide.nextElementSibling
+					? -1
+					: 0;
+		// Native scrolling already animates the transition. Settle button and keyboard changes separately.
+		if (
+			old &&
+			direction &&
+			!userScroll.current &&
+			!matchMedia("(prefers-reduced-motion: reduce)").matches
+		) {
+			slide.firstElementChild?.animate(
+				[
+					{ transform: "translateY(" + direction * 24 + "px)", opacity: 0.86 },
+					{ transform: "translateY(0)", opacity: 1 },
+				],
+				{ duration: 185, easing: "cubic-bezier(.2,.75,.3,1)" },
+			);
+		}
 		userScroll.current = false;
 		rail.scrollTop = slide.offsetTop;
 		start.current = null;
@@ -47,10 +71,10 @@ export function Feed({
 					rail.scrollTop = slide.offsetTop;
 				return;
 			}
-			userScroll.current = false;
-			if (offset < -rail.clientHeight / 2) changeCard(previous);
-			else if (offset > slide.offsetHeight - rail.clientHeight / 2)
+			if (previous && offset < -rail.clientHeight / 2) changeCard(previous);
+			else if (next && offset > slide.offsetHeight - rail.clientHeight / 2)
 				changeCard(next);
+			else userScroll.current = false;
 		}
 		let timer: number | undefined;
 		function fallback() {
@@ -85,11 +109,10 @@ export function Feed({
 			window.getSelection()?.toString()
 		)
 			return;
-		if (
-			event.pointerType === "mouse" &&
-			event.target.closest("h1,.label,.time")
-		)
+		if (event.pointerType === "mouse" && event.target.closest("h1,.setup"))
 			return;
+		// A drag from the gutter can otherwise select the entire card.
+		if (event.pointerType === "mouse") event.preventDefault();
 		start.current = {
 			x: event.clientX,
 			y: event.clientY,
@@ -156,7 +179,7 @@ export function Feed({
 					);
 				})}
 			</div>
-			<div className="pager flex justify-center items-center gap-5">
+			<div className="pager">
 				<button
 					className="circle"
 					type="button"
@@ -164,10 +187,10 @@ export function Feed({
 					disabled={!previous}
 					onClick={() => changeCard(previous)}
 				>
-					<ChevronLeft />
+					<ChevronUp />
 				</button>
-				<span aria-live="polite">
-					{index + 1}
+				<span className="position" aria-live="polite">
+					{String(index + 1).padStart(2, "0")}
 					{state === "ready" ? " / " + feed.length : ""}
 					{!next && state !== "error" && endLabel}
 				</span>
@@ -183,7 +206,7 @@ export function Feed({
 					disabled={!next}
 					onClick={() => changeCard(next)}
 				>
-					<ChevronRight />
+					<ChevronDown />
 				</button>
 			</div>
 		</>

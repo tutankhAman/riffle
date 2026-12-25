@@ -97,7 +97,6 @@ header .circle:hover {
 main {
 	padding: clamp(1rem, 5vh, 4rem) 4vw;
 }
-.card,
 .sheet {
 	margin: auto;
 	background: #fffef9;
@@ -106,23 +105,6 @@ main {
 	box-shadow:
 		0 12px 40px #423c240a,
 		0 2px 6px #423c2406;
-}
-.card {
-	display: grid;
-	grid-template-columns: 44% 1fr;
-	max-width: 67rem;
-	overflow: hidden;
-	min-height: min(71svh, 44rem);
-}
-.art {
-	position: relative;
-	background: #efc273;
-}
-.art img {
-	position: absolute;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
 }
 .clip {
 	position: absolute;
@@ -133,16 +115,7 @@ main {
 .listen:hover {
 	background: white;
 }
-.copy {
-	padding: clamp(1.6rem, 4vw, 3.7rem);
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: clamp(1.4rem, 4vh, 3rem);
-	min-width: 0;
-}
-.label,
-.pager {
+.label {
 	color: var(--muted);
 	font-size: 0.8rem;
 	font-weight: 700;
@@ -209,9 +182,6 @@ em {
 .book svg {
 	margin-left: auto;
 }
-.pager {
-	margin-top: 1.5rem;
-}
 .sheet {
 	max-width: 48rem;
 	padding: clamp(1.25rem, 5vw, 4rem);
@@ -267,28 +237,11 @@ em {
 	main {
 		padding: 1rem 4vw calc(6rem + env(safe-area-inset-bottom));
 	}
-	.card {
-		display: flex;
-		flex-direction: column;
-		max-width: 32rem;
-		min-height: 0;
-		border-radius: 18px;
-	}
-	.art {
-		height: clamp(9rem, 26svh, 16rem);
-	}
-	.art img {
-		object-position: 50% 38%;
-	}
 	.clip {
 		top: 0.65rem;
 		left: 0.65rem;
 		padding: 0.4rem 0.75rem;
 		font-size: 0.85rem;
-	}
-	.copy {
-		padding: 1rem 1.3rem 1.3rem;
-		gap: 1.1rem;
 	}
 	h1 {
 		font-size: clamp(1.75rem, 7.6vw, 2.4rem);
@@ -298,9 +251,6 @@ em {
 	}
 	.book strong {
 		font-size: 1.08rem;
-	}
-	.pager {
-		margin-top: 0.8rem;
 	}
 	.label {
 		font-size: 0.72rem;
@@ -322,90 +272,12 @@ em {
 		padding-bottom: 1rem;
 	}
 }
-.copy .label {
-	margin-right: auto;
-}
-.copy .circle {
-	flex-shrink: 0;
-}
-.art {
-	/* Dragging the cover must not select playback labels. */
-	-webkit-user-select: none;
-	user-select: none;
-	display: grid;
-	place-items: center;
-}
 .retry-art {
 	background: var(--paper);
 }
 mark {
 	background: #f9e6ab;
 	color: inherit;
-}
-:is([data-page="discover"], [data-page="mode"]) {
-	height: 100dvh;
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-}
-:is([data-page="discover"], [data-page="mode"]) main {
-	padding: 0;
-	display: grid;
-	grid-template-rows: minmax(0, 1fr) auto;
-}
-.rail {
-	position: relative;
-	scroll-snap-type: y mandatory;
-	overflow-y: auto;
-	overflow-anchor: none;
-	scrollbar-width: none;
-	touch-action: pan-y pinch-zoom;
-	overscroll-behavior-y: contain;
-}
-.slide {
-	scroll-snap-align: start;
-	scroll-snap-stop: always;
-	min-height: 100%;
-	padding: 1rem 4vw;
-	display: flex;
-}
-.slide .card {
-	width: 100%;
-}
-.pager {
-	margin: 0;
-	padding: 0 0 1rem;
-}
-@media (max-width: 760px) {
-	:is([data-page="discover"], [data-page="mode"]) main {
-		padding-bottom: calc(4rem + env(safe-area-inset-bottom));
-	}
-	.pager {
-		padding-bottom: 0.45rem;
-	}
-	.slide {
-		padding-block: 0.65rem;
-	}
-	.art {
-		height: clamp(8rem, 25dvh, 16rem);
-	}
-}
-@media (max-height: 780px) {
-	.card {
-		min-height: 0;
-	}
-	.copy {
-		gap: 0.8rem;
-		padding-block: 1rem;
-	}
-	.book {
-		padding-top: 0.75rem;
-	}
-	.art {
-		min-height: 8rem;
-	}
-}
-[data-page="mode"] main {
-	grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .mode-bar,
 .reader-tools,
@@ -479,9 +351,6 @@ mark {
 	}
 	.edition .cover {
 		width: 5rem;
-	}
-	[data-page="mode"] .art {
-		height: clamp(8rem, 20dvh, 14rem);
 	}
 }
 .reader-menu {

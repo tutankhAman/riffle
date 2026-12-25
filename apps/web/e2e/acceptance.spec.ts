@@ -110,7 +110,7 @@ test("keyboard follows the active idea and restores focus", async ({
 	await expect(page.getByRole("link", { name: "Find out how" })).toBeFocused();
 	const tree = await main.ariaSnapshot();
 	expect(tree).toMatch(
-		/Listen[\s\S]*Switch text language[\s\S]*Like book[\s\S]*Save idea[\s\S]*thirsty[\s\S]*Find out how/,
+		/Listen[\s\S]*Switch text language[\s\S]*thirsty[\s\S]*Find out how[\s\S]*Like book[\s\S]*Save idea/,
 	);
 	expect(tree).not.toContain("Follow the tide");
 });
