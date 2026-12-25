@@ -1,0 +1,17 @@
+{
+	"bookId": "paper-stars",
+	"version": 1,
+	"title": "Paper Stars",
+	"author": "Riffle",
+	"genre": "fiction",
+	"depth": "complete",
+	"provenance": "An original two-sentence story written for Riffle's local processing trial.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"analysisAllowed": true
+}

@@ -1,0 +1,19 @@
+{
+	"name": "@riffle/worker",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src",
+		"test": "bun test src"
+	},
+	"dependencies": {
+		"@riffle/ai": "workspace:*",
+		"@riffle/core": "workspace:*",
+		"@riffle/db": "workspace:*",
+		"@riffle/ingestion": "workspace:*",
+		"@riffle/infrastructure": "workspace:*",
+		"drizzle-orm": "0.45.4",
+		"zod": "4.6.7"
+	}
+}

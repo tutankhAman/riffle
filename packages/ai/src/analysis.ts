@@ -2,7 +2,7 @@ import type { Ledger } from "./budget";
 import { Buffer } from "node:buffer";
 import { z } from "zod";
 
-export const promptVersion = "riffle-ideas-v2";
+export const promptVersion = "riffle-ideas-v3";
 type Usage = { input: number; output: number };
 
 export class AnalysisError extends Error {
@@ -103,7 +103,7 @@ export async function analyze(
 	// Reject oversized batches before allocating an escaped copy of every block.
 	if (blocks.reduce((size, block) => size + block.length, 0) > maxSourceBytes)
 		throw new AnalysisError("Analysis chunk too large");
-	const content = `Create ${count === 1 ? "one bilingual idea" : count + " bilingual ideas"} about the following passage. Return ideas JSON as specified.
+	const content = `Create ${count === 1 ? "one bilingual idea" : count + " bilingual ideas"} about the following passage. Return one JSON object with an ideas array. Include block, quote, hook, hookHi (Hindi in Devanagari), reveal, topic, prompt, answer for every item. Ask about a detail explicitly answered in the passage.
 ${blocks.length === 1 ? blocks[0] : blocks.map((block, i) => `[${i}] ${block}`).join("\n")}`;
 	if (Buffer.byteLength(content) > maxSourceBytes)
 		throw new AnalysisError("Analysis chunk too large");

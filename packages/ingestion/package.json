@@ -1,0 +1,18 @@
+{
+	"name": "@riffle/ingestion",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src",
+		"test": "bun test src"
+	},
+	"dependencies": {
+		"fflate": "0.8.4",
+		"saxes": "6.0.0",
+		"pdfjs-dist": "6.5.438"
+	}
+}

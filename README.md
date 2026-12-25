@@ -69,3 +69,5 @@ See the [browser acceptance report](docs/web-acceptance.md) for reproduction ste
 The default build keeps the local preview. For authenticated sessions, follow the [API and database guide](docs/account-sync.md). The API and background services use server-only environment variables. Only the public feature switch belongs in Vite configuration.
 
 See [prepared editions](docs/catalog.md) for local publication, rights, source verification and rollback.
+
+See [operator commands](docs/operator.md) for private ingestion, review, publication, narration and recovery.
