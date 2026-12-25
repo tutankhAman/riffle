@@ -81,6 +81,21 @@ test("prepared reading and preferences sync across devices until account deletio
 				{ timeout: 25000 },
 			)
 			.toBe(true);
+		await page.goto("/#/volume/" + idea + "/35");
+		await expect(page.locator('[data-volume="35"]')).toBeVisible();
+		await expect
+			.poll(
+				async () => {
+					const { data } = await (
+						await page.request.get("/v1/me/library")
+					).json();
+					return Object.values<{ volume?: { position: number } }>(
+						data.history,
+					).some((entry) => (entry.volume?.position ?? 0) >= 35);
+				},
+				{ timeout: 12000 },
+			)
+			.toBe(true);
 		await page.goto("/#/preferences");
 		await page.getByRole("button", { name: "Large text", exact: true }).click();
 		await page.goto("/#/profile");
@@ -116,6 +131,14 @@ test("prepared reading and preferences sync across devices until account deletio
 		]);
 		const { data } = await (await second.request.get("/v1/me/library")).json();
 		expect(data.saved).toEqual([idea]);
+		await expect(
+			second.getByRole("link", { name: /Resume book/ }).first(),
+		).toHaveAttribute(
+			"href",
+			new RegExp(
+				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}$`,
+			),
+		);
 		expect(data.likes).toHaveLength(1);
 		await second.goto("/#/preferences");
 		for (const name of ["Large text", "Prefer Hindi"])

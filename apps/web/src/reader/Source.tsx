@@ -245,6 +245,20 @@ export function Source({
 						· {story.author}
 					</span>
 					<h1>{story.title}</h1>
+					{isPrepared(current) && current.access === "complete" && (
+						<div className="actions">
+							<span className="fine">Selected passages</span>
+							<a
+								className="pill"
+								href={
+									"#/volume/" + current.id + "/" + (current.sourceOrdinal ?? 0)
+								}
+								onClick={openLink}
+							>
+								Open full book here
+							</a>
+						</div>
+					)}
 					<Player story={current} layer="read" />
 					{chapters.map((chapter) => (
 						<section key={chapter.id}>
@@ -280,7 +294,9 @@ export function Source({
 					<h2>
 						{story.access === "excerpt"
 							? "End of available excerpt"
-							: "End of book"}
+							: prepared
+								? "End of selected passages"
+								: "End of book"}
 					</h2>
 				</article>
 			</FollowNarration>

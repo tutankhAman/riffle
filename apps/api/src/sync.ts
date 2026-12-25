@@ -133,6 +133,28 @@ function normalizeDay(day: string) {
 		return;
 	return [year, month, date].join("-");
 }
+async function validCoverage(
+	tx: Tx,
+	edition: string,
+	volume: { position: number; read: [number, number][] },
+) {
+	const { segments } = tables;
+	const keys = [...new Set([volume.position, ...volume.read.map(([i]) => i)])];
+	const rows = await tx
+		.select({
+			key: segments.ordinal,
+			weight: sql<number>`char_length(${segments.content})`,
+		})
+		.from(segments)
+		.where(
+			and(eq(segments.editionId, edition), inArray(segments.ordinal, keys)),
+		);
+	const source = new Map(rows.map((r) => [r.key, r.weight]));
+	return (
+		source.has(volume.position) &&
+		volume.read.every(([key, value]) => source.get(key) === value)
+	);
+}
 async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 	const parsed = batch.map((raw) => eventInput.safeParse(raw));
 	const requested = { ideas: [] as string[], books: [] as string[] };
@@ -152,10 +174,10 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 	);
 	const invalid: number[] = [];
 	const valid: ReaderEvent[] = [];
-	parsed.forEach((result, index) => {
+	for (const [index, result] of parsed.entries()) {
 		if (!result.success) {
 			invalid.push(index);
-			return;
+			continue;
 		}
 		const event = result.data;
 		// A takedown cannot prevent a reader from removing an existing preference.
@@ -168,18 +190,22 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 			(!removing && !allowsEvent(event, catalog, retainedSamples))
 		) {
 			invalid.push(index);
-			return;
+			continue;
 		}
 		if (event.kind === "exposure") {
 			const day = normalizeDay(event.day);
-			if (!day) {
+			if (
+				!day ||
+				(event.volume &&
+					!(await validCoverage(tx, event.edition, event.volume)))
+			) {
 				invalid.push(index);
-				return;
+				continue;
 			}
 			event.day = day;
 		}
 		valid.push(event);
-	});
+	}
 	return { invalid, valid, catalog };
 }
 type Exposure = Extract<ReaderEvent, { kind: "exposure" }>;
@@ -334,6 +360,22 @@ export async function synchronize(
 				})
 			)
 				return { error: "invalid" } as const;
+			for (const [book, entry] of Object.entries(data.history)) {
+				const v = entry.volume;
+				if (!v) continue;
+				const anchor = catalog.books.get(book);
+				if (
+					!anchor ||
+					!isPrepared(anchor) ||
+					anchor.access !== "complete" ||
+					anchor.editionId !== v.edition ||
+					!(await validCoverage(tx, v.edition, {
+						position: v.position,
+						read: Object.entries(v.weights).map(([k, w]) => [Number(k), w]),
+					}))
+				)
+					return { error: "invalid" } as const;
+			}
 			await tx
 				.insert(receipts)
 				.values({ userId, id: command.id, kind: "merge" });

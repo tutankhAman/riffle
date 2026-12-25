@@ -15,11 +15,15 @@ export function BookPlayer({
 	story,
 	privateReader,
 	firstBlock,
+	currentBlock,
+	onHeard,
 	onBlock,
 }: {
 	story: Pick<PreparedStory, "editionId" | "bookId" | "id">;
 	privateReader?: string;
 	firstBlock?: number;
+	currentBlock?: () => number;
+	onHeard?: (block: number, ms: number) => void;
 	onBlock?: (block: number) => void;
 }) {
 	const highlight = useContext(SpokenDispatch);
@@ -37,6 +41,7 @@ export function BookPlayer({
 	const [rate, setRate] = useState(1);
 	const retry = useRef<Cursor | undefined>(undefined);
 	const began = useRef(false);
+	const uninterrupted = useRef(false);
 	const last = useRef<Bookmark | null>(null);
 
 	function save(mark: Bookmark | null) {
@@ -124,6 +129,8 @@ export function BookPlayer({
 		if (signal.aborted) return;
 		if (!result || player.error) return fail();
 		const { position, next } = result;
+		if (!prepared || position.segment === 0)
+			uninterrupted.current = position.segment === 0 && offset === 0;
 		setPassage(result.passage);
 		setCursor(position);
 		retry.current = position;
@@ -175,6 +182,17 @@ export function BookPlayer({
 				if (paused.current) {
 					setState("paused");
 					return;
+				}
+				if (
+					uninterrupted.current &&
+					next?.block !== position.block &&
+					Number.isFinite(player.duration) &&
+					player.duration > 0
+				) {
+					onHeard?.(
+						position.block,
+						Math.max(1, Math.min(1000, Math.round(player.duration * 1000))),
+					);
 				}
 				if (!next) {
 					release();
@@ -239,6 +257,7 @@ export function BookPlayer({
 							onChange={(event) => {
 								const player = current.current?.player;
 								if (player) {
+									uninterrupted.current = false;
 									player.currentTime = event.target.valueAsNumber;
 									setElapsed(player.currentTime);
 									if (cursor)
@@ -301,7 +320,7 @@ export function BookPlayer({
 							void start(
 								firstBlock === undefined
 									? undefined
-									: { block: firstBlock, segment: 0 },
+									: { block: currentBlock?.() ?? firstBlock, segment: 0 },
 							)
 						}
 					>

@@ -2,12 +2,13 @@ import { prepared } from "../account/port";
 import { useEffect, useState } from "react";
 import { resume, type Position } from "../reader/positions";
 import { BookLink } from "../feed/Card";
-import { type Story } from "@riffle/core/catalog";
+import { isPrepared, type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
-import { erase, update } from "./session";
+import { erase, update, useSession } from "./session";
 import { metrics, toggle, type ReaderData } from "@riffle/core/library";
 
 export function ResumeLink({ story }: { story: Story }) {
+	const volume = useSession().data.history[story.bookId]?.volume;
 	const [position, setPosition] = useState<Position>();
 	useEffect(() => {
 		let active = true;
@@ -23,6 +24,16 @@ export function ResumeLink({ story }: { story: Story }) {
 		};
 	}, [story]);
 	if (story.credit !== "Original") return null;
+	if (isPrepared(story) && volume?.edition === story.editionId)
+		return (
+			<a
+				className="pill"
+				onClick={openLink}
+				href={"#/volume/" + story.id + "/" + volume.position}
+			>
+				Resume book · ¶ {volume.position + 1}
+			</a>
+		);
 	return (
 		<a
 			className="pill"
@@ -114,9 +125,13 @@ export function LibraryView({
 			case "Completed":
 				return !!entry?.completed;
 			case "Current":
-				return !!entry && !entry.completed && metrics(story, entry).units > 0;
+				return (
+					!!entry &&
+					!entry.completed &&
+					(!!entry.volume || metrics(story, entry).units > 0)
+				);
 			case "Discovered":
-				return !!entry && metrics(story, entry).units === 0;
+				return !!entry && !entry.volume && metrics(story, entry).units === 0;
 		}
 	});
 	const books = uniqueBooks(eligible).sort(
@@ -204,7 +219,9 @@ export function LibraryView({
 								</div>
 							))}
 						<div className="actions">
-							{entry && stats.units > 0 && <ResumeLink story={last} />}{" "}
+							{entry && (stats.units > 0 || entry.volume) && (
+								<ResumeLink story={last} />
+							)}{" "}
 							{entry && <ConfirmErase bookId={book.bookId} />}
 							{data.likes.includes(book.bookId) && (
 								<button

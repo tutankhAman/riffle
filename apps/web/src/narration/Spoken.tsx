@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+	createContext,
+	useEffect,
+	useContext,
+	useState,
+	type ReactNode,
+} from "react";
 
 export type Passage = { block: number; text: string; offset: number };
 const SpokenPassage = createContext<Passage | null>(null);
@@ -6,8 +12,22 @@ export const SpokenDispatch = createContext<(value: Passage | null) => void>(
 	() => {},
 );
 
-export function FollowNarration({ children }: { children: ReactNode }) {
+export function FollowNarration({
+	children,
+	follow,
+}: {
+	children: ReactNode;
+	follow?: boolean;
+}) {
 	const [passage, setPassage] = useState<Passage | null>(null);
+	useEffect(() => {
+		if (!follow || !passage) return;
+		const mark = document.querySelector("p mark.spoken");
+		if (!mark) return;
+		const rect = mark.getBoundingClientRect();
+		if (rect.top < 160 || rect.bottom > innerHeight - 76)
+			mark.scrollIntoView({ block: "center" });
+	}, [follow, passage]);
 	return (
 		<SpokenDispatch.Provider value={setPassage}>
 			<SpokenPassage.Provider value={passage}>

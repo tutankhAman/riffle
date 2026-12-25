@@ -62,10 +62,12 @@ test("source totals count each segment once and every public route rechecks prep
 	};
 	const read = (path: string) =>
 		app.handle(new Request(origin + "/v1/" + path));
+	const volume = "editions/" + id + "/volume?start=1&idea=" + id + "-0";
 	const routes = [
 		"books/" + bookId,
 		"editions/" + id + "/text",
 		"editions/" + id + "/reader?idea=" + id + "-0&paragraph=1",
+		volume,
 	];
 	const hidden = async () => {
 		expect(await directory(db, { books: [bookId] })).toEqual([]);
@@ -76,6 +78,9 @@ test("source totals count each segment once and every public route rechecks prep
 		await publish(db, [
 			{ ...body, review: { by: "Editor", hash: digest(body) } },
 		]);
+		expect((await (await read(volume)).json()).blocks[0].text).toBe(
+			"An uncurated page.",
+		);
 		const rows = await directory(db, { ideas: [id + "-0"] });
 		const ordered = [id + "-2", id + "-1", id + "-0"];
 		expect(rows.map((r) => r.id)).toEqual(ordered);

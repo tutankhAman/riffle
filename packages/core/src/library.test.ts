@@ -127,6 +127,30 @@ test("two ideas citing the same block cannot finish a book without the other sou
 		available: 2,
 	});
 	expect(both.history.sample?.completed).toBeNull();
+	const volume = record(
+		both,
+		first,
+		{
+			...exposure,
+			blocks: [],
+			context: false,
+			volume: {
+				position: 1,
+				read: [
+					[0, 10],
+					[1, 10],
+				],
+			},
+		},
+		3,
+		chapters,
+	);
+	expect(metrics(first, volume.history.sample, chapters)).toMatchObject({
+		count: 2,
+		units: 20,
+		sourcePercent: 100,
+	});
+	expect(volume.history.sample?.completed).toBe(3);
 	const all = read(both, last, 3);
 	expect(metrics(first, all.history.sample, chapters)).toMatchObject({
 		count: 3,

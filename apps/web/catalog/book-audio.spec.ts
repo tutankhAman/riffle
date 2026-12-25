@@ -213,3 +213,20 @@ test("the exact spoken span advances within a paragraph and clears on stop", asy
 	await expect(highlight).toHaveCount(0);
 	await expect(line).toHaveText(original);
 });
+
+test("full-book playback follows the spoken text across sections and clears it on stop", async ({
+	page,
+}) => {
+	await page.goto("/#/volume/" + idea + "/24");
+	await expect(page.locator('[data-volume="24"]')).toBeVisible();
+	await page.route(endpoint, (route) =>
+		recording(route, 0, false, "It is a truth universally acknowledged"),
+	);
+	await page.getByRole("button", { name: "From beginning" }).click();
+	const mark = page.locator('[data-volume="0"] mark.spoken');
+	await expect(mark).toBeInViewport();
+	await page.getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(mark).toHaveText("It is a truth universally acknowledged");
+	await page.getByRole("button", { name: "Stop audiobook" }).click();
+	await expect(mark).toHaveCount(0);
+});

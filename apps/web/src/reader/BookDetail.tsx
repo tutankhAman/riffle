@@ -14,6 +14,7 @@ import { resume, resumeMode, type Position } from "./positions";
 export function BookDetail({ story }: { story: Story }) {
 	const { data } = useSession();
 	const progress = metrics(story, data.history[story.bookId]);
+	const volume = data.history[story.bookId]?.volume;
 	const liked = data.likes.includes(story.bookId);
 	const chapters = bookOrder(story);
 	const first = chapters[0] ?? story;
@@ -75,6 +76,33 @@ export function BookDetail({ story }: { story: Story }) {
 							" available paragraphs read"
 						: ""}
 			</div>
+			{isPrepared(story) && story.access === "complete" && (
+				<div className="sample">
+					<strong>Full book · English</strong>
+					<div className="fine">
+						Read every paragraph or listen with AI. Choose a chapter or start at
+						the beginning.
+					</div>
+					<div className="actions">
+						{volume?.edition === story.editionId && volume.position > 0 && (
+							<a
+								className="primary"
+								href={"#/volume/" + story.id + "/" + volume.position}
+								onClick={openLink}
+							>
+								Resume book · ¶ {volume.position + 1}
+							</a>
+						)}
+						<a
+							className="primary"
+							href={"#/volume/" + story.id + "/0"}
+							onClick={openLink}
+						>
+							Read or listen
+						</a>
+					</div>
+				</div>
+			)}
 			<div className="actions">
 				<button
 					type="button"
@@ -89,8 +117,12 @@ export function BookDetail({ story }: { story: Story }) {
 				>
 					Like book
 				</button>
-				<a onClick={openLink} className="primary" href={"#/read/" + story.id}>
-					{action}
+				<a
+					onClick={openLink}
+					className={isPrepared(story) ? "pill" : "primary"}
+					href={"#/read/" + story.id}
+				>
+					{isPrepared(story) ? "Explore this idea" : action}
 				</a>
 				{story.credit === "Original" && (
 					<a
@@ -98,11 +130,14 @@ export function BookDetail({ story }: { story: Story }) {
 						className="pill"
 						href={"#/source/" + first.id + "/1"}
 					>
-						Continuous reading
+						{isPrepared(story) ? "Selected passages" : "Continuous reading"}
 					</a>
 				)}
 			</div>
 			<h2>Stay with this book</h2>
+			{isPrepared(story) && (
+				<div className="fine">Explore selected ideas in Book Mode.</div>
+			)}
 			{story.access === "retelling" && (
 				<p>Editorial retellings in chapter order. Source text unavailable.</p>
 			)}

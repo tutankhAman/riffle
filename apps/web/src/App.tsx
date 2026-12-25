@@ -31,6 +31,7 @@ const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
 );
 const Imports = lazy(() => import("./library/Imports"));
+const Volume = lazy(() => import("./reader/Volume"));
 const Room = lazy(() => import("./library/Room"));
 const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
@@ -113,7 +114,11 @@ function Shell({ selection }: { selection?: Selection }) {
 	const index = feed.findIndex((item) => item === story);
 	const discover = (page === "discover" || page === "mode") && story;
 	const detail =
-		story && (page === "read" || page === "book" || page === "source");
+		story &&
+		(page === "read" ||
+			page === "book" ||
+			page === "source" ||
+			page === "volume");
 	const requiresFixtureCheck = live && detail && !selection;
 	useActivity(
 		page,
@@ -196,6 +201,18 @@ function Shell({ selection }: { selection?: Selection }) {
 		return () => window.removeEventListener("keydown", keyboard);
 	});
 	function renderPage() {
+		if (route.kind === "volume" && prepared)
+			return (
+				<Suspense fallback={<p role="status">Opening book…</p>}>
+					<Volume
+						key={route.story.id}
+						story={route.story}
+						initial={route.start}
+						large={large}
+						toggleSize={() => setLarge(!large)}
+					/>
+				</Suspense>
+			);
 		if (route.kind === "source")
 			return (
 				<Source

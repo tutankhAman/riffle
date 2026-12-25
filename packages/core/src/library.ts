@@ -99,6 +99,17 @@ const historySchema = z.object({
 	listened: firstByIdea,
 	previews: firstByIdea,
 	seen: z.array(z.string()),
+	volume: z
+		.object({
+			edition: z.string().max(80),
+			at: z.int().nonnegative(),
+			position: z.int().min(0).max(49999),
+			weights: z.record(
+				z.string().regex(/^(0|[1-9]\d{0,4})$/),
+				z.int().min(1).max(96000),
+			),
+		})
+		.optional(),
 	attempts: z.record(z.string(), attempt).default({}),
 	finished: z.record(z.string(), z.number()),
 	days: z.record(z.string(), z.number()),
@@ -173,6 +184,14 @@ export function metrics(
 				covered.add(key);
 			}
 		}
+		if (entry?.volume?.edition === story.editionId) {
+			for (const [key, weight] of Object.entries(entry.volume.weights)) {
+				if (covered.has(Number(key))) continue;
+				spans.push({ start: end, end: end + weight });
+				end += weight;
+				covered.add(Number(key));
+			}
+		}
 		return {
 			...progress({
 				ideas: ids,
@@ -221,6 +240,7 @@ export type Activity =
 	| {
 			kind: "exposure";
 			blocks: number[];
+			volume?: { position: number; read: [number, number][] } | undefined;
 			ms: number;
 			context: boolean;
 			day?: string;
@@ -256,6 +276,22 @@ export function record(
 	}
 	if (event.kind === "skip") entry.skips++;
 	if (event.kind === "exposure") {
+		if (event.volume && isPrepared(story) && story.access === "complete") {
+			const old =
+				previous?.volume?.edition === story.editionId
+					? previous.volume
+					: undefined;
+			const weights = {
+				...old?.weights,
+				...Object.fromEntries(event.volume.read),
+			};
+			entry.volume = {
+				edition: story.editionId,
+				position: old && old.at > now ? old.position : event.volume.position,
+				at: Math.max(old?.at ?? 0, now),
+				weights,
+			};
+		}
 		const keys = story.passage.en.map((_, i) => story.id + ":" + (i + 1));
 		const seen = new Set(entry.seen);
 		for (const index of event.blocks) {

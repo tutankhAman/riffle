@@ -1,7 +1,12 @@
 import { useSyncExternalStore, type MouseEvent } from "react";
-import type { Story } from "@riffle/core/catalog";
+import {
+	isPrepared,
+	type PreparedStory,
+	type Story,
+} from "@riffle/core/catalog";
 
 type Route =
+	| { kind: "volume"; story: PreparedStory; start: number }
 	| { kind: "imports"; id: string | undefined }
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
@@ -23,6 +28,21 @@ export function parseRoute(
 	const [, page, id, extra, tail] = hash.split("/");
 	if (!hash)
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
+	if (page === "volume" && hash.startsWith("#/") && id && tail === undefined) {
+		const story = book(id);
+		const start = Number(extra);
+		if (
+			story &&
+			isPrepared(story) &&
+			story.access === "complete" &&
+			Number.isInteger(start) &&
+			start >= 0 &&
+			start < 50000 &&
+			String(start) === extra
+		)
+			return { kind: "volume", story, start };
+		return { kind: "missing" };
+	}
 	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
 		const story = book(id);
 		const paragraph = Number(extra);

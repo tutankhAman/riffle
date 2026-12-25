@@ -1,5 +1,5 @@
 import { tables, type Database } from "@riffle/db";
-import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
 import { Elysia, t } from "elysia";
 import { withSetup } from "./openings";
@@ -175,6 +175,54 @@ export function directoryRoutes(db: Database) {
 			}
 			return [...groups.values()];
 		})
+		.get(
+			"/v1/editions/:id/volume",
+			async ({ params, query, status }) => {
+				// Require a live curated anchor and full distribution rights in the same
+				// statement that returns each window of original text.
+				const rows = await db
+					.select({
+						ordinal: segments.ordinal,
+						chapter: segments.chapter,
+						text: segments.content,
+						contents: sql<
+							{ chapter: string; ordinal: number }[]
+						>`(select json_agg(c order by c.ordinal) from (select chapter,min(ordinal) as ordinal from source_segments where edition_id=${params.id} group by chapter)c)`,
+					})
+					.from(editions)
+					.innerJoin(manifests, eq(manifests.editionId, editions.id))
+					.innerJoin(ideas, eq(ideas.editionId, editions.id))
+					.innerJoin(supports, eq(ideas.id, supports.ideaId))
+					.innerJoin(segments, eq(segments.editionId, editions.id))
+					.where(
+						and(
+							eligible,
+							eq(editions.depth, "complete"),
+							eq(editions.id, params.id),
+							eq(ideas.id, query.idea),
+							gte(segments.ordinal, query.start),
+						),
+					)
+					.orderBy(asc(segments.ordinal))
+					.limit(25);
+				if (!rows[0] || rows[0].ordinal !== query.start)
+					return status(404, { error: "missing" });
+				return {
+					contents: rows[0].contents,
+					blocks: rows
+						.slice(0, 24)
+						.map(({ ordinal, chapter, text }) => ({ ordinal, chapter, text })),
+					next: rows[24]?.ordinal ?? null,
+				};
+			},
+			{
+				params: t.Object({ id: t.String({ maxLength: 80 }) }),
+				query: t.Object({
+					idea: t.String({ maxLength: 100 }),
+					start: t.Integer({ minimum: 0, maximum: 49999 }),
+				}),
+			},
+		)
 		.get(
 			"/v1/editions/:id/text",
 			async ({ params, status }) => {
