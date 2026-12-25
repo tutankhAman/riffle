@@ -1,0 +1,19 @@
+{
+	"name": "@riffle/db",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	},
+	"dependencies": {
+		"@riffle/core": "workspace:*",
+		"drizzle-orm": "0.45.4"
+	},
+	"devDependencies": {
+		"drizzle-kit": "0.31.11"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	}
+}

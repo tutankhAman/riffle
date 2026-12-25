@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { resume, type Position } from "../reader/positions";
 import { BookLink } from "../feed/Card";
-import { type Story } from "../fixtures/catalog";
+import { type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { erase, update } from "./session";
-import { metrics, toggle, type ReaderData } from "./model";
+import { metrics, toggle, type ReaderData } from "@riffle/core/library";
 
 export function ResumeLink({ story }: { story: Story }) {
 	const [position, setPosition] = useState<Position>();

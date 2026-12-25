@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef, type PointerEvent } from "react";
-import type { Story } from "../fixtures/catalog";
+import type { Story } from "@riffle/core/catalog";
 import { changeCard } from "../navigation";
 import { Card } from "./Card";
 import { resolveDrag } from "./gestures";

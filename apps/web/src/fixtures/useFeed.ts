@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createCatalog, type Story } from "./catalog";
+import { createCatalog, type Story } from "@riffle/core/catalog";
 
 const pageSize = 4;
 const fixtureSelection = createCatalog().feed().slice(pageSize);

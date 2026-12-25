@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { bookOrder, createCatalog } from "../fixtures/catalog";
+import { bookOrder, createCatalog } from "@riffle/core/catalog";
 import { validPosition } from "./positions";
 test("resume stays in the chosen edition and the quote matches its anchor", () => {
 	const catalog = createCatalog();

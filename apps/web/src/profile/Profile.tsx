@@ -1,10 +1,10 @@
 import { statistics } from "../recall/model";
 import { ReviewLink } from "../recall/Recall";
 import { useState } from "react";
-import { type Story } from "../fixtures/catalog";
+import { type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { uniqueBooks, ConfirmErase, ResumeLink } from "../library/Library";
-import { summary, metrics } from "../library/model";
+import { summary, metrics } from "@riffle/core/library";
 import { useSession, switchReader } from "../library/session";
 
 function Account() {

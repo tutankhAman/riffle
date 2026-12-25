@@ -1,5 +1,5 @@
 import { get, set } from "idb-keyval";
-import { bookOrder, type Story } from "../fixtures/catalog";
+import { bookOrder, type Story } from "@riffle/core/catalog";
 
 export type Position = { id: string; paragraph: number };
 import { db, scope } from "../library/storage";

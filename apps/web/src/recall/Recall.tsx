@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { openLink } from "../navigation";
 import { useSession, update } from "../library/session";
-import type { Outcome } from "../library/model";
+import type { Outcome } from "@riffle/core/library";
 import { assess, complete, due, nextReview, prompts } from "./model";
 export function ReviewLink({ fallback }: { fallback: boolean }) {
 	const { data } = useSession();

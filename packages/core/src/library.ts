@@ -1,6 +1,6 @@
-import { explored, paragraphRanges, progress } from "@riffle/core/progress";
+import { explored, paragraphRanges, progress } from "./progress";
 import { z } from "zod";
-import { bookOrder, type Story } from "../fixtures/catalog";
+import { bookOrder, type Story } from "./fixtures/catalog";
 
 export const genres = [
 	"Psychology",

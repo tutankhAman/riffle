@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { empty, record, clearHistory, schema } from "../library/model";
-import { allStories } from "../fixtures/catalog";
+import { empty, record, clearHistory, schema } from "@riffle/core/library";
+import { allStories } from "@riffle/core/catalog";
 import { assess, complete, due, statistics } from "./model";
 const [crow] = allStories;
 if (!crow) throw new Error("Missing fixture");

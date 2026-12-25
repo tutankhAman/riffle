@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { createCatalog } from "./fixtures/catalog";
+import { createCatalog } from "@riffle/core/catalog";
 import { parseRoute } from "./navigation";
 const catalog = createCatalog();
 test("only discovery defaults to the first story", () => {

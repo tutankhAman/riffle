@@ -1,0 +1,180 @@
+import {
+	boolean,
+	check,
+	index,
+	integer,
+	customType,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uniqueIndex,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import type { ReaderData } from "@riffle/core/library";
+
+// Bun SQL encodes a string bound directly to jsonb as a JSON string.
+// Cast through text so PostgreSQL parses the serialized document exactly once.
+const jsonb = customType<{ data: unknown }>({
+	dataType: () => "jsonb",
+	toDriver: (value) => sql`${JSON.stringify(value)}::text::jsonb`,
+});
+const date = (name: string) => timestamp(name, { withTimezone: true });
+const timestamps = () => ({
+	createdAt: date("created_at").notNull().defaultNow(),
+	updatedAt: date("updated_at")
+		.notNull()
+		.defaultNow()
+		.$onUpdate(() => new Date()),
+});
+export const user = pgTable("users", {
+	id: text().primaryKey(),
+	name: text().notNull(),
+	email: text().notNull().unique(),
+	emailVerified: boolean("email_verified").notNull().default(false),
+	image: text(),
+	...timestamps(),
+});
+const owner = () =>
+	text("user_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "cascade" });
+export const session = pgTable(
+	"sessions",
+	{
+		id: text().primaryKey(),
+		token: text().notNull().unique(),
+		userId: owner(),
+		expiresAt: date("expires_at").notNull(),
+		ipAddress: text("ip_address"),
+		userAgent: text("user_agent"),
+		...timestamps(),
+	},
+	(t) => [index().on(t.userId)],
+);
+export const account = pgTable(
+	"accounts",
+	{
+		id: text().primaryKey(),
+		userId: owner(),
+		accountId: text("account_id").notNull(),
+		providerId: text("provider_id").notNull(),
+		accessToken: text("access_token"),
+		refreshToken: text("refresh_token"),
+		idToken: text("id_token"),
+		accessTokenExpiresAt: date("access_token_expires_at"),
+		refreshTokenExpiresAt: date("refresh_token_expires_at"),
+		scope: text(),
+		password: text(),
+		...timestamps(),
+	},
+	(t) => [index().on(t.userId), uniqueIndex().on(t.providerId, t.accountId)],
+);
+export const verification = pgTable(
+	"verifications",
+	{
+		id: text().primaryKey(),
+		identifier: text().notNull(),
+		value: text().notNull(),
+		expiresAt: date("expires_at").notNull(),
+		...timestamps(),
+	},
+	(t) => [index().on(t.identifier)],
+);
+export const books = pgTable("books", {
+	id: text().primaryKey(),
+	title: text().notNull(),
+	author: text().notNull(),
+	cover: text().notNull(),
+	genre: text().notNull(),
+});
+export const editions = pgTable(
+	"editions",
+	{
+		id: text().primaryKey(),
+		bookId: text("book_id")
+			.notNull()
+			.references(() => books.id),
+		version: integer().notNull(),
+		depth: text({ enum: ["complete", "excerpt", "retelling"] }).notNull(),
+		original: boolean().notNull(),
+		published: boolean().notNull().default(false),
+	},
+	(t) => [
+		uniqueIndex().on(t.bookId, t.version),
+		check(
+			"valid_depth",
+			sql`${t.depth} in ('complete','excerpt','retelling') and (${t.depth} <> 'retelling' or not ${t.original})`,
+		),
+	],
+);
+export const ideas = pgTable(
+	"ideas",
+	{
+		id: text().primaryKey(),
+		editionId: text("edition_id")
+			.notNull()
+			.references(() => editions.id),
+		ordinal: integer().notNull(),
+		chapter: text(),
+		hook: text().notNull(),
+		hookHi: text("hook_hi").notNull(),
+		paragraphs: jsonb().$type<string[]>().notNull(),
+		paragraphsHi: jsonb("paragraphs_hi").$type<string[]>().notNull(),
+		published: boolean().notNull().default(false),
+	},
+	(t) => [
+		uniqueIndex().on(t.editionId, t.ordinal),
+		check(
+			"aligned_blocks",
+			sql`jsonb_array_length(${t.paragraphs})>0 and jsonb_array_length(${t.paragraphs})=jsonb_array_length(${t.paragraphsHi})`,
+		),
+	],
+);
+export type Anchors = Record<
+	string,
+	{ id: string; paragraph: number; at: number }
+>;
+export const readers = pgTable(
+	"readers",
+	{
+		userId: owner().primaryKey(),
+		revision: integer().notNull().default(0),
+		epoch: integer().notNull().default(0),
+		data: jsonb().$type<ReaderData>().notNull(),
+		positions: jsonb().$type<Anchors>().notNull().default({}),
+		modes: jsonb().$type<Anchors>().notNull().default({}),
+	},
+	(t) => [check("valid_versions", sql`${t.revision}>=0 and ${t.epoch}>=0`)],
+);
+export const receipts = pgTable(
+	"receipts",
+	{
+		userId: owner(),
+		id: text().notNull(),
+		kind: text().notNull(),
+		bookId: text("book_id").references(() => books.id),
+		createdAt: date("created_at").notNull().defaultNow(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.userId, t.id] }),
+		index().on(t.userId, t.bookId),
+	],
+);
+export const reports = pgTable(
+	"reports",
+	{
+		id: text().primaryKey(),
+		userId: owner(),
+		ideaId: text("idea_id")
+			.notNull()
+			.references(() => ideas.id),
+		paragraph: integer().notNull(),
+		reason: text().notNull(),
+		createdAt: date("created_at").notNull().defaultNow(),
+	},
+	(t) => [
+		check("positive_paragraph", sql`${t.paragraph}>0`),
+		index().on(t.userId, t.createdAt),
+	],
+);

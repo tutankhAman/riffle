@@ -1,0 +1,21 @@
+{
+	"name": "@riffle/api",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	},
+	"dependencies": {
+		"@riffle/core": "workspace:*",
+		"drizzle-orm": "0.45.4",
+		"@riffle/db": "workspace:*",
+		"@riffle/auth": "workspace:*",
+		"elysia": "1.4.34"
+	},
+	"exports": {
+		"./types": {
+			"types": "./src/app.ts"
+		}
+	}
+}

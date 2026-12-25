@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { Story } from "../fixtures/catalog";
-import { defaults, genres, type Taste } from "../library/model";
+import type { Story } from "@riffle/core/catalog";
+import { defaults, genres, type Taste } from "@riffle/core/library";
 import { openLink } from "../navigation";
 
 export function Tastes({

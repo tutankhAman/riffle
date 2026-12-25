@@ -15,8 +15,8 @@ import {
 	record,
 	type Activity,
 	type ReaderData,
-} from "./model";
-import type { Story } from "../fixtures/catalog";
+} from "@riffle/core/library";
+import type { Story } from "@riffle/core/catalog";
 
 type State = { data: ReaderData; owner: Identity; error: boolean };
 let state: State = { data: empty(), owner: "guest", error: false };

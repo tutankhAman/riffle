@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog, bookOrder, allStories } from "./fixtures/catalog";
+import { createCatalog, bookOrder, allStories } from "@riffle/core/catalog";
 import { Feed } from "./feed/Feed";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
@@ -17,7 +17,7 @@ import { Profile } from "./profile/Profile";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
 import { useSession, update } from "./library/session";
-import { toggle, rank, defaults, type Taste } from "./library/model";
+import { toggle, rank, defaults, type Taste } from "@riffle/core/library";
 import { BookDetail } from "./reader/BookDetail";
 import { Source } from "./reader/Source";
 import { rememberMode } from "./reader/positions";

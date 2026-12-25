@@ -1,8 +1,8 @@
-import { translations } from "../fixtures/hindi";
+import { translations } from "@riffle/core/hindi";
 import { switchText, Player } from "../narration/Player";
 import { useSession } from "../library/session";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
-import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
+import { bookOrder, sourceLabel, type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { remember, report, validPosition, type Position } from "./positions";
 

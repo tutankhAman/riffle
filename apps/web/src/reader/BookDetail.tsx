@@ -1,7 +1,7 @@
 import { update, useSession } from "../library/session";
-import { metrics, toggle } from "../library/model";
+import { metrics, toggle } from "@riffle/core/library";
 import { useState, useEffect } from "react";
-import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
+import { bookOrder, sourceLabel, type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { resume, resumeMode, type Position } from "./positions";
 

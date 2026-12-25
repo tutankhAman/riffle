@@ -1,6 +1,6 @@
 import { Headphones, Pause } from "lucide-react";
 import { useRef, useLayoutEffect, useState } from "react";
-import type { Story } from "../fixtures/catalog";
+import type { Story } from "@riffle/core/catalog";
 import { update, useSession } from "../library/session";
 
 export function setNarration(hindi: boolean) {
