@@ -1,3 +1,4 @@
+import { useListen, usePlayback } from "./usePlayback";
 import { Headphones, Pause } from "lucide-react";
 import { useRef, useLayoutEffect, useState } from "react";
 import { isPrepared, type Story } from "@riffle/core/catalog";
@@ -26,6 +27,7 @@ export function Player({ story, layer }: Props) {
 	return <SamplePlayer story={story} layer={layer} />;
 }
 function SamplePlayer({ story, layer }: Props) {
+	const onListen = useListen(story);
 	const { taste } = useSession().data;
 	const language = taste.narrateHindi ? "hi" : "en";
 	const src =
@@ -35,6 +37,7 @@ function SamplePlayer({ story, layer }: Props) {
 	return (
 		<Controls
 			key={src}
+			onListen={onListen}
 			src={src}
 			language={language}
 			compact={layer === "hook"}
@@ -42,15 +45,18 @@ function SamplePlayer({ story, layer }: Props) {
 	);
 }
 function Controls({
+	onListen,
 	src,
 	language,
 	compact,
 }: {
 	src: string;
+	onListen: () => void;
 	language: "hi" | "en";
 	compact: boolean;
 }) {
 	const ref = useRef<HTMLAudioElement>(null);
+	const playback = usePlayback(ref, onListen);
 	const [state, setState] = useState<"paused" | "playing" | "failed">("paused");
 	const [duration, setDuration] = useState(0);
 	const [elapsed, setElapsed] = useState(0);
@@ -67,16 +73,24 @@ function Controls({
 		if (!audio) return;
 		if (state === "failed") audio.load();
 		else if (!audio.paused) {
+			playback.current?.cancel();
 			audio.pause();
 			return;
 		}
 
 		try {
+			playback.current?.start();
 			audio.playbackRate = speed;
 			await audio.play();
 		} catch (error) {
-			if (error instanceof DOMException && error.name === "AbortError") return;
-			if (ref.current === audio) setState("failed");
+			if (error instanceof DOMException && error.name === "AbortError") {
+				if (audio.paused) playback.current?.cancel();
+				return;
+			}
+			if (ref.current === audio) {
+				playback.current?.cancel();
+				setState("failed");
+			}
 		}
 	}
 	return (

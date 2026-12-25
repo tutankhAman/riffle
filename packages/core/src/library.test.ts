@@ -111,3 +111,27 @@ test("two ideas citing the same block cannot finish a book without the other sou
 	});
 	expect(all.history.sample?.completed).toBe(3);
 });
+
+test("first listen and completed preview never count as reading or refresh on replay", () => {
+	const heard = record(empty(), bell, { kind: "listen" }, 100);
+	const viewed = record(heard, bell, { kind: "complete" }, 200);
+	const later = record(viewed, story("mirror"), { kind: "visit" }, 300);
+	for (const kind of ["listen", "complete"] as const)
+		expect(record(later, bell, { kind }, 400)).toBe(later);
+	expect(heard.history.ledger?.previews).toBeUndefined();
+	expect(later.history.ledger).toMatchObject({
+		listened: { bell: 100 },
+		previews: { bell: 200 },
+		finished: {},
+		seen: [],
+		completed: null,
+		days: {},
+	});
+	expect(metrics(bell, later.history.ledger).units).toBe(0);
+	expect(summary(later, [bell], new Date())).toEqual({
+		ms: 0,
+		streak: 0,
+		dna: [],
+	});
+	expect(clearHistory(later, "ledger")).toEqual(empty());
+});
