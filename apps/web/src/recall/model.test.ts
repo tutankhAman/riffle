@@ -37,3 +37,14 @@ test("fixture recognizes bilingual answers and abstains on unfamiliar wording", 
 	expect(assess(crow, "pebbles")).toBe("partial");
 	expect(assess(crow, "no idea")).toBe("uncertain");
 });
+test("a pending question cannot restore cleared history", () => {
+	const cleared = clearHistory(read);
+	expect(complete(cleared, crow, "success", 32000)).toBe(cleared);
+	expect(statistics(cleared).assessed).toBe(0);
+});
+test("pre-recall records default to no attempts and English narration", () => {
+	const stored = JSON.parse(JSON.stringify(read));
+	delete stored.history.crow.attempts;
+	delete stored.taste.narrateHindi;
+	expect(schema.parse(stored)).toEqual(read);
+});

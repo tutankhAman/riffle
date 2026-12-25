@@ -56,11 +56,12 @@ function Controls({
 	async function toggle() {
 		const audio = ref.current;
 		if (!audio) return;
-		if (!audio.paused) {
+		if (state === "failed") audio.load();
+		else if (!audio.paused) {
 			audio.pause();
 			return;
 		}
-		if (state === "failed") audio.load();
+
 		try {
 			audio.playbackRate = speed;
 			await audio.play();

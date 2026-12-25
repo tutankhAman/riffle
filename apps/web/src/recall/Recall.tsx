@@ -31,6 +31,7 @@ export function Recall({ feed }: { feed: string }) {
 	const { data } = useSession();
 	const [story] = useState(() => due(data, Date.now()));
 	const [result, setResult] = useState<Outcome>();
+	const [expired, setExpired] = useState(false);
 	const feedback = useRef<HTMLHeadingElement>(null);
 	useEffect(() => {
 		if (result) feedback.current?.focus();
@@ -50,7 +51,10 @@ export function Recall({ feed }: { feed: string }) {
 	const hindi = data.taste.hindi;
 	function submit(outcome: Outcome) {
 		if (!story || result) return;
-		update((current) => complete(current, story, outcome, Date.now()));
+		if (!update((current) => complete(current, story, outcome, Date.now()))) {
+			setExpired(true);
+			return;
+		}
 		setResult(outcome);
 	}
 	return (
@@ -114,6 +118,9 @@ export function Recall({ feed }: { feed: string }) {
 							submit(assess(story, answer));
 					}}
 				>
+					{expired && (
+						<p role="alert">This question has expired. Nothing was recorded.</p>
+					)}
 					<label>
 						Your answer
 						<textarea
@@ -136,12 +143,13 @@ export function Recall({ feed }: { feed: string }) {
 						the outcome and time since reading are saved.
 					</small>
 					<div className="actions">
-						<button className="primary" type="submit">
+						<button className="primary" type="submit" disabled={expired}>
 							Submit
 						</button>
 						<button
 							className="pill"
 							type="button"
+							disabled={expired}
 							onClick={() => submit("skip")}
 						>
 							Skip

@@ -46,8 +46,10 @@ export async function initialize() {
 }
 export function update(change: (current: ReaderData) => ReaderData) {
 	const data = change(state.data);
+	if (data === state.data) return false;
 	publish({ ...state, data });
 	persist(data).catch(failed);
+	return true;
 }
 export function activity(story: Story, event: Activity) {
 	update((current) => record(current, story, event, Date.now()));

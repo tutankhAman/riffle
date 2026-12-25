@@ -47,7 +47,7 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
 			value: () => {
-				document.documentElement.dataset.mic = "requested";
+				sessionStorage.setItem("mic", "requested");
 				return Promise.reject(new Error("denied"));
 			},
 		});
@@ -93,10 +93,7 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 	await page.getByText("Profile", { exact: true }).click();
 	await page.reload();
 	await expect(page.getByText(/1 of 1 assessed/)).toBeVisible();
-	await expect(page.locator("html")).not.toHaveAttribute(
-		"data-mic",
-		"requested",
-	);
+	expect(await page.evaluate(() => sessionStorage.getItem("mic"))).toBeNull();
 });
 
 test("keyboard follows the active idea and restores focus", async ({

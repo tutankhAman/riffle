@@ -73,3 +73,13 @@ test("translated source remains anchored", async ({ page }) => {
 		)
 		.toBeLessThan(3);
 });
+test("one retry restarts a clip that failed while playing", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Listen" }).click();
+	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+	await page.locator("audio").dispatchEvent("error", { bubbles: false });
+	await page.getByRole("button", { name: "Retry audio" }).click();
+	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
