@@ -11,12 +11,13 @@
 		"e2e": "playwright test"
 	},
 	"dependencies": {
-		"react": "19.3.1",
-		"react-dom": "19.3.1",
-		"lucide-react": "1.96.0",
 		"@fontsource-variable/dm-sans": "5.3.1",
 		"@fontsource-variable/newsreader": "5.3.1",
-		"@fontsource-variable/noto-serif-devanagari": "5.3.1"
+		"@fontsource-variable/noto-serif-devanagari": "5.3.1",
+		"lucide-react": "1.96.0",
+		"motion": "15.0.3",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
 		"vite": "8.4.6",
