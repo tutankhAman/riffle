@@ -33,6 +33,10 @@ export async function loadDirectory() {
 	revoked.clear();
 	for (const story of records) directory.set(story.id, story);
 }
+function available(item: { id: string }) {
+	const entry = directory.get(item.id);
+	return !entry || !revoked.has(entry.editionId);
+}
 function hydrate(card: Card) {
 	const item = directory.get(card.id);
 	if (!item || revoked.has(item.editionId)) throw Error("Catalog changed");
@@ -292,6 +296,7 @@ export function PreparedFeed({
 			if (!active) return;
 			const delivered = new Set(stories.map((s) => s.id));
 			const fresh = result.cards
+				.filter(available)
 				.map(hydrate)
 				.filter((s) => !delivered.has(s.id));
 			const anchor = directory.get(pinned ?? "");
@@ -335,7 +340,10 @@ export function PreparedFeed({
 		setStatus("idle");
 		change((n) => n + 1);
 	};
-	if (revoked.size) return <Unavailable />;
+	const requested = directory.get(
+		id ?? (discovery ? (stories[0]?.id ?? "") : ""),
+	);
+	if (requested && !available(requested)) return <Unavailable />;
 	if (discovery && (!stories.length || missing)) {
 		if (status === "error") return <Failure retry={retry} />;
 		if (status === "ready" && !missing) return <Failure retry={restart} />;
@@ -345,7 +353,12 @@ export function PreparedFeed({
 			</main>
 		);
 	}
-	const selection = { stories, retry, state: status, restart };
+	const selection = {
+		stories: revoked.size ? stories.filter(available) : stories,
+		retry,
+		state: status,
+		restart,
+	};
 	const content = children(selection);
 	if (page === "recall") return <RecallGate>{content}</RecallGate>;
 	const entry = directory.get(id ?? "");

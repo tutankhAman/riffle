@@ -61,6 +61,26 @@ test("a slow edition cannot block the answer or grant premature reading credit",
 		await pending;
 		await route.continue();
 	});
+	const guestHistory = () =>
+		page.evaluate(
+			() =>
+				new Promise<unknown>((resolve, reject) => {
+					const open = indexedDB.open("riffle-guest");
+					open.onerror = () => reject(open.error);
+					open.onsuccess = () => {
+						const db = open.result;
+						const request = db
+							.transaction("activity")
+							.objectStore("activity")
+							.get("reader:v1");
+						request.onerror = () => reject(request.error);
+						request.onsuccess = () => resolve(request.result?.history);
+						db.close();
+					};
+				}),
+		);
+	const before = await guestHistory();
+	expect(before).toBeDefined();
 	const requested = page.waitForRequest(editions);
 	try {
 		await card.expand();
@@ -68,6 +88,7 @@ test("a slow edition cannot block the answer or grant premature reading credit",
 		await expect(card.answer).toHaveText(card.reveal);
 		await expect(card.answer).toBeVisible();
 		await expect(page.locator("[data-paragraph]")).toHaveCount(0);
+		expect(await guestHistory()).toEqual(before);
 	} finally {
 		release();
 	}
@@ -105,6 +126,13 @@ test("a withdrawn edition cannot expose a previously opened passage", async ({
 		page.getByRole("button", { name: "Refresh catalog" }),
 	).toBeVisible();
 	await expect(page.locator('[data-active="true"]')).toHaveCount(0);
+	await page.evaluate(() => {
+		location.hash = "#/profile";
+	});
+	await expect(page.getByRole("heading", { name: "Reading DNA" })).toBeVisible({
+		timeout: 3000,
+	});
+	await page.goBack();
 	await page.unroute(editions);
 	await page.getByRole("button", { name: "Refresh catalog" }).click();
 	await expect(page.locator('[data-active="true"] h1')).toBeVisible();
