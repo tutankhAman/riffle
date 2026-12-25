@@ -1,6 +1,6 @@
 # Local processing
 
-Run from the root with Bun 1.5. Set both database URLs to a local PostgreSQL 18 database. Use the commands in [account setup](account-sync.md), then apply migrations through 0004 with `bun run db:migrate`. Run `bash scripts/test-database.sh` for a separate disposable database and deterministic provider tests. No setup command requires a model key.
+Run from the root with Bun 1.5. Set both database URLs to a local PostgreSQL 18 database. Use the commands in [account setup](account-sync.md), then apply migrations through 0006 with `bun run db:migrate`. Run `bash scripts/test-database.sh` for a separate disposable database and deterministic provider tests. No setup command requires a model key.
 
 ## Trust boundary
 
@@ -40,6 +40,8 @@ bun run operator publish "$REVIEW_HASH"
 Approval returns REVIEW_HASH. The exported document matches the [prepared catalog](catalog.md) schema. Publishing a matching version again adds zero records. Changed text needs a new version. The command refuses to overwrite an existing review, export or download path.
 
 ## Narration and recovery
+
+The reader uses [on-demand streaming](narration.md) directly. These operator commands are for separate development jobs.
 
 Use DEEPGRAM_API_KEY and RIFFLE_DEEPGRAM_ENABLED=true for explicit development requests. Production and CI reject development synthesis. Each clip command returns a deterministic job ID. Use the appropriate ID in place of CLIP. The downloaded file contains synthetic speech. Protect downloads independently from object storage.
 

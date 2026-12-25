@@ -1,51 +1,44 @@
-# Narration and recall checks
+# On-demand narration
 
-The reader plays the approved hook in English or Hindi. The original story and source are English text. Audio has no verified word timings, so playback adds no source coverage. Only the active card checks the cache. An explicit Listen action can request development synthesis on loopback. Changing the card or narration language cancels pending playback.
+[Discover hook](visuals/streaming/hook.png) · [Highlighted original](visuals/streaming/reading.png) · [Audiobook player](visuals/streaming/book.png)
 
-## Local playback
+The active card waits 300 ms at 65% visibility before requesting English or Hindi speech. Mute stops playback, detaches requests and persists across cards, visits and tabs. A browser that denies autoplay leaves **Listen** available on the same recording. Automatic playback earns no recommendation credit.
 
-Run the API and worker from the repository root with the same local database and private .riffle directory. Set RIFFLE_AUDIO_MODE=development, RIFFLE_DEEPGRAM_ENABLED=true and an authorized RIFFLE_DEEPGRAM_CHARACTER_LIMIT. Provide DEEPGRAM_API_KEY privately. Keep the worker running with `bun run operator serve`. Run `RIFFLE_TEST_AUDIO=true bun run catalog:e2e development.spec.ts --workers=1` only on a seeded local test database when development synthesis is authorized. CI, remote origins and production processes cannot use this playback mode.
+In a prepared reader or source view, choose **Listen from here** or **From beginning**. The English original continues through uncited paragraphs. Speed, seek, pause, resume and stop operate locally. Guest bookmarks persist on this device. Signed-in bookmarks last for the current account session and deletion epoch. Listening does not automatically grant reading coverage.
 
-GET /v1/audio/{idea}/{locale} resolves current permissions and returns approved bytes with private, no-store caching. A cache miss returns 404. A same-origin POST for a development clip returns 202 when queued and 200 when ready. It accepts no custom narration text. A failed job needs operator inspection and an explicit resume. A missing ready object needs restoration from backup. See [operator recovery](operator.md) and [typed recall](recall.md).
+The highlight follows the hook or exact text segment. A caption follows passages outside the displayed excerpt. There are no inferred word timestamps. Text segmentation preserves dialogue, abbreviations and punctuation without asking a language model to rewrite the book. The first segment of a paragraph targets 140 characters. The hard limit is 450 UTF-16 units. The player requests at most one successor when five seconds of listening remain, adjusted for playback speed.
 
-## Release preparation
+## Local setup
 
-Run this zero-synthesis command first. The output path is optional and must be new.
+Use the root launcher with Bun 1.5, Node 22 and Docker. The default `bun run local` allows cached release playback with paid synthesis disabled. Set server credentials only in the ignored root .env. Use `RIFFLE_LOCAL_PORT=4298` if the usual port is occupied.
 
-```sh
-bun run operator release preview .riffle/preview.json
-```
+- For Deepgram development, set DEEPGRAM_API_KEY, RIFFLE_DEEPGRAM_ENABLED=true and a finite RIFFLE_DEEPGRAM_CHARACTER_LIMIT for the direct API. The local launcher caps the configured limit at 850 cumulative characters. Run `bun run local --development-audio` on loopback. Production and CI reject Deepgram.
+- For the limited Sarvam trial, set SARVAM_API_KEY and run `bun run local --sarvam-audio`. The local trial uses a cumulative ₹20 Bulbul reservation ceiling, leaving margin within ₹30 for development tests. The direct API reads RIFFLE_BULBUL_LIMIT_INR. Missing or zero disables spending. Never expose these credentials to Vite.
+- Run a single API writer with a persistent .riffle directory. Preserve the flux.sqlite and bulbul.sqlite ledgers across restarts. Attempts count even if the connection fails. Sessions share the budget. Multiple hosts need centralized spending controls before deployment.
 
-The local 24-book preview found 1,440 missing variants, 29,299 English characters and 27,971 Hindi characters. With a [base rate](https://docs.sarvam.ai/api/getting-started/pricing) of ₹2 per 1,000 characters, the estimate was ₹114.54. The ledger would reserve ₹137.448 with a 20% allowance. This is an estimate, not a provider invoice. Verify pricing and get separate spending authorization before enabling RIFFLE_BULBUL_LIMIT_INR. The default is zero. The local ledger retains reservations on unknown outcomes and retries count against the same ceiling.
+## Delivery and recovery
 
-For an authorized batch use the preview hash as HASH and set the maximum number of new clips as COUNT. Omitting COUNT requests at most one missing clip. Keep one writer on a single host with durable storage. Run preview again after interruption, check remaining spend, then resume with the same hash if the catalog is unchanged.
+The hook checks GET /v1/audio/{idea}/{locale}. A same-origin POST starts streaming after a miss. For book text, POST the English URL with `?part=book` to start at the cited source, or add zero-based block and segment parameters. The server selects approved text and verifies publication, narration and distribution rights. X-Block, X-Segment, X-Next-Block and X-Next-Segment carry the cursor. X-Speech-Text contains the URI-encoded excerpt and X-Speech-Offset its UTF-16 start in the original paragraph. Exclude these headers from logs.
 
-```sh
-bun run operator release generate "$HASH" "$COUNT"
-bun run operator release preview
-```
+The first listener receives MP3 frames over HTTP. Browsers without MP3 MediaSource support buffer a single segment. A second listener on the same API shares the in-flight result. A canceled player stops immediately. Already submitted speech can finish and enter the cache. Partial responses, invalid frames and withdrawn sources are rejected. Retry a failed recording explicitly after the 60-second reservation expires. No page, chapter or catalog batch runs on startup.
 
-Run a fresh preview once generation finishes. Check that `missing` is zero and retain the resulting `hash` and `reviewHash` as `HASH` and `REVIEW_HASH`. An incomplete preview returns a null `reviewHash`. The catalog hash identifies the expected variants. The review hash binds each variant to its exact recording bytes. Inspect the language, voice and audible playback of those recordings before activating them.
+Migration 0006 records asset keys by edition and reserves concurrent misses. Store audio in .riffle/media or, with RIFFLE_CLOUD=enabled, the private R2 bucket under narration. Serve only through the rights-checked API. Keep the database, object store and budget ledgers together for backup and restore. Run `bun run operator withdraw EDITION_ID` again on incomplete deletion. Earlier batch recordings still require an activated manifest. Roll back by disabling generation and redeploying the previous build with the additive index retained.
 
-```sh
-bun run operator release activate "$HASH" "$REVIEW_HASH"
-```
+## Checks
 
-Activation rechecks the catalog, MP3 structure, bilingual coverage and reviewed digests before atomically replacing the local manifest. If any recording changes, inspect the change and repeat the preview and review. The previous pointer stays in place on failure. Version 1 manifests require a new preview, review and activation before the version 2 reader will serve them. Keep a backup of the last verified store for recovery. Release delivery requires manifest membership, an exact audio digest and current rights. Withdrawing the edition removes both languages. Leave RIFFLE_AUDIO_MODE=release in production. No production request can start a synthesis job.
+Run `bun run verify` and `bash scripts/test-database.sh`. The historical release rehearsal uses structural MP3 fixtures only. Against an isolated, seeded test database, run `bun run catalog:e2e audio.spec.ts` for the hook and audiobook suites. Keep budgets disabled during ordinary browser tests.
 
-## Verification matrix
+To check real recordings on the local site, use `RIFFLE_TEST_AUDIO=true bun run e2e -c release.config.ts development.spec.ts listen-live.spec.ts --project=phone`. This may consume credits on cache misses. The live checks cover English and Hindi hooks, two adjacent Alice segments and replay. The development run used 417 Deepgram characters. Sarvam used 417 characters for the same material plus 130 for the final inline highlighting check. It reserved ₹1.3128 including the allowance. After a restart with a zero ceiling, both hooks and both book segments played without additional charges in the ledger.
 
-| Scenario                                                             | Evidence                                                                                                                                                                              |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| English text with English or Hindi narration                         | Two actual Deepgram jobs, one attempt per language on desktop. Phone playback and replay used zero new jobs.                                                                          |
-| Hindi text with English or Hindi narration                           | Browser tests switch text independently with local audio fixtures.                                                                                                                    |
-| Cache misses, partial batches, duplicate requests, credit exhaustion | Worker and release tests simulate interruptions, repeated runs, overlapping requests, damaged objects, insufficient budget and withdrawal.                                            |
-| Network failure or stale card                                        | Browser tests retry after 503, poll a queued variant, cancel delayed playback and retain readable text.                                                                               |
-| Delayed typed recall                                                 | Chromium submits a synthetic answer with no microphone, shows the reference and reopens the cited paragraph. Skip sends no request. Offline and uncertain outcomes remain unassessed. |
-| Release services                                                     | Bulbul and Prism live use remains disabled. Mocked contract tests cannot verify provider acceptance, voice quality or scoring accuracy. No release manifest has been activated.       |
+### Local verification record
 
-## Full catalog rehearsal
+| Check | Result |
+| --- | --- |
+| Bun workspace verification | 32 tasks passed, including 153 unit tests. Two large catalog JSON files exceed Biome's normal size limit. |
+| Disposable PostgreSQL 18 | 33 integration tests passed, including competing misses, cache replay, migration and withdrawal. |
+| Chromium desktop and phone layouts | 78 integrated catalog tests and 64 fixture tests passed. |
+| WebKit phone layout | 12 narration checks passed, including interruption, replay, mute and highlighting. |
+| Firefox | Launch failed before tests ran. The installed Playwright browser could not open its profile. |
+| Integrated preview | Six desktop and phone checks passed against real cached Sarvam recordings and the production-style site build. |
 
-Run `bash scripts/test-database.sh` with Docker available. The [release rehearsal](../apps/api/catalog/release.test.ts) uses the seeded PostgreSQL catalog and a temporary media directory. Each structural MP3 fixture carries its own idea and language marker. No speech provider is called.
-
-The first batch stores 37 variants. Reopening the store generates the remaining 1,403. A complete preview and activation enable delivery, and a repeat batch generates zero. The test checks bytes, media type and cache policy at all 1,440 release URLs. It also checks that an unactivated recording stays inaccessible, a production POST cannot start synthesis and a removed file stops playing. This verifies delivery and recovery. Real recordings still need listening checks before activation.
+The pstack regression checks first exposed a redundant GET after a streamed POST and acceptance of a truncated response. Both paths are covered by tests. Screenshots show the hook, inline source highlight and fallback caption. Physical devices, distributed budgets and hosted R2 delivery remain outside these local results.
