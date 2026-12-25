@@ -1,6 +1,7 @@
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
+import { coverUrl } from "./covers";
 import { illustration, invitation } from "./illustrations";
 import { useState } from "react";
 import { useSession } from "../library/session";
@@ -129,7 +130,7 @@ export function Card({
 				</h1>
 				<BookLink
 					story={story}
-					print={isPrepared(story) ? illustration(story.bookId) : undefined}
+					print={isPrepared(story) ? coverUrl(story.bookId) : undefined}
 				/>
 				<div className="continue">
 					<a

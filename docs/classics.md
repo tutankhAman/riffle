@@ -27,3 +27,15 @@ Riffle uses one original AI-generated illustration per book. Each combines a sce
 | The Great Gatsby                  | The green light at the end of the dock                     | [1925 blue gouache jacket](https://rbsc.blogs.princeton.edu/2013/05/17/original-art-for-the-great-gatsby-dust-jacket-on-display/) and [green cloth boards](https://archive.org/details/greatgatsby00fitz_1) |
 | Jane Eyre                         | The approach to Thornfield Hall                            | [Gilt moorland landscape on the 1911 binding](https://archive.org/details/janeeyreautobiog00bron)                                                                                                           |
 | Beyond Good and Evil              | The Alpine setting of the closing poem, “From the Heights” | [Red cloth binding of the Zimmern edition](https://archive.org/details/beyondgoodevilpr00nie)                                                                                                               |
+
+## Book cover thumbnails
+
+The reel footer and recall card use published [Standard Ebooks](https://standardebooks.org/) covers. The local JPEGs use the publisher’s 242 × 363 previews. Standard Ebooks dedicates its contributions to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). These covers identify the works. The reading text still follows the editions above, including Casaubon for _Meditations_.
+
+- [The Adventures of Sherlock Holmes](https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes)
+- [The Prince](https://standardebooks.org/ebooks/niccolo-machiavelli/the-prince/w-k-marriott)
+- [Pride and Prejudice](https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice)
+- [Meditations, George Long translation](https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long)
+- [The Great Gatsby](https://standardebooks.org/ebooks/f-scott-fitzgerald/the-great-gatsby)
+- [Jane Eyre](https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre)
+- [Beyond Good and Evil](https://standardebooks.org/ebooks/friedrich-nietzsche/beyond-good-and-evil/helen-zimmern)

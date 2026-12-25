@@ -10,7 +10,7 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 		throw new Error("Use an isolated _test database");
 	const db = connect(url, 1);
 	const owner = crypto.randomUUID();
-	const book = "the-saturday-bench";
+	const book = "meditations";
 	const edition = book + "-v1";
 	const idea = edition + "-1";
 	const at = Date.now();

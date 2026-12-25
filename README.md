@@ -1,6 +1,6 @@
 # Riffle
 
-Explore 930 ideas from 24 original short books and seven public-domain classics. Switch the question between English and Hindi, follow the English source and revisit an idea later. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
+Explore 210 ideas from seven public-domain classics. Switch the question between English and Hindi, follow the English source and answer a delayed question directly in Discover by typing or dictating. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
 
 ## Run the integrated reader
 
@@ -16,7 +16,7 @@ Open [Riffle on this computer](http://127.0.0.1:4176). The launcher creates a pr
 
 For explicitly authorized Deepgram playback, put server-only values in the ignored root .env as described in [narration](docs/narration.md), then use `bun run local --development-audio`. This starts the worker too. Bulbul, Prism and analysis remain disabled in the launcher. With no release manifest, listening in release mode leaves the text available and offers retry.
 
-[Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Typed recall privacy](docs/recall.md)
+[Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Recall privacy](docs/recall.md)
 
 ## Offline fixture development
 

@@ -100,6 +100,7 @@ export function recallRoutes(
 						outcome: t.Union([
 							t.Literal("success"),
 							t.Literal("partial"),
+							t.Literal("incorrect"),
 							t.Literal("uncertain"),
 						]),
 					}),

@@ -1,4 +1,5 @@
-import { inArray, sql } from "drizzle-orm";
+import retired from "../../../catalog/retired.json" with { type: "json" };
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { validateEdition, type Edition } from "@riffle/core/edition";
 import type { Database } from "./index";
 import {
@@ -30,10 +31,19 @@ export async function loadCatalog(
 // Versions are immutable. Replay must never re-enable withdrawn content, even
 // when an unchanged seed is applied concurrently with a takedown.
 export async function publish(db: Database, inputs: unknown[]) {
-	const records = inputs.map((input) => validateEdition(input));
-	if (!records.length) throw new Error("Empty publication");
+	const records = inputs
+		.map(validateEdition)
+		.filter((r) => !retired.includes(r.id));
+	if (!inputs.length) throw new Error("Empty publication");
 	return db.transaction(async (tx) => {
 		await tx.execute(sql`select pg_advisory_xact_lock(73361894)`);
+		// Withdraw only named versions. Keep source anchors and reader history intact,
+		// including on installations where every active edition already exists.
+		await tx
+			.update(editions)
+			.set({ published: false })
+			.where(and(eq(editions.published, true), inArray(editions.id, retired)));
+		if (!records.length) return 0;
 		const existing = await tx
 			.select()
 			.from(manifests)

@@ -1,6 +1,19 @@
 import { expect, test } from "bun:test";
 import { createCatalog, makePrepared } from "./fixtures/catalog";
-import { clearHistory, empty, metrics, rank, record, summary } from "./library";
+import {
+	attempt,
+	clearHistory,
+	empty,
+	metrics,
+	rank,
+	record,
+	summary,
+} from "./library";
+
+test("an incorrect recall attempt stores the result and delay only", () => {
+	const result = { outcome: "incorrect", delay: 35000 } as const;
+	expect(attempt.parse({ ...result, answer: "private" })).toEqual(result);
+});
 
 const catalog = createCatalog();
 function story(id: string) {

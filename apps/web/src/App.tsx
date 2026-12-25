@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { live, prepared } from "./account/port";
-import { Recall, ReviewLink } from "./recall/Recall";
+
 import {
 	ArrowLeft,
 	Compass,
@@ -25,7 +25,7 @@ import { Source } from "./reader/Source";
 import { rememberMode } from "./reader/positions";
 import { Reader } from "./reader/Reader";
 
-import { back, changeCard, openLink, parseRoute, useHash } from "./navigation";
+import { back, openLink, parseRoute, useHash } from "./navigation";
 import type { Selection } from "./feed/prepared";
 const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
@@ -115,13 +115,11 @@ function Shell({ selection }: { selection?: Selection }) {
 	const requiresFixtureCheck = live && detail && !selection;
 	useActivity(
 		page,
-		requiresFixtureCheck || selection?.passageNotice ? undefined : story,
+		discover || requiresFixtureCheck || selection?.passageNotice
+			? undefined
+			: story,
 	);
-	const canGoBack =
-		detail ||
-		page === "preferences" ||
-		page === "onboarding" ||
-		page === "recall";
+	const canGoBack = detail || page === "preferences" || page === "onboarding";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
 	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
@@ -140,9 +138,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						? "Preferences"
 						: page === "onboarding"
 							? "Interests"
-							: page === "recall"
-								? "Recall"
-								: "Page unavailable"))) + " · Riffle";
+							: "Page unavailable"))) + " · Riffle";
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
@@ -177,10 +173,13 @@ function Shell({ selection }: { selection?: Selection }) {
 					)
 					?.click();
 			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-				const next = feed[index + (event.key === "ArrowDown" ? 1 : -1)];
-				if (next) {
+				const direction = event.key === "ArrowDown" ? "next" : "previous";
+				const button = main.current?.querySelector<HTMLButtonElement>(
+					`[data-step="${direction}"]`,
+				);
+				if (button && !button.disabled) {
 					event.preventDefault();
-					changeCard(next);
+					button.click();
 				}
 			}
 		}
@@ -210,7 +209,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				/>
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
-		if (page === "recall") return <Recall feed={mixedLink} />;
+
 		if (page === "library")
 			return <LibraryView data={data} stories={allStories} />;
 		if (page === "profile") return <Profile stories={allStories} />;
@@ -308,7 +307,11 @@ function Shell({ selection }: { selection?: Selection }) {
 					))}
 				</nav>
 				<div className="flex items-center gap-2">
-					{page === "discover" && <ReviewLink fallback={!taste.introduced} />}
+					{page === "discover" && !taste.introduced && (
+						<a className="taste-link" href="#/onboarding" onClick={openLink}>
+							Choose interests
+						</a>
+					)}
 					<a
 						onClick={openLink}
 						aria-label="Preferences"
@@ -334,6 +337,8 @@ function Shell({ selection }: { selection?: Selection }) {
 							</div>
 						)}
 						<Feed
+							key={page}
+							discovery={page === "discover"}
 							feed={feed}
 							state={mode ? "ready" : mixedFeed.state}
 							retry={mixedFeed.retry}

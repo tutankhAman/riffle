@@ -1,11 +1,20 @@
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { useLayoutEffect, useRef, type PointerEvent } from "react";
+import {
+	useEffectEvent,
+	useLayoutEffect,
+	useRef,
+	type PointerEvent,
+} from "react";
 import type { Story } from "@riffle/core/catalog";
 import { changeCard } from "../navigation";
+import { useActivity } from "../library/useActivity";
+import { Recall } from "../recall/Recall";
+import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
 import { Card } from "./Card";
 import { resolveDrag } from "./gestures";
 
 type FeedProps = {
+	discovery: boolean;
 	feed: readonly Story[];
 	index: number;
 	saved: readonly Story[];
@@ -16,8 +25,9 @@ type FeedProps = {
 	retry: () => void;
 };
 export function Feed({
-	feed,
-	index,
+	discovery,
+	feed: stories,
+	index: anchorIndex,
 	saved,
 	likes,
 	onLike,
@@ -30,9 +40,41 @@ export function Feed({
 	const userScroll = useRef(false);
 	const lastSlide = useRef<HTMLDivElement | null>(null);
 	const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
+	const anchor = stories[anchorIndex];
+	const review = useRecallSlot(discovery ? anchor : undefined);
+	useActivity(
+		discovery ? "discover" : "mode",
+		review.active ? undefined : anchor,
+	);
+	const index = review.active ? anchorIndex + 1 : anchorIndex;
+	const feed = review.slot
+		? [
+				...stories.slice(0, anchorIndex + 1),
+				review.slot,
+				...stories.slice(anchorIndex + 1),
+			]
+		: stories;
 	const previous = feed[index - 1],
 		next = feed[index + 1];
 
+	function go(item: Story | RecallSlot | undefined) {
+		if (!item) return;
+		if ("recallStory" in item) {
+			review.enter();
+		} else {
+			if (review.active) review.leave(item === next);
+			if (item !== anchor) changeCard(item);
+		}
+	}
+	useLayoutEffect(() => {
+		if (
+			review.active ||
+			current.current?.parentElement?.contains(document.activeElement)
+		) {
+			scroller.current?.closest("main")?.focus({ preventScroll: true });
+		}
+	}, [review.active]);
+	const onScrollStep = useEffectEvent(go);
 	useLayoutEffect(() => {
 		const rail = scroller.current,
 			slide = current.current;
@@ -71,9 +113,9 @@ export function Feed({
 					rail.scrollTop = slide.offsetTop;
 				return;
 			}
-			if (previous && offset < -rail.clientHeight / 2) changeCard(previous);
+			if (previous && offset < -rail.clientHeight / 2) onScrollStep(previous);
 			else if (next && offset > slide.offsetHeight - rail.clientHeight / 2)
-				changeCard(next);
+				onScrollStep(next);
 			else userScroll.current = false;
 		}
 		let timer: number | undefined;
@@ -134,9 +176,11 @@ export function Feed({
 			event.clientY - origin.y,
 		);
 		if (direction === "expand")
-			current.current?.querySelector<HTMLAnchorElement>(".primary")?.click();
-		else if (direction === "next") changeCard(next);
-		else if (direction === "previous") changeCard(previous);
+			current.current
+				?.querySelector<HTMLAnchorElement>('a.primary[href^="#/read/"]')
+				?.click();
+		else if (direction === "next") go(next);
+		else if (direction === "previous") go(previous);
 	}
 
 	const endLabel = state === "ready" ? " · End" : " · Loading…";
@@ -167,14 +211,18 @@ export function Feed({
 							inert={!active}
 							data-active={active}
 						>
-							<Card
-								story={story}
-								active={active}
-								liked={likes.includes(story.bookId)}
-								saved={saved.includes(story)}
-								onLike={() => onLike(story)}
-								onSave={() => onSave(story)}
-							/>
+							{"recallStory" in story ? (
+								<Recall story={story.recallStory} active={active} />
+							) : (
+								<Card
+									story={story}
+									active={active}
+									liked={likes.includes(story.bookId)}
+									saved={saved.includes(story)}
+									onLike={() => onLike(story)}
+									onSave={() => onSave(story)}
+								/>
+							)}
 						</div>
 					);
 				})}
@@ -183,9 +231,10 @@ export function Feed({
 				<button
 					className="circle"
 					type="button"
+					data-step="previous"
 					aria-label="Previous story"
 					disabled={!previous}
-					onClick={() => changeCard(previous)}
+					onClick={() => go(previous)}
 				>
 					<ChevronUp />
 				</button>
@@ -202,9 +251,10 @@ export function Feed({
 				<button
 					className="circle"
 					type="button"
+					data-step="next"
 					aria-label="Next story"
 					disabled={!next}
-					onClick={() => changeCard(next)}
+					onClick={() => go(next)}
 				>
 					<ChevronDown />
 				</button>

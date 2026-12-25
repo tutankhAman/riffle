@@ -237,7 +237,7 @@
 	font-size: 0.82rem;
 }
 .copy .book :is(img, .print.thumbnail) {
-	width: 32px;
+	width: 28px;
 	height: 42px;
 	flex: none;
 	margin: 0;

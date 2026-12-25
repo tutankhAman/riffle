@@ -56,11 +56,11 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 			requestId: crypto.randomUUID(),
 			cursor: first.cursor,
 			locale: "hi",
-			likes: ["the-rain-yard"],
+			likes: ["pride-and-prejudice"],
 		};
 		expect((await post(next, "")).status).toBe(409);
 		expect(
-			(await post({ ...next, mode: "book", edition: "the-rain-yard-v1" }))
+			(await post({ ...next, mode: "book", edition: "pride-and-prejudice-v1" }))
 				.status,
 		).toBe(409);
 		const [a, b] = await Promise.all([
@@ -73,13 +73,13 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 			new Set([...first.cards, ...a.cards].map((card) => card.id)).size,
 		).toBe(30);
 		expect(
-			a.cards.filter((c) => c.id.startsWith("the-rain-yard-")).length,
+			a.cards.filter((c) => c.id.startsWith("pride-and-prejudice-")).length,
 		).toBeGreaterThan(4);
 		const book = {
 			...initial,
 			requestId: crypto.randomUUID(),
 			mode: "book",
-			edition: "the-rain-yard-v1",
+			edition: "pride-and-prejudice-v1",
 		};
 		const start = await ok(book);
 		expect(start.cards.map((c) => c.id)).toEqual(
@@ -152,7 +152,7 @@ test("a session follows committed preferences and cannot be continued by a guest
 		if (!cookie) throw new Error("Missing auth cookie");
 		const userId = (await auth.json()).user.id as string;
 		const data = empty();
-		data.likes = ["the-rain-yard"];
+		data.likes = ["pride-and-prejudice"];
 		data.taste.genres = ["Fiction"];
 		await db.insert(tables.readers).values({ userId, data });
 		const body = {
@@ -160,15 +160,15 @@ test("a session follows committed preferences and cannot be continued by a guest
 			mode: "mixed",
 			locale: "en",
 			genres: [],
-			likes: ["type-by-hand"],
+			likes: ["jane-eyre"],
 			preferred: [],
-			avoided: ["the-rain-yard"],
+			avoided: ["pride-and-prejudice"],
 		};
 		const response = await post("/v1/feed", body, cookie);
 		expect(response.status).toBe(200);
 		const first = (await response.json()) as { cursor: string; cards: Card[] };
 		expect(
-			first.cards.filter((c) => c.id.startsWith("the-rain-yard-")).length,
+			first.cards.filter((c) => c.id.startsWith("pride-and-prejudice-")).length,
 		).toBeGreaterThan(4);
 		const next = {
 			...body,
@@ -176,7 +176,7 @@ test("a session follows committed preferences and cannot be continued by a guest
 			cursor: first.cursor,
 		};
 		expect((await post("/v1/feed", next)).status).toBe(409);
-		data.likes = ["the-blue-tiffin"];
+		data.likes = ["the-prince"];
 		await db
 			.update(tables.readers)
 			.set({ data })
@@ -186,7 +186,7 @@ test("a session follows committed preferences and cannot be continued by a guest
 			cards: Card[];
 		};
 		expect(
-			later.cards.filter((c) => c.id.startsWith("the-blue-tiffin-")).length,
+			later.cards.filter((c) => c.id.startsWith("the-prince-")).length,
 		).toBeGreaterThan(4);
 		const [final] = await db
 			.select()

@@ -98,3 +98,51 @@ test("publication is atomic, immutable and safe to replay after withdrawal", asy
 		await db.$client.close();
 	}
 });
+
+test("catalog replay withdraws superseded titles without deleting their editions", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw new Error("Use an isolated _test database");
+	const db = connect(url);
+	const { books, editions } = tables;
+	const bookId = "the-rain-yard";
+	const id = bookId + "-v1";
+	const where = eq(editions.id, id);
+	const records = await loadCatalog();
+	const created = await db
+		.insert(books)
+		.values({
+			id: bookId,
+			title: "The Rain Yard",
+			author: "Riffle",
+			genre: "science",
+			cover: "/cover.svg",
+		})
+		.onConflictDoNothing()
+		.returning({ id: books.id });
+	try {
+		if (created.length)
+			await db.insert(editions).values({
+				id,
+				bookId,
+				version: 1,
+				depth: "complete",
+				original: true,
+				published: true,
+			});
+		await publish(db, records);
+		expect(await publish(db, records)).toBe(0);
+		expect(
+			await db
+				.select({ published: editions.published })
+				.from(editions)
+				.where(where),
+		).toEqual([{ published: false }]);
+	} finally {
+		if (created.length) {
+			await db.delete(editions).where(where);
+			await db.delete(books).where(eq(books.id, bookId));
+		}
+		await db.$client.close();
+	}
+});

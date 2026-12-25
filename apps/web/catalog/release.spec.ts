@@ -15,6 +15,13 @@ test("integrated build serves only prepared content with same-origin authenticat
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
 	await expect(active.locator("h1")).toBeVisible();
+	await expect
+		.poll(() =>
+			active
+				.locator(".book img")
+				.evaluate((image: HTMLImageElement) => image.naturalWidth),
+		)
+		.toBeGreaterThan(0);
 	await active.getByRole("button", { name: "Switch text language" }).click();
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 	await active.locator('[href^="#/read/"]').click();

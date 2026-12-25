@@ -20,7 +20,7 @@ const options = {
 function reply(
 	choice = "success",
 	confidence = 0.85,
-	probs = { success: 0.9, partial: 0.07, uncertain: 0.03 },
+	probs = { success: 0.9, partial: 0.07, incorrect: 0, uncertain: 0.03 },
 ) {
 	return Response.json({
 		model: "sarvam-prism",
@@ -56,6 +56,7 @@ test("one typed decision separates submitted text from instructions and returns 
 		expect(Object.keys(body.questions)).toEqual(["recall"]);
 		expect(body.questions.recall.type).toBe("choice");
 		expect(Object.keys(body.questions.recall.criteria).sort()).toEqual([
+			"incorrect",
 			"partial",
 			"success",
 			"uncertain",
@@ -67,12 +68,56 @@ test("one typed decision separates submitted text from instructions and returns 
 	}
 });
 
+test("only confident factual contradictions are marked incorrect", async () => {
+	const contrary = { ...sample, answer: "No bells rang." };
+	const prism = new Prism({
+		...options,
+		fetch: async () =>
+			reply("incorrect", 0.9, {
+				success: 0,
+				partial: 0,
+				incorrect: 0.95,
+				uncertain: 0.05,
+			}),
+	});
+	try {
+		expect(await prism.assess(contrary)).toBe("incorrect");
+	} finally {
+		prism.close();
+	}
+});
+
 test("ambiguous, inconsistent, malformed and overlarge responses fall back without exposing text", async () => {
 	const failures = [
 		() =>
-			reply("success", 0.25, { success: 0.5, partial: 0.28, uncertain: 0.22 }),
+			reply("incorrect", 0.95, {
+				success: 0,
+				partial: 0,
+				incorrect: 0.65,
+				uncertain: 0.35,
+			}),
+		() =>
+			reply("incorrect", 0.4, {
+				success: 0,
+				partial: 0,
+				incorrect: 0.9,
+				uncertain: 0.1,
+			}),
+		() =>
+			reply("success", 0.25, {
+				success: 0.5,
+				partial: 0.28,
+				incorrect: 0,
+				uncertain: 0.22,
+			}),
 		() => reply("partial"),
-		() => reply("success", 1, { success: 1, partial: 1, uncertain: 1 }),
+		() =>
+			reply("success", 1, {
+				success: 1,
+				partial: 1,
+				incorrect: 0,
+				uncertain: 1,
+			}),
 		() => new Response(sample.answer, { status: 402 }),
 		() => new Response("x".repeat(20000)),
 		() =>
@@ -165,7 +210,12 @@ test("two ledger connections reserve before dispatch and retain lost replies wit
 		expect(calls).toBe(1);
 		expect(b.total()).toBe(163840);
 		deferred.resolve(
-			reply("partial", 0.85, { success: 0.07, partial: 0.9, uncertain: 0.03 }),
+			reply("partial", 0.85, {
+				success: 0.07,
+				partial: 0.9,
+				incorrect: 0,
+				uncertain: 0.03,
+			}),
 		);
 		expect(await pending).toBe("partial");
 		expect(await b.assess(sample)).toBe("uncertain");

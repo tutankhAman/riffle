@@ -23,7 +23,7 @@ The acceptance target is a single local host. The integrated build serves the pr
 | R13         | [Recall journey](../apps/web/catalog/recall.spec.ts) covers the delay, skip, privacy, partial feedback, self-review, offline recovery and source link. [Prism](recall.md) remains disabled.                                                         |
 | R14         | [Cross-engine smoke](../apps/web/catalog/release.spec.ts) and [keyboard and layout tests](../apps/web/e2e/acceptance.spec.ts) complement the [fixture matrix](web-acceptance.md). No physical phone or screen reader was available for this report. |
 
-The silent walkthrough uses a synthetic reflection, advances the browser clock for the recall delay and disables audio requests beyond cache checks. It shows genuine self-review with external assessment disabled. The books are short, original AI-assisted editions. Attribution, scope and rights are in each catalog manifest. Independent editorial and language certification remain open.
+The archived silent walkthrough uses a synthetic reflection, advances the browser clock for the recall delay and disables audio requests beyond cache checks. It shows genuine self-review with external assessment disabled. The short AI-assisted editions in that recording have since been retired. Attribution, scope and rights are in each catalog manifest. Independent editorial and language certification remain open.
 
 ## Local performance
 
@@ -49,7 +49,7 @@ Both sessions showed 151 distinct cards, three mounted slides, no navigation wai
 
 With the integrated reader running, use `bun run e2e -c release.config.ts release.spec.ts`. Add the account spec only for a disposable synthetic account. Use `RIFFLE_BENCHMARK=true bun run e2e -c release.config.ts performance.spec.ts --project=desktop --project=phone`. Include RIFFLE_TEST_AUDIO=true only after the first English clip is available in authorized development mode. Run `RIFFLE_DEMO=true bun run catalog:e2e demo.spec.ts --project=phone` against the isolated [test database](ranking.md) to record the demo.
 
-The site serves only the marked catalog build and hashed assets. Fixture media, sample APIs, private paths and unlisted files return 404. A restrictive content security policy keeps scripts and connections on origin. The browser needs no microphone. Auth uses HttpOnly session cookies. No provider key belongs in a Vite variable. Keep the private .riffle directory outside web assets.
+The site serves only the marked catalog build and hashed assets. Fixture media, sample APIs, private paths and unlisted files return 404. A restrictive content security policy keeps scripts and connections on origin. Only optional dictation uses the microphone. Auth uses HttpOnly session cookies. No provider key belongs in a Vite variable. Keep the private .riffle directory outside web assets.
 
 Back up the database, .riffle/reader.env, budget ledgers and media together while writes are stopped. Protect the backup as private data. Restore into a separate database first. This drill restored 24 books, 720 ideas, 720 source blocks and two ready audio jobs via pg_dump and pg_restore in the local container. A new database reused the stored audio without another synthesis. Stop the site and worker before switching snapshots. Keep the original volume until restoration is verified. To roll back this launcher, use revision 92f09b2 and its separate web and API commands. This change adds no schema migrations.
 

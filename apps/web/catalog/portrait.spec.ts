@@ -79,6 +79,14 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 		expect(intro.bottom).toBeLessThanOrEqual(heading.top + 1);
 		await checkAction(card.locator("a.primary"));
 		await checkAction(card.locator("a.book"));
+		const cover = card.locator(".book img");
+		await expect(cover).toBeVisible();
+		expect(await cover.getAttribute("src")).not.toBe(
+			await poster.getAttribute("src"),
+		);
+		await expect
+			.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+			.toBeGreaterThan(0);
 
 		const slide = await bounds(active);
 		const current = await bounds(card);
@@ -120,12 +128,18 @@ test("a tall tablet keeps both navigation buttons on screen", async ({
 	await checkAction(page.getByRole("button", { name: "Previous story" }));
 });
 
-test("a failed illustration falls back in the card and book link", async ({
-	page,
-}) => {
+test("a failed illustration leaves the book cover intact", async ({ page }) => {
 	await page.route("**/*.webp", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art svg.print.panel")).toBeVisible();
+	await expect(active.locator(".book img")).toBeVisible();
+});
+
+test("a failed book cover leaves the illustration intact", async ({ page }) => {
+	await page.route("**/*.jpg", (route) => route.abort());
+	await page.goto("/");
+	const active = page.locator('.slide[data-active="true"]');
+	await expect(active.locator(".art img.print.panel")).toBeVisible();
 	await expect(active.locator(".book svg.print.thumbnail")).toBeVisible();
 });

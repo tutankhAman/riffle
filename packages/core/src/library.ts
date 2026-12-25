@@ -63,7 +63,7 @@ export function defaults(): Taste {
 	};
 }
 export const attempt = z.object({
-	outcome: z.enum(["skip", "uncertain", "partial", "success"]),
+	outcome: z.enum(["skip", "uncertain", "partial", "incorrect", "success"]),
 	delay: z.number().nonnegative(),
 });
 export type Outcome = z.infer<typeof attempt>["outcome"];

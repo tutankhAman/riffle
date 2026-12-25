@@ -30,7 +30,7 @@ export function site(root: string) {
 		const headers = {
 			"content-type": Bun.file(file).type,
 			"content-security-policy": policy,
-			"permissions-policy": "camera=(), microphone=(), geolocation=()",
+			"permissions-policy": "camera=(), microphone=(self), geolocation=()",
 			"referrer-policy": "no-referrer",
 			"x-content-type-options": "nosniff",
 			"cache-control":
@@ -55,7 +55,7 @@ export function site(root: string) {
 	})) {
 		if (
 			entry.isFile() &&
-			/^[\w.-]+-[\w-]{8}\.(?:js|css|webp|woff2?)$/.test(entry.name)
+			/^[\w.-]+-[\w-]{8}\.(?:js|css|jpg|webp|woff2?)$/.test(entry.name)
 		)
 			add("/assets/" + entry.name, "assets/" + entry.name);
 	}

@@ -37,16 +37,13 @@ export function useActivity(page: string, story: Story | undefined) {
 		);
 		const visible = new Set<HTMLElement>();
 		const dwell = new Map<Element, number>();
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (!(entry.target instanceof HTMLElement)) continue;
-					if (entry.intersectionRatio >= 0.55) visible.add(entry.target);
-					else visible.delete(entry.target);
-				}
-			},
-			{ threshold: [0, 0.55] },
-		);
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (!(entry.target instanceof HTMLElement)) continue;
+				if (entry.isIntersecting) visible.add(entry.target);
+				else visible.delete(entry.target);
+			}
+		});
 		for (const node of elements) observer.observe(node);
 		let last = performance.now();
 		let interaction = last;
@@ -73,7 +70,14 @@ export function useActivity(page: string, story: Story | undefined) {
 			)
 				return;
 			const groups = new Map<Story, number[]>();
+
 			for (const node of visible) {
+				// A classic may have a single paragraph taller than the viewport.
+				// Measure only intersecting blocks and keep the full reading time requirement.
+				const { top, bottom, height } = node.getBoundingClientRect();
+				const shown = Math.min(innerHeight, bottom) - Math.max(0, top);
+				if (height <= 0 || shown < 0.55 * Math.min(height, innerHeight))
+					continue;
 				const chapter = chapters.find(
 					(item) => item.id === node.dataset.chapter,
 				);
@@ -81,6 +85,7 @@ export function useActivity(page: string, story: Story | undefined) {
 				const index = Number(node.dataset.paragraph) - 1;
 				const text = chapter.passage.en[index];
 				if (!text) continue;
+
 				const duration = (dwell.get(node) ?? 0) + ms;
 				dwell.set(node, duration);
 				const blocks = groups.get(chapter) ?? [];

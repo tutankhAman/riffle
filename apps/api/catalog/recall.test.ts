@@ -5,8 +5,8 @@ import { eq } from "drizzle-orm";
 import { recallRoutes } from "../src/recall";
 
 const origin = "http://localhost:4173";
-const idea = "the-rain-yard-v1-2";
-const answer = "रेत पर गीली लकीर छत की नाली तक गई थी।";
+const idea = "pride-and-prejudice-v1-2";
+const answer = "मिस्टर बेनेट ने ही बिंगले से मुलाकात की थी।";
 function post(body: unknown, sender = origin) {
 	return new Request(origin + "/v1/recall", {
 		method: "POST",
@@ -55,7 +55,8 @@ test("recall uses the published source, returns only an outcome and rechecks wit
 		assess: async (input) => {
 			inputs.push(input);
 			if (inputs.length === 2) throw new Error(answer);
-			if (inputs.length === 3)
+			if (inputs.length === 3) return "incorrect";
+			if (inputs.length === 4)
 				await db.update(tables.ideas).set({ published: false }).where(filter);
 			return "partial";
 		},
@@ -72,17 +73,22 @@ test("recall uses the published source, returns only an outcome and rechecks wit
 		expect(inputs).toEqual([
 			{
 				source:
-					"The caretaker blamed a broken pipe. Mina lifted the stone with him. A wet line in the sand led all the way back to the roof drain.",
-				prompt: "What pointed away from a broken pipe?",
-				reference: "A wet trail in the sand led back to the roof drain.",
+					"Mr. Bennet was among the earliest of those who waited on Mr. Bingley. He had always intended to visit him, though to the last always assuring his wife that he should not go; and till the evening after the visit was paid she had no knowledge of it. It was then disclosed in the following manner. Observing his second daughter employed in trimming a hat, he suddenly addressed her with,--",
+				prompt: "Who had already paid Bingley a visit?",
+				reference: "Mr. Bennet.",
 				answer,
 			},
 		]);
 		const fallback = await app.handle(post({ idea, answer }));
 		expect(await fallback.json()).toEqual({ outcome: "uncertain" });
+		const contrary = await app.handle(
+			post({ idea, answer: "Mr. Bennet never visited Bingley." }),
+		);
+		expect(contrary.status).toBe(200);
+		expect(await contrary.json()).toEqual({ outcome: "incorrect" });
 		expect((await app.handle(post({ idea, answer }))).status).toBe(404);
 		expect((await app.handle(post({ idea, answer }))).status).toBe(404);
-		expect(inputs).toHaveLength(3);
+		expect(inputs).toHaveLength(4);
 	} finally {
 		await db.update(tables.ideas).set({ published: true }).where(filter);
 		await db.$client.close();
