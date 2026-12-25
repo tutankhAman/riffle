@@ -2,7 +2,8 @@
 # Stream a consistent snapshot into a disposable, network-isolated database.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+export POSTGRES_PASSWORD
 target=$(docker run --rm --network none -d --tmpfs /var/lib/postgresql -e POSTGRES_PASSWORD postgres:18)
 trap 'docker stop "$target" >/dev/null' EXIT
 for attempt in {1..60}; do

@@ -10,7 +10,10 @@ if [[ ! -f "$secrets" ]]; then
     echo "Restore $secrets before reopening this database." >&2
     exit 1
   fi
-  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$secrets")
+  db_password=$(openssl rand -hex 32)
+  auth_secret=$(openssl rand -hex 32)
+  [[ "$db_password" =~ ^[0-9a-f]{64}$ && "$auth_secret" =~ ^[0-9a-f]{64}$ ]] || exit 1
+  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$db_password" "$auth_secret" > "$secrets")
 fi
 compose() { docker compose -f compose.yaml --env-file "$secrets" "$@"; }
 if [[ $# -eq 0 ]]; then

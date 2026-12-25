@@ -17,7 +17,10 @@ if [[ ! -f "$credentials" ]]; then
     echo "Restore .riffle/reader.env for the existing reader database." >&2
     exit 1
   fi
-  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$credentials")
+  db_password=$(openssl rand -hex 32)
+  auth_secret=$(openssl rand -hex 32)
+  [[ "$db_password" =~ ^[0-9a-f]{64}$ && "$auth_secret" =~ ^[0-9a-f]{64}$ ]] || exit 1
+  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$db_password" "$auth_secret" > "$credentials")
 fi
 while IFS='=' read -r key value; do
   if [[ "$key" =~ ^(POSTGRES_PASSWORD|BETTER_AUTH_SECRET)$ && "$value" =~ ^[0-9a-f]{64}$ ]]; then
