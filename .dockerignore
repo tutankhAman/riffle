@@ -1,0 +1,16 @@
+**
+!package.json
+!bun.lock
+!tsconfig.json
+!apps/api/**
+!apps/web/**
+!apps/worker/**
+!catalog/**
+!packages/**
+**/.env*
+**/node_modules
+**/.turbo
+**/dist
+**/test-results
+**/playwright-report
+**/.DS_Store
