@@ -99,7 +99,7 @@ export async function readerCatalog(
 	});
 	return syncCatalog([
 		...fixtures.filter((story) => active.get(story.id) === storyEdition(story)),
-		...entries.map(makePrepared),
+		...entries.map((entry) => makePrepared(entry)),
 	]);
 }
 

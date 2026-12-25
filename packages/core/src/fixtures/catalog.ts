@@ -229,7 +229,7 @@ export function makePrepared(entry: DirectoryEntry): PreparedStory {
 const editions = new Map<string, PreparedStory[]>();
 export function installDirectory(entries: readonly DirectoryEntry[]) {
 	editions.clear();
-	const selected = entries.map(makePrepared);
+	const selected = entries.map((entry) => makePrepared(entry));
 	for (const story of selected) {
 		const siblings = editions.get(story.editionId) ?? [];
 		siblings.push(story);
