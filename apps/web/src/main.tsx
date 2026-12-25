@@ -13,6 +13,8 @@ const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
 const view = createRoot(root);
 async function start() {
+	const remote = live ? import("./account/remote") : null;
+	const guest = initialize();
 	if (prepared) {
 		try {
 			const { loadDirectory } = await import("./feed/prepared");
@@ -33,9 +35,9 @@ async function start() {
 			return;
 		}
 	}
-	await initialize();
-	if (live) {
-		const { restore } = await import("./account/remote");
+	await guest;
+	if (remote) {
+		const { restore } = await remote;
 		await restore();
 	}
 	view.render(<App />);

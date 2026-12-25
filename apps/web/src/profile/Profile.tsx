@@ -89,7 +89,7 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 			<h1>
 				{owner === "guest"
 					? "Guest reader"
-					: owner === "account"
+					: live || owner === "account"
 						? "Your reading"
 						: "Local test account"}
 			</h1>

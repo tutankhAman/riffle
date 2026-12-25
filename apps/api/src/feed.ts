@@ -217,6 +217,7 @@ export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
 	return new Elysia().post(
 		"/v1/feed",
 		async ({ body, request, status, set }) => {
+			const started = performance.now();
 			if (
 				(body.mode === "book") !== Boolean(body.edition) ||
 				body.genres.some((label) => !genres.some((genre) => label === genre))
@@ -250,6 +251,8 @@ export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
 				);
 			}
 			if (cookies.length) set.headers["set-cookie"] = cookies;
+			set.headers["server-timing"] =
+				"app;dur=" + (performance.now() - started).toFixed(2);
 			return result.payload;
 		},
 		{
