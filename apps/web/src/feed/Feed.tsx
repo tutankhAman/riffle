@@ -1,11 +1,21 @@
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { useLayoutEffect, useRef, type PointerEvent } from "react";
+import {
+	useEffectEvent,
+	useState,
+	useLayoutEffect,
+	useRef,
+	type PointerEvent,
+} from "react";
 import type { Story } from "@riffle/core/catalog";
 import { changeCard } from "../navigation";
+import { useActivity } from "../library/useActivity";
+import { Recall } from "../recall/Recall";
+import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
 import { Card } from "./Card";
-import { resolveDrag } from "./gestures";
+import { landingIndex, resolveDrag } from "./gestures";
 
 type FeedProps = {
+	discovery: boolean;
 	feed: readonly Story[];
 	index: number;
 	saved: readonly Story[];
@@ -16,8 +26,9 @@ type FeedProps = {
 	retry: () => void;
 };
 export function Feed({
-	feed,
-	index,
+	discovery,
+	feed: stories,
+	index: anchorIndex,
 	saved,
 	likes,
 	onLike,
@@ -28,17 +39,64 @@ export function Feed({
 	const scroller = useRef<HTMLDivElement>(null);
 	const current = useRef<HTMLDivElement>(null);
 	const userScroll = useRef(false);
+	const [coasting, setCoasting] = useState<number>();
 	const lastSlide = useRef<HTMLDivElement | null>(null);
 	const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
+	const anchor = stories[anchorIndex];
+	const review = useRecallSlot(
+		discovery ? anchor : undefined,
+		coasting !== undefined,
+	);
+	useActivity(
+		discovery ? "discover" : "mode",
+		review.active ? undefined : anchor,
+	);
+	const index = review.active ? anchorIndex + 1 : anchorIndex;
+	const feed = review.slot
+		? [
+				...stories.slice(0, anchorIndex + 1),
+				review.slot,
+				...stories.slice(anchorIndex + 1),
+			]
+		: stories;
 	const previous = feed[index - 1],
 		next = feed[index + 1];
 
+	function go(item: Story | RecallSlot | undefined, fromScroll = false) {
+		if (!item) return;
+		userScroll.current = fromScroll;
+		setCoasting(undefined);
+		if ("recallStory" in item) {
+			review.enter();
+		} else {
+			if (review.slot) {
+				review.leave(stories.indexOf(item) > anchorIndex);
+			}
+			if (item !== anchor) changeCard(item);
+		}
+	}
+	useLayoutEffect(() => {
+		if (
+			review.active ||
+			current.current?.parentElement?.contains(document.activeElement)
+		) {
+			scroller.current?.closest("main")?.focus({ preventScroll: true });
+		}
+	}, [review.active]);
+	const onScrollStep = useEffectEvent((destination: number) => {
+		if (destination !== index) go(feed[destination], true);
+		else {
+			userScroll.current = false;
+			setCoasting(undefined);
+		}
+	});
 	useLayoutEffect(() => {
 		const rail = scroller.current,
 			slide = current.current;
 		if (!rail || !slide) return;
 		const old = lastSlide.current;
 		lastSlide.current = slide;
+		if (old === slide && userScroll.current) return;
 		const direction =
 			old === slide.previousElementSibling
 				? 1
@@ -61,35 +119,54 @@ export function Feed({
 			);
 		}
 		userScroll.current = false;
-		rail.scrollTop = slide.offsetTop;
+		if (Math.abs(rail.scrollTop - slide.offsetTop) > 1)
+			rail.scrollTop = slide.offsetTop;
 		start.current = null;
-		function settle() {
-			if (!rail || !slide) return;
-			const offset = rail.scrollTop - slide.offsetTop;
-			if (!userScroll.current) {
-				if (offset < -1 || offset > slide.offsetHeight - rail.clientHeight + 1)
-					rail.scrollTop = slide.offsetTop;
-				return;
-			}
-			if (previous && offset < -rail.clientHeight / 2) changeCard(previous);
-			else if (next && offset > slide.offsetHeight - rail.clientHeight / 2)
-				changeCard(next);
-			else userScroll.current = false;
-		}
+	}, [index, anchor, review.active]);
+	useLayoutEffect(() => {
+		const rail = scroller.current;
+		if (!rail) return;
 		let timer: number | undefined;
-		function fallback() {
-			window.clearTimeout(timer);
-			timer = window.setTimeout(settle, 140);
-		}
+		// WebKit can emit scrollend between the wheel delta and the start
+		// of snap momentum. Wait for a quiet interval before recording a visit.
 		const supportsEnd = "onscrollend" in rail;
-		const event = supportsEnd ? "scrollend" : "scroll";
-		const handler = supportsEnd ? settle : fallback;
-		rail.addEventListener(event, handler);
+		function settle() {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				if (!rail) return;
+				if (userScroll.current) onScrollStep(landingIndex(rail));
+				else {
+					// Focus restoration and layout shifts must never register a visit.
+					const slide = current.current;
+					if (slide && rail.children[landingIndex(rail)] !== slide)
+						rail.scrollTop = slide.offsetTop;
+				}
+			}, 120);
+		}
+		function track() {
+			if (!rail) return;
+			window.clearTimeout(timer);
+			if (userScroll.current) setCoasting(landingIndex(rail));
+			if (!supportsEnd) settle();
+		}
+		function keyboard(event: KeyboardEvent) {
+			if (
+				!event.defaultPrevented &&
+				["PageUp", "PageDown", " ", "Home", "End"].includes(event.key) &&
+				!(event.target instanceof HTMLTextAreaElement)
+			)
+				userScroll.current = true;
+		}
+		rail.addEventListener("keydown", keyboard);
+		rail.addEventListener("scroll", track, { passive: true });
+		rail.addEventListener("scrollend", settle);
 		return () => {
-			rail.removeEventListener(event, handler);
+			rail.removeEventListener("keydown", keyboard);
+			rail.removeEventListener("scroll", track);
+			rail.removeEventListener("scrollend", settle);
 			window.clearTimeout(timer);
 		};
-	}, [previous, next, index]);
+	}, []);
 
 	function begin(event: PointerEvent<HTMLDivElement>) {
 		start.current = null;
@@ -134,13 +211,15 @@ export function Feed({
 			event.clientY - origin.y,
 		);
 		if (direction === "expand")
-			current.current?.querySelector<HTMLAnchorElement>(".primary")?.click();
-		else if (direction === "next") changeCard(next);
-		else if (direction === "previous") changeCard(previous);
+			current.current
+				?.querySelector<HTMLAnchorElement>('a.primary[href^="#/read/"]')
+				?.click();
+		else if (direction === "next") go(next);
+		else if (direction === "previous") go(previous);
 	}
 
 	const endLabel = state === "ready" ? " · End" : " · Loading…";
-	const first = Math.max(index - 1, 0);
+
 	return (
 		<>
 			<div
@@ -156,8 +235,17 @@ export function Feed({
 					start.current = null;
 				}}
 			>
-				{feed.slice(first, index + 2).map((story, i) => {
-					const active = first + i === index;
+				{feed.map((story, i) => {
+					// Keep native snap targets in the rail without mounting every card,
+					// audio player or image. Only paint extra neighbors during a fling.
+					if (
+						Math.abs(i - index) > 1 &&
+						(coasting === undefined || Math.abs(i - coasting) > 2)
+					)
+						return (
+							<div className="snap-space" key={story.id} aria-hidden="true" />
+						);
+					const active = i === index;
 					return (
 						<div
 							className="slide"
@@ -167,14 +255,18 @@ export function Feed({
 							inert={!active}
 							data-active={active}
 						>
-							<Card
-								story={story}
-								active={active}
-								liked={likes.includes(story.bookId)}
-								saved={saved.includes(story)}
-								onLike={() => onLike(story)}
-								onSave={() => onSave(story)}
-							/>
+							{"recallStory" in story ? (
+								<Recall story={story.recallStory} active={active} />
+							) : (
+								<Card
+									story={story}
+									active={active}
+									liked={likes.includes(story.bookId)}
+									saved={saved.includes(story)}
+									onLike={() => onLike(story)}
+									onSave={() => onSave(story)}
+								/>
+							)}
 						</div>
 					);
 				})}
@@ -183,9 +275,10 @@ export function Feed({
 				<button
 					className="circle"
 					type="button"
+					data-step="previous"
 					aria-label="Previous story"
 					disabled={!previous}
-					onClick={() => changeCard(previous)}
+					onClick={() => go(previous)}
 				>
 					<ChevronUp />
 				</button>
@@ -202,9 +295,10 @@ export function Feed({
 				<button
 					className="circle"
 					type="button"
+					data-step="next"
 					aria-label="Next story"
 					disabled={!next}
-					onClick={() => changeCard(next)}
+					onClick={() => go(next)}
 				>
 					<ChevronDown />
 				</button>

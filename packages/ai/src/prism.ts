@@ -9,7 +9,8 @@ export type Reflection = {
 	reference: string;
 	answer: string;
 };
-export type Assessment = "success" | "partial" | "uncertain";
+const assessment = z.enum(["success", "partial", "incorrect", "uncertain"]);
+export type Assessment = z.infer<typeof assessment>;
 type Send = (url: string, init: RequestInit) => Promise<Response>;
 type Options = {
 	key: string;
@@ -35,11 +36,12 @@ const decision = z.object({
 	answers: z.strictObject({
 		recall: z.object({
 			type: z.literal("choice"),
-			choice: z.enum(["success", "partial", "uncertain"]),
+			choice: assessment,
 			confidence: probability,
 			probabilities: z.strictObject({
 				success: probability,
 				partial: probability,
+				incorrect: probability,
 				uncertain: probability,
 			}),
 		}),
@@ -53,9 +55,11 @@ const questions = {
 		criteria: {
 			success: "The central idea and all essential details are accurate.",
 			partial:
-				"The central idea is correct but an essential detail is missing.",
+				"The central idea is correct but an essential detail is missing and nothing essential is contradicted.",
+			incorrect:
+				"The answer explicitly contradicts an essential fact established by the passage and reviewed reference. An omission or unfamiliar phrasing alone never counts as a contradiction.",
 			uncertain:
-				"The central idea is absent, contradicted, unclear or cannot be judged from the passage.",
+				"The answer is unclear, unrelated, or cannot be judged from the passage. Choose this whenever the evidence is ambiguous.",
 		},
 	},
 };
@@ -214,7 +218,8 @@ export class Prism {
 				probabilities: p,
 			} = parsed.data.answers.recall;
 			if (
-				Math.abs(p.success + p.partial + p.uncertain - 1) > 0.001 ||
+				Math.abs(p.success + p.partial + p.incorrect + p.uncertain - 1) >
+					0.001 ||
 				p[choice] < 0.75 ||
 				confidence < 0.6
 			)

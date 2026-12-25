@@ -13,7 +13,7 @@ test("each seeded idea has its own opening in source order", async () => {
 			originals.set(edition, lines);
 		}
 	}
-	expect(originals.size).toBe(31);
+	expect(originals.size).toBe(7);
 	const ids = new Set<string>();
 	const setups = new Set<string>();
 	for (const path of new Bun.Glob("*/*/edition.json").scanSync(root)) {
@@ -31,11 +31,11 @@ test("each seeded idea has its own opening in source order", async () => {
 			setups.add(setup.trim());
 		}
 	}
-	expect(ids.size).toBe(930);
-	expect(setups.size).toBe(930);
+	expect(ids.size).toBe(210);
+	expect(setups.size).toBe(210);
 });
 
 test("a new edition never inherits an older edition’s opening", () => {
-	const card = { id: "a-chair-for-the-crossing-v2-1", hook: "New hook?" };
+	const card = { id: "pride-and-prejudice-v2-1", hook: "New hook?" };
 	expect(withSetup(card)).toEqual(card);
 });

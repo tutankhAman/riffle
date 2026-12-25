@@ -5,15 +5,15 @@ test.skip(
 	"Opt in to recording with RIFFLE_DEMO=true",
 );
 
-test("From a theatre's monsoon to a remembered detail", async ({
+test("From a ride in the rain to a remembered detail", async ({
 	page,
 }, info) => {
 	test.skip(info.project.name !== "phone", "Record the phone journey only");
 	const video = page.video();
 	if (!video) throw new Error("Enable Playwright video for the demo project");
 
-	const idea = "the-rain-inside-the-hall-v1-2";
-	const answer = "Father rolled dried peas across a sheet of tin.";
+	const idea = "pride-and-prejudice-v1-5";
+	const answer = "She expects rain to make Jane stay overnight at Netherfield.";
 	const active = page.locator('[data-active="true"]');
 	const source = page.locator(`[data-chapter="${idea}"][data-paragraph="1"]`);
 	// Hold each verified frame in real time. The page clock advances only the recall delay.
@@ -34,16 +34,18 @@ test("From a theatre's monsoon to a remembered detail", async ({
 
 	await page.goto("/#/discover/" + idea);
 	await expect(active.locator("h1")).toHaveText(
-		"How did a theatre fit forty monsoons backstage?",
+		"Why did Mrs. Bennet want Jane caught in the rain?",
 	);
 	await hold("01-curiosity", 2700);
 	await active.getByRole("button", { name: "Switch text language" }).click();
 	await expect(active.locator("h1")).toHaveText(
-		"थिएटर में चालीस साल तक बारिश कैसे हुई?",
+		"मिसेज़ बेनेट क्यों चाहती थीं कि जेन बारिश में फँस जाए?",
 	);
 	await hold("02-hindi", 2900);
 	await active.locator(`a[href="#/read/${idea}"]`).click();
-	await expect(page.locator(".prepared-answer")).toHaveText(answer);
+	await expect(page.locator(".prepared-answer")).toContainText(
+		"Mrs. Bennet wants Jane to ride because rain might prevent her from coming home after dinner.",
+	);
 	await hold("03-answer", 2800);
 	await source.evaluate((node) =>
 		node.scrollIntoView({ block: "center", behavior: "smooth" }),
@@ -61,29 +63,24 @@ test("From a theatre's monsoon to a remembered detail", async ({
 		.getByRole("link", { name: "Return to discovery" })
 		.click();
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
-	const review = page.getByRole("link", { name: "Recall an idea" });
-	await expect(review).toHaveCount(0);
+	await expect(page.getByLabel("Your answer")).toHaveCount(0);
 	await page.clock.fastForward(31000);
-	await expect(review).toBeVisible();
+	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
 	await hold("06-due", 1500);
-	await review.click();
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-		"What made the sound of rain at Jubilee Hall?",
-	);
+	await page.getByRole("button", { name: "Next story" }).click();
+	await expect(
+		active.getByRole("heading", {
+			name: "Why does Mrs. Bennet send Jane on horseback?",
+		}),
+	).toBeVisible();
 	await hold("07-question", 2000);
 	const reply = page.getByLabel("Your answer");
-	await reply.pressSequentially("He rolled dried peas over a sheet of tin.", {
+	await reply.pressSequentially(answer, {
 		delay: 58,
 	});
 	await hold("08-reflection", 900);
 	await page.getByRole("button", { name: "Submit" }).click();
-	await expect(
-		page.getByRole("heading", { name: "Review it yourself" }),
-	).toBeVisible();
-	await expect(page.getByText(answer, { exact: true })).toBeVisible();
-	await expect(page.locator("blockquote")).toContainText(
-		"forty years backstage at Jubilee Hall",
-	);
+	await expect(active.getByText(answer, { exact: true })).toBeVisible();
 	await hold("09-retention", 4000);
 	expect(generation).toEqual([]);
 

@@ -1,4 +1,8 @@
-# Typed recall
+# Recall in Discover
+
+After you finish a passage, the next question becomes eligible after 30 seconds. Scroll to the next card to answer. Scrolling past the question defers it until another visit. Choose Skip to dismiss it. Each question uses the published book cover and links back to its source after feedback.
+
+Dictate starts speech recognition only on request in supported browsers. The browser may send audio to its speech service. Riffle receives no microphone audio. You can edit the transcript before submitting or type with microphone access blocked.
 
 The web reader sends a reflection only when the reader submits it. Skip and cancel make no assessment request. The client determines which ideas are due and uses the reviewed answer for self-review.
 
@@ -8,14 +12,16 @@ The web reader sends a reflection only when the reader submits it. Skip and canc
 
 ```json
 {
-	"idea": "the-rain-yard-v1-2",
-	"answer": "A wet line led back to the roof drain."
+	"idea": "pride-and-prejudice-v1-1",
+	"answer": "A possible husband for one of their daughters."
 }
 ```
 
 The API resolves the prompt, reference answer and supporting segment from the published edition. It verifies publication and distribution, excerpt, translation and applicable full-text rights. A second access check precedes delivery of an assessed result. Invalid input returns 400, a foreign or missing origin returns 403 and unavailable source material returns 404.
 
-HTTP 200 contains just `{"outcome":"success"}`, `{"outcome":"partial"}` or `{"outcome":"uncertain"}`. An uncertain response means self-review. Exclude it and skips from assessed-attempt statistics. Provider downtime, exhausted budgets, low confidence and disabled assessment all use this path. No additional explanation call is made.
+HTTP 200 contains just `{"outcome":"success"}`, `{"outcome":"partial"}`, `{"outcome":"incorrect"}` or `{"outcome":"uncertain"}`. A confident contradiction can yield an incorrect result. On an uncertain response the reader checks for an exact reference match, ignoring case, spaces and terminal punctuation. Otherwise it offers self-review. Self-ratings and skips stay outside assessed statistics. Provider downtime, exhausted budgets, low confidence and disabled assessment all use this path. No additional explanation call is made.
+
+For compatibility with older clients, stored attempts and sync events represent an incorrect answer as `partial` with an extra `incorrect: true` flag. Both outcomes count as assessed and unsuccessful. Older clients may drop the flag when saving, but can still read the library.
 
 ## Deployment
 

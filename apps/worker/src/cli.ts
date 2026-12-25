@@ -6,7 +6,7 @@ import { extname } from "node:path";
 import { connect } from "@riffle/db";
 import { report } from "./health";
 import { jobHealth, resume } from "@riffle/db/jobs";
-import { publish } from "@riffle/db/prepared";
+import { publish, RetiredEditionError } from "@riffle/db/prepared";
 import { validateEdition } from "@riffle/core/edition";
 import { CloudflareQueue, LocalStore, R2Store } from "@riffle/infrastructure";
 import {
@@ -234,10 +234,11 @@ async function main() {
 	}
 }
 main().catch((e: unknown) => {
-	console.error(
-		e instanceof Blocked
-			? e.code
-			: "Operator command failed. Check local settings, inputs, output path and job state.",
-	);
+	if (e instanceof Blocked) console.error(e.code);
+	else if (e instanceof RetiredEditionError) console.error(e.message);
+	else
+		console.error(
+			"Operator command failed. Check local settings, inputs, output path and job state.",
+		);
 	process.exitCode = 1;
 });

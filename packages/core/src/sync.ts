@@ -4,6 +4,7 @@ import {
 	isPrepared,
 	storyEdition,
 	type Story,
+	type PreparedStory,
 } from "./fixtures/catalog";
 import {
 	schema,
@@ -28,8 +29,14 @@ export function syncCatalog(stories: readonly Story[]) {
 	return { byIdea, books, editions };
 }
 type SyncCatalog = ReturnType<typeof syncCatalog>;
-function blockCount(story: Story) {
-	return isPrepared(story) ? story.blockCount : story.passage.en.length;
+export type GuestIdea =
+	Story | Pick<PreparedStory, "bookId" | "credit" | "blockCount">;
+type GuestCatalog = {
+	byIdea: ReadonlyMap<string, GuestIdea>;
+	books: Pick<ReadonlySet<string>, "has">;
+};
+function blockCount(story: GuestIdea) {
+	return "blockCount" in story ? story.blockCount : story.passage.en.length;
 }
 
 export const catalogId = z
@@ -73,9 +80,12 @@ export type ReaderEvent = z.infer<typeof eventInput>;
 export function allowsEvent(
 	event: ReaderEvent,
 	{ byIdea, books }: SyncCatalog,
+	retainedSamples?: ReadonlySet<string>,
 ) {
 	if (event.kind === "taste")
-		return event.taste.samples.every((key) => byIdea.has(key));
+		return event.taste.samples.every(
+			(key) => byIdea.has(key) || retainedSamples?.has(key),
+		);
 	if ("key" in event)
 		return event.kind === "likes"
 			? books.has(event.key)
@@ -158,7 +168,7 @@ export function applyEvent(
 	return withData(next);
 }
 function validAnchor(
-	byIdea: SyncCatalog["byIdea"],
+	byIdea: GuestCatalog["byIdea"],
 	book: string,
 	value: Snapshot["positions"][string],
 	source: boolean,
@@ -172,7 +182,7 @@ function validAnchor(
 }
 export function allowsGuest(
 	{ data, positions, modes }: Snapshot,
-	{ byIdea, books }: SyncCatalog,
+	{ byIdea, books }: GuestCatalog,
 ) {
 	if (
 		!data.likes.every((key) => books.has(key)) ||

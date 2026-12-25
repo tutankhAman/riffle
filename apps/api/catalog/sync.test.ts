@@ -10,7 +10,7 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 		throw new Error("Use an isolated _test database");
 	const db = connect(url, 1);
 	const owner = crypto.randomUUID();
-	const book = "the-saturday-bench";
+	const book = "meditations";
 	const edition = book + "-v1";
 	const idea = edition + "-1";
 	const at = Date.now();
@@ -59,11 +59,26 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 		expect(await send()).toMatchObject({ duplicates: first.accepted });
 		const second = edition + "-2";
 		const anchor = { id: second, paragraph: 1, at };
+		const retired = "the-rain-yard";
+		const old = { ...anchor, id: retired + "-v1-30" };
 		const guest = {
 			...base,
-			data: { ...empty(), saved: [second] },
-			positions: { [book]: anchor },
-			modes: { [book]: anchor },
+			data: {
+				...empty(),
+				saved: [second, old.id],
+				likes: [retired],
+				taste: { ...empty().taste, samples: [old.id] },
+				history: {
+					[retired]: {
+						...first.data.history[book]!,
+						last: old.id,
+						seen: [old.id + ":1"],
+						finished: { [old.id]: at },
+					},
+				},
+			},
+			positions: { [book]: anchor, [retired]: old },
+			modes: { [book]: anchor, [retired]: old },
 		};
 		const merge = {
 			...base,
@@ -79,11 +94,43 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 				guest: { ...guest, positions: { wrong: anchor } },
 			}),
 		).toEqual({ error: "invalid" });
+		for (const invalid of [
+			{ ...old, paragraph: 2 },
+			{ ...old, id: retired + "-v1-31" },
+			{ ...old, id: retired + "-v2-1" },
+			anchor,
+		]) {
+			expect(
+				await synchronize(db, owner, {
+					...merge,
+					guest: { ...guest, modes: { [retired]: invalid } },
+				}),
+			).toEqual({ error: "invalid" });
+		}
 		const merged = await synchronize(db, owner, merge);
 		if ("error" in merged) throw Error(merged.error);
 		expect(merged.modes[book]).toEqual(anchor);
 		expect(merged.positions[book]).toEqual(anchor);
-		expect(merged.data.saved).toEqual([idea, second]);
+		expect(merged.data.saved).toEqual([idea, second, old.id]);
+		expect(merged.data.history[retired]).toEqual(guest.data.history[retired]);
+		expect(merged.positions[retired]).toEqual(old);
+		expect(merged.modes[retired]).toEqual(old);
+		expect(merged.data.likes).toEqual([book, retired]);
+		expect(
+			await synchronize(db, owner, {
+				...base,
+				revision: merged.revision,
+				kind: "events",
+				events: [
+					{
+						...event,
+						id: crypto.randomUUID(),
+						idea: old.id,
+						edition: retired + "-v1",
+					},
+				],
+			}),
+		).toMatchObject({ accepted: [], invalid: [0] });
 		expect(await synchronize(db, owner, merge)).toMatchObject({
 			duplicates: [merge.id],
 		});
@@ -99,6 +146,67 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 		expect(erase.positions[book]).toBeUndefined();
 		expect(erase.modes[book]).toBeUndefined();
 		expect(await send()).toEqual({ error: "epoch" });
+	} finally {
+		try {
+			await db.delete(tables.user).where(eq(tables.user.id, owner));
+		} finally {
+			await db.$client.close();
+		}
+	}
+});
+
+test("a new account can edit preferences after importing a retired sample", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use an isolated test database");
+	const db = connect(url, 1);
+	const owner = crypto.randomUUID();
+	const base = { owner, epoch: 0, revision: 0 };
+	const sample = "the-rain-yard-v1-1";
+	const data = empty();
+	data.taste.samples = [sample];
+	try {
+		await db
+			.insert(tables.user)
+			.values({ id: owner, name: "Reader", email: owner + "@example.com" });
+		const merged = await synchronize(db, owner, {
+			...base,
+			kind: "merge",
+			id: crypto.randomUUID(),
+			guest: { ...base, data, positions: {}, modes: {} },
+			choice: "guest",
+		});
+		if ("error" in merged) throw Error(merged.error);
+		expect(merged.data.taste.samples).toEqual([sample]);
+		const edit = (revision: number, samples: string[]) =>
+			synchronize(db, owner, {
+				...base,
+				revision,
+				kind: "events",
+				events: [
+					{
+						kind: "taste",
+						id: crypto.randomUUID(),
+						visit: crypto.randomUUID(),
+						at: Date.now(),
+						version: 1,
+						taste: { ...data.taste, large: true, samples },
+					},
+				],
+			});
+		const changed = await edit(merged.revision, [sample, "meditations-v1-1"]);
+		if ("error" in changed) throw Error(changed.error);
+		expect(changed.data.taste.large).toBe(true);
+		expect(changed.invalid).toEqual([]);
+		expect(
+			await edit(changed.revision, [sample, "the-rain-yard-v1-2"]),
+		).toMatchObject({ invalid: [0] });
+		const removed = await edit(changed.revision, []);
+		if ("error" in removed) throw Error(removed.error);
+		expect(removed.data.taste.samples).toEqual([]);
+		expect(await edit(removed.revision, [sample])).toMatchObject({
+			invalid: [0],
+		});
 	} finally {
 		try {
 			await db.delete(tables.user).where(eq(tables.user.id, owner));

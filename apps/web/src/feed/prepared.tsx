@@ -14,7 +14,6 @@ import { account } from "../account/port";
 import { interest } from "@riffle/core/ranking";
 import { currentData } from "../library/session";
 import { useHash } from "../navigation";
-import { due } from "../recall/model";
 
 const queries = createQueries();
 const client = createClient(location.origin);
@@ -49,7 +48,7 @@ function hydrate(card: Card) {
 	};
 	return item;
 }
-async function openEdition(
+export async function openEdition(
 	story: PreparedStory,
 	signal: AbortSignal,
 	includeSource = false,
@@ -101,7 +100,11 @@ function Unavailable() {
 }
 function preferences() {
 	const data = currentData();
+	const activeBooks = new Set(
+		Array.from(directory.values(), (story) => story.bookId),
+	);
 	const scores = Object.entries(data.history)
+		.filter(([id]) => activeBooks.has(id))
 		.map(([id, h]) => ({ id, score: interest(h, false, Date.now()) }))
 		.sort((a, b) => b.score - a.score);
 	const preferred = new Set(scores.filter((s) => s.score > 0).map((s) => s.id));
@@ -117,7 +120,7 @@ function preferences() {
 	return {
 		locale: data.taste.hindi ? ("hi" as const) : ("en" as const),
 		genres: [...genres],
-		likes: data.likes.slice(-10),
+		likes: data.likes.filter((id) => activeBooks.has(id)).slice(-10),
 		preferred: [...preferred].slice(0, 8),
 		avoided: scores
 			.filter((s) => s.score < 0)
@@ -216,12 +219,6 @@ function EditionGate({
 			Opening book…
 		</main>
 	);
-}
-function RecallGate({ children }: { children: ReactNode }) {
-	const [story] = useState(() =>
-		directory.get(due(currentData(), Date.now())?.id ?? ""),
-	);
-	return story ? <EditionGate story={story}>{children}</EditionGate> : children;
 }
 function request(cursor?: string): Request {
 	return {
@@ -360,7 +357,7 @@ export function PreparedFeed({
 		restart,
 	};
 	const content = children(selection);
-	if (page === "recall") return <RecallGate>{content}</RecallGate>;
+
 	const entry = directory.get(id ?? "");
 	if (entry && ["source", "read", "book", "mode"].includes(page ?? ""))
 		return (

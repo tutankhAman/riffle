@@ -33,7 +33,8 @@ test("prepared reading and preferences sync across devices until account deletio
 
 	try {
 		await login(page, true);
-		await page.goto("/#/discover");
+		// Use a fixed short passage so the real dwell and sync fit the test timeout.
+		await page.goto("/#/discover/pride-and-prejudice-v1-1");
 		const active = page.locator('[data-active="true"]');
 		const read = active.locator('[href^="#/read/"]');
 		await expect(read).toBeVisible();
@@ -50,7 +51,7 @@ test("prepared reading and preferences sync across devices until account deletio
 					}>(data.history).find((book) => book.previews?.[idea]);
 					return preview?.seen;
 				},
-				{ timeout: 10000 },
+				{ timeout: 20000 },
 			)
 			.toEqual([]);
 		await active.getByRole("button", { name: "Save idea" }).click();

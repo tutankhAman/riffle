@@ -14,7 +14,6 @@ test("all routes fit and preserve keyboard access", async ({ page }, info) => {
 		"mode/mirror",
 		"source/mirror/3",
 		"profile",
-		"recall",
 		"missing",
 	]) {
 		await page.goto("/#/" + path);
@@ -77,12 +76,12 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 	await page.locator("details").getByText("Return to discovery").click();
 	await expect(page.getByText("Recall an idea")).toHaveCount(0);
 	await page.clock.fastForward(32000);
-	await page.getByText("Recall an idea").click();
+	await page.getByLabel("Next story").click();
 	await page
 		.getByLabel("Your answer")
 		.fill("The sea took only the boxes marked left.");
 	await page.screenshot({ path: info.outputPath("question.png") });
-	await page.getByText("Submit").click();
+	await page.getByRole("button", { name: "Submit" }).click();
 	await expect(page.getByText("You recalled both details")).toBeFocused();
 	await page.screenshot({ path: info.outputPath("feedback.png") });
 	await page.getByText("Revisit passage").click();

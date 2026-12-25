@@ -1,5 +1,5 @@
 import { allStories, type Story } from "@riffle/core/catalog";
-import type { ReaderData, Outcome } from "@riffle/core/library";
+import { attempt, type ReaderData, type Outcome } from "@riffle/core/library";
 
 type Prompt = {
 	en: string;
@@ -106,13 +106,23 @@ function scheduled(data: ReaderData, story: Story) {
 		? Infinity
 		: read + delay;
 }
-export function nextReview(data: ReaderData) {
-	return Math.min(...allStories.map((item) => scheduled(data, item)));
+export function nextReview(data: ReaderData, deferred?: ReadonlySet<string>) {
+	return Math.min(
+		...allStories.map((item) =>
+			deferred?.has(item.id) ? Infinity : scheduled(data, item),
+		),
+	);
 }
-export function due(data: ReaderData, now: number) {
-	const first = nextReview(data);
+export function due(
+	data: ReaderData,
+	now: number,
+	deferred?: ReadonlySet<string>,
+) {
+	const first = nextReview(data, deferred);
 	return first <= now
-		? allStories.find((item) => scheduled(data, item) === first)
+		? allStories.find(
+				(item) => !deferred?.has(item.id) && scheduled(data, item) === first,
+			)
 		: undefined;
 }
 export function complete(
@@ -126,7 +136,7 @@ export function complete(
 	if (!entry || at > now) return data;
 	const attempts = {
 		...entry.attempts,
-		[story.id]: { outcome, delay: now - at + delay },
+		[story.id]: attempt.parse({ outcome, delay: now - at + delay }),
 	};
 	return {
 		...data,
@@ -157,4 +167,19 @@ export function statistics(data: ReaderData) {
 		}
 	}
 	return { groups, skipped, uncertain, assessed };
+}
+
+// Preserve internal punctuation (for example, a decimal point) and negations.
+function normalize(text: string) {
+	return text
+		.normalize()
+		.toLowerCase()
+		.trim()
+		.replace(/\s+/gu, " ")
+		.replace(/[.!?।]$/u, "");
+}
+
+export function matchesReference(answer: string, reference: string) {
+	const target = normalize(reference);
+	return target.length > 0 && normalize(answer) === target;
 }

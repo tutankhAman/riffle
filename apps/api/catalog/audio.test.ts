@@ -10,7 +10,7 @@ test("audio requires explicit play, coalesces, rechecks rights and isolates deve
 		throw Error("Use isolated _test database");
 	const db = connect(url);
 	const origin = "http://127.0.0.1:4175";
-	const idea = "the-blue-kitchen-v1-2";
+	const idea = "the-prince-v1-2";
 	const path = origin + "/v1/audio/" + idea + "/hi";
 	const { id, key } = await resolveClip(db, idea, "hi");
 	const bytes = new Uint8Array([5, 6, 7]);

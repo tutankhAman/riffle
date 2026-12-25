@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { empty, record, clearHistory, schema } from "@riffle/core/library";
 import { allStories } from "@riffle/core/catalog";
-import { assess, complete, due, statistics } from "./model";
+import { assess, complete, due, statistics, matchesReference } from "./model";
 const [crow] = allStories;
 if (!crow) throw new Error("Missing fixture");
 const read = record(
@@ -22,11 +22,28 @@ test("only explored ideas become due, once, and erasure removes attempts", () =>
 	expect(statistics(schema.parse(done)).assessed).toBe(1);
 	expect(clearHistory(done)).toEqual(empty());
 });
+test("incorrect feedback is persisted as an unsuccessful assessed attempt", () => {
+	const data = complete(read, crow, "incorrect", 32000);
+	expect(data.history[crow.bookId]?.attempts[crow.id]).toEqual({
+		outcome: "partial",
+		incorrect: true,
+		delay: 31000,
+	});
+});
+
 test("uncertain answers and skips are separate from assessed attempts", () => {
-	for (const outcome of ["skip", "uncertain", "partial", "success"] as const) {
-		const result = statistics(complete(read, crow, outcome, 86402000));
+	for (const outcome of [
+		"skip",
+		"uncertain",
+		"incorrect",
+		"partial",
+		"success",
+	] as const) {
+		const result = statistics(
+			schema.parse(complete(read, crow, outcome, 86402000)),
+		);
 		expect(result.assessed).toBe(
-			["partial", "success"].includes(outcome) ? 1 : 0,
+			["incorrect", "partial", "success"].includes(outcome) ? 1 : 0,
 		);
 		expect(result.groups[1]?.success).toBe(outcome === "success" ? 1 : 0);
 	}
@@ -47,4 +64,19 @@ test("pre-recall records default to no attempts and English narration", () => {
 	delete stored.history.crow.attempts;
 	delete stored.taste.narrateHindi;
 	expect(schema.parse(stored)).toEqual(read);
+});
+
+test("an exact reference match tolerates casing and spacing but preserves meaning", () => {
+	const reference = "Marcus began correcting his own conduct.";
+	expect(
+		matchesReference(" MARCUS  began correcting\nhis own conduct ", reference),
+	).toBe(true);
+	expect(
+		matchesReference(
+			"Marcus never began correcting his own conduct.",
+			reference,
+		),
+	).toBe(false);
+	expect(matchesReference("1.5", "15")).toBe(false);
+	expect(matchesReference("-", "")).toBe(false);
 });

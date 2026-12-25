@@ -62,11 +62,21 @@ export function defaults(): Taste {
 		introduced: false,
 	};
 }
-export const attempt = z.object({
-	outcome: z.enum(["skip", "uncertain", "partial", "success"]),
-	delay: z.number().nonnegative(),
-});
-export type Outcome = z.infer<typeof attempt>["outcome"];
+export const attempt = z
+	.object({
+		outcome: z.enum(["skip", "uncertain", "partial", "incorrect", "success"]),
+		delay: z.number().nonnegative(),
+		incorrect: z.boolean().optional(),
+	})
+	.transform(({ outcome, delay, incorrect }) => {
+		// Older clients accept partial as assessed but unsuccessful and ignore
+		// extra fields. Normalize early snapshots and new events on the same path.
+		if (outcome === "incorrect" || (outcome === "partial" && incorrect)) {
+			return { outcome: "partial" as const, delay, incorrect: true };
+		}
+		return { outcome, delay };
+	});
+export type Outcome = z.input<typeof attempt>["outcome"];
 const firstByIdea = z.record(z.string(), z.int().nonnegative()).optional();
 const historySchema = z.object({
 	last: z.string(),

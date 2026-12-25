@@ -1,0 +1,44 @@
+{
+	"beyond-good-and-evil": {
+		"shade": "#1d180a",
+		"accent": "#ffdb75",
+		"ink": "#fffbf1",
+		"muted": "#ffeec0"
+	},
+	"jane-eyre": {
+		"shade": "#0a171d",
+		"accent": "#e4e8ea",
+		"ink": "#fcfdfd",
+		"muted": "#f3f4f5"
+	},
+	"meditations": {
+		"shade": "#1d110a",
+		"accent": "#ffb388",
+		"ink": "#fff7f3",
+		"muted": "#ffdcc8"
+	},
+	"pride-and-prejudice": {
+		"shade": "#1d160a",
+		"accent": "#ffd286",
+		"ink": "#fffbf3",
+		"muted": "#ffeac7"
+	},
+	"the-adventures-of-sherlock-holmes": {
+		"shade": "#1d0b0a",
+		"accent": "#fbbcb8",
+		"ink": "#fff8f8",
+		"muted": "#fde0de"
+	},
+	"the-great-gatsby": {
+		"shade": "#0a171d",
+		"accent": "#7ad4ff",
+		"ink": "#f2fbff",
+		"muted": "#c2ebff"
+	},
+	"the-prince": {
+		"shade": "#1d0a0a",
+		"accent": "#ff9693",
+		"ink": "#fff5f4",
+		"muted": "#ffcfcd"
+	}
+}

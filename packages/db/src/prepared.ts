@@ -1,4 +1,5 @@
-import { inArray, sql } from "drizzle-orm";
+import retired from "../../../catalog/retired.json" with { type: "json" };
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { validateEdition, type Edition } from "@riffle/core/edition";
 import type { Database } from "./index";
 import {
@@ -27,13 +28,46 @@ export async function loadCatalog(
 	return result;
 }
 
+export class RetiredEditionError extends Error {
+	constructor() {
+		super("Retired edition cannot be published");
+	}
+}
+
+export async function publish(db: Database, inputs: unknown[]) {
+	return writeEditions(
+		db,
+		inputs.map((input) => validateEdition(input)),
+		"operator",
+	);
+}
+
+// Only a full catalog refresh may withdraw other editions. Keep retirement and
+// publication in one transaction so a rejected replacement leaves no changes.
+export async function publishCatalog(db: Database) {
+	return writeEditions(db, await loadCatalog(), "catalog");
+}
+
 // Versions are immutable. Replay must never re-enable withdrawn content, even
 // when an unchanged seed is applied concurrently with a takedown.
-export async function publish(db: Database, inputs: unknown[]) {
-	const records = inputs.map((input) => validateEdition(input));
+async function writeEditions(
+	db: Database,
+	records: Edition[],
+	scope: "operator" | "catalog",
+) {
 	if (!records.length) throw new Error("Empty publication");
+	if (records.some((record) => retired.includes(record.id)))
+		throw new RetiredEditionError();
 	return db.transaction(async (tx) => {
 		await tx.execute(sql`select pg_advisory_xact_lock(73361894)`);
+		if (scope === "catalog") {
+			await tx
+				.update(editions)
+				.set({ published: false })
+				.where(
+					and(eq(editions.published, true), inArray(editions.id, retired)),
+				);
+		}
 		const existing = await tx
 			.select()
 			.from(manifests)

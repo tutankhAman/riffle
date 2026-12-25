@@ -1,3 +1,4 @@
+import retired from "../../../catalog/retired.json" with { type: "json" };
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { empty, clearHistory } from "@riffle/core/library";
@@ -17,6 +18,7 @@ import {
 	applyEvent,
 	snapshotSchema,
 	mergeGuest,
+	type GuestIdea,
 	type ReaderEvent,
 	type Snapshot,
 } from "@riffle/core/sync";
@@ -103,6 +105,22 @@ export async function readerCatalog(
 	]);
 }
 
+// The retired launch editions each had 30 single-paragraph ideas. Only the
+// guest importer can use these anchors, never the reader or new activity.
+const archivedIdeas = new Map(
+	retired.flatMap((edition) => {
+		const bookId = edition.replace(/-v\d+$/, "");
+		const anchor = { bookId, credit: "Original", blockCount: 1 } as const;
+		return Array.from(
+			{ length: 30 },
+			(_, i) => [edition + "-" + (i + 1), anchor] as const,
+		);
+	}),
+);
+const archivedBooks = new Set(
+	Array.from(archivedIdeas.values(), (idea) => idea.bookId),
+);
+
 // Use UTC for calendar validation only. The supplied day is local to the reader.
 function normalizeDay(day: string) {
 	const [year = 0, month = 0, date = 0] = day.split("-").map(Number);
@@ -128,6 +146,10 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 		else requested.ideas.push(e.key);
 	}
 	const catalog = await readerCatalog(tx, requested);
+	// Preference edits send the full sample list, including previously retired ideas.
+	const retainedSamples = new Set(
+		current.data.taste.samples.filter((id) => archivedIdeas.has(id)),
+	);
 	const invalid: number[] = [];
 	const valid: ReaderEvent[] = [];
 	parsed.forEach((result, index) => {
@@ -143,7 +165,7 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 			current.data[event.kind].includes(event.key);
 		if (
 			event.at > Date.now() + 60000 ||
-			(!removing && !allowsEvent(event, catalog))
+			(!removing && !allowsEvent(event, catalog, retainedSamples))
 		) {
 			invalid.push(index);
 			return;
@@ -302,7 +324,15 @@ export async function synchronize(
 					...Object.keys(modes),
 				],
 			});
-			if (!allowsGuest(guest.data, catalog))
+			if (
+				!allowsGuest(guest.data, {
+					byIdea: new Map<string, GuestIdea>([
+						...archivedIdeas,
+						...catalog.byIdea,
+					]),
+					books: new Set([...archivedBooks, ...catalog.books.keys()]),
+				})
+			)
 				return { error: "invalid" } as const;
 			await tx
 				.insert(receipts)

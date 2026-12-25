@@ -1,69 +1,227 @@
-import { isPrepared } from "@riffle/core/catalog";
-import { useEffect, useState, useRef } from "react";
-import { openLink } from "../navigation";
-import { useSession, update } from "../library/session";
+import { isPrepared, type Story } from "@riffle/core/catalog";
 import type { Outcome } from "@riffle/core/library";
-import { assess, complete, due, nextReview, prompts } from "./model";
-export function ReviewLink({ fallback }: { fallback: boolean }) {
+import {
+	ArrowRight,
+	Check,
+	CircleDashed,
+	CornerDownRight,
+	Mic,
+	Square,
+	X,
+} from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { BookLink } from "../feed/Card";
+import { cardTheme } from "../feed/cardTheme";
+import { coverUrl } from "../feed/covers";
+import { useSession, update } from "../library/session";
+import { openLink } from "../navigation";
+import { assess, complete, matchesReference, prompts } from "./model";
+import { useDictation } from "./useDictation";
+import "./recall.css";
+
+type Props = { story: Story; active: boolean };
+const limit = 2000;
+
+function Answer({
+	active,
+	story,
+	busy,
+	expired,
+	check,
+	skip,
+}: Props & {
+	busy: boolean;
+	expired: boolean;
+	check: (text: string) => void;
+	skip: () => void;
+}) {
+	const [answer, setAnswer] = useState("");
 	const { data } = useSession();
-	const at = nextReview(data);
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		if (!Number.isFinite(at) || at <= now) return;
-		const timer = setTimeout(
-			() => setNow(Date.now()),
-			Math.max(0, at - Date.now()),
-		);
-		return () => clearTimeout(timer);
-	}, [at, now]);
-	if (at <= now)
-		return (
-			<a className="taste-link" href="#/recall" onClick={openLink}>
-				Recall an idea
-			</a>
-		);
-	return fallback ? (
-		<a className="taste-link" href="#/onboarding" onClick={openLink}>
-			Choose interests
-		</a>
-	) : null;
+	const voice = useDictation(active, data.taste.hindi, (text) => {
+		setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
+	});
+	const disabled = expired || busy || voice.listening || !active;
+	const tooLong = answer.length > limit;
+	return (
+		<form
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (!disabled && !tooLong && answer.trim()) check(answer.trim());
+			}}
+		>
+			<div className="recall-input">
+				<textarea
+					aria-label="Your answer"
+					placeholder="In your own words…"
+					required
+					readOnly={disabled}
+					name="answer"
+					autoComplete="off"
+					rows={3}
+					maxLength={limit}
+					value={answer}
+					onChange={(event) => setAnswer(event.currentTarget.value)}
+				/>
+				<div className="recall-mic">
+					{voice.listening ? (
+						<>
+							<button type="button" onClick={voice.cancel}>
+								Cancel
+							</button>
+							<button type="button" onClick={voice.stop}>
+								<Square fill="currentColor" /> Stop
+							</button>
+						</>
+					) : voice.available ? (
+						<button type="button" disabled={disabled} onClick={voice.start}>
+							<Mic /> Dictate
+						</button>
+					) : (
+						<small>Use your keyboard mic to dictate.</small>
+					)}
+				</div>
+			</div>
+			{expired && (
+				<p role="alert">This question has expired. Nothing was recorded.</p>
+			)}
+			{tooLong && (
+				<p role="alert">Shorten your answer to {limit} characters.</p>
+			)}
+			<small role="status">
+				{voice.listening
+					? "Listening… Review your words before submitting."
+					: voice.notice}
+			</small>
+			<small>
+				{voice.available && "Your browser may process speech online. "}
+				{isPrepared(story)
+					? "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
+					: "Sample feedback. Your text stays on this page."}
+			</small>
+			<div className="recall-actions">
+				<button
+					className="pill"
+					type="button"
+					disabled={disabled}
+					onClick={skip}
+				>
+					Skip
+				</button>
+				<button
+					className="recall-submit"
+					type="submit"
+					disabled={disabled || tooLong || !answer.trim()}
+				>
+					{busy ? "Checking…" : "Submit"} <ArrowRight />
+				</button>
+			</div>
+		</form>
+	);
 }
-export function Recall({ feed }: { feed: string }) {
+
+function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
+	const [review, setReview] = useState<"correct" | "incorrect">();
+	const heading = useRef<HTMLHeadingElement>(null);
+	useEffect(() => {
+		heading.current?.focus();
+	}, []);
+	const original = story.credit === "Original";
+	const prepared = isPrepared(story);
+	const sample = prepared ? undefined : prompts[story.id];
+	const status = review ?? outcome;
+	const title = {
+		skip: "Skipped",
+		uncertain: "Review it yourself",
+		partial: "Partly recalled",
+		success: prepared ? "You recalled the idea" : "You recalled both details",
+		correct: "You got it",
+		incorrect: "Not quite",
+	}[status];
+	const Icon = {
+		skip: ArrowRight,
+		uncertain: CircleDashed,
+		partial: CornerDownRight,
+		success: Check,
+		correct: Check,
+		incorrect: X,
+	}[status];
+	return (
+		<section className="recall-feedback" data-result={status}>
+			<h2 tabIndex={-1} ref={heading} aria-live="polite">
+				<span key={status}>
+					<Icon />
+				</span>
+				{title}
+			</h2>
+			<div className="recall-explanation">
+				<strong>{prepared ? story.answer : sample?.captured}</strong>
+				{outcome === "uncertain" && (
+					<div className="recall-actions">
+						<button
+							className="pill"
+							type="button"
+							aria-pressed={review === "incorrect"}
+							onClick={() => setReview("incorrect")}
+						>
+							<X /> Missed it
+						</button>
+						<button
+							className="pill"
+							type="button"
+							aria-pressed={review === "correct"}
+							onClick={() => setReview("correct")}
+						>
+							<Check /> Got it
+						</button>
+					</div>
+				)}
+				<p>{prepared ? story.reveal : sample?.missing}</p>
+			</div>
+			<small>
+				{outcome === "uncertain" || outcome === "skip"
+					? "Unassessed"
+					: "Assessed"}
+				{!prepared && " · Simulated feedback"}
+			</small>
+			<a
+				className="primary"
+				onClick={openLink}
+				href={
+					original
+						? "#/source/" + story.id + "/" + (sample?.paragraph ?? 1)
+						: "#/read/" + story.id
+				}
+			>
+				{original ? "Revisit passage" : "Revisit retelling"} <ArrowRight />
+			</a>
+		</section>
+	);
+}
+
+export function Recall({ story, active }: Props) {
 	const { data } = useSession();
-	const [story] = useState(() => due(data, Date.now()));
 	const [result, setResult] = useState<Outcome>();
 	const [expired, setExpired] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const pending = useRef<AbortController | null>(null);
 	useEffect(() => () => pending.current?.abort(), []);
-	const feedback = useRef<HTMLHeadingElement>(null);
-	useEffect(() => {
-		if (result) feedback.current?.focus();
-	}, [result]);
-	if (!story)
-		return (
-			<>
-				<h1>Recall</h1>
-				<p>
-					Finish reading an idea first. A question will appear in Discover after
-					30 seconds.
-				</p>
-			</>
-		);
 	const prepared = isPrepared(story);
-	const prompt = prepared
-		? {
-				en: story.prompt,
-				hi: story.prompt,
-				paragraph: 1,
-				captured: story.answer,
-				missing: "",
-			}
-		: prompts[story.id];
-	if (!prompt) return <p role="status">Question unavailable.</p>;
+	const hindi = !prepared && data.taste.hindi;
+	const question = prepared
+		? story.prompt
+		: prompts[story.id]?.[hindi ? "hi" : "en"];
+
+	function submit(outcome: Outcome) {
+		if (!update((current) => complete(current, story, outcome, Date.now()))) {
+			setExpired(true);
+			return;
+		}
+		setResult(outcome);
+	}
+
 	async function check(answer: string) {
-		if (!story || pending.current) return;
-		if (!prepared) return submit(assess(story, answer));
+		if (pending.current) return;
+		if (!isPrepared(story)) return submit(assess(story, answer));
 		const controller = new AbortController();
 		pending.current = controller;
 		setBusy(true);
@@ -88,152 +246,53 @@ export function Recall({ feed }: { feed: string }) {
 				return;
 			}
 			const decision = res.data?.outcome;
-			if (decision === "success" || decision === "partial") outcome = decision;
+			if (
+				decision === "success" ||
+				decision === "partial" ||
+				decision === "incorrect"
+			)
+				outcome = decision;
+			else if (
+				decision === "uncertain" &&
+				matchesReference(answer, story.answer)
+			)
+				outcome = "success";
 		} catch {
-			// Reader can always compare their own answer to the reviewed source.
+			// An unavailable assessment still permits unscored self-review.
 		} finally {
 			pending.current = null;
 			if (!controller.signal.aborted) setBusy(false);
 		}
 		if (!controller.signal.aborted) submit(outcome);
 	}
-	const original = story.credit === "Original";
-	const hindi = !prepared && data.taste.hindi;
-	function submit(outcome: Outcome) {
-		if (!story || result) return;
-		if (!update((current) => complete(current, story, outcome, Date.now()))) {
-			setExpired(true);
-			return;
-		}
-		setResult(outcome);
-	}
+
 	return (
-		<>
-			<div className="label">Delayed recall · {story.title}</div>
-			<h1 lang={hindi ? "hi" : "en"}>{hindi ? prompt.hi : prompt.en}</h1>
-			{result ? (
-				<section className="sample">
-					<h2 tabIndex={-1} ref={feedback}>
-						{
-							{
-								skip: "Skipped",
-								uncertain: "Review it yourself",
-								partial: "Partly recalled",
-								success: prepared
-									? "You recalled the idea"
-									: "You recalled both details",
-							}[result]
-						}
-					</h2>
-					{result === "uncertain" && (
-						<p>
-							{prepared
-								? prompt.captured
-								: "The sample checker couldn’t match your answer. Compare it with the passage."}
-						</p>
-					)}
-					{prepared && result !== "skip" && (
-						<>
-							{result === "partial" && (
-								<p>
-									You remembered part of the idea. Compare the details with the
-									reference answer.
-								</p>
-							)}
-							{result !== "uncertain" && <p>{prompt.captured}</p>}
-							<blockquote lang="en">{story.passage.en[0]}</blockquote>
-						</>
-					)}
-					{!prepared && (result === "success" || result === "partial") && (
-						<p>
-							{prompt.captured}{" "}
-							{result === "partial" && "One detail to revisit. "}
-							{prompt.missing}
-						</p>
-					)}
-					<small>
-						{prepared
-							? result === "partial" || result === "success"
-								? "Prism assessment"
-								: "Self-review"
-							: "Simulated feedback"}{" "}
-						·{" "}
-						{result === "skip" || result === "uncertain"
-							? "Unassessed"
-							: "Assessed"}
-					</small>
-					<div className="actions">
-						<a
-							className="primary"
-							onClick={openLink}
-							href={
-								original
-									? "#/source/" + story.id + "/" + prompt.paragraph
-									: "#/read/" + story.id
-							}
-						>
-							{original ? "Revisit passage" : "Revisit retelling"}
-						</a>
-						<a className="pill" onClick={openLink} href={feed}>
-							Return to discovery
-						</a>
-					</div>
-				</section>
-			) : (
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						const answer = new FormData(event.currentTarget).get("answer");
-						if (typeof answer === "string" && answer.trim())
-							void check(answer.trim());
-					}}
-				>
-					{expired && (
-						<p role="alert">This question has expired. Nothing was recorded.</p>
-					)}
-					<label>
-						Your answer
-						<textarea
-							required
-							disabled={busy}
-							name="answer"
-							autoComplete="off"
-							rows={4}
-							maxLength={2000}
-							onInput={(event) =>
-								event.currentTarget.setCustomValidity(
-									event.currentTarget.value.trim()
-										? ""
-										: "Write an answer or skip.",
-								)
-							}
-						/>
-					</label>
-					<small>
-						{prepared
-							? "Submit sends your answer to Riffle and, when enabled, Sarvam Prism for assessment. Skip keeps it private."
-							: "Simulated feedback in English. Your words stay on this page."}{" "}
-						Only the outcome and time since reading are saved.
-					</small>
-					<div className="actions">
-						<button
-							className="primary"
-							type="submit"
-							disabled={expired || busy}
-						>
-							{busy ? "Checking…" : "Submit"}
-						</button>
-						<button
-							className="pill"
-							type="button"
-							disabled={expired || busy}
-							onClick={() => submit("skip")}
-						>
-							Skip
-						</button>
-					</div>
-				</form>
-			)}
-		</>
+		<article
+			className="card recall"
+			style={cardTheme(story.bookId)}
+			aria-label="Recall"
+		>
+			<div className="recall-body" data-answered={Boolean(result)}>
+				<BookLink story={story} print={coverUrl(story.bookId)} />
+				<div className="recall-question">
+					<span className="label">Recall</span>
+					<h1 lang={hindi ? "hi" : "en"}>{question}</h1>
+				</div>
+				{!question ? (
+					<p role="status">Question unavailable.</p>
+				) : result ? (
+					<Feedback story={story} outcome={result} />
+				) : (
+					<Answer
+						story={story}
+						active={active}
+						busy={busy}
+						expired={expired}
+						check={check}
+						skip={() => submit("skip")}
+					/>
+				)}
+			</div>
+		</article>
 	);
 }

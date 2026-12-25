@@ -1,4 +1,4 @@
-import { loadCatalog, publish } from "./prepared";
+import { publishCatalog } from "./prepared";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
 import { connect } from "./index";
 import { seed } from "./seed";
@@ -14,7 +14,7 @@ try {
 		await migrate(db, { migrationsFolder: import.meta.dir + "/../migrations" });
 	else if (action === "seed") await seed(db);
 	else if (action === "catalog")
-		console.log("New editions", await publish(db, await loadCatalog()));
+		console.log("New editions", await publishCatalog(db));
 	else throw new Error("Choose migrate, seed or catalog");
 } finally {
 	await db.$client.close();

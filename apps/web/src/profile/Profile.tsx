@@ -1,7 +1,6 @@
 import { live } from "../account/port";
 import { lazy, Suspense } from "react";
 import { statistics } from "../recall/model";
-import { ReviewLink } from "../recall/Recall";
 import { useState } from "react";
 import { type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
@@ -98,7 +97,10 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 					[books.length, "Discovered"],
 					[started.length, "Started"],
 					[completed.length, "Completed"],
-					[data.saved.length, "Saved ideas"],
+					[
+						stories.filter((story) => data.saved.includes(story.id)).length,
+						"Saved ideas",
+					],
 					[Math.floor(ms / 1000) + "s", "Reading time"],
 					[streak, "Day streak"],
 					[recall.assessed, "Assessed answers"],
@@ -110,7 +112,6 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				))}
 			</div>
 			<h2>Delayed recall</h2>
-			<ReviewLink fallback={false} />
 			{recall.groups.map(
 				(row) =>
 					row.assessed > 0 && (

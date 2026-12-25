@@ -1,6 +1,6 @@
 # Riffle
 
-Explore 930 ideas from 24 original short books and seven public-domain classics. Switch the question between English and Hindi, follow the English source and revisit an idea later. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
+Explore 210 ideas from seven public-domain classics. Switch the question between English and Hindi, follow the English source and answer a delayed question directly in Discover by typing or dictating. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
 
 ## Run the integrated reader
 
@@ -16,7 +16,7 @@ Open [Riffle on this computer](http://127.0.0.1:4176). The launcher creates a pr
 
 For explicitly authorized Deepgram playback, put server-only values in the ignored root .env as described in [narration](docs/narration.md), then use `bun run local --development-audio`. This starts the worker too. Bulbul, Prism and analysis remain disabled in the launcher. With no release manifest, listening in release mode leaves the text available and offers retry.
 
-[Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Typed recall privacy](docs/recall.md)
+[Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Recall privacy](docs/recall.md)
 
 ## Offline fixture development
 
@@ -78,7 +78,7 @@ Profile offers a clearly labeled local test account. The preview can keep local 
 
 **Switch text language** changes the active card. The expanded reader and source options share this preference. Choose narration separately in Preferences or next to the expanded player. The MP3 samples were synthesized offline with eSpeak NG via espeakng-loader 0.2.4. They demonstrate playback and alignment. Voice quality and translation review remain release work.
 
-Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds choose **Recall an idea**. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
+Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds, scroll to the next card to answer the recall question. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
 
 See the [browser acceptance report](docs/web-acceptance.md) for reproduction steps, captures and limitations.
 

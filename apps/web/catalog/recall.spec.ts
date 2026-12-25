@@ -1,26 +1,31 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const idea = "the-rain-inside-the-hall-v1-2";
-const answer = "Father rolled dried peas across a sheet of tin.";
+const idea = "pride-and-prejudice-v1-1";
+const answer = "A possible husband for one of their daughters.";
 const paragraph = `[data-chapter="${idea}"][data-paragraph="1"]`;
 
 async function openReview(page: Page) {
 	const source = page.locator(paragraph);
 	await page.clock.install();
 	await page.goto("/#/read/" + idea);
-	await expect(page.locator(".prepared-answer")).toHaveText(answer);
+	await expect(page.locator(".prepared-answer")).toContainText(
+		"The neighboring families have decided it for him.",
+	);
 
 	await source.evaluate((node) => node.scrollIntoView({ block: "center" }));
 	await expect(source).toBeInViewport({ ratio: 0.55 });
-	await page.clock.runFor(7500);
+	await page.clock.runFor(9500);
 	await page.getByRole("button", { name: "Back", exact: true }).click();
 	await expect(page.locator('[data-active="true"] h1')).toBeVisible();
 	const review = page.getByRole("link", { name: "Recall an idea" });
 	await expect(review).toHaveCount(0);
 	await page.clock.fastForward(31000);
-	await review.click();
+	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
+	await page.getByRole("button", { name: "Next story" }).click();
+	await expect(page).toHaveURL(/#\/discover/);
+	await expect(page.locator('[data-active="true"] img').first()).toBeVisible();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-		"What made the sound of rain at Jubilee Hall?",
+		"What do neighboring families treat the new tenant as?",
 	);
 	return source;
 }
@@ -30,24 +35,34 @@ test("delayed recall keeps feedback after submission and reopens the credited pa
 }, info) => {
 	const source = await openReview(page);
 	if (process.env.RIFFLE_RECORD)
-		await page.screenshot({ path: info.outputPath("question.png") });
+		await page.screenshot({
+			path: info.outputPath("question.png"),
+			animations: "disabled",
+		});
 	const posts: string[] = [];
 	page.on("request", (r) => {
 		if (r.method() === "POST" && r.url().endsWith("/v1/recall"))
 			posts.push(r.postData() ?? "");
 	});
-	await page.getByLabel("Your answer").fill("Some peas rolling on metal.");
+	await page
+		.getByLabel("Your answer")
+		.fill("A potential match for their daughters.");
 	await page.getByRole("button", { name: "Submit" }).click();
 	// Recording the attempt removes this idea from the due queue. Its feedback must remain mounted.
 	await expect(page.getByText(answer, { exact: true })).toBeVisible();
 	if (process.env.RIFFLE_RECORD)
-		await page.screenshot({ path: info.outputPath("feedback.png") });
+		await page.screenshot({
+			path: info.outputPath("feedback.png"),
+			animations: "disabled",
+		});
 	expect(posts.map((body) => JSON.parse(body))).toEqual([
-		{ idea, answer: "Some peas rolling on metal." },
+		{ idea, answer: "A potential match for their daughters." },
 	]);
 	await page.getByRole("link", { name: "Revisit passage" }).click();
 	await expect(page).toHaveURL(new RegExp("#/source/" + idea + "/1$"));
-	await expect(source).toContainText("forty years backstage at Jubilee Hall");
+	await expect(source).toContainText(
+		"the rightful property of some one or other",
+	);
 	await expect(source).toBeInViewport({ ratio: 0.55 });
 });
 
@@ -58,7 +73,9 @@ test("a direct edition link stays readable during a mixed feed outage", async ({
 		route.fulfill({ status: 503, json: { error: "feed unavailable" } }),
 	);
 	await page.goto("/#/read/" + idea);
-	await expect(page.locator(".prepared-answer")).toHaveText(answer);
+	await expect(page.locator(".prepared-answer")).toContainText(
+		"The neighboring families have decided it for him.",
+	);
 	await page.getByRole("link", { name: "Read the passage" }).click();
 	await expect(page.locator(paragraph)).toBeInViewport({ ratio: 0.55 });
 });
@@ -83,7 +100,7 @@ for (const outcome of ["partial", "offline"]) {
 				: route.fulfill({ json: { outcome } }),
 		);
 		await openReview(page);
-		await page.getByLabel("Your answer").fill("Tin");
+		await page.getByLabel("Your answer").fill("A tenant");
 		await page.getByRole("button", { name: "Submit" }).click();
 		await expect(
 			page.getByRole("heading", {
@@ -96,3 +113,118 @@ for (const outcome of ["partial", "offline"]) {
 		).toHaveAttribute("href", "#/source/" + idea + "/1");
 	});
 }
+
+test("dictation is opt-in and editable, and an exact answer earns feedback", async ({
+	page,
+}) => {
+	await page.addInitScript(
+		(text) => {
+			class Recognition {
+				onresult?: (event: unknown) => void;
+				onend?: () => void;
+				start() {
+					sessionStorage.setItem("started", "yes");
+				}
+				stop() {
+					this.onresult?.({ results: [[{ transcript: text }]] });
+					this.onend?.();
+				}
+				abort() {}
+			}
+			Object.defineProperty(window, "SpeechRecognition", {
+				value: Recognition,
+			});
+		},
+		answer.slice(0, -1),
+	);
+	await openReview(page);
+	expect(
+		await page.evaluate(() => sessionStorage.getItem("started")),
+	).toBeNull();
+	await page.getByRole("button", { name: "Dictate" }).click();
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	const field = page.getByLabel("Your answer");
+	await expect(field).toHaveValue(answer.slice(0, -1));
+	await field.fill(answer);
+	await page.getByRole("button", { name: "Submit" }).click();
+	await expect(page.locator('[data-result="success"]')).toContainText(
+		"The neighboring families",
+	);
+	await page.getByRole("button", { name: "Next story" }).click();
+	await expect(page.locator('[data-active="true"] .copy')).toBeVisible();
+	await expect(page.locator(".recall")).toHaveCount(0);
+});
+
+test("a denied microphone leaves typing available, and passing the question preserves the feed", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		class Recognition {
+			onerror?: (event: unknown) => void;
+			start() {
+				queueMicrotask(() => this.onerror?.({ error: "not-allowed" }));
+			}
+			abort() {}
+		}
+		Object.defineProperty(window, "SpeechRecognition", { value: Recognition });
+	});
+	await openReview(page);
+	await page.getByRole("button", { name: "Dictate" }).click();
+	await expect(page.getByText(/Microphone blocked/)).toBeVisible();
+	await page.getByLabel("Your answer").fill("Draft");
+	const next = await page
+		.locator('[data-active="true"] + .slide a.primary')
+		.getAttribute("href");
+	await page.getByRole("button", { name: "Next story" }).click();
+	await expect(page.locator('[data-active="true"] a.primary')).toHaveAttribute(
+		"href",
+		next!,
+	);
+	await expect(page.locator(".recall")).toHaveCount(0);
+});
+
+test("a contradiction gets corrective feedback with the explanation and source", async ({
+	page,
+}) => {
+	await page.route("**/v1/recall", (route) =>
+		route.fulfill({ json: { outcome: "incorrect" } }),
+	);
+	await openReview(page);
+	await page
+		.getByLabel("Your answer")
+		.fill("They think he is already married.");
+	await page.getByRole("button", { name: "Submit" }).click();
+	const feedback = page.locator('[data-result="incorrect"]');
+	await expect(feedback).toContainText(answer);
+	await expect(feedback).toContainText("The neighboring families");
+	await expect(
+		feedback.getByRole("link", { name: "Revisit passage" }),
+	).toBeVisible();
+});
+
+test("a paragraph taller than the phone can earn recall after full dwell", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 360, height: 640 });
+	await page.clock.install();
+	await page.goto("/#/read/beyond-good-and-evil-v1-1");
+	const source = page.locator(
+		'[data-chapter="beyond-good-and-evil-v1-1"][data-paragraph="1"]',
+	);
+	await source.evaluate((node) => node.scrollIntoView({ block: "center" }));
+	await expect
+		.poll(() => source.evaluate((node) => node.getBoundingClientRect().height))
+		.toBeGreaterThan(640 / 0.55);
+	await expect(source).toBeInViewport();
+	await page.clock.runFor(46000);
+	await page.getByRole("button", { name: "Back", exact: true }).click();
+	await expect(page.locator('[data-active="true"] h1')).toBeVisible();
+	await page.clock.fastForward(31000);
+	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
+	await page.keyboard.press("ArrowDown");
+	await expect(
+		page.getByRole("heading", { name: "What is the first object of inquiry?" }),
+	).toBeVisible();
+	await page.keyboard.press("ArrowUp");
+	await expect(page.locator('[data-active="true"] .copy')).toBeVisible();
+});

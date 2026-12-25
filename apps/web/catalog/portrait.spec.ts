@@ -21,7 +21,7 @@ async function checkAction(action: Locator) {
 	expect(unobstructed, "Link must be usable without scrolling").toBe(true);
 }
 
-test("portrait feed shows a preview and advances exactly one card per wheel gesture", async ({
+test("portrait feed shows a preview and a short wheel scroll advances one card", async ({
 	page,
 }, info) => {
 	const phone = info.project.name === "phone";
@@ -79,6 +79,14 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 		expect(intro.bottom).toBeLessThanOrEqual(heading.top + 1);
 		await checkAction(card.locator("a.primary"));
 		await checkAction(card.locator("a.book"));
+		const cover = card.locator(".book img");
+		await expect(cover).toBeVisible();
+		expect(await cover.getAttribute("src")).not.toBe(
+			await poster.getAttribute("src"),
+		);
+		await expect
+			.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+			.toBeGreaterThan(0);
 
 		const slide = await bounds(active);
 		const current = await bounds(card);
@@ -111,6 +119,54 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 	await checkLayout();
 });
 
+test("a fast wheel fling crosses multiple stories, snaps and reverses", async ({
+	page,
+}) => {
+	const firstPage = page.waitForResponse("**/v1/feed");
+	await page.goto("/");
+	const { cards }: { cards: { id: string }[] } = await (await firstPage).json();
+	const rail = page.locator(".rail");
+	const active = rail.locator('.slide[data-active="true"]');
+	const link = active.locator("a.primary");
+	const first = "#/read/" + cards[0]!.id;
+	await expect(link).toHaveAttribute("href", first);
+	await page.evaluate(() => document.fonts.ready);
+	const distance = Math.round((await bounds(active)).height * 2.85);
+	async function checkSnap() {
+		await expect(active).toHaveCount(1);
+		await expect
+			.poll(() =>
+				active.evaluate((slide) =>
+					Math.abs(
+						slide.getBoundingClientRect().top -
+							slide.parentElement!.getBoundingClientRect().top,
+					),
+				),
+			)
+			.toBeLessThanOrEqual(1);
+	}
+
+	await rail.hover();
+	await page.mouse.wheel(0, distance);
+	// Let native momentum choose the destination, but a fling must clear the adjacent story.
+	const links = cards.map(({ id }) => "#/read/" + id);
+	await expect
+		.poll(async () => links.indexOf((await link.getAttribute("href")) ?? ""))
+		.toBeGreaterThanOrEqual(2);
+	await checkSnap();
+	const landed = await link.getAttribute("href");
+	await expect(page).toHaveURL(
+		new RegExp(landed!.replace("/read/", "/discover/") + "$"),
+	);
+
+	await page.mouse.wheel(0, -distance * 2);
+	await expect(link).toHaveAttribute("href", first);
+	await checkSnap();
+	await expect(
+		page.getByRole("button", { name: "Previous story" }),
+	).toBeDisabled();
+});
+
 test("a tall tablet keeps both navigation buttons on screen", async ({
 	page,
 }) => {
@@ -120,12 +176,86 @@ test("a tall tablet keeps both navigation buttons on screen", async ({
 	await checkAction(page.getByRole("button", { name: "Previous story" }));
 });
 
-test("a failed illustration falls back in the card and book link", async ({
-	page,
-}) => {
+test("a failed illustration leaves the book cover intact", async ({ page }) => {
 	await page.route("**/*.webp", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art svg.print.panel")).toBeVisible();
+	await expect(active.locator(".book img")).toBeVisible();
+});
+
+test("a failed book cover leaves the illustration intact", async ({ page }) => {
+	await page.route("**/*.jpg", (route) => route.abort());
+	await page.goto("/");
+	const active = page.locator('.slide[data-active="true"]');
+	await expect(active.locator(".art img.print.panel")).toBeVisible();
 	await expect(active.locator(".book svg.print.thumbnail")).toBeVisible();
+});
+
+test("each cover themes the active question and its reading action together", async ({
+	page,
+}) => {
+	const response = page.waitForResponse("**/v1/directory");
+	await page.goto("/");
+	const directory: { items: { id: string }[] }[] = await (
+		await response
+	).json();
+	const colors = new Set<string>();
+	for (const book of directory) {
+		const id = book.items[0]!.id;
+		await page.goto("/#/discover/" + id);
+		const card = page.locator('[data-active="true"] .card');
+		const action = card.locator('a[href="#/read/' + id + '"]');
+		await expect(action).toBeVisible();
+		const fill = await action.evaluate(
+			(node) => getComputedStyle(node).backgroundColor,
+		);
+		await expect(card.locator("h1")).toHaveCSS("color", fill);
+		await expect(action).not.toHaveCSS("color", fill);
+		colors.add(fill);
+	}
+	expect(colors.size).toBe(directory.length);
+});
+
+test("a premature scrollend does not activate the card passed during momentum", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const rail = page.locator(".rail");
+	await expect(rail.locator(".slide").first()).toBeVisible();
+	const target = await rail.evaluate(async (node) => {
+		const slides = Array.from(node.children) as HTMLElement[];
+		// WebKit can end the wheel phase before starting the native snap animation.
+		node.dispatchEvent(
+			new WheelEvent("wheel", { deltaY: 1500, bubbles: true }),
+		);
+		node.scrollTop = slides[1]!.offsetTop;
+		node.dispatchEvent(new Event("scrollend"));
+		await new Promise<void>((resolve) =>
+			requestAnimationFrame(() => resolve()),
+		);
+		const skipped = slides[1]!.dataset.active === "true";
+		node.scrollTop = slides[2]!.offsetTop;
+		node.dispatchEvent(new Event("scrollend"));
+		return skipped;
+	});
+	expect(target).toBe(false);
+	await expect(rail.locator(":scope > :nth-child(3)")).toHaveAttribute(
+		"data-active",
+		"true",
+	);
+});
+
+test("PageDown from a focused link keeps the visible story interactive", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const rail = page.locator(".rail");
+	const active = rail.locator('[data-active="true"]');
+	const next = await rail
+		.locator('[data-active="true"] + .slide a.primary')
+		.getAttribute("href");
+	await active.locator("a.primary").press("PageDown");
+	await expect(active.locator("a.primary")).toHaveAttribute("href", next!);
+	await expect(active.locator("a.primary")).toBeInViewport();
 });
