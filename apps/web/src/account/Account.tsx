@@ -159,8 +159,8 @@ export default function Account() {
 					{mode === "delete" ? (
 						<p>
 							Deleting your account permanently removes saved ideas,
-							preferences, reading history and active sessions. Enter your
-							password to confirm.
+							preferences, reading history, private books, recordings and active
+							sessions. Enter your password to confirm.
 						</p>
 					) : (
 						<>

@@ -25,7 +25,19 @@ const stale = () => new Date(Date.now() - 90000);
 const invalid = (status: number) =>
 	Response.json({ error: "unavailable" }, { status });
 
+// Keep the local Docker path as bounded as the socket service. Overlapping
+// requests remain on the owner’s shelf and can be retried.
+let parsing = false;
 async function extract(format: string, data: Uint8Array) {
+	if (parsing) throw Error("Parser busy");
+	parsing = true;
+	try {
+		return await isolated(format, data);
+	} finally {
+		parsing = false;
+	}
+}
+async function isolated(format: string, data: Uint8Array) {
 	const body = new Blob([new Uint8Array(data)]);
 	const signal = AbortSignal.timeout(70000);
 	let output: unknown;
