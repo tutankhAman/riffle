@@ -59,18 +59,22 @@
 	display: block;
 	height: var(--peek);
 }
+.snap-space,
+.slide {
+	scroll-snap-align: start;
+	min-height: calc(100cqh - var(--peek));
+}
 .slide {
 	--height: calc(100cqh - var(--peek) - var(--gap));
-	scroll-snap-align: start;
-	scroll-snap-stop: always;
 	padding-top: var(--gap);
 	display: flex;
 	justify-content: center;
 }
 .card {
-	--ink: #fffdf6;
-	--rust: #ffd19b;
-	--muted: #e1ded8;
+	--ink: var(--cover-ink, #fffdf6);
+	--rust: var(--cover-accent, #ffd19b);
+	--shade: var(--cover-shade, #18141b);
+	--muted: var(--cover-muted, #e1ded8);
 	--line: #ffffff40;
 	color: var(--ink);
 	container-type: inline-size;
@@ -82,7 +86,7 @@
 	justify-content: end;
 	width: min(calc(100% - 160px), max(320px, calc(var(--height) * 0.5625)));
 	min-height: var(--height);
-	background: #171719;
+	background: var(--shade);
 	border-radius: 20px;
 	overflow: hidden;
 	box-shadow: 0 10px 36px #45301721;
@@ -106,37 +110,38 @@
 	object-fit: cover;
 	object-position: 53% center;
 }
-.art::before,
-.art::after {
+.art::before {
 	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: 1;
 	pointer-events: none;
-}
-.art::before {
 	backdrop-filter: blur(18px) saturate(1.22);
 	mask-image: linear-gradient(transparent 28%, #0004 36%, #000d 46%, black 53%);
 }
-.art::after {
+/* Anchor the scrim to the first line even when large text changes the layout. */
+.copy::before {
+	content: "";
+	position: absolute;
+	inset: -42cqi 0 0;
+	pointer-events: none;
+	z-index: -1;
 	background: linear-gradient(
-		transparent 20%,
-		#1311166b 40%,
-		#141218a6 51%,
-		#151219aa 74%,
-		#100f15b5
+		transparent,
+		color-mix(in srgb, var(--shade) 78%, transparent) 41cqi,
+		color-mix(in srgb, var(--shade) 92%, transparent)
 	);
 }
 .card .art :is(.clip, .hook-player, .switch-text, .retry-art) {
 	z-index: 2;
 	color: var(--ink);
-	background: #151413bf;
+	background: color-mix(in srgb, var(--shade) 81%, transparent);
 	backdrop-filter: blur(12px);
 	border: 1px solid var(--line);
 }
 .card .art .listen:hover,
 .card .switch-text:hover {
-	background: #302a2d;
+	background: var(--shade);
 }
 .card .hook-player [role="status"] {
 	color: var(--ink);
@@ -159,7 +164,7 @@
 .card .card-actions .circle {
 	width: 46px;
 	height: 46px;
-	background: #ffffff0d;
+	background: color-mix(in srgb, var(--shade) 42%, transparent);
 	border-color: #ffffff35;
 	color: var(--ink);
 }
@@ -169,14 +174,14 @@
 }
 .card .card-actions .circle[aria-pressed="true"],
 .card .card-actions .circle:hover {
-	color: var(--rust);
-	background: #ffffff24;
+	color: var(--shade);
+	background: var(--rust);
 }
-.card .card-actions .circle:first-child[aria-pressed="true"] {
-	color: #ffa299;
+.card .card-actions .circle[aria-pressed="true"] svg {
+	fill: currentColor;
 }
 :is([data-page="discover"], [data-page="mode"]) .card :focus-visible {
-	outline-color: #ffdaae;
+	outline-color: var(--ink);
 }
 .copy {
 	margin-top: max(13rem, 49cqi);
@@ -202,6 +207,9 @@
 	text-wrap: balance;
 	margin: 4cqi 0 0;
 	color: var(--ink);
+}
+.copy h1:lang(hi) {
+	color: var(--rust);
 }
 .copy h1.question,
 .copy h1 em {
@@ -253,7 +261,7 @@
 }
 .continue .primary {
 	background: var(--rust);
-	color: #281910;
+	color: var(--shade);
 	min-height: 46px;
 	min-width: 0;
 	font-weight: 750;
@@ -263,7 +271,7 @@
 	justify-content: space-between;
 }
 .continue .primary:hover {
-	background: #ffe2bd;
+	background: color-mix(in srgb, var(--rust) 75%, white);
 }
 .pager {
 	position: absolute;

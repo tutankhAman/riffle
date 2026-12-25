@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { BookLink } from "../feed/Card";
+import { cardTheme } from "../feed/cardTheme";
 import { coverUrl } from "../feed/covers";
 import { useSession, update } from "../library/session";
 import { openLink } from "../navigation";
@@ -266,7 +267,11 @@ export function Recall({ story, active }: Props) {
 	}
 
 	return (
-		<article className="card recall" aria-label="Recall">
+		<article
+			className="card recall"
+			style={cardTheme(story.bookId)}
+			aria-label="Recall"
+		>
 			<div className="recall-body" data-answered={Boolean(result)}>
 				<BookLink story={story} print={coverUrl(story.bookId)} />
 				<div className="recall-question">

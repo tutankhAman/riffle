@@ -1,6 +1,7 @@
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
+import { cardTheme } from "./cardTheme";
 import { coverUrl } from "./covers";
 import { illustration, invitation } from "./illustrations";
 import { useState } from "react";
@@ -97,7 +98,7 @@ export function Card({
 		[setup, copy.hook, copy.question].join(" ").trim(),
 	);
 	return (
-		<article className="card">
+		<article className="card" style={cardTheme(story.bookId)}>
 			<div className="art">
 				<Artwork story={story} active={active} />
 				{active && (

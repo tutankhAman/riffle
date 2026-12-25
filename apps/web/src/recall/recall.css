@@ -1,10 +1,10 @@
 .card.recall {
-	--ink: #192f2a;
+	--ink: var(--cover-shade, #192f2a);
 	--muted: #55635e;
 	--rust: #a34224;
 	--line: #deded3;
 	color: var(--ink);
-	background: #fffef9;
+	background: var(--cover-ink, #fffef9);
 	box-shadow: 0 8px 28px #45301712;
 	overflow-wrap: anywhere;
 }
@@ -100,8 +100,8 @@
 .recall-mic button {
 	border-radius: 2rem;
 	font-size: 0.9rem;
-	color: #245341;
-	background: #eaf2eb;
+	color: var(--ink);
+	background: var(--cover-accent, #eaf2eb);
 	padding-inline: 0.95rem;
 }
 .recall-mic button + button {
@@ -121,11 +121,14 @@
 .recall-actions .pill {
 	padding-inline: clamp(0.75rem, 5cqi, 2rem);
 }
+.recall-feedback .primary,
 .recall-submit {
-	background: #1b4237;
-	color: white;
+	background: var(--ink);
+	color: var(--cover-accent, white);
 	border-radius: 4rem;
 	min-height: 3rem;
+}
+.recall-submit {
 	flex: 1;
 }
 .recall-submit:disabled {
@@ -133,8 +136,10 @@
 	background: #e6eae5;
 	color: #53615a;
 }
+.recall-feedback .primary:hover,
 .recall-submit:enabled:hover {
-	background: #2b5d4e;
+	background: var(--cover-accent, #2b5d4e);
+	color: var(--cover-shade, white);
 }
 .recall-feedback {
 	--accent: #415650;
