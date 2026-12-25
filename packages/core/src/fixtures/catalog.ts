@@ -166,6 +166,7 @@ const chapters = [
 	},
 ] as const;
 export type Card = {
+	setup?: string;
 	id: string;
 	hook: string;
 	hookHi: string;

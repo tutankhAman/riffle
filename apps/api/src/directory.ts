@@ -2,6 +2,7 @@ import { tables, type Database } from "@riffle/db";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
 import { Elysia, t } from "elysia";
+import { withSetup } from "./openings";
 
 const { books, editions, ideas, manifests, supports, segments } = tables;
 export const eligible = and(
@@ -168,7 +169,7 @@ export function directoryRoutes(db: Database) {
 					.where(and(eligible, eq(editions.id, params.id)))
 					.orderBy(...sourceOrder);
 				if (!chapters.length) return status(404, { error: "missing" });
-				return chapters;
+				return chapters.map(withSetup);
 			},
 			{ params: t.Object({ id: t.String({ maxLength: 80 }) }) },
 		);

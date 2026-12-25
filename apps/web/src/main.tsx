@@ -4,6 +4,7 @@ import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/noto-serif-devanagari";
 import "./style.css";
+import "./feed/portrait.css";
 import { createRoot } from "react-dom/client";
 import { initialize } from "./library/session";
 import { App } from "./App";

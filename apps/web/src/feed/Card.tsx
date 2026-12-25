@@ -7,6 +7,7 @@ import {
 	Clock3,
 	Heart,
 } from "lucide-react";
+import { illustration, invitation } from "./illustrations";
 import { useState } from "react";
 import { useSession } from "../library/session";
 import { usePreview } from "../library/usePreview";
@@ -15,17 +16,23 @@ import { HookPlayer } from "../narration/HookPlayer";
 import { Player, switchText } from "../narration/Player";
 import { openLink } from "../navigation";
 import { PreparedCover } from "../reader/PreparedCover";
-export function BookLink({ story }: { story: Story }) {
+export function BookLink({
+	story,
+	print,
+}: {
+	story: Story;
+	print?: string | undefined;
+}) {
 	return (
 		<a
 			onClick={openLink}
 			className="book flex items-center gap-3"
 			href={`#/book/${story.id}`}
 		>
-			{isPrepared(story) ? (
+			{isPrepared(story) && !print ? (
 				<PreparedCover story={story} size="thumbnail" />
 			) : (
-				<img alt="" src={story.cover} width="38" height="50" />
+				<img alt="" src={print ?? story.cover} width="38" height="50" />
 			)}
 			<div>
 				<strong>{story.title}</strong>
@@ -36,8 +43,13 @@ export function BookLink({ story }: { story: Story }) {
 	);
 }
 
-function Artwork({ story }: { story: Story }) {
+function Artwork({ story, active }: { story: Story; active: boolean }) {
 	const [failed, setFailed] = useState(false);
+	const print = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	if (!print || (isPrepared(story) && failed))
+		return isPrepared(story) ? (
+			<PreparedCover story={story} size="panel" />
+		) : null;
 	return failed ? (
 		<button
 			type="button"
@@ -50,7 +62,9 @@ function Artwork({ story }: { story: Story }) {
 		<img
 			alt=""
 			draggable={false}
-			src={story.cover}
+			className="print panel"
+			fetchPriority={active ? "high" : "low"}
+			src={print}
 			onError={() => setFailed(true)}
 		/>
 	);
@@ -75,18 +89,15 @@ export function Card({
 	const translation = translations[story.id];
 	const copy = hindi && translation?.hook ? translation : story;
 	const translated = copy !== story;
+	const setup = isPrepared(story) && !translated ? story.setup : undefined;
 	const heading = usePreview(
 		active ? story : undefined,
-		[copy.hook, copy.question].join(" ").trim(),
+		[setup, copy.hook, copy.question].join(" ").trim(),
 	);
 	return (
 		<article className="card">
 			<div className="art">
-				{isPrepared(story) ? (
-					<PreparedCover story={story} size="panel" />
-				) : (
-					<Artwork story={story} />
-				)}
+				<Artwork story={story} active={active} />
 				{active && (
 					<>
 						{isPrepared(story) ? (
@@ -105,12 +116,33 @@ export function Card({
 					</>
 				)}
 			</div>
+			<div className="card-actions">
+				<button
+					className="circle"
+					aria-label={active ? "Like book" : undefined}
+					aria-pressed={liked}
+					type="button"
+					onClick={onLike}
+				>
+					<Heart fill={liked ? "currentColor" : "none"} />
+				</button>
+				<button
+					className="circle"
+					aria-label={active ? "Save idea" : undefined}
+					aria-pressed={saved}
+					type="button"
+					onClick={onSave}
+				>
+					<Bookmark fill={saved ? "currentColor" : "none"} />
+				</button>
+			</div>
 			<div className="copy">
-				<div className="flex items-center justify-between gap-3">
+				<div className="byline">
 					<span className="label">
 						{isPrepared(story) ? (
 							<>
-								{story.genre} <span>·</span> {story.chapter}
+								{story.genre.replaceAll("-", " ")} <span>·</span>{" "}
+								{story.chapter}
 							</>
 						) : (
 							<>
@@ -119,47 +151,37 @@ export function Card({
 							</>
 						)}
 					</span>
-					<button
-						className="circle"
-						aria-label={active ? "Like book" : undefined}
-						aria-pressed={liked}
-						type="button"
-						onClick={onLike}
-					>
-						<Heart fill={liked ? "currentColor" : "none"} />
-					</button>
-					<button
-						className="circle"
-						aria-label={active ? "Save idea" : undefined}
-						aria-pressed={saved}
-						type="button"
-						onClick={onSave}
-					>
-						<Bookmark fill={saved ? "currentColor" : "none"} />
-					</button>
 				</div>
-				<h1 ref={heading} lang={translated ? "hi" : "en"}>
+				{setup && <p className="setup">{setup}</p>}
+				<h1
+					className={setup ? "question" : undefined}
+					ref={heading}
+					lang={translated ? "hi" : "en"}
+				>
 					{story.format === "Quote" ? <q>{copy.hook}</q> : copy.hook}{" "}
 					{copy.question && <em>{copy.question}</em>}
 				</h1>
-				<div className="flex flex-wrap items-center gap-4">
+				<BookLink
+					story={story}
+					print={isPrepared(story) ? illustration(story.bookId) : undefined}
+				/>
+				<div className="continue">
 					<a
 						lang={translated ? "hi" : "en"}
 						onClick={openLink}
 						className="primary"
 						href={`#/read/${story.id}`}
 					>
-						{copy.action}
+						{setup ? invitation(story.bookId) : copy.action}
 						<ArrowRight />
 					</a>
-					<span className="time flex items-center gap-1">
+					<span className="time">
 						<Clock3 /> &lt; 1 min
 						{isPrepared(story) && translated && (
 							<span lang="hi"> · उत्तर अंग्रेज़ी में</span>
 						)}
 					</span>
 				</div>
-				<BookLink story={story} />
 			</div>
 		</article>
 	);

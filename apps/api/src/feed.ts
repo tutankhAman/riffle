@@ -1,4 +1,5 @@
 import { eligible } from "./directory";
+import { withSetup } from "./openings";
 import { Elysia, t } from "elysia";
 import { and, eq, asc, inArray, sql, gt } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -40,6 +41,7 @@ const input = t.Object(
 );
 const card = t.Object({
 	id: t.String(),
+	setup: t.Optional(t.String()),
 	hook: t.String(),
 	hookHi: t.String(),
 	topic: t.String(),
@@ -151,7 +153,7 @@ async function deliver(tx: Tx, ids: string[]) {
 		.innerJoin(manifests, eq(manifests.editionId, editions.id))
 		.innerJoin(supports, eq(supports.ideaId, ideas.id))
 		.where(and(eligible, inArray(ideas.id, ids)));
-	const byId = new Map(live.map((row) => [row.id, row]));
+	const byId = new Map(live.map((row) => [row.id, withSetup(row)]));
 	return ids.flatMap((id) => byId.get(id) ?? []);
 }
 

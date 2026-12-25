@@ -8,6 +8,7 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	await mkdir(root + "/assets");
 	await writeFile(root + "/index.html", "<title>Riffle</title>");
 	await writeFile(root + "/assets/main-12345678.js", "const text=1");
+	await writeFile(root + "/assets/book-12345678.webp", new Uint8Array([1, 2]));
 	await writeFile(root + "/.env", "private");
 	await symlink(root + "/.env", root + "/assets/bad-12345678.js");
 	expect(() => site(root)).toThrow();
@@ -24,6 +25,9 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	expect(html.headers.get("content-security-policy")).toContain(
 		"frame-ancestors 'none'",
 	);
+	const art = await read("/assets/book-12345678.webp");
+	expect(art.headers.get("content-type")).toBe("image/webp");
+	expect(art.headers.get("cache-control")).toContain("immutable");
 	const js = await read("/assets/main-12345678.js");
 	expect(js.headers.get("cache-control")).toContain("immutable");
 	expect(js.headers.get("content-encoding")).toBe("gzip");
@@ -33,6 +37,7 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	for (const path of [
 		"/.env",
 		"/assets/bad-12345678.js",
+		"/assets/book.webp",
 		"/assets/main-12345678.js.map",
 		"/fixtures/next.json",
 		"/v1/missing",

@@ -86,6 +86,7 @@ test("source totals count each segment once and every public route rechecks prep
 		for (const path of routes) expect((await read(path)).status).toBe(200);
 		const text = (await (await read(routes[1]!)).json()) as { id: string }[];
 		expect(text.map((r) => r.id)).toEqual(ordered);
+		for (const row of text) expect(row).not.toHaveProperty("setup");
 		const [stored] = await db.select().from(manifests).where(where);
 		if (!stored) throw new Error("Missing test edition");
 		for (const key of ["distribute", "translate", "excerpt", "full"] as const) {
