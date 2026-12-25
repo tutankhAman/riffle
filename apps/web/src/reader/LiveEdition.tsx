@@ -1,11 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient, createQueries } from "@riffle/api-client";
-import {
-	bookOrder,
-	isPrepared,
-	storyEdition,
-	type Story,
-} from "@riffle/core/catalog";
+import { bookOrder, storyEdition, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { type ReactNode } from "react";
 import { useActivity } from "../library/useActivity";
@@ -51,13 +46,6 @@ function Authorized({ story, page, children }: Props) {
 	return children;
 }
 export default function LiveEdition(props: Props) {
-	return isPrepared(props.story) ? (
-		<Authorized {...props} />
-	) : (
-		<SampleEdition {...props} />
-	);
-}
-function SampleEdition(props: Props) {
 	const { story, page } = props;
 	const { isError, isPending, refetch } = useQuery(
 		{

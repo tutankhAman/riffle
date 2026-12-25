@@ -1,7 +1,7 @@
 import { Player } from "../narration/Player";
 import { translations } from "@riffle/core/hindi";
 import { animate } from "motion/mini";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { type Story, isPrepared, sourceLabel } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { BookLink } from "../feed/Card";
@@ -17,7 +17,9 @@ export function Reader({
 	story,
 	hindi,
 	toggle,
+	passageNotice,
 }: {
+	passageNotice?: ReactNode;
 	story: Story;
 	hindi: boolean;
 	toggle: () => void;
@@ -93,41 +95,49 @@ export function Reader({
 					<Player story={story} layer="read" />
 				</>
 			)}
-			<section lang={translated ? "hi" : "en"}>
-				{paragraphs.map((line, i) => (
-					<p key={story.id + i} data-chapter={story.id} data-paragraph={i + 1}>
-						{story.format === "Quote" && story.quoteIndex === i ? (
-							<mark>{line}</mark>
-						) : (
-							line
+			{passageNotice ?? (
+				<>
+					<section lang={translated ? "hi" : "en"}>
+						{paragraphs.map((line, i) => (
+							<p
+								key={story.id + i}
+								data-chapter={story.id}
+								data-paragraph={i + 1}
+							>
+								{story.format === "Quote" && story.quoteIndex === i ? (
+									<mark>{line}</mark>
+								) : (
+									line
+								)}
+							</p>
+						))}
+					</section>
+					{prepared && <Player story={story} layer="read" />}
+					{story.access === "retelling" && (
+						<p>Editorial retelling. Source text unavailable.</p>
+					)}
+					{story.access === "excerpt" && <h2>End of available excerpt</h2>}
+					<div className="actions">
+						{story.credit === "Original" && (
+							<a
+								className="primary"
+								onClick={openLink}
+								href={
+									"#/source/" +
+									story.id +
+									"/" +
+									(story.format === "Quote" ? story.quoteIndex + 1 : 1)
+								}
+							>
+								Read the passage
+							</a>
 						)}
-					</p>
-				))}
-			</section>
-			{prepared && <Player story={story} layer="read" />}
-			{story.access === "retelling" && (
-				<p>Editorial retelling. Source text unavailable.</p>
+						<a className="pill" href={"#/book/" + story.id} onClick={openLink}>
+							Stay with this book
+						</a>
+					</div>
+				</>
 			)}
-			{story.access === "excerpt" && <h2>End of available excerpt</h2>}
-			<div className="actions">
-				{story.credit === "Original" && (
-					<a
-						className="primary"
-						onClick={openLink}
-						href={
-							"#/source/" +
-							story.id +
-							"/" +
-							(story.format === "Quote" ? story.quoteIndex + 1 : 1)
-						}
-					>
-						Read the passage
-					</a>
-				)}
-				<a className="pill" href={"#/book/" + story.id} onClick={openLink}>
-					Stay with this book
-				</a>
-			</div>
 			<BookLink story={story} />
 		</article>
 	);
