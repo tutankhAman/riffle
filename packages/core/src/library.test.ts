@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createCatalog } from "./fixtures/catalog";
+import { createCatalog, makePrepared } from "./fixtures/catalog";
 import { clearHistory, empty, metrics, rank, record, summary } from "./library";
 
 const catalog = createCatalog();
@@ -57,4 +57,57 @@ test("genres and calibration reorder without liking a book", () => {
 	data.taste.samples.push("bell");
 	expect(rank(catalog.feed(), data.taste, [])[0]?.id).toBe("bell");
 	expect(data.likes).toEqual([]);
+});
+
+test("two ideas citing the same block cannot finish a book without the other source", () => {
+	const base = makePrepared({
+		id: "one",
+		bookId: "sample",
+		editionId: "sample-v1",
+		title: "Book",
+		author: "Writer",
+		genre: "fiction",
+		cover: "/cover.svg",
+		access: "complete",
+		chapter: "Start",
+		number: 1,
+		blockCount: 1,
+		bookSize: 3,
+		weight: 10,
+		totalWeight: 20,
+	});
+	const first = { ...base, sourceOrdinal: 0 };
+	const repeated = { ...first, id: "another", number: 2 };
+	const last = { ...base, id: "last", number: 3, sourceOrdinal: 1 };
+	const chapters = [first, repeated, last];
+	const exposure = {
+		kind: "exposure" as const,
+		ms: 1000,
+		blocks: [0],
+		context: true,
+	};
+	const read = (
+		data: ReturnType<typeof empty>,
+		story: typeof first,
+		at: number,
+	) => record(data, story, exposure, at, chapters);
+	const once = read(empty(), repeated, 1);
+	expect(metrics(first, once.history.sample, chapters).units).toBe(10);
+	const both = read(once, first, 2);
+	expect(metrics(first, both.history.sample, chapters)).toMatchObject({
+		count: 2,
+		ideasPercent: 66,
+		units: 10,
+		sourcePercent: 50,
+		read: 1,
+		available: 2,
+	});
+	expect(both.history.sample?.completed).toBeNull();
+	const all = read(both, last, 3);
+	expect(metrics(first, all.history.sample, chapters)).toMatchObject({
+		count: 3,
+		sourcePercent: 100,
+		read: 2,
+	});
+	expect(all.history.sample?.completed).toBe(3);
 });

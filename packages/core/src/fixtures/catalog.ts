@@ -165,15 +165,89 @@ const chapters = [
 		passage: { en: ledger[2].paragraphs },
 	},
 ] as const;
-export const allStories = [...stories, ...chapters.slice(1)];
-export type Story = (typeof allStories)[number];
+export type Card = {
+	id: string;
+	hook: string;
+	hookHi: string;
+	reveal: string;
+	topic: string;
+	prompt: string;
+	answer: string;
+};
+export type DirectoryEntry = {
+	id: string;
+	bookId: string;
+	title: string;
+	author: string;
+	genre: string;
+	cover: string;
+	access: "excerpt" | "complete";
+	chapter: string;
+	number: number;
+	editionId: string;
+	blockCount: number;
+	bookSize: number;
+	sourceOrdinal?: number;
+	weight: number;
+	totalWeight: number;
+};
+export type PreparedStory = DirectoryEntry &
+	Card & {
+		prepared: true;
+		credit: "Original";
+		format: "Curiosity";
+		question: string;
+		action: string;
+		passage: { en: string[] };
+	};
+export type FixtureStory = (typeof stories)[number] | (typeof chapters)[number];
+export type Story = FixtureStory | PreparedStory;
+export const allStories: Story[] = [...stories, ...chapters.slice(1)];
+export function isPrepared(story: Story): story is PreparedStory {
+	return "prepared" in story;
+}
+export function storyEdition(story: Story) {
+	return isPrepared(story) ? story.editionId : story.bookId + "-v1";
+}
+export function makePrepared(entry: DirectoryEntry): PreparedStory {
+	return {
+		...entry,
+		prepared: true,
+		credit: "Original",
+		format: "Curiosity",
+		hook: "",
+		hookHi: "",
+		question: "",
+		action: "Read the story",
+		topic: "",
+		prompt: "",
+		answer: "",
+		reveal: "",
+		passage: { en: Array<string>(entry.blockCount).fill("") },
+	};
+}
+const editions = new Map<string, PreparedStory[]>();
+export function installDirectory(entries: readonly DirectoryEntry[]) {
+	editions.clear();
+	const selected = entries.map((entry) => makePrepared(entry));
+	for (const story of selected) {
+		const siblings = editions.get(story.editionId) ?? [];
+		siblings.push(story);
+		editions.set(story.editionId, siblings);
+	}
+	allStories.splice(0, allStories.length, ...selected);
+	return selected;
+}
 export function bookOrder(story: Story): readonly Story[] {
+	if (isPrepared(story)) return editions.get(story.editionId) ?? [story];
 	if (story.bookId === "ledger") return chapters;
 	if (story.bookId === "power") return [stories[6], stories[5], stories[3]];
 	return [story];
 }
 
 export function sourceLabel(story: Story) {
+	if (isPrepared(story))
+		return story.chapter + (story.access === "excerpt" ? " · Excerpt" : "");
 	if (story.access === "retelling") return story.chapter + " · Retelling only";
 	if (story.access === "excerpt") return "Excerpt only";
 	if (story.format === "Quote")

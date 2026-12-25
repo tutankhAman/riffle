@@ -1,8 +1,8 @@
 import { dayKey, type Activity, type ReaderData } from "@riffle/core/library";
-import { allStories, type Story } from "@riffle/core/catalog";
+import { allStories, storyEdition, type Story } from "@riffle/core/catalog";
 import type { ReaderEvent } from "@riffle/core/sync";
 
-const visit = crypto.randomUUID();
+let visit = crypto.randomUUID();
 export function metadata() {
 	return {
 		id: crypto.randomUUID(),
@@ -12,9 +12,10 @@ export function metadata() {
 	};
 }
 export function reference(story: Story) {
-	return { ...metadata(), idea: story.id, edition: story.bookId + "-v1" };
+	return { ...metadata(), idea: story.id, edition: storyEdition(story) };
 }
 export function fromActivity(story: Story, event: Activity): ReaderEvent {
+	if (event.kind === "visit") visit = crypto.randomUUID();
 	const ref = reference(story);
 	return event.kind === "exposure"
 		? { ...ref, ...event, day: dayKey(new Date(ref.at)) }

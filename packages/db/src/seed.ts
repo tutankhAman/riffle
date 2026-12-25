@@ -24,6 +24,7 @@ export async function seed(db: Database) {
 	}));
 	const cards = allStories.map((item) => {
 		const hi = translations[item.id];
+		if (!hi) throw new Error("Missing fixture translation");
 		return {
 			id: item.id,
 			editionId: item.bookId + "-v1",

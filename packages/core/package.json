@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./ranking": "./src/ranking.ts",
 		"./edition": "./src/edition.ts",
 		"./progress": "./src/progress.ts",
 		"./catalog": "./src/fixtures/catalog.ts",

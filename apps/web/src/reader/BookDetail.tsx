@@ -1,7 +1,13 @@
 import { update, useSession } from "../library/session";
 import { metrics, toggle } from "@riffle/core/library";
 import { useState, useEffect } from "react";
-import { bookOrder, sourceLabel, type Story } from "@riffle/core/catalog";
+import { PreparedCover } from "./PreparedCover";
+import {
+	bookOrder,
+	isPrepared,
+	sourceLabel,
+	type Story,
+} from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { resume, resumeMode, type Position } from "./positions";
 
@@ -39,12 +45,21 @@ export function BookDetail({ story }: { story: Story }) {
 	return (
 		<>
 			<div className="edition">
-				<img className="cover" alt="" src={story.cover} />
+				{isPrepared(story) ? (
+					<PreparedCover story={story} size="cover" />
+				) : (
+					<img className="cover" alt="" src={story.cover} />
+				)}
 				<div>
 					<span className="label">{story.genre}</span>
 					<h1>{story.title}</h1>
 					<p>
-						{story.author} · {sourceLabel(story)}
+						{story.author} ·{" "}
+						{isPrepared(story)
+							? story.access === "complete"
+								? "Complete book in English"
+								: "English excerpt"
+							: sourceLabel(story)}
 					</p>
 				</div>
 			</div>

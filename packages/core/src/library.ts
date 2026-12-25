@@ -1,6 +1,11 @@
 import { explored, paragraphRanges, progress } from "./progress";
 import { z } from "zod";
-import { bookOrder, type Story } from "./fixtures/catalog";
+import {
+	bookOrder,
+	isPrepared,
+	type Story,
+	type FixtureStory,
+} from "./fixtures/catalog";
 
 export const genres = [
 	"Psychology",
@@ -13,7 +18,25 @@ export const genres = [
 	"Science and curiosity",
 ] as const;
 export type Genre = (typeof genres)[number];
-const topics: Record<Story["bookId"], readonly Genre[]> = {
+const slugs = [
+	"psychology",
+	"philosophy",
+	"self-improvement",
+	"business",
+	"fiction",
+	"mystery",
+	"romance",
+	"science",
+];
+export function displayGenre(slug: string): Genre {
+	const genre = genres[slugs.indexOf(slug)];
+	if (!genre) throw Error("Unknown genre");
+	return genre;
+}
+function labelsFor(story: Story): readonly Genre[] {
+	return isPrepared(story) ? [displayGenre(story.genre)] : topics[story.bookId];
+}
+const topics: Record<FixtureStory["bookId"], readonly Genre[]> = {
 	crow: ["Philosophy", "Self-improvement", "Science and curiosity"],
 	tide: ["Fiction", "Mystery and thriller"],
 	ledger: ["Mystery and thriller", "Fiction"],
@@ -77,12 +100,12 @@ export function rank(
 ) {
 	const sampleTopics = stories
 		.filter((item) => taste.samples.includes(item.id))
-		.flatMap((item) => topics[item.bookId]);
+		.flatMap((item) => labelsFor(item));
 	function score(item: Story) {
 		return (
 			(likes.includes(item.bookId) ? 6 : 0) +
 			(taste.samples.includes(item.id) ? 3 : 0) +
-			topics[item.bookId].reduce(
+			labelsFor(item).reduce(
 				(sum, g) =>
 					sum +
 					(taste.genres.includes(g) ? 2 : 0) +
@@ -94,8 +117,48 @@ export function rank(
 	return [...stories].sort((a, b) => score(b) - score(a));
 }
 
-export function metrics(story: Story, entry: Entry | undefined) {
-	const chapters = bookOrder(story);
+export function metrics(
+	story: Story,
+	entry: Entry | undefined,
+	chapters: readonly Story[] = bookOrder(story),
+) {
+	if (isPrepared(story)) {
+		const seen = new Set(entry?.seen);
+		const spans = [];
+		let end = 0;
+		// Multiple cards can point at one source segment. Credit it when any
+		// linked card was read, retaining the individual cards for exploration.
+		const sources = new Map<number | string, { start: number; end: number }>();
+		const covered = new Set<number | string>();
+		const ids: string[] = [];
+		for (const member of chapters) {
+			if (!isPrepared(member) || member.editionId !== story.editionId) continue;
+			ids.push(member.id);
+			const key = member.sourceOrdinal ?? member.id;
+			let range = sources.get(key);
+			if (!range) {
+				range = { start: end, end: end + member.weight };
+				sources.set(key, range);
+				end = range.end;
+			}
+			if (seen.has(member.id + ":1") && !covered.has(key)) {
+				spans.push(range);
+				covered.add(key);
+			}
+		}
+		return {
+			...progress({
+				ideas: ids,
+				finished: new Set(Object.keys(entry?.finished ?? {})),
+				spans,
+				total: story.access === "complete" ? story.totalWeight : null,
+			}),
+			ideas: story.bookSize,
+			available: sources.size,
+			read: covered.size,
+		};
+	}
+
 	const ids = chapters.map((item) => item.id);
 	const paragraphs = chapters.flatMap((item) =>
 		Array.from<string>(item.passage.en),
@@ -140,6 +203,7 @@ export function record(
 	story: Story,
 	event: Activity,
 	now: number,
+	siblings?: readonly Story[],
 ): ReaderData {
 	const previous = data.history[story.bookId];
 	const entry: Entry = {
@@ -167,7 +231,10 @@ export function record(
 		if (story.credit === "Original") {
 			const day = event.day ?? dayKey(new Date(now));
 			entry.days = { ...entry.days, [day]: (entry.days[day] ?? 0) + event.ms };
-			if (!entry.completed && metrics(story, entry).sourcePercent === 100)
+			if (
+				!entry.completed &&
+				metrics(story, entry, siblings).sourcePercent === 100
+			)
 				entry.completed = now;
 		}
 	}
@@ -196,7 +263,7 @@ export function summary(
 	for (const story of books) {
 		const entry = data.history[story.bookId];
 		if (!entry) continue;
-		const labels = topics[story.bookId];
+		const labels = labelsFor(story);
 		for (const [day, ms] of Object.entries(entry.days)) {
 			dayTotals.set(day, (dayTotals.get(day) ?? 0) + ms);
 			if (!recent.has(day)) continue;

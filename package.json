@@ -17,6 +17,7 @@
 		"db:catalog": "bun packages/db/src/manage.ts catalog",
 		"catalog:report": "bun packages/db/src/report.ts",
 		"api": "bun apps/api/src/index.ts",
+		"catalog:e2e": "RIFFLE_TEST_CATALOG=true bun run e2e -c catalog.config.ts",
 		"integration": "bun test apps/api/integration --timeout=45000 && bun run e2e -c live.config.ts",
 		"check:types": "tsc --noEmit"
 	},

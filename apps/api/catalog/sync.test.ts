@@ -1,0 +1,109 @@
+import { expect, test } from "bun:test";
+import { connect, tables } from "@riffle/db";
+import { empty } from "@riffle/core/library";
+import { eq } from "drizzle-orm";
+import { synchronize } from "../src/sync";
+
+test("prepared activity, guest anchors and deletion use the published edition", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw new Error("Use an isolated _test database");
+	const db = connect(url, 1);
+	const owner = crypto.randomUUID();
+	const book = "the-saturday-bench";
+	const edition = book + "-v1";
+	const idea = edition + "-1";
+	const at = Date.now();
+	const base = { owner, epoch: 0, revision: 0 };
+	const metadata = () => ({
+		id: crypto.randomUUID(),
+		visit: crypto.randomUUID(),
+		version: 1,
+		at,
+	});
+	const event = {
+		...metadata(),
+		idea,
+		edition,
+		kind: "exposure",
+		blocks: [0],
+		day: "2026-12-25",
+		ms: 500,
+		context: true,
+	};
+	const events = [
+		event,
+		{ ...metadata(), idea, edition, kind: "position", paragraph: 1 },
+		{ ...metadata(), kind: "saved", key: idea, enabled: true },
+		{ ...metadata(), kind: "likes", key: book, enabled: true },
+		{ ...event, id: crypto.randomUUID(), edition: book + "-v2" },
+		{ ...event, id: crypto.randomUUID(), blocks: [1] },
+		{ ...event, id: crypto.randomUUID(), idea: "missing" },
+	];
+	const send = () =>
+		synchronize(db, owner, { ...base, kind: "events", events });
+	try {
+		await db
+			.insert(tables.user)
+			.values({ id: owner, name: "Reader", email: owner + "@example.com" });
+		const first = await send();
+		if ("error" in first) throw Error(first.error);
+		expect(first.invalid).toEqual([4, 5, 6]);
+		expect(first.accepted).toHaveLength(4);
+		expect(first.positions[book]?.id).toBe(idea);
+		expect(first.data.history[book]?.seen).toEqual([idea + ":1"]);
+		expect(first.data.history[book]?.completed).toBeNull();
+		expect(first.data.history[book]?.days[event.day]).toBe(500);
+		expect(first.data.saved).toContain(idea);
+		expect(first.data.likes).toContain(book);
+		expect(await send()).toMatchObject({ duplicates: first.accepted });
+		const second = edition + "-2";
+		const anchor = { id: second, paragraph: 1, at };
+		const guest = {
+			...base,
+			data: { ...empty(), saved: [second] },
+			positions: { [book]: anchor },
+			modes: { [book]: anchor },
+		};
+		const merge = {
+			...base,
+			kind: "merge",
+			revision: first.revision,
+			id: crypto.randomUUID(),
+			guest,
+			choice: "guest",
+		} as const;
+		expect(
+			await synchronize(db, owner, {
+				...merge,
+				guest: { ...guest, positions: { wrong: anchor } },
+			}),
+		).toEqual({ error: "invalid" });
+		const merged = await synchronize(db, owner, merge);
+		if ("error" in merged) throw Error(merged.error);
+		expect(merged.modes[book]).toEqual(anchor);
+		expect(merged.positions[book]).toEqual(anchor);
+		expect(merged.data.saved).toEqual([idea, second]);
+		expect(await synchronize(db, owner, merge)).toMatchObject({
+			duplicates: [merge.id],
+		});
+		const erase = await synchronize(db, owner, {
+			...base,
+			revision: merged.revision,
+			kind: "erase",
+			book,
+		});
+		if ("error" in erase) throw Error(erase.error);
+		expect(erase.epoch).toBe(1);
+		expect(erase.data.history[book]).toBeUndefined();
+		expect(erase.positions[book]).toBeUndefined();
+		expect(erase.modes[book]).toBeUndefined();
+		expect(await send()).toEqual({ error: "epoch" });
+	} finally {
+		try {
+			await db.delete(tables.user).where(eq(tables.user.id, owner));
+		} finally {
+			await db.$client.close();
+		}
+	}
+});

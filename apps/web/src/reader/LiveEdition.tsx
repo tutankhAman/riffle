@@ -1,6 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient, createQueries } from "@riffle/api-client";
-import { bookOrder, type Story } from "@riffle/core/catalog";
+import {
+	bookOrder,
+	isPrepared,
+	storyEdition,
+	type Story,
+} from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { type ReactNode } from "react";
 import { useActivity } from "../library/useActivity";
@@ -8,8 +13,7 @@ import { useActivity } from "../library/useActivity";
 const queries = createQueries();
 const api = createClient(location.origin);
 type Props = { story: Story; page: string; children: ReactNode };
-// This release bundles only the public sample edition. Verify it against
-// the published version before attaching its narration or crediting exposure.
+// Bundled samples need a separate check against the published text.
 async function verify(story: Story, page: string, signal: AbortSignal) {
 	const book = await api.books({ id: story.bookId }).get({ fetch: { signal } });
 	if (!book.data || book.data.book.title !== story.title)
@@ -22,7 +26,7 @@ async function verify(story: Story, page: string, signal: AbortSignal) {
 			if (
 				!entry ||
 				entry.edition.depth !== chapter.access ||
-				entry.edition.id !== chapter.bookId + "-v1"
+				entry.edition.id !== storyEdition(chapter)
 			)
 				throw new Error("Edition changed");
 			if (page === "book" || chapter.credit !== "Original") return;
@@ -35,7 +39,7 @@ async function verify(story: Story, page: string, signal: AbortSignal) {
 				JSON.stringify(passage.data.en) !==
 					JSON.stringify(chapter.passage.en) ||
 				JSON.stringify(passage.data.hi) !==
-					JSON.stringify(translations[chapter.id].passage)
+					JSON.stringify(translations[chapter.id]?.passage)
 			)
 				throw new Error("Source changed");
 		}),
@@ -47,6 +51,13 @@ function Authorized({ story, page, children }: Props) {
 	return children;
 }
 export default function LiveEdition(props: Props) {
+	return isPrepared(props.story) ? (
+		<Authorized {...props} />
+	) : (
+		<SampleEdition {...props} />
+	);
+}
+function SampleEdition(props: Props) {
 	const { story, page } = props;
 	const { isError, isPending, refetch } = useQuery(
 		{

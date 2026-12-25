@@ -1,11 +1,21 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { empty, clearHistory } from "@riffle/core/library";
-import { allStories } from "@riffle/core/catalog";
 import {
-	eventSchema,
+	allStories,
+	isPrepared,
+	makePrepared,
+	storyEdition,
+} from "@riffle/core/catalog";
+import { directory } from "./directory";
+import {
+	eventInput,
+	catalogId,
+	allowsEvent,
+	allowsGuest,
+	syncCatalog,
 	applyEvent,
-	guestSchema,
+	snapshotSchema,
 	mergeGuest,
 	type ReaderEvent,
 	type Snapshot,
@@ -52,9 +62,47 @@ export async function lockReader(db: Tx, userId: string) {
 	if (!row) throw new Error("Reader unavailable");
 	return row;
 }
-const stories = new Map<string, (typeof allStories)[number]>(
-	allStories.map((s) => [s.id, s]),
-);
+// Never install server-side selections in the browser's shared catalog.
+// A transaction resolves only the editions referenced by this reader.
+export async function readerCatalog(
+	db: Database | Tx,
+	requested: { ideas?: string[]; books?: string[] },
+) {
+	// Guest interests and saved lists arrive as arbitrary strings. Invalid
+	// references must fail validation without reaching PostgreSQL.
+	const valid = (id: string) => catalogId.safeParse(id).success;
+	const ideaIds = new Set(requested.ideas?.filter(valid));
+	const bookIds = new Set(requested.books?.filter(valid));
+	const fixtures = allStories.filter(
+		(s) => !isPrepared(s) && (ideaIds.has(s.id) || bookIds.has(s.bookId)),
+	);
+	const visible = fixtures.length
+		? await db
+				.select({ id: ideas.id, edition: editions.id })
+				.from(ideas)
+				.innerJoin(editions, eq(ideas.editionId, editions.id))
+				.where(
+					and(
+						eq(ideas.published, true),
+						eq(editions.published, true),
+						inArray(
+							ideas.id,
+							fixtures.map((s) => s.id),
+						),
+					),
+				)
+		: [];
+	const active = new Map(visible.map((row) => [row.id, row.edition]));
+	const entries = await directory(db, {
+		ideas: [...ideaIds],
+		books: [...bookIds],
+	});
+	return syncCatalog([
+		...fixtures.filter((story) => active.get(story.id) === storyEdition(story)),
+		...entries.map((entry) => makePrepared(entry)),
+	]);
+}
+
 // Use UTC for calendar validation only. The supplied day is local to the reader.
 function normalizeDay(day: string) {
 	const [year = 0, month = 0, date = 0] = day.split("-").map(Number);
@@ -67,38 +115,35 @@ function normalizeDay(day: string) {
 		return;
 	return [year, month, date].join("-");
 }
-async function validate(tx: Tx, batch: unknown[]) {
-	const rows = await tx
-		.select({ id: ideas.id })
-		.from(ideas)
-		.innerJoin(editions, eq(ideas.editionId, editions.id))
-		.where(
-			and(
-				eq(ideas.published, true),
-				eq(editions.published, true),
-				inArray(ideas.id, [...stories.keys()]),
-			),
-		);
-	const active = new Set(rows.map((r) => r.id));
+async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
+	const parsed = batch.map((raw) => eventInput.safeParse(raw));
+	const requested = { ideas: [] as string[], books: [] as string[] };
+	for (const result of parsed) {
+		if (!result.success) continue;
+		const e = result.data;
+		if ("idea" in e) requested.ideas.push(e.idea);
+		else if (e.kind === "taste")
+			for (const id of e.taste.samples) requested.ideas.push(id);
+		else if (e.kind === "likes") requested.books.push(e.key);
+		else requested.ideas.push(e.key);
+	}
+	const catalog = await readerCatalog(tx, requested);
 	const invalid: number[] = [];
 	const valid: ReaderEvent[] = [];
-	batch.forEach((raw, index) => {
-		const parsed = eventSchema.safeParse(raw);
-		if (!parsed.success) {
+	parsed.forEach((result, index) => {
+		if (!result.success) {
 			invalid.push(index);
 			return;
 		}
-		const event = parsed.data;
+		const event = result.data;
+		// A takedown cannot prevent a reader from removing an existing preference.
+		const removing =
+			"key" in event &&
+			!event.enabled &&
+			current.data[event.kind].includes(event.key);
 		if (
 			event.at > Date.now() + 60000 ||
-			("idea" in event && !active.has(event.idea)) ||
-			("key" in event &&
-				event.enabled &&
-				!rows.some((row) =>
-					event.kind === "saved"
-						? row.id === event.key
-						: stories.get(row.id)?.bookId === event.key,
-				))
+			(!removing && !allowsEvent(event, catalog))
 		) {
 			invalid.push(index);
 			return;
@@ -113,7 +158,7 @@ async function validate(tx: Tx, batch: unknown[]) {
 		}
 		valid.push(event);
 	});
-	return { invalid, valid };
+	return { invalid, valid, catalog };
 }
 type Exposure = Extract<ReaderEvent, { kind: "exposure" }>;
 type Interval = { bookId: string; event: Exposure };
@@ -152,7 +197,9 @@ async function applyBatch(
 	userId: string,
 	state: Snapshot,
 	events: ReaderEvent[],
+	catalog: ReturnType<typeof syncCatalog>,
 ) {
+	const stories = catalog.byIdea;
 	const accepted: string[] = [],
 		duplicates: string[] = [];
 	let next = state;
@@ -185,8 +232,8 @@ async function applyBatch(
 			stories.get(event.idea)?.credit === "Original"
 		) {
 			intervals.push({ bookId, event });
-			next = applyEvent(next, { ...event, ms: 0 });
-		} else next = applyEvent(next, event);
+			next = applyEvent(next, { ...event, ms: 0 }, catalog);
+		} else next = applyEvent(next, event, catalog);
 	}
 	for (const { book, day, ms } of await credit(tx, userId, intervals)) {
 		// applyEvent clones each touched entry and its day counters.
@@ -210,7 +257,7 @@ export async function synchronize(
 			duplicates: string[] = [],
 			invalid: number[] = [];
 		if (command.kind === "events") {
-			const batch = await validate(tx, command.events);
+			const batch = await validate(tx, command.events, current);
 			invalid = batch.invalid;
 			if (command.revision !== current.revision) {
 				const ids = batch.valid.map((e) => e.id);
@@ -228,11 +275,12 @@ export async function synchronize(
 				userId,
 				current,
 				batch.valid,
+				batch.catalog,
 			));
 			if (!accepted.length)
 				return { ...current, accepted, duplicates, invalid };
 		} else if (command.kind === "merge") {
-			const guest = guestSchema.safeParse(command.guest);
+			const guest = snapshotSchema.safeParse(command.guest);
 			if (!guest.success) return { error: "invalid" } as const;
 			const [known] = await tx
 				.select()
@@ -244,6 +292,18 @@ export async function synchronize(
 					: ({ error: "invalid" } as const);
 			if (command.revision !== current.revision)
 				return { error: "revision" } as const;
+			const { data, positions, modes } = guest.data;
+			const catalog = await readerCatalog(tx, {
+				ideas: [...data.saved, ...data.taste.samples],
+				books: [
+					...data.likes,
+					...Object.keys(data.history),
+					...Object.keys(positions),
+					...Object.keys(modes),
+				],
+			});
+			if (!allowsGuest(guest.data, catalog))
+				return { error: "invalid" } as const;
 			await tx
 				.insert(receipts)
 				.values({ userId, id: command.id, kind: "merge" });
@@ -253,7 +313,13 @@ export async function synchronize(
 			if (command.revision !== current.revision)
 				return { error: "revision" } as const;
 			const book = command.book;
-			if (book && !allStories.some((item) => item.bookId === book))
+			if (
+				book &&
+				!Object.hasOwn(current.data.history, book) &&
+				!Object.hasOwn(current.positions, book) &&
+				!Object.hasOwn(current.modes, book) &&
+				!(await readerCatalog(tx, { books: [book] })).books.has(book)
+			)
 				return { error: "invalid" } as const;
 			const positions = book ? { ...current.positions } : {};
 			const modes = book ? { ...current.modes } : {};

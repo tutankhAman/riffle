@@ -3,8 +3,7 @@ import { and, eq, gte, count } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import type { createAuth } from "@riffle/auth/server";
 import { summary } from "@riffle/core/library";
-import { allStories } from "@riffle/core/catalog";
-import { loadReader, lockReader, synchronize } from "./sync";
+import { readerCatalog, loadReader, lockReader, synchronize } from "./sync";
 const envelope = {
 	owner: t.String({ maxLength: 128 }),
 	revision: t.Integer({ minimum: 0 }),
@@ -14,9 +13,6 @@ const uuid = t.String({ format: "uuid" });
 const batch = t.Object(
 	{ ...envelope, events: t.Array(t.Unknown(), { minItems: 1, maxItems: 100 }) },
 	{ additionalProperties: false },
-);
-const books = Array.from(
-	new Map(allStories.map((item) => [item.bookId, item])).values(),
 );
 export function privateRoutes(
 	db: Database,
@@ -48,8 +44,11 @@ export function privateRoutes(
 		.get("/me/library", ({ userId }) => loadReader(db, userId))
 		.get("/me/profile", async ({ userId }) => {
 			const { data } = await loadReader(db, userId);
+			const catalog = await readerCatalog(db, {
+				books: Object.keys(data.history),
+			});
 			return {
-				...summary(data, books, new Date()),
+				...summary(data, [...catalog.books.values()], new Date()),
 				discovered: Object.keys(data.history).length,
 				saved: data.saved.length,
 			};

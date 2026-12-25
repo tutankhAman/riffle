@@ -1,4 +1,4 @@
-import { live } from "./account/port";
+import { live, prepared } from "./account/port";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
@@ -13,6 +13,26 @@ const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
 const view = createRoot(root);
 async function start() {
+	if (prepared) {
+		try {
+			const { loadDirectory } = await import("./feed/prepared");
+			await loadDirectory();
+		} catch {
+			view.render(
+				<main className="sheet">
+					<h1>Catalog unavailable</h1>
+					<button
+						className="primary"
+						type="button"
+						onClick={() => location.reload()}
+					>
+						Try again
+					</button>
+				</main>,
+			);
+			return;
+		}
+	}
 	await initialize();
 	if (live) {
 		const { restore } = await import("./account/remote");

@@ -20,7 +20,7 @@ test("last feed page still resolves deep links and marks excerpts", () => {
 	const catalog = createCatalog("last");
 	expect(catalog.feed()).toHaveLength(1);
 	expect(catalog.feed()[0]?.access).toBe("excerpt");
-	expect(translations.crow.passage).toHaveLength(
+	expect(translations.crow!.passage).toHaveLength(
 		catalog.book("crow")?.passage.en.length ?? 0,
 	);
 	expect(catalog.book("missing")).toBeUndefined();
@@ -51,7 +51,7 @@ test("every quote is a verbatim paragraph and the sample feed has unique IDs", (
 
 test("Hindi paragraphs map one to one to the source including every quote", () => {
 	for (const item of allStories) {
-		const text = translations[item.id];
+		const text = translations[item.id]!;
 		expect(text.passage.length).toBe(item.passage.en.length);
 		if (item.format === "Quote")
 			expect(text.passage[item.quoteIndex]).toBe(text.hook);

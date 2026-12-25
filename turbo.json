@@ -5,7 +5,7 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"outputs": ["dist/**"],
-			"env": ["VITE_RIFFLE_LIVE"]
+			"env": ["VITE_RIFFLE_LIVE", "VITE_RIFFLE_CATALOG"]
 		},
 		"check": {
 			"dependsOn": ["^check"]
