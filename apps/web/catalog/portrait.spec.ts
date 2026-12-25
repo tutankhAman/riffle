@@ -109,3 +109,22 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 	await expect(card.locator("a.primary")).toHaveAttribute("href", nextLink!);
 	await checkLayout();
 });
+
+test("a tall tablet keeps both navigation buttons on screen", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 800, height: 1600 });
+	await page.goto("/");
+	await checkAction(page.getByRole("button", { name: "Next story" }));
+	await checkAction(page.getByRole("button", { name: "Previous story" }));
+});
+
+test("a failed illustration falls back in the card and book link", async ({
+	page,
+}) => {
+	await page.route("**/*.webp", (route) => route.abort());
+	await page.goto("/");
+	const active = page.locator('.slide[data-active="true"]');
+	await expect(active.locator(".art svg.print.panel")).toBeVisible();
+	await expect(active.locator(".book svg.print.thumbnail")).toBeVisible();
+});

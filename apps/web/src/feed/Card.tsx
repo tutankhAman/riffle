@@ -17,16 +17,23 @@ export function BookLink({
 	story: Story;
 	print?: string | undefined;
 }) {
+	const [failedPrint, setFailedPrint] = useState<string>();
 	return (
 		<a
 			onClick={openLink}
 			className="book flex items-center gap-3"
 			href={`#/book/${story.id}`}
 		>
-			{isPrepared(story) && !print ? (
+			{isPrepared(story) && (!print || failedPrint === print) ? (
 				<PreparedCover story={story} size="thumbnail" />
 			) : (
-				<img alt="" src={print ?? story.cover} width="38" height="50" />
+				<img
+					alt=""
+					src={print ?? story.cover}
+					width="38"
+					height="50"
+					onError={print ? () => setFailedPrint(print) : undefined}
+				/>
 			)}
 			<div>
 				<strong>{story.title}</strong>

@@ -80,7 +80,7 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: end;
-	width: min(calc(100% - 24px), max(320px, calc(var(--height) * 0.5625)));
+	width: min(calc(100% - 160px), max(320px, calc(var(--height) * 0.5625)));
 	min-height: var(--height);
 	background: #171719;
 	border-radius: 20px;
@@ -271,7 +271,10 @@
 	flex-direction: column;
 	gap: 0.78rem;
 	align-items: center;
-	left: calc(50% + max(160px, (100cqh - 6dvh) * 0.28125) + 1.55rem);
+	left: min(
+		calc(100% - 56px),
+		calc(50% + max(160px, (100cqh - 6dvh) * 0.28125) + 1.55rem)
+	);
 	top: 50%;
 	transform: translateY(-50%);
 }
