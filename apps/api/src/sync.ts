@@ -360,9 +360,6 @@ export async function synchronize(
 				})
 			)
 				return { error: "invalid" } as const;
-			await tx
-				.insert(receipts)
-				.values({ userId, id: command.id, kind: "merge" });
 			for (const [book, entry] of Object.entries(data.history)) {
 				const v = entry.volume;
 				if (!v) continue;
@@ -379,6 +376,9 @@ export async function synchronize(
 				)
 					return { error: "invalid" } as const;
 			}
+			await tx
+				.insert(receipts)
+				.values({ userId, id: command.id, kind: "merge" });
 			next = mergeGuest(current, guest.data, command.choice);
 			accepted.push(command.id);
 		} else {

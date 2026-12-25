@@ -107,7 +107,22 @@ test("prepared activity, guest anchors and deletion use the published edition", 
 				}),
 			).toEqual({ error: "invalid" });
 		}
+		// A rejected coverage claim must leave the merge ID available for retry.
+		const forged = {
+			...first.data.history[book]!,
+			volume: { edition, at, position: 0, weights: { "0": 95999 } },
+		};
+		expect(
+			await synchronize(db, owner, {
+				...merge,
+				guest: {
+					...guest,
+					data: { ...guest.data, history: { [book]: forged } },
+				},
+			}),
+		).toEqual({ error: "invalid" });
 		const merged = await synchronize(db, owner, merge);
+		if (!("error" in merged)) expect(merged.accepted).toEqual([merge.id]);
 		if ("error" in merged) throw Error(merged.error);
 		expect(merged.modes[book]).toEqual(anchor);
 		expect(merged.positions[book]).toEqual(anchor);
