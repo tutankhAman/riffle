@@ -3,6 +3,16 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./speech": {
+			"browser": null,
+			"react-native": null,
+			"default": "./src/speech.ts"
+		},
+		"./budget": {
+			"browser": null,
+			"react-native": null,
+			"default": "./src/budget.ts"
+		},
 		"./analysis": {
 			"browser": null,
 			"react-native": null,
