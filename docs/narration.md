@@ -43,3 +43,9 @@ Activation rechecks the catalog, MP3 structure, bilingual coverage and reviewed 
 | Network failure or stale card                                        | Browser tests retry after 503, poll a queued variant, cancel delayed playback and retain readable text.                                                                               |
 | Delayed typed recall                                                 | Chromium submits a synthetic answer with no microphone, shows the reference and reopens the cited paragraph. Skip sends no request. Offline and uncertain outcomes remain unassessed. |
 | Release services                                                     | Bulbul and Prism live use remains disabled. Mocked contract tests cannot verify provider acceptance, voice quality or scoring accuracy. No release manifest has been activated.       |
+
+## Full catalog rehearsal
+
+Run `bash scripts/test-database.sh` with Docker available. The [release rehearsal](../apps/api/catalog/release.test.ts) uses the seeded PostgreSQL catalog and a temporary media directory. Each structural MP3 fixture carries its own idea and language marker. No speech provider is called.
+
+The first batch stores 37 variants. Reopening the store generates the remaining 1,403. A complete preview and activation enable delivery, and a repeat batch generates zero. The test checks bytes, media type and cache policy at all 1,440 release URLs. It also checks that an unactivated recording stays inaccessible, a production POST cannot start synthesis and a removed file stops playing. This verifies delivery and recovery. Real recordings still need listening checks before activation.
