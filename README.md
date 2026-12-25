@@ -41,3 +41,9 @@ Swipe vertically or use the wheel to page. Swipe right away from the screen edge
 The three Greene hooks and payoffs use the [PRD’s editorial examples](context/PRD.md). They are labeled retellings without access to the underlying edition. The train story and _The Lightkeeper’s Ledger_ are original samples. The quote is drawn directly from the [first chapter](apps/web/src/fixtures/ledger.ts). The additional illustrations are original SVGs.
 
 Set `RIFFLE_RECORD=1` when running `bun run e2e` to capture silent browser videos. The [discovery recordings](docs/visuals/discovery) show rapid paging, control states and offline opening. Playwright checks the old audio element’s paused state when switching cards.
+
+## Source reading and Book Mode
+
+From the lighthouse quote, open the ledger and choose **Read the passage** for the continuous three-chapter edition. Source links such as `#/source/mirror/3` address one-based paragraphs. The sticky toolbar shows the active chapter and paragraph. **Options** can flag a mismatch locally, switch to Book Mode or return to discovery.
+
+Open book details to read cards from the beginning or resume. Guest positions in continuous reading and Book Mode are stored separately in IndexedDB. The mixed feed keeps its own browser history anchor. A partial edition ends at its available excerpt. Editorial retellings do not provide source text.

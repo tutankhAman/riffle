@@ -50,6 +50,9 @@ const tide = {
 
 const quote = {
 	id: "bell",
+	chapter: ledger[0].title,
+	number: 1,
+	quoteIndex: 1,
 	bookId: "ledger",
 	title: "The Lightkeeper’s Ledger",
 	author: "Riffle",
@@ -145,11 +148,42 @@ const stories = [
 		},
 	},
 ] as const;
-export type Story = (typeof stories)[number];
+const chapters = [
+	quote,
+	{
+		...quote,
+		id: ledger[1].id,
+		chapter: ledger[1].title,
+		number: 2,
+		hook: ledger[1].paragraphs[0],
+		quoteIndex: 0,
+		action: "Look across the channel",
+		passage: { en: ledger[1].paragraphs },
+	},
+	{
+		...quote,
+		id: ledger[2].id,
+		chapter: ledger[2].title,
+		number: 3,
+		hook: ledger[2].paragraphs[2],
+		quoteIndex: 2,
+		action: "Read the last line",
+		passage: { en: ledger[2].paragraphs },
+	},
+] as const;
+const allStories = [...stories, ...chapters.slice(1)];
+export type Story = (typeof allStories)[number];
+export function bookOrder(story: Story): readonly Story[] {
+	if (story.bookId === "ledger") return chapters;
+	if (story.bookId === "power") return [stories[6], stories[5], stories[3]];
+	return [story];
+}
+
 export function sourceLabel(story: Story) {
 	if (story.access === "retelling") return story.chapter + " · Retelling only";
 	if (story.access === "excerpt") return "Excerpt only";
-	if (story.format === "Quote") return "Chapter 1 · " + ledger[0].title;
+	if (story.format === "Quote")
+		return "Chapter " + story.number + " · " + story.chapter;
 	return story.credit === "Original" ? "Complete story" : "Complete retelling";
 }
 export function createCatalog(
@@ -165,8 +199,8 @@ export function createCatalog(
 			if (value) likes.add(story.bookId);
 			else likes.delete(story.bookId);
 		},
-		book: (id: string) => stories.find((story) => story.id === id),
-		library: () => stories.filter((story) => saved.has(story.id)),
+		book: (id: string) => allStories.find((story) => story.id === id),
+		library: () => allStories.filter((story) => saved.has(story.id)),
 		save: (story: Story, value: boolean) => {
 			if (value) saved.add(story.id);
 			else saved.delete(story.id);
