@@ -1,12 +1,6 @@
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
-import {
-	ArrowRight,
-	Bookmark,
-	ChevronRight,
-	Clock3,
-	Heart,
-} from "lucide-react";
+import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
 import { illustration, invitation } from "./illustrations";
 import { useState } from "react";
 import { useSession } from "../library/session";
@@ -116,42 +110,7 @@ export function Card({
 					</>
 				)}
 			</div>
-			<div className="card-actions">
-				<button
-					className="circle"
-					aria-label={active ? "Like book" : undefined}
-					aria-pressed={liked}
-					type="button"
-					onClick={onLike}
-				>
-					<Heart fill={liked ? "currentColor" : "none"} />
-				</button>
-				<button
-					className="circle"
-					aria-label={active ? "Save idea" : undefined}
-					aria-pressed={saved}
-					type="button"
-					onClick={onSave}
-				>
-					<Bookmark fill={saved ? "currentColor" : "none"} />
-				</button>
-			</div>
 			<div className="copy">
-				<div className="byline">
-					<span className="label">
-						{isPrepared(story) ? (
-							<>
-								{story.genre.replaceAll("-", " ")} <span>·</span>{" "}
-								{story.chapter}
-							</>
-						) : (
-							<>
-								{story.format} <span>·</span> {story.credit}
-								{translated ? " · Translation" : ""}
-							</>
-						)}
-					</span>
-				</div>
 				{setup && <p className="setup">{setup}</p>}
 				<h1
 					className={setup ? "question" : undefined}
@@ -173,14 +132,34 @@ export function Card({
 						href={`#/read/${story.id}`}
 					>
 						{setup ? invitation(story.bookId) : copy.action}
+						{isPrepared(story) && translated && (
+							<span className="sr-only" lang="hi">
+								{" "}
+								· उत्तर अंग्रेज़ी में
+							</span>
+						)}
 						<ArrowRight />
 					</a>
-					<span className="time">
-						<Clock3 /> &lt; 1 min
-						{isPrepared(story) && translated && (
-							<span lang="hi"> · उत्तर अंग्रेज़ी में</span>
-						)}
-					</span>
+					<div className="card-actions">
+						<button
+							className="circle"
+							aria-label={active ? "Like book" : undefined}
+							aria-pressed={liked}
+							type="button"
+							onClick={onLike}
+						>
+							<Heart fill={liked ? "currentColor" : "none"} />
+						</button>
+						<button
+							className="circle"
+							aria-label={active ? "Save idea" : undefined}
+							aria-pressed={saved}
+							type="button"
+							onClick={onSave}
+						>
+							<Bookmark fill={saved ? "currentColor" : "none"} />
+						</button>
+					</div>
 				</div>
 			</div>
 		</article>

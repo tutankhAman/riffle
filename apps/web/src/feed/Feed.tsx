@@ -109,10 +109,7 @@ export function Feed({
 			window.getSelection()?.toString()
 		)
 			return;
-		if (
-			event.pointerType === "mouse" &&
-			event.target.closest("h1,.setup,.label,.time")
-		)
+		if (event.pointerType === "mouse" && event.target.closest("h1,.setup"))
 			return;
 		// A drag from the gutter can otherwise select the entire card.
 		if (event.pointerType === "mouse") event.preventDefault();

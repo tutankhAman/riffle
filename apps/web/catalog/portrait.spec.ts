@@ -32,6 +32,20 @@ test("portrait feed shows a preview and advances exactly one card per wheel gest
 	await page.goto("/");
 	await expect(card.locator("h1")).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => true));
+	await expect(card).toHaveCSS("color-scheme", "light");
+	await expect(page.locator("header")).toHaveCSS(
+		"background-color",
+		"rgb(255, 253, 246)",
+	);
+	await expect(card.locator(".setup")).toHaveCSS("font-weight", "350");
+	await expect(card.locator(".setup")).toHaveCSS("font-family", /Newsreader/);
+	await expect(card.locator(".byline, .time")).toHaveCount(0);
+	await expect(
+		card.locator(".continue").getByRole("button", { name: "Like book" }),
+	).toBeVisible();
+	await expect(
+		card.locator(".continue").getByRole("button", { name: "Save idea" }),
+	).toBeVisible();
 
 	async function checkLayout() {
 		const poster = card.locator(".art img");
