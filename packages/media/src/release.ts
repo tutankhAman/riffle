@@ -54,7 +54,7 @@ async function plan(catalog: Catalog) {
 		if (pairs.get(idea + "/en") !== scope || pairs.get(idea + "/hi") !== scope)
 			throw Error("Missing bilingual release pair");
 	}
-	const keys = [...variants.keys()].sort();
+	const keys = [...variants.keys()].sort((a, b) => a.localeCompare(b, "en"));
 	return { variants, keys, hash: digest(JSON.stringify(keys)), characters };
 }
 
