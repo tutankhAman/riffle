@@ -75,7 +75,7 @@ test("publication is atomic, immutable and safe to replay after withdrawal", asy
 			expect(
 				(
 					await Promise.all([publish(db, [record]), publish(db, [record])])
-				).sort(),
+				).sort((a, b) => a - b),
 			).toEqual([0, 1]);
 			await db
 				.update(editions)

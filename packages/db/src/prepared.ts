@@ -15,7 +15,7 @@ export async function loadCatalog(
 ) {
 	const files = Array.from(
 		new Bun.Glob("*/*/edition.json").scanSync({ cwd: root }),
-	).sort();
+	).sort((a, b) => a.localeCompare(b, "en"));
 	if (!files.length) throw new Error("No prepared editions");
 	const result: Edition[] = [];
 	for (const file of files) {
@@ -30,7 +30,7 @@ export async function loadCatalog(
 // Versions are immutable. Replay must never re-enable withdrawn content, even
 // when an unchanged seed is applied concurrently with a takedown.
 export async function publish(db: Database, inputs: unknown[]) {
-	const records = inputs.map(validateEdition);
+	const records = inputs.map((input) => validateEdition(input));
 	if (!records.length) throw new Error("Empty publication");
 	return db.transaction(async (tx) => {
 		await tx.execute(sql`select pg_advisory_xact_lock(73361894)`);
