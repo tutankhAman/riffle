@@ -159,7 +159,7 @@ Show totals for discovered, started, and completed books, saved ideas, and delay
 
 ## 7. Multilingual reading and recall
 
-**R12. Reading and listening.** Offer original text and available translations side by side or by toggle. Preserve the source anchor through changes. Show language, playback progress, pause, resume, and speed. Allow a reader to hear one language while viewing another. Changing cards stops the previous clip. Visual word highlighting requires verified timings. Ambient sound is optional and independently muted.
+**R12. Reading and listening.** Offer original text and available translations side by side or by toggle. Preserve the source anchor through changes. Show language, playback progress, pause, resume, and speed. Allow a reader to hear one language while viewing another. Changing cards stops the previous clip. Highlight the playing hook and exact narrated source segment. Show the spoken text in the player when the original excerpt is absent. Word-level highlighting requires verified timings. Ambient sound is optional and independently muted.
 
 **R13. Recall.** Resurface an explored idea after a delay. Ask one source-grounded question. Show a text field, **Submit**, and **Skip**. Send submitted text directly for assessment. Skipping creates no assessment request.
 

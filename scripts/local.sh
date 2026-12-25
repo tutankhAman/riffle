@@ -56,9 +56,16 @@ bun run build:site
 export RIFFLE_AUDIO_MODE=release
 if [[ "${1:-}" == "--development-audio" ]]; then
   export RIFFLE_AUDIO_MODE=development
-  bun apps/worker/src/cli.ts serve &
-  worker=$!
-  trap 'kill "$worker" 2>/dev/null || true' EXIT
+  cap=$(bun -e 'const raw=process.env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT; console.log(raw==="unlimited"?850:Math.min(850,Number(raw??0)))')
+  export RIFFLE_DEEPGRAM_CHARACTER_LIMIT="$cap"
+elif [[ "${1:-}" == "--sarvam-audio" ]]; then
+  # Test ledger is cumulative, including failed attempts. Keep headroom for
+  # the development speech checks under the combined ₹30 test allowance.
+  export RIFFLE_BULBUL_LIMIT_INR=20
+fi
+if [[ -n "${RIFFLE_LOCAL_PORT:-}" ]]; then
+  [[ "$RIFFLE_LOCAL_PORT" =~ ^[0-9]{4,5}$ ]] || exit 1
+  export PORT="$RIFFLE_LOCAL_PORT" PUBLIC_ORIGIN="http://127.0.0.1:$RIFFLE_LOCAL_PORT"
 fi
 echo "Opening Riffle at $PUBLIC_ORIGIN"
 bun apps/api/src/index.ts

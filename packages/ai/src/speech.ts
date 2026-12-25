@@ -72,6 +72,9 @@ export function fluxURL(locale: Clip["locale"]) {
 	);
 }
 export async function flux(clip: Clip, key: string) {
+	return decodeSpeech("flux", await streamFlux(clip, key));
+}
+export async function streamFlux(clip: Clip, key: string) {
 	if (
 		process.env.RIFFLE_DEEPGRAM_ENABLED !== "true" ||
 		process.env.NODE_ENV === "production" ||
@@ -87,10 +90,7 @@ export async function flux(clip: Clip, key: string) {
 		speechKey("flux", clip),
 		Array.from(text).length,
 	);
-	return decodeSpeech(
-		"flux",
-		await post(fluxURL(locale), { Authorization: "Token " + key }, { text }),
-	);
+	return post(fluxURL(locale), { Authorization: "Token " + key }, { text });
 }
 export function bulbulPayload({ text, locale }: Clip) {
 	if (
@@ -185,6 +185,12 @@ export function reserveBulbul(
 	}
 }
 export async function bulbul(clip: Clip, key: string) {
+	return decodeSpeech("bulbul", await requestBulbul(clip, key, false));
+}
+export function streamBulbul(clip: Clip, key: string) {
+	return requestBulbul(clip, key, true);
+}
+function requestBulbul(clip: Clip, key: string, stream: boolean) {
 	if (process.env.CI || !key || !/^[!-~]+$/.test(key))
 		throw Error("Bulbul disabled");
 	const payload = bulbulPayload(clip);
@@ -193,13 +199,10 @@ export async function bulbul(clip: Clip, key: string) {
 		process.env.RIFFLE_BULBUL_LIMIT_INR,
 		clip,
 	);
-	return decodeSpeech(
-		"bulbul",
-		await post(
-			"https://api.sarvam.ai/text-to-speech",
-			{ "api-subscription-key": key },
-			payload,
-		),
+	return post(
+		"https://api.sarvam.ai/text-to-speech" + (stream ? "/stream" : ""),
+		{ "api-subscription-key": key },
+		payload,
 	);
 }
 export { mp3 };

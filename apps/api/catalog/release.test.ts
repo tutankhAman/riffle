@@ -70,7 +70,9 @@ test("all reviewed variants survive a batch restart and reach only their release
 		expect(preview.missing).toBe(0);
 		if (!preview.reviewHash) throw Error("Missing review digest");
 		const sample = clips[0]!;
-		const api = audioRoutes(db, origin, reopened, false);
+		const api = audioRoutes(db, origin, reopened, false, async () => {
+			throw Error("Disabled");
+		});
 		expect((await api.handle(read(sample))).status).toBe(404);
 		const activated = await release(reopened, catalog, {
 			kind: "activate",

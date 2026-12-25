@@ -173,6 +173,7 @@ export async function withdraw(
 	db: Database,
 	editionId: string,
 	store: Store,
+	liveStore: Store = store,
 ): Promise<void> {
 	const clips = await db.transaction(async (tx) => {
 		await tx
@@ -202,7 +203,12 @@ export async function withdraw(
 			})
 			.from(ideas)
 			.where(eq(ideas.editionId, editionId));
+		const live = await tx
+			.select({ key: tables.narrationAssets.key })
+			.from(tables.narrationAssets)
+			.where(eq(tables.narrationAssets.editionId, editionId));
 		return [
+			...live.map((row) => row.key),
 			...changed
 				.filter((row) => row.kind === "flux" && /^[0-9a-f]{64}$/.test(row.id))
 				.map((row) => "flux/" + row.id + ".mp3"),
@@ -220,7 +226,7 @@ export async function withdraw(
 	let failed = false;
 	for (const key of clips) {
 		try {
-			await store.remove(key);
+			await (key.startsWith("live/") ? liveStore : store).remove(key);
 		} catch {
 			failed = true;
 		}

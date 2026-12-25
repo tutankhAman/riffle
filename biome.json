@@ -3,6 +3,7 @@
 		"includes": [
 			"**",
 			"!!context",
+			"!!.riffle",
 			"!!**/dist",
 			"!!**/node_modules",
 			"!!**/test-results",
