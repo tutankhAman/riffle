@@ -1,3 +1,4 @@
+import { account, bind, type AccountPort } from "../account/port";
 import { useSyncExternalStore } from "react";
 import { delMany, get, set } from "idb-keyval";
 import {
@@ -15,10 +16,15 @@ import {
 	record,
 	type Activity,
 	type ReaderData,
-} from "./model";
-import type { Story } from "../fixtures/catalog";
+} from "@riffle/core/library";
+import type { Story } from "@riffle/core/catalog";
 
-type State = { data: ReaderData; owner: Identity; error: boolean };
+type State = {
+	data: ReaderData;
+	owner: Identity | "account";
+	error: boolean;
+	sync?: string;
+};
 let state: State = { data: empty(), owner: "guest", error: false };
 const listeners = new Set<() => void>();
 function publish(next: State) {
@@ -37,6 +43,19 @@ function subscribe(notify: () => void) {
 export function useSession() {
 	return useSyncExternalStore(subscribe, () => state);
 }
+export function showAccount(value: AccountPort, sync = "") {
+	bind(value);
+	publish({ owner: "account", error: false, data: value.snapshot.data, sync });
+}
+export async function showGuest() {
+	bind(undefined);
+	selectIdentity("guest");
+	publish({ owner: "guest", error: false, data: empty() });
+	await initialize();
+}
+export function currentData() {
+	return state.data;
+}
 export async function initialize() {
 	try {
 		publish({ ...state, data: await load("guest") });
@@ -47,14 +66,28 @@ export async function initialize() {
 export function update(change: (current: ReaderData) => ReaderData) {
 	const data = change(state.data);
 	if (data === state.data) return false;
+	if (account) {
+		account.change(state.data, data);
+		return true;
+	}
 	publish({ ...state, data });
 	persist(data).catch(failed);
 	return true;
 }
 export function activity(story: Story, event: Activity) {
+	if (account) return account.activity(story, event);
 	update((current) => record(current, story, event, Date.now()));
 }
 export async function erase(bookId?: string) {
+	if (account) {
+		try {
+			await account.erase(bookId);
+			return true;
+		} catch {
+			failed();
+			return false;
+		}
+	}
 	const ids = bookId ? [bookId] : Object.keys(state.data.history);
 	const data = clearHistory(state.data, bookId);
 	try {

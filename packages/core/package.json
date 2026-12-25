@@ -3,11 +3,18 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		"./progress": "./src/progress.ts"
+		"./progress": "./src/progress.ts",
+		"./catalog": "./src/fixtures/catalog.ts",
+		"./hindi": "./src/fixtures/hindi.ts",
+		"./library": "./src/library.ts",
+		"./sync": "./src/sync.ts"
 	},
 	"scripts": {
 		"test": "bun test src",
 		"lint": "bun lint --max-warnings=0 src",
 		"check": "bun check src"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
 	}
 }

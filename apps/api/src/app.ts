@@ -1,0 +1,83 @@
+import { privateRoutes } from "./private";
+import { Elysia, t } from "elysia";
+import { and, eq, asc } from "drizzle-orm";
+import { tables, type Database } from "@riffle/db";
+import { createAuth } from "@riffle/auth/server";
+
+export function createApp(db: Database, origin: string, secret: string) {
+	const auth = createAuth(db, origin, secret);
+	const { books, editions, ideas } = tables;
+	const eligible = and(eq(editions.published, true), eq(ideas.published, true));
+	return new Elysia({ serve: { maxRequestBodySize: 256 * 1024 } })
+		.onRequest(({ set }) => {
+			set.headers["x-request-id"] = crypto.randomUUID();
+			set.headers["cache-control"] = "no-store";
+		})
+		.onError(({ code, status }) => {
+			if (code === "VALIDATION" || code === "PARSE")
+				return status(400, { error: "invalid_request" });
+			if (code === "NOT_FOUND") return status(404, { error: "missing" });
+			return status(500, { error: "unavailable" });
+		})
+		.all("/api/auth/*", ({ request }) => auth.handler(request), {
+			parse: "none",
+		})
+		.get("/v1/books/:id", async ({ params, status }) => {
+			const rows = await db
+				.select({
+					book: books,
+					edition: editions,
+					id: ideas.id,
+					chapter: ideas.chapter,
+				})
+				.from(books)
+				.innerJoin(editions, eq(books.id, editions.bookId))
+				.innerJoin(ideas, eq(ideas.editionId, editions.id))
+				.where(and(eq(books.id, params.id), eligible))
+				.orderBy(asc(editions.version), asc(ideas.ordinal))
+				.limit(100);
+			if (!rows[0]) return status(404, { error: "missing" });
+			return {
+				book: rows[0].book,
+				chapters: rows.map(({ id, chapter, edition }) => ({
+					id,
+					chapter,
+					edition,
+				})),
+			};
+		})
+		.get(
+			"/v1/editions/:id/reader",
+			async ({ params, query, status }) => {
+				const [row] = await db
+					.select({ idea: ideas })
+					.from(editions)
+					.innerJoin(ideas, eq(ideas.editionId, editions.id))
+					.where(
+						and(
+							eligible,
+							eq(editions.original, true),
+							eq(editions.id, params.id),
+							eq(ideas.id, query.idea),
+						),
+					)
+					.limit(1);
+				if (!row || query.paragraph > row.idea.paragraphs.length)
+					return status(404, { error: "missing" });
+				return {
+					idea: row.idea.id,
+					paragraph: query.paragraph,
+					en: row.idea.paragraphs,
+					hi: row.idea.paragraphsHi,
+				};
+			},
+			{
+				query: t.Object({
+					idea: t.String({ maxLength: 80 }),
+					paragraph: t.Integer({ minimum: 1 }),
+				}),
+			},
+		)
+		.use(privateRoutes(db, auth, origin));
+}
+export type App = ReturnType<typeof createApp>;

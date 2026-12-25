@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type MouseEvent } from "react";
-import type { Story } from "./fixtures/catalog";
+import type { Story } from "@riffle/core/catalog";
 
 type Route =
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }

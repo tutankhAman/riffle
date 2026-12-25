@@ -1,0 +1,19 @@
+{
+	"name": "@riffle/api-client",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	},
+	"dependencies": {
+		"@riffle/api": "workspace:*",
+		"@elysiajs/eden": "1.4.9",
+		"@tanstack/react-query": "5.108.9",
+		"elysia": "1.4.34",
+		"react": "19.3.1"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	}
+}

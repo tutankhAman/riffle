@@ -1,6 +1,6 @@
-import { explored, paragraphRanges, progress } from "@riffle/core/progress";
+import { explored, paragraphRanges, progress } from "./progress";
 import { z } from "zod";
-import { bookOrder, type Story } from "../fixtures/catalog";
+import { bookOrder, type Story } from "./fixtures/catalog";
 
 export const genres = [
 	"Psychology",
@@ -20,7 +20,7 @@ const topics: Record<Story["bookId"], readonly Genre[]> = {
 	station: ["Fiction"],
 	power: ["Psychology", "Money and business"],
 };
-const tasteSchema = z.object({
+export const tasteSchema = z.object({
 	genres: z.array(z.enum(genres)),
 	samples: z.array(z.string()),
 	hindi: z.boolean(),
@@ -39,7 +39,7 @@ export function defaults(): Taste {
 		introduced: false,
 	};
 }
-const attempt = z.object({
+export const attempt = z.object({
 	outcome: z.enum(["skip", "uncertain", "partial", "success"]),
 	delay: z.number().nonnegative(),
 });
@@ -128,7 +128,13 @@ export function dayKey(date: Date) {
 
 export type Activity =
 	| { kind: "visit" | "skip" }
-	| { kind: "exposure"; blocks: number[]; ms: number; context: boolean };
+	| {
+			kind: "exposure";
+			blocks: number[];
+			ms: number;
+			context: boolean;
+			day?: string;
+	  };
 export function record(
 	data: ReaderData,
 	story: Story,
@@ -159,7 +165,7 @@ export function record(
 		if (event.context && explored(keys, seen) && !entry.finished[story.id])
 			entry.finished = { ...entry.finished, [story.id]: now };
 		if (story.credit === "Original") {
-			const day = dayKey(new Date(now));
+			const day = event.day ?? dayKey(new Date(now));
 			entry.days = { ...entry.days, [day]: (entry.days[day] ?? 0) + event.ms };
 			if (!entry.completed && metrics(story, entry).sourcePercent === 100)
 				entry.completed = now;

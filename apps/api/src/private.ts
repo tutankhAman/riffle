@@ -1,0 +1,135 @@
+import { Elysia, t } from "elysia";
+import { and, eq, gte, count } from "drizzle-orm";
+import { tables, type Database } from "@riffle/db";
+import type { createAuth } from "@riffle/auth/server";
+import { summary } from "@riffle/core/library";
+import { allStories } from "@riffle/core/catalog";
+import { loadReader, lockReader, synchronize } from "./sync";
+const envelope = {
+	owner: t.String({ maxLength: 128 }),
+	revision: t.Integer({ minimum: 0 }),
+	epoch: t.Integer({ minimum: 0 }),
+};
+const uuid = t.String({ format: "uuid" });
+const batch = t.Object(
+	{ ...envelope, events: t.Array(t.Unknown(), { minItems: 1, maxItems: 100 }) },
+	{ additionalProperties: false },
+);
+const books = Array.from(
+	new Map(allStories.map((item) => [item.bookId, item])).values(),
+);
+export function privateRoutes(
+	db: Database,
+	auth: ReturnType<typeof createAuth>,
+	origin: string,
+) {
+	const { reports, editions, ideas } = tables;
+	return new Elysia({ prefix: "/v1" })
+		.resolve(async ({ request, status, set }) => {
+			if (request.method !== "GET" && request.headers.get("origin") !== origin)
+				return status(403, { error: "origin" });
+			const { response: session, headers } = await auth.api.getSession({
+				headers: request.headers,
+				returnHeaders: true,
+			});
+			const cookies = headers.getSetCookie();
+			if (cookies.length) set.headers["set-cookie"] = cookies;
+			if (!session) return status(401, { error: "unauthorized" });
+			const userId = session.user.id;
+			async function sync(input: Parameters<typeof synchronize>[2]) {
+				const result = await synchronize(db, userId, input);
+				if (!("error" in result)) return result;
+				if (result.error === "owner") return status(403, result);
+				if (result.error === "invalid") return status(400, result);
+				return status(409, result);
+			}
+			return { userId, sync };
+		})
+		.get("/me/library", ({ userId }) => loadReader(db, userId))
+		.get("/me/profile", async ({ userId }) => {
+			const { data } = await loadReader(db, userId);
+			return {
+				...summary(data, books, new Date()),
+				discovered: Object.keys(data.history).length,
+				saved: data.saved.length,
+			};
+		})
+		.post("/me/events", ({ body, sync }) => sync({ ...body, kind: "events" }), {
+			body: batch,
+		})
+		.post("/me/merge", ({ body, sync }) => sync({ ...body, kind: "merge" }), {
+			body: t.Object(
+				{
+					...envelope,
+					id: uuid,
+					consent: t.Literal(true),
+					choice: t.Union([t.Literal("account"), t.Literal("guest")]),
+					guest: t.Unknown(),
+				},
+				{ additionalProperties: false },
+			),
+		})
+		.delete(
+			"/me/history",
+			({ body, sync }) => sync({ ...body, kind: "erase" }),
+			{
+				body: t.Object(
+					{
+						...envelope,
+						book: t.Optional(t.String({ minLength: 1, maxLength: 80 })),
+					},
+					{ additionalProperties: false },
+				),
+			},
+		)
+		.post(
+			"/reports",
+			async ({ body, userId, status }) => {
+				if (body.owner !== userId) return status(403, { error: "owner" });
+				return db.transaction(async (tx) => {
+					await lockReader(tx, userId);
+					const [usage] = await tx
+						.select({ n: count() })
+						.from(reports)
+						.where(
+							and(
+								eq(reports.userId, userId),
+								gte(reports.createdAt, new Date(Date.now() - 3600000)),
+							),
+						);
+					if ((usage?.n ?? 0) >= 10) return status(429, { error: "limit" });
+					const [row] = await tx
+						.select({ blocks: ideas.paragraphs })
+						.from(ideas)
+						.innerJoin(editions, eq(ideas.editionId, editions.id))
+						.where(
+							and(
+								eq(ideas.id, body.idea),
+								eq(ideas.published, true),
+								eq(editions.published, true),
+								eq(editions.original, true),
+							),
+						);
+					if (!row || body.paragraph > row.blocks.length)
+						return status(404, { error: "missing" });
+					const id = crypto.randomUUID();
+					await tx.insert(reports).values({
+						id,
+						userId,
+						ideaId: body.idea,
+						paragraph: body.paragraph,
+						reason: body.reason,
+					});
+					return { id };
+				});
+			},
+			{
+				body: t.Object({
+					owner: envelope.owner,
+					idea: t.String({ maxLength: 80 }),
+					paragraph: t.Integer({ minimum: 1 }),
+					reason: t.String({ minLength: 1, maxLength: 256 }),
+				}),
+			},
+		);
+}

@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import { live } from "./account/port";
 import { Recall, ReviewLink } from "./recall/Recall";
 import {
 	ArrowLeft,
@@ -9,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog, bookOrder, allStories } from "./fixtures/catalog";
+import { createCatalog, bookOrder, allStories } from "@riffle/core/catalog";
 import { Feed } from "./feed/Feed";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
@@ -17,13 +19,14 @@ import { Profile } from "./profile/Profile";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
 import { useSession, update } from "./library/session";
-import { toggle, rank, defaults, type Taste } from "./library/model";
+import { toggle, rank, defaults, type Taste } from "@riffle/core/library";
 import { BookDetail } from "./reader/BookDetail";
 import { Source } from "./reader/Source";
 import { rememberMode } from "./reader/positions";
 import { Reader } from "./reader/Reader";
 
 import { back, changeCard, openLink, parseRoute, useHash } from "./navigation";
+const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
 const editorial = catalog.feed();
 const tabs = [
@@ -73,7 +76,7 @@ function Shell() {
 	const route = parseRoute(hash, stories, catalog.book);
 	const page = route.kind;
 	const story = "story" in route ? route.story : undefined;
-	useActivity(page, story);
+
 	const mixedIndex = stories.findIndex((item) => item === story);
 	const mixedFeed = useFeed(stories, page === "discover" ? mixedIndex : -1);
 	const mode = page === "mode" && story;
@@ -82,6 +85,7 @@ function Shell() {
 	const discover = (page === "discover" || page === "mode") && story;
 	const detail =
 		story && (page === "read" || page === "book" || page === "source");
+	useActivity(page, live && detail ? undefined : story);
 	const canGoBack =
 		detail ||
 		page === "preferences" ||
@@ -320,7 +324,15 @@ function Shell() {
 								Back
 							</button>
 						)}
-						{renderPage()}
+						{live && detail && story ? (
+							<Suspense fallback={<p role="status">Opening book…</p>}>
+								<LiveEdition key={hash} page={page} story={story}>
+									{renderPage()}
+								</LiveEdition>
+							</Suspense>
+						) : (
+							renderPage()
+						)}
 					</div>
 				)}
 			</main>

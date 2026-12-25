@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { createCatalog } from "../fixtures/catalog";
-import { clearHistory, empty, metrics, rank, record, summary } from "./model";
+import { createCatalog } from "./fixtures/catalog";
+import { clearHistory, empty, metrics, rank, record, summary } from "./library";
 
 const catalog = createCatalog();
 function story(id: string) {

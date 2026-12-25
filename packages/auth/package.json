@@ -1,0 +1,19 @@
+{
+	"name": "@riffle/auth",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	},
+	"dependencies": {
+		"@riffle/db": "workspace:*",
+		"better-auth": "1.7.32",
+		"drizzle-orm": "0.45.4",
+		"react": "19.3.1"
+	},
+	"exports": {
+		"./server": "./src/server.ts",
+		"./client": "./src/client.ts"
+	}
+}

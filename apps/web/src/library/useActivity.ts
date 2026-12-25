@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import type { Story } from "../fixtures/catalog";
+import type { Story } from "@riffle/core/catalog";
 import { activity } from "./session";
-import { bookOrder } from "../fixtures/catalog";
+import { bookOrder } from "@riffle/core/catalog";
 
 export function useActivity(page: string, story: Story | undefined) {
 	useEffect(() => {

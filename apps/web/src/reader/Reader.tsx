@@ -1,8 +1,8 @@
 import { Player } from "../narration/Player";
-import { translations } from "../fixtures/hindi";
+import { translations } from "@riffle/core/hindi";
 import { animate } from "motion/mini";
 import { useLayoutEffect, useRef } from "react";
-import { type Story, sourceLabel } from "../fixtures/catalog";
+import { type Story, sourceLabel } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { BookLink } from "../feed/Card";
 

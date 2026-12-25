@@ -1,5 +1,5 @@
 import { createStore, promisifyRequest, get, set } from "idb-keyval";
-import { empty, schema, type ReaderData } from "./model";
+import { empty, schema, type ReaderData } from "@riffle/core/library";
 
 export const db = createStore("riffle-guest", "activity");
 export type Identity = "guest" | "preview";

@@ -1,8 +1,10 @@
-import { translations } from "../fixtures/hindi";
+import { ReaderToolbar } from "./ReaderToolbar";
+import { account } from "../account/port";
+import { translations } from "@riffle/core/hindi";
 import { switchText, Player } from "../narration/Player";
 import { useSession } from "../library/session";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
-import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
+import { bookOrder, sourceLabel, type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { remember, report, validPosition, type Position } from "./positions";
 
@@ -20,11 +22,17 @@ function Report({ story, paragraph }: { story: Story; paragraph: number }) {
 		"idle",
 	);
 	if (state === "saved")
-		return <span role="status">Mismatch saved on this device.</span>;
+		return (
+			<span role="status">
+				{account ? "Mismatch submitted." : "Mismatch saved on this device."}
+			</span>
+		);
 	if (state === "confirm")
 		return (
 			<div className="actions">
-				<span>Flag paragraph {paragraph} for local review?</span>
+				<span>
+					Flag paragraph {paragraph} for {account ? "review" : "local review"}?
+				</span>
 				<select
 					aria-label="Report reason"
 					value={reason}
@@ -116,7 +124,11 @@ export function Source({
 		}
 		function onScroll() {
 			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(track);
+			frame = requestAnimationFrame(() => {
+				// Font reflow can dispatch scroll before ResizeObserver. In that case
+				// restore the old anchor before attributing a new paragraph to the user.
+				if (!restoreReflow()) track();
+			});
 		}
 		function restore() {
 			cancelAnimationFrame(frame);
@@ -127,15 +139,25 @@ export function Source({
 		// ResizeObserver sends an initial notification even without a resize.
 		// A second restore there would undo a scroll made just after navigation.
 		let { width, height } = article.getBoundingClientRect();
-		const observer = new ResizeObserver(([entry]) => {
-			if (!entry) return;
-			const rect = entry.target.getBoundingClientRect();
-			if (rect.width === width && rect.height === height) return;
+		let origin = article.offsetTop;
+		function restoreReflow() {
+			const rect = root.current?.getBoundingClientRect();
+			if (!rect) return false;
+			if (
+				rect.width === width &&
+				rect.height === height &&
+				root.current?.offsetTop === origin
+			)
+				return false;
+			origin = root.current?.offsetTop ?? origin;
 			width = rect.width;
 			height = rect.height;
 			restore();
-		});
+			return true;
+		}
+		const observer = new ResizeObserver(restoreReflow);
 		observer.observe(article);
+		if (article.parentElement) observer.observe(article.parentElement);
 		window.addEventListener("resize", restore);
 		window.addEventListener("scroll", onScroll, { passive: true });
 		return () => {
@@ -147,7 +169,7 @@ export function Source({
 	}, [story, paragraph, chapters, large, hindi]);
 	return (
 		<>
-			<div className="reader-tools">
+			<ReaderToolbar>
 				<a href={"#/book/" + current.id} onClick={openLink}>
 					{sourceLabel(current)}
 				</a>
@@ -193,7 +215,7 @@ export function Source({
 						</a>
 					</div>
 				</details>
-			</div>
+			</ReaderToolbar>
 			{failed && <p role="status">Position could not be saved.</p>}
 			<article ref={root}>
 				<span className="label">

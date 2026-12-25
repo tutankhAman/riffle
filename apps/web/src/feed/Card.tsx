@@ -7,11 +7,11 @@ import {
 	ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
-import type { Story } from "../fixtures/catalog";
+import type { Story } from "@riffle/core/catalog";
 
 import { Player, switchText } from "../narration/Player";
 import { useSession } from "../library/session";
-import { translations } from "../fixtures/hindi";
+import { translations } from "@riffle/core/hindi";
 export function BookLink({ story }: { story: Story }) {
 	return (
 		<a

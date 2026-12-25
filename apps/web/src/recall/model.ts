@@ -1,5 +1,5 @@
-import { allStories, type Story } from "../fixtures/catalog";
-import type { ReaderData, Outcome } from "../library/model";
+import { allStories, type Story } from "@riffle/core/catalog";
+import type { ReaderData, Outcome } from "@riffle/core/library";
 
 type Prompt = {
 	en: string;

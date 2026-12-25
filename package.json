@@ -9,8 +9,13 @@
 	"scripts": {
 		"dev": "bun --cwd apps/web run dev",
 		"build": "turbo run build",
-		"verify": "biome format . && turbo run lint check test build",
-		"e2e": "bun --cwd apps/web run e2e"
+		"verify": "biome format . && bun run check:types && turbo run lint check test build",
+		"e2e": "bun --cwd apps/web run e2e",
+		"db:migrate": "bun packages/db/src/manage.ts migrate",
+		"db:seed": "bun packages/db/src/manage.ts seed",
+		"api": "bun apps/api/src/index.ts",
+		"integration": "bun test apps/api/integration --timeout=45000 && bun run e2e -c live.config.ts",
+		"check:types": "tsc --noEmit"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",

@@ -449,8 +449,11 @@ mark {
 	border-top: 1px solid var(--line);
 	padding: 0.4rem 0;
 }
+.reader-tools[data-pinned] {
+	position: fixed;
+}
 .reader-tools {
-	position: sticky;
+	position: relative;
 	top: 0;
 	background: #fffef9;
 	border-bottom: 1px solid var(--line);
@@ -703,4 +706,29 @@ textarea {
 /* Paragraph restoration already compensates for language and font reflow. */
 [data-page="source"] {
 	overflow-anchor: none;
+}
+.account {
+	width: 100%;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: 1.25rem;
+	border-radius: 1rem;
+	background: #f4f3eb;
+}
+.account label {
+	display: block;
+	margin-top: 1rem;
+}
+.account input {
+	display: block;
+	background: #fffef9;
+	color: var(--ink);
+	width: 100%;
+	padding: 0.7rem;
+	margin-block: 0.3rem;
+	border: 1px solid var(--muted);
+	border-radius: 0.75rem;
+}
+.account:disabled button {
+	opacity: 0.55;
 }
