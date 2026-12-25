@@ -50,8 +50,8 @@ export function Reader({
 			</div>
 			<h1>{story.title}</h1>
 			<section lang={translated ? "hi" : "en"}>
-				{paragraphs.map((line) => (
-					<p key={line}>
+				{paragraphs.map((line, i) => (
+					<p key={line} data-chapter={story.id} data-paragraph={i + 1}>
 						{story.format === "Quote" && story.hook === line ? (
 							<mark>{line}</mark>
 						) : (

@@ -1,0 +1,137 @@
+import { useState } from "react";
+import { type Story } from "../fixtures/catalog";
+import { openLink } from "../navigation";
+import { uniqueBooks, ConfirmErase, ResumeLink } from "../library/Library";
+import { summary, metrics } from "../library/model";
+import { useSession, switchReader } from "../library/session";
+
+function Account() {
+	const { owner } = useSession();
+	const [consent, setConsent] = useState(false);
+	if (owner === "preview")
+		return (
+			<button
+				type="button"
+				className="pill"
+				onClick={() => switchReader("guest")}
+			>
+				Sign out of test account
+			</button>
+		);
+	if (!consent)
+		return (
+			<button type="button" className="pill" onClick={() => setConsent(true)}>
+				Preview a test account
+			</button>
+		);
+	return (
+		<div className="sample">
+			<strong>Local test account · No cloud sync</strong>
+			<p>
+				Move your guest history and saves to this account? Merging clears the
+				guest copy. Choose which preferences and positions to keep if both
+				exist.
+			</p>
+			<div className="actions">
+				<button
+					className="pill"
+					type="button"
+					onClick={() => switchReader("preview", "guest")}
+				>
+					Merge · Keep guest choices
+				</button>
+				<button
+					className="pill"
+					type="button"
+					onClick={() => switchReader("preview", "preview")}
+				>
+					Merge · Keep account choices
+				</button>
+				<button
+					className="pill"
+					type="button"
+					onClick={() => switchReader("preview")}
+				>
+					Keep separate
+				</button>
+				<button
+					className="pill"
+					type="button"
+					onClick={() => setConsent(false)}
+				>
+					Cancel
+				</button>
+			</div>
+		</div>
+	);
+}
+export function Profile({ stories }: { stories: readonly Story[] }) {
+	const { data, owner } = useSession();
+	const books = uniqueBooks(stories).filter(
+		(item) => data.history[item.bookId],
+	);
+	const { ms, dna, streak } = summary(data, books, new Date());
+	const started = books.filter(
+		(item) => metrics(item, data.history[item.bookId]).units > 0,
+	);
+	const completed = started.filter(
+		(item) => data.history[item.bookId]?.completed,
+	);
+	const current = started.filter((item) => !completed.includes(item));
+	return (
+		<>
+			<h1>{owner === "guest" ? "Guest reader" : "Local test account"}</h1>
+			<div className="stats">
+				{[
+					[books.length, "Discovered"],
+					[started.length, "Started"],
+					[completed.length, "Completed"],
+					[data.saved.length, "Saved ideas"],
+					[Math.floor(ms / 1000) + "s", "Reading time"],
+					[streak, "Day streak"],
+					[0, "Recall attempts"],
+				].map(([value, label]) => (
+					<div key={label}>
+						<strong>{value}</strong>
+						{label}
+					</div>
+				))}
+			</div>
+			<h2>Reading DNA</h2>
+			<small>Share of active source reading time over the last 30 days</small>
+			{dna.length ? (
+				dna.map((row) => (
+					<div className="dna" key={row.name}>
+						<span>{row.name}</span>
+						<progress value={row.percent} max={100} aria-label={row.name} />
+						{row.percent}%
+					</div>
+				))
+			) : (
+				<p>Spend time with an original passage to see your genre mix.</p>
+			)}
+			<h2>Continue reading</h2>
+			{current.map((item) => (
+				<div className="actions" key={item.bookId}>
+					<ResumeLink story={item} />
+					<a onClick={openLink} href={"#/book/" + item.id}>
+						{item.title}
+					</a>
+				</div>
+			))}
+			<div className="actions">
+				<a className="pill" href="#/library" onClick={openLink}>
+					View library
+				</a>
+				<a className="pill" href="#/preferences" onClick={openLink}>
+					Preferences
+				</a>
+			</div>
+			<h2>Account and history</h2>
+			<div className="actions">
+				<Account />
+				<ConfirmErase />
+			</div>
+		</>
+	);
+}

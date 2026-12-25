@@ -1,0 +1,122 @@
+import { useSyncExternalStore } from "react";
+import { delMany, get, set } from "idb-keyval";
+import {
+	db,
+	load,
+	persist,
+	persistRemoval,
+	scope,
+	selectIdentity,
+	type Identity,
+} from "./storage";
+import {
+	clearHistory,
+	empty,
+	record,
+	type Activity,
+	type ReaderData,
+} from "./model";
+import type { Story } from "../fixtures/catalog";
+
+type State = { data: ReaderData; owner: Identity; error: boolean };
+let state: State = { data: empty(), owner: "guest", error: false };
+const listeners = new Set<() => void>();
+function publish(next: State) {
+	state = next;
+	for (const notify of listeners) notify();
+}
+function failed() {
+	publish({ ...state, error: true });
+}
+function subscribe(notify: () => void) {
+	listeners.add(notify);
+	return () => {
+		listeners.delete(notify);
+	};
+}
+export function useSession() {
+	return useSyncExternalStore(subscribe, () => state);
+}
+export async function initialize() {
+	try {
+		publish({ ...state, data: await load("guest") });
+	} catch {
+		failed();
+	}
+}
+export function update(change: (current: ReaderData) => ReaderData) {
+	const data = change(state.data);
+	publish({ ...state, data });
+	persist(data).catch(failed);
+}
+export function activity(story: Story, event: Activity) {
+	update((current) => record(current, story, event, Date.now()));
+}
+export async function erase(bookId?: string) {
+	const ids = bookId ? [bookId] : Object.keys(state.data.history);
+	const data = clearHistory(state.data, bookId);
+	try {
+		await persistRemoval(data, ids);
+		publish({ ...state, data });
+		return true;
+	} catch {
+		failed();
+		return false;
+	}
+}
+export type MergeChoice = "separate" | "guest" | "preview";
+export async function switchReader(
+	owner: Identity,
+	choice: MergeChoice = "separate",
+) {
+	try {
+		let target = await load(owner);
+		if (owner === "preview" && choice !== "separate") {
+			const guest = state.data;
+			const guestWins = choice === "guest";
+			const history = guestWins
+				? { ...target.history, ...guest.history }
+				: { ...guest.history, ...target.history };
+			for (const id of Object.keys(guest.history)) {
+				const left = guest.history[id],
+					right = target.history[id];
+				if (!left || !right) continue;
+				const days = { ...right.days };
+				for (const [day, ms] of Object.entries(left.days))
+					days[day] = Math.max(days[day] ?? 0, ms);
+				history[id] = {
+					...(guestWins ? left : right),
+					days,
+					seen: [...new Set([...left.seen, ...right.seen])],
+					finished: { ...left.finished, ...right.finished },
+					completed: left.completed ?? right.completed,
+				};
+			}
+			target = {
+				history,
+				taste: guestWins ? guest.taste : target.taste,
+				likes: [...new Set([...guest.likes, ...target.likes])],
+				saved: [...new Set([...guest.saved, ...target.saved])],
+			};
+			const keys = Object.keys(guest.history).flatMap((id) => [
+				"mode:v1:" + id,
+				"position:v1:" + id,
+			]);
+			for (const key of keys) {
+				const value = await get<unknown>(key, db);
+				const dest = scope(key, owner);
+				if (
+					value !== undefined &&
+					(guestWins || (await get(dest, db)) === undefined)
+				)
+					await set(dest, value, db);
+			}
+			await persist(target, owner);
+			await delMany([...keys, "reader:v1"], db);
+		}
+		selectIdentity(owner);
+		publish({ owner, data: target, error: false });
+	} catch {
+		failed();
+	}
+}

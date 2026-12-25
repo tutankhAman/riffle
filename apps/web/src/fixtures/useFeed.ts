@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import type { Story } from "./catalog";
+import { createCatalog, type Story } from "./catalog";
 
 const pageSize = 4;
+const fixtureSelection = createCatalog().feed().slice(pageSize);
 async function loadPage(signal: AbortSignal, remaining: readonly Story[]) {
 	const response = await fetch("/fixtures/next.json", { signal });
 	if (!response.ok) throw new Error("Page unavailable");
@@ -29,7 +30,7 @@ export function useFeed(stories: readonly Story[], index: number) {
 			return;
 		const controller = new AbortController();
 
-		loadPage(controller.signal, stories.slice(pageSize))
+		loadPage(controller.signal, fixtureSelection)
 			.then(() => {
 				if (!controller.signal.aborted) setState("ready");
 			})

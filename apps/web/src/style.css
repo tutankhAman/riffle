@@ -512,3 +512,95 @@ mark {
 		text-align: right;
 	}
 }
+.taste-link {
+	font-size: 0.86rem;
+	color: var(--rust);
+	text-decoration: underline;
+	text-underline-offset: 0.25rem;
+}
+.sample,
+.stats > div {
+	background: #f4f3eb;
+	padding: 1rem;
+	border-radius: 1rem;
+	margin-block: 1rem;
+}
+.stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	gap: 0.65rem;
+}
+.stats > div {
+	margin: 0;
+	font-size: 0.9rem;
+}
+.stats strong {
+	font: 550 2rem / 1.3 var(--serif);
+	display: block;
+}
+.dna {
+	display: grid;
+	grid-template-columns: 1fr minmax(3rem, 1fr) 3rem;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 0.75rem;
+}
+progress {
+	accent-color: var(--rust);
+	width: 100%;
+}
+.shelf {
+	margin-top: 2rem;
+	line-height: 1.7;
+}
+.fine,
+small {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+.fine {
+	margin-block: 0.7rem;
+}
+@media (max-width: 940px) and (min-width: 761px) {
+	nav {
+		gap: 0;
+	}
+	nav a {
+		padding-inline: 0.45rem;
+	}
+	.taste-link {
+		max-width: 5rem;
+	}
+}
+@media (max-width: 370px) {
+	.taste-link {
+		max-width: 5rem;
+		font-size: 0.8rem;
+	}
+}
+.shelf .book {
+	margin-bottom: 0.75rem;
+}
+.shelf {
+	margin-top: 1.5rem;
+}
+.shelf .actions {
+	margin-top: 0.65rem;
+}
+.dna progress {
+	appearance: none;
+	height: 0.45rem;
+	border: 0;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	background: #e2e7dc;
+}
+.dna progress::-webkit-progress-bar {
+	background: #e2e7dc;
+}
+.dna progress::-webkit-progress-value {
+	background: var(--rust);
+}
+.dna progress::-moz-progress-bar {
+	background: var(--rust);
+}

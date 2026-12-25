@@ -1,9 +1,9 @@
-import { createStore, get, set } from "idb-keyval";
+import { get, set } from "idb-keyval";
 import { bookOrder, type Story } from "../fixtures/catalog";
 
 export type Position = { id: string; paragraph: number };
-export const db = createStore("riffle-guest", "activity");
-const positionKey = (story: Story) => "position:v1:" + story.bookId;
+import { db, scope } from "../library/storage";
+const positionKey = (story: Story) => scope("position:v1:" + story.bookId);
 
 export function validPosition(story: Story, value: unknown): value is Position {
 	if (
@@ -23,10 +23,10 @@ export function validPosition(story: Story, value: unknown): value is Position {
 	);
 }
 export function rememberMode(story: Story) {
-	return set("mode:v1:" + story.bookId, story.id, db);
+	return set(scope("mode:v1:" + story.bookId), story.id, db);
 }
 export async function resumeMode(story: Story) {
-	const id = await get<unknown>("mode:v1:" + story.bookId, db);
+	const id = await get<unknown>(scope("mode:v1:" + story.bookId), db);
 	return bookOrder(story).find((item) => item.id === id);
 }
 export async function resume(story: Story) {
@@ -38,7 +38,7 @@ export function remember(story: Story, paragraph: number) {
 }
 export function report(story: Story, paragraph: number) {
 	return set(
-		"mismatch:v1:" + story.id + ":" + paragraph,
+		scope("mismatch:v1:" + story.id + ":" + paragraph),
 		{ book: story.bookId, idea: story.id, paragraph, created: Date.now() },
 		db,
 	);

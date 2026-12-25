@@ -171,7 +171,7 @@ const chapters = [
 		passage: { en: ledger[2].paragraphs },
 	},
 ] as const;
-const allStories = [...stories, ...chapters.slice(1)];
+export const allStories = [...stories, ...chapters.slice(1)];
 export type Story = (typeof allStories)[number];
 export function bookOrder(story: Story): readonly Story[] {
 	if (story.bookId === "ledger") return chapters;

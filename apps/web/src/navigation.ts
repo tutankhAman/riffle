@@ -4,7 +4,7 @@ import type { Story } from "./fixtures/catalog";
 type Route =
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
-	| { kind: "preferences" | "library" | "profile" | "missing" };
+	| { kind: "onboarding" | "preferences" | "library" | "profile" | "missing" };
 
 export function parseRoute(
 	hash: string,
@@ -32,6 +32,7 @@ export function parseRoute(
 	switch (page) {
 		case "library":
 		case "profile":
+		case "onboarding":
 		case "preferences":
 			return id === undefined ? { kind: page } : { kind: "missing" };
 		case "discover":
