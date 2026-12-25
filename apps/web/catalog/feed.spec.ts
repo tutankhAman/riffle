@@ -17,12 +17,14 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	await expect(current.locator("h1")).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
 	await save("discover");
-	const before = requests.length;
+	const blocking = () =>
+		requests.filter((path) => !path.startsWith("/v1/audio/")).length;
+	const before = blocking();
 	const first = await current.locator("h1").textContent();
 	const next = page.getByRole("button", { name: "Next story" });
 	await next.click();
 	await expect(current.locator("h1")).not.toHaveText(first!);
-	expect(requests.length).toBe(before);
+	expect(blocking()).toBe(before);
 	const link = await current.locator('[href^="#/read/"]').getAttribute("href");
 	await current.getByRole("button", { name: "Save idea" }).click();
 	await current.getByRole("button", { name: "Like book" }).click();

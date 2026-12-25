@@ -10,6 +10,7 @@ import { useState } from "react";
 import { PreparedCover } from "../reader/PreparedCover";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 
+import { HookPlayer } from "../narration/HookPlayer";
 import { Player, switchText } from "../narration/Player";
 import { useSession } from "../library/session";
 import { translations } from "@riffle/core/hindi";
@@ -69,7 +70,7 @@ export function Card({
 	saved: boolean;
 	onSave: () => void;
 }) {
-	const { hindi } = useSession().data.taste;
+	const { hindi, narrateHindi } = useSession().data.taste;
 	const translation = translations[story.id];
 	const copy = hindi && translation?.hook ? translation : story;
 	const translated = copy !== story;
@@ -83,7 +84,11 @@ export function Card({
 				)}
 				{active && (
 					<>
-						<Player story={story} layer="hook" />
+						{isPrepared(story) ? (
+							<HookPlayer idea={story.id} locale={narrateHindi ? "hi" : "en"} />
+						) : (
+							<Player story={story} layer="hook" />
+						)}
 						<button
 							type="button"
 							className="switch-text"

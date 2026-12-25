@@ -20,7 +20,7 @@ export function Player({ story, layer }: Props) {
 	if (isPrepared(story))
 		return layer === "hook" ? null : (
 			<span className="prepared-audio">
-				Narration unavailable for this edition
+				Narration unavailable for the original passage
 			</span>
 		);
 	return <SamplePlayer story={story} layer={layer} />;

@@ -12,8 +12,14 @@ export default defineConfig({
 	expect: { timeout: 12000 },
 	webServer: [
 		{
-			command: "bun ../api/src/index.ts",
-			env: { PUBLIC_ORIGIN: baseURL, PORT: "3000" },
+			command: "cd ../.. && bun run api",
+			env: {
+				PUBLIC_ORIGIN: baseURL,
+				PORT: "3000",
+				RIFFLE_PRISM_ENABLED: "false",
+				RIFFLE_AUDIO_MODE:
+					process.env.RIFFLE_TEST_AUDIO === "true" ? "development" : "release",
+			},
 			url: "http://127.0.0.1:3000/v1/books/ledger",
 		},
 		{
