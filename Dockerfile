@@ -1,10 +1,19 @@
 FROM oven/bun:1.5.0 AS runtime
-FROM node:26.15.1-bookworm-slim
+FROM node:26.15.1-bookworm-slim AS deps
 COPY --from=runtime /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY --parents apps/api/package.json apps/worker/package.json apps/web/package.json packages/*/package.json ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts --network-concurrency 16
+RUN install -d -m 700 -o node /ipc
+
+FROM deps AS parser
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr-eng tesseract-ocr-hin tesseract-ocr && rm -rf /var/lib/apt/lists/*
+COPY --parents packages/ingestion/src ./
+USER node
+CMD ["bun","--no-install","packages/ingestion/src/service.ts"]
+
+FROM deps AS site
 COPY --parents tsconfig.json apps/api/src apps/worker/src apps/web/src apps/web/*.ts apps/web/index.html apps/web/tsconfig.json ./
 COPY --parents packages/*/src packages/db/migrations catalog ./
 RUN bun run build:site && install -d -m 700 -o node /app/.riffle

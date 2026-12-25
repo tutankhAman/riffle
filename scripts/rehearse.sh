@@ -17,7 +17,7 @@ if [[ ! -f "$secrets" ]]; then
 fi
 compose() { docker compose -f compose.yaml --env-file "$secrets" "$@"; }
 if [[ $# -eq 0 ]]; then
-  compose build init
+  compose build init parser
   compose up -d --wait --wait-timeout 120
   echo "Open http://127.0.0.1:4280"
 else
