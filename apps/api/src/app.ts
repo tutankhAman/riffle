@@ -32,10 +32,17 @@ export function createApp(db: Database, origin: string, secret: string) {
 			or(...fixtures) ?? sql`false`,
 		),
 	);
-	return new Elysia({ serve: { maxRequestBodySize: 256 * 1024 } })
-		.onRequest(({ set }) => {
+	return new Elysia({ serve: { maxRequestBodySize: 16 * 1024 * 1024 } })
+		.onRequest(({ set, request, status }) => {
 			set.headers["x-request-id"] = crypto.randomUUID();
 			set.headers["cache-control"] = "no-store";
+			if (
+				request.method === "POST" &&
+				new URL(request.url).pathname !== "/v1/me/imports/shelf" &&
+				(request.headers.has("transfer-encoding") ||
+					Number(request.headers.get("content-length")) > 256 * 1024)
+			)
+				return status(413, { error: "too_large" });
 		})
 		.onError(({ code, status }) => {
 			if (code === "VALIDATION" || code === "PARSE")

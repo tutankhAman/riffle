@@ -1,3 +1,4 @@
+import { privateShelf } from "./imports";
 import { Elysia, t } from "elysia";
 import { and, eq, gte, count } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -19,6 +20,7 @@ export function privateRoutes(
 	auth: ReturnType<typeof createAuth>,
 	origin: string,
 ) {
+	const shelf = privateShelf(db);
 	const { reports, editions, ideas } = tables;
 	return new Elysia({ prefix: "/v1" })
 		.resolve(async ({ request, status, set }) => {
@@ -41,6 +43,17 @@ export function privateRoutes(
 			}
 			return { userId, sync };
 		})
+		.all(
+			"/me/imports/*",
+			async ({ request, userId, status }) => {
+				try {
+					return await shelf(userId, request);
+				} catch {
+					return status(400, { error: "invalid_request" });
+				}
+			},
+			{ parse: "none" },
+		)
 		.get("/me/library", ({ userId }) => loadReader(db, userId))
 		.get(
 			"/me/profile",

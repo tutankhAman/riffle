@@ -316,3 +316,95 @@ test("listen and preview signals stay private, deduplicate and erase without rea
 		await call("/api/auth/delete-user", cookie, { password });
 	}
 });
+
+test("two accounts cannot see, approve, narrate or delete one another’s imports", async () => {
+	const { tables } = await import("@riffle/db");
+	const { processBook } = await import("../src/imports");
+	const { privateSpeech } = await import("../src/privateSpeech");
+	const a = await register(),
+		b = await register();
+	const userId = (await (await call("/v1/me/library", a.cookie)).json()).userId;
+	const path = "/v1/me/imports/";
+	const id = crypto.randomUUID();
+	const job = {
+		userId,
+		id,
+		title: "Example",
+		format: "txt",
+		original: "YWJj",
+		digest: "abc",
+		updated: new Date(),
+		stage: "processing",
+	};
+	try {
+		await db.insert(tables.imports).values(job);
+		expect((await call(path + "shelf")).status).toBe(401);
+		expect(
+			(await (await call(path + "shelf", b.cookie)).json()).items,
+		).toHaveLength(0);
+		await processBook(db, job, async () => [
+			{ text: "Review this.", chapter: "Page 1", page: 1, ocr: true },
+		]);
+		expect((await call(path + id, b.cookie)).status).toBe(404);
+		expect((await call(path + id + "/approve", b.cookie, ["bad"])).status).toBe(
+			404,
+		);
+		expect((await call(path + id + "/audio", b.cookie, {})).status).toBe(404);
+		await call(path + id, b.cookie, undefined, "DELETE");
+		expect((await (await call(path + id, a.cookie)).json()).stage).toBe(
+			"review",
+		);
+		const frames = new Uint8Array(144 * 6);
+		for (let i = 0; i < frames.length; i += 144)
+			frames.set([255, 243, 100, 196], i);
+		let calls = 0;
+		const play = privateSpeech(db, async () => {
+			calls++;
+			return new Response(frames, {
+				headers: { "Content-Type": "audio/mpeg" },
+			});
+		});
+		const listen = (user: string) =>
+			play(
+				user,
+				id,
+				new URLSearchParams(),
+				new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+			);
+		expect((await listen(userId)).status).toBe(404);
+		expect(
+			(await call(path + id + "/approve", a.cookie, ["Reviewed text."])).status,
+		).toBe(200);
+		expect((await listen("someone")).status).toBe(404);
+		for (let i = 0; i < 2; i++) {
+			const response = await listen(userId);
+			expect(response.status).toBe(200);
+			expect(response.headers.get("X-Speech-Text")).toBe("Reviewed%20text.");
+			expect((await response.bytes()).length).toBe(frames.length);
+		}
+		expect(calls).toBe(1);
+		await call(path + id, a.cookie, undefined, "DELETE");
+		expect((await listen(userId)).status).toBe(404);
+		expect(
+			await db.$client`select 1 from private_recordings where book=${id}`,
+		).toHaveLength(0);
+		await db.insert(tables.imports).values(job);
+		await processBook(db, job, async () => {
+			await call(path + id, a.cookie, undefined, "DELETE");
+			return [{ chapter: "Opening", text: "Late", page: null }];
+		});
+		expect((await call(path + id, a.cookie)).status).toBe(404);
+		await db.insert(tables.imports).values({ ...job, updated: new Date(0) });
+		expect(
+			(await (await call(path + "shelf", a.cookie)).json()).items[0].stage,
+		).toBe("failed");
+	} finally {
+		for (const client of [a, b])
+			await call("/api/auth/delete-user", client.cookie, {
+				password: client.password,
+			});
+	}
+	expect(
+		await db.$client`select 1 from private_books where id=${id}`,
+	).toHaveLength(0);
+});
