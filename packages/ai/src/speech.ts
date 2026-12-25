@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { reserveSpeech } from "./budget";
 import { mp3 } from "./mp3";
 import { Buffer } from "node:buffer";
@@ -92,7 +93,12 @@ export async function flux(clip: Clip, key: string) {
 	);
 }
 export function bulbulPayload({ text, locale }: Clip) {
-	if (!text.trim() || text.length > 2500) throw Error("Invalid Bulbul input");
+	if (
+		!text.trim() ||
+		Array.from(text).length > 2500 ||
+		(locale !== "en" && locale !== "hi")
+	)
+		throw Error("Invalid Bulbul input");
 	return {
 		text,
 		model: "bulbul:v4-flash",
@@ -115,3 +121,85 @@ export async function decodeSpeech(provider: Provider, res: Response) {
 		throw new Error("Missing Bulbul audio");
 	return mp3(Buffer.from(data[0], "base64"));
 }
+
+// Bulbul v4 Flash on the base plan, INR 2/1,000 characters before tax.
+// Reserve in whole micro-rupees. A lost response may still be billed.
+export function bulbulCost(characters: number) {
+	const base = characters * 2000;
+	const reserved = characters * 2400;
+	if (
+		!Number.isSafeInteger(characters) ||
+		characters < 0 ||
+		!Number.isSafeInteger(reserved)
+	)
+		throw Error("Invalid Bulbul count");
+	return { estimateINR: base / 1e6, reserveINR: reserved / 1e6, reserved };
+}
+export function reserveBulbul(
+	path: string,
+	policy: string | undefined,
+	clip: Clip,
+) {
+	const ceiling = Math.round(Number(policy) * 1e6);
+	if (
+		!policy ||
+		!/^\d+(?:\.\d{1,6})?$/.test(policy) ||
+		!Number.isSafeInteger(ceiling) ||
+		ceiling <= 0
+	)
+		throw Error("Bulbul spending disabled");
+	const characters = Array.from(bulbulPayload(clip).text).length;
+	const { reserved } = bulbulCost(characters);
+	const db = new Database(path, { create: true, strict: true });
+	try {
+		db.exec(`pragma busy_timeout=5000;
+ create table if not exists attempts(
+ asset text not null,scope text not null,idea text not null,locale text not null,
+ characters integer not null,micro_inr integer not null,requested_at text default current_timestamp);
+ create index if not exists by_asset on attempts(asset,requested_at)`);
+		const asset = speechKey("bulbul", clip);
+		db.transaction(() => {
+			// Another local CLI may have observed the same cache miss. Keep
+			// the claim longer than the provider's 45-second request timeout.
+			if (
+				db
+					.query(
+						"select 1 from attempts where asset=? and requested_at>datetime('now','-60 seconds') limit 1",
+					)
+					.get(asset)
+			)
+				throw Error("Bulbul request in progress");
+			const spent = db
+				.query<{ total: number }, []>(
+					"select coalesce(sum(micro_inr),0) total from attempts",
+				)
+				.get()!.total;
+			if (spent + reserved > ceiling) throw Error("Bulbul budget exhausted");
+			db.run(
+				"insert into attempts(asset,scope,idea,locale,characters,micro_inr) values(?,?,?,?,?,?)",
+				[asset, clip.scope, clip.idea, clip.locale, characters, reserved],
+			);
+		}).immediate();
+	} finally {
+		db.close();
+	}
+}
+export async function bulbul(clip: Clip, key: string) {
+	if (process.env.CI || !key || !/^[!-~]+$/.test(key))
+		throw Error("Bulbul disabled");
+	const payload = bulbulPayload(clip);
+	reserveBulbul(
+		".riffle/bulbul.sqlite",
+		process.env.RIFFLE_BULBUL_LIMIT_INR,
+		clip,
+	);
+	return decodeSpeech(
+		"bulbul",
+		await post(
+			"https://api.sarvam.ai/text-to-speech",
+			{ "api-subscription-key": key },
+			payload,
+		),
+	);
+}
+export { mp3 };

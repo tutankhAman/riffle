@@ -1,3 +1,5 @@
+import { audioRoutes } from "./audio";
+import { recallRoutes } from "./recall";
 import { allStories, isPrepared, storyEdition } from "@riffle/core/catalog";
 import { directoryRoutes, eligible as preparedAccess } from "./directory";
 import { feedRoutes } from "./feed";
@@ -99,6 +101,8 @@ export function createApp(db: Database, origin: string, secret: string) {
 				}),
 			},
 		)
+		.use(audioRoutes(db, origin))
+		.use(recallRoutes(db, origin))
 		.use(directoryRoutes(db))
 		.use(feedRoutes(db, auth))
 		.use(privateRoutes(db, auth, origin));
