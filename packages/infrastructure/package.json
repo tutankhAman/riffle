@@ -1,0 +1,17 @@
+{
+	"name": "@riffle/infrastructure",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"browser": null,
+			"react-native": null,
+			"default": "./src/index.ts"
+		}
+	},
+	"scripts": {
+		"test": "bun test src",
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	}
+}

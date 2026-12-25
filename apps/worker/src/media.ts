@@ -1,0 +1,203 @@
+import { speechKey, type Clip } from "@riffle/ai/speech";
+import { tables, type Database } from "@riffle/db";
+import { enqueue } from "@riffle/db/jobs";
+import type { Store } from "@riffle/infrastructure";
+import { and, eq, inArray, sql } from "drizzle-orm";
+
+const { ideas, editions, manifests, jobs, outbox, synthesis } = tables;
+type Claimed = typeof jobs.$inferSelect & { lease: string };
+type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+type Input = { ideaId: string; locale: Clip["locale"] };
+
+class Unavailable extends Error {
+	constructor() {
+		super("Clip unavailable");
+	}
+}
+
+function decode(job: Claimed): Input {
+	let input: unknown;
+	try {
+		input = JSON.parse(job.input);
+	} catch {
+		throw new Unavailable();
+	}
+	if (
+		job.kind !== "flux" ||
+		!input ||
+		typeof input !== "object" ||
+		!("ideaId" in input) ||
+		typeof input.ideaId !== "string" ||
+		!("locale" in input) ||
+		(input.locale !== "en" && input.locale !== "hi") ||
+		Object.keys(input).length !== 2
+	)
+		throw new Unavailable();
+	return { ideaId: input.ideaId, locale: input.locale };
+}
+
+async function approved(tx: Tx, { ideaId, locale }: Input) {
+	if (locale !== "en" && locale !== "hi") throw new Unavailable();
+	// Keep the edition locked through enqueue or accounting. Withdrawal obtains
+	// an exclusive lock on this same row before canceling pending work.
+	const [row] = await tx
+		.select({
+			editionId: editions.id,
+			text: locale === "en" ? ideas.hook : ideas.hookHi,
+			metadata: manifests.metadata,
+		})
+		.from(editions)
+		.innerJoin(ideas, eq(ideas.editionId, editions.id))
+		.innerJoin(manifests, eq(manifests.editionId, editions.id))
+		.where(
+			and(
+				eq(ideas.id, ideaId),
+				eq(ideas.published, true),
+				eq(editions.published, true),
+			),
+		)
+		.for("share");
+	const rights = row?.metadata?.rights;
+	if (
+		!row ||
+		row.metadata?.id !== row.editionId ||
+		!row.metadata.review?.by?.trim() ||
+		rights?.narrate !== true ||
+		rights.distribute !== true ||
+		rights.excerpt !== true ||
+		(locale === "hi" && rights.translate !== true) ||
+		!row.text.trim() ||
+		row.text.length > 2000
+	)
+		throw new Unavailable();
+	const clip: Clip = {
+		idea: ideaId,
+		locale,
+		text: row.text,
+		scope: "public/" + row.editionId,
+	};
+	const key = speechKey("flux", clip);
+	const id = key.slice("flux/".length, -".mp3".length);
+	return { clip, key, id, editionId: row.editionId };
+}
+
+export async function requestClip(
+	db: Database,
+	ideaId: string,
+	locale: Clip["locale"],
+) {
+	return db.transaction(async (tx) => {
+		const { id, key, editionId } = await approved(tx, { ideaId, locale });
+		const created = await enqueue(tx, {
+			id,
+			kind: "flux",
+			editionId,
+			input: JSON.stringify({ ideaId, locale }),
+		});
+		return { id, key, created };
+	});
+}
+
+export async function runClip(
+	db: Database,
+	job: Claimed,
+	store: Store,
+	synthesize: (clip: Clip) => Promise<Uint8Array>,
+): Promise<string> {
+	const input = decode(job);
+	async function check(recordCall = false) {
+		return db.transaction(async (tx) => {
+			const { clip, key, id, editionId } = await approved(tx, input);
+			if (job.editionId !== editionId || job.id !== id) throw new Unavailable();
+			const [active] = await tx
+				.select({ id: jobs.id })
+				.from(jobs)
+				.where(
+					and(
+						eq(jobs.id, id),
+						eq(jobs.kind, "flux"),
+						eq(jobs.input, job.input),
+						eq(jobs.editionId, editionId),
+						eq(jobs.status, "running"),
+						eq(jobs.lease, job.lease),
+						sql`${jobs.available}>clock_timestamp()`,
+					),
+				)
+				.for("share");
+			if (!active) throw new Error("Clip lease lost");
+			if (recordCall)
+				await tx.insert(synthesis).values({
+					id: crypto.randomUUID(),
+					jobId: id,
+					ideaId: clip.idea,
+					locale: clip.locale,
+					provider: "flux",
+					characters: [...clip.text].length,
+				});
+			return { clip, key };
+		});
+	}
+	const { key } = await check();
+	if (await store.get(key)) {
+		await check();
+		return key;
+	}
+	// Record attempts before dispatch, including provider timeouts. No transaction
+	// spans provider or storage I/O.
+	const { clip } = await check(true);
+	const bytes = await synthesize(clip);
+	if (!bytes.byteLength) throw new Error("Empty clip");
+	await check();
+	try {
+		await store.put(key, bytes, "audio/mpeg");
+	} finally {
+		// An upload may land after withdrawal's delete, even when the upload times
+		// out locally. A successor lease can safely reuse the same approved object.
+		await check().catch(async (error: unknown) => {
+			if (error instanceof Unavailable) await store.remove(key);
+			throw error;
+		});
+	}
+	return key;
+}
+
+export async function withdraw(
+	db: Database,
+	editionId: string,
+	store: Store,
+): Promise<void> {
+	const clips = await db.transaction(async (tx) => {
+		await tx
+			.update(editions)
+			.set({ published: false })
+			.where(eq(editions.id, editionId));
+		const matching = eq(jobs.editionId, editionId);
+		const changed = await tx
+			.update(jobs)
+			.set({ status: "withdrawn", lease: null, output: null })
+			.where(matching)
+			.returning({ kind: jobs.kind, id: jobs.id });
+		await tx
+			.delete(outbox)
+			.where(
+				inArray(
+					outbox.id,
+					tx.select({ id: jobs.id }).from(jobs).where(matching),
+				),
+			);
+		return changed.filter(
+			(row) => row.kind === "flux" && /^[0-9a-f]{64}$/.test(row.id),
+		);
+	});
+	// Use deterministic keys even for jobs interrupted before finish. Repeating
+	// withdrawal retries deletion while the durable publication gate stays shut.
+	let failed = false;
+	for (const { id } of clips) {
+		try {
+			await store.remove("flux/" + id + ".mp3");
+		} catch {
+			failed = true;
+		}
+	}
+	if (failed) throw new Error("Clip withdrawal incomplete");
+}

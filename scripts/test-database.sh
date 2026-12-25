@@ -27,3 +27,4 @@ bun run db:seed
 bun test apps/api/integration --timeout=45000
 bun test packages/db/integration --timeout=45000
 bun test apps/api/catalog --timeout=45000
+bun test apps/worker/integration --timeout=45000
