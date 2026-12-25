@@ -29,7 +29,8 @@ function Listen({ src }: { src: string }) {
 		setFailed(false);
 		try {
 			await player.play();
-		} catch {
+		} catch (error) {
+			if (error instanceof DOMException && error.name === "AbortError") return;
 			setFailed(true);
 		}
 	}

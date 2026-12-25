@@ -61,6 +61,12 @@ export function App() {
 				return;
 			if ((detail || page === "preferences") && event.key === "Escape") back();
 			if (!discover || window.getSelection()?.toString()) return;
+			if (
+				event.target instanceof HTMLElement &&
+				(event.target.isContentEditable ||
+					event.target.closest("button,a,input,textarea,select,audio"))
+			)
+				return;
 			if (event.key === "ArrowRight")
 				main.current
 					?.querySelector<HTMLAnchorElement>('a[href^="#/read/"]')
