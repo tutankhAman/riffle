@@ -1,0 +1,131 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test("prepared reading and preferences sync across devices until account deletion", async ({
+	page,
+	browser,
+	request,
+	baseURL,
+}) => {
+	if (!baseURL) throw Error("The live catalog server is required");
+	const email = crypto.randomUUID() + "@example.com";
+	const password = crypto.randomUUID();
+	let deleted = false;
+	let second: Page | undefined;
+
+	async function login(client: Page, create: boolean) {
+		await client.goto("/#/profile");
+		await client.getByLabel("Email").waitFor();
+		if (create)
+			await client
+				.getByRole("button", { name: "Create account", exact: true })
+				.click();
+		await client.getByLabel("Email").fill(email);
+		await client.getByLabel("Password").fill(password);
+		await client
+			.getByRole("button", {
+				name: create ? "Create account" : "Sign in",
+				exact: true,
+			})
+			.click();
+		await client.getByText("Keep separate").click();
+		await expect(client.getByText("Synced", { exact: true })).toBeVisible();
+	}
+
+	try {
+		await login(page, true);
+		await page.goto("/#/discover");
+		const active = page.locator('[data-active="true"]');
+		const read = active.locator('[href^="#/read/"]');
+		await expect(read).toBeVisible();
+		const idea = (await read.getAttribute("href"))!.slice("#/read/".length);
+		await active.getByRole("button", { name: "Save idea" }).click();
+		await active.getByRole("button", { name: "Like book" }).click();
+		await active.getByRole("button", { name: "Switch text language" }).click();
+		await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
+		await read.click();
+		await expect(page.locator(".prepared-answer")).toBeVisible();
+		const paragraph = page.locator(
+			`[data-chapter="${idea}"][data-paragraph="1"]`,
+		);
+		await paragraph.evaluate((node) =>
+			node.scrollIntoView({ block: "center" }),
+		);
+		await expect(paragraph).toBeInViewport({ ratio: 0.55 });
+		// Keep the passage focused until a real exposure reaches the server.
+		await expect
+			.poll(
+				async () => {
+					const response = await page.request.get("/v1/me/library");
+					expect(response.ok()).toBe(true);
+					const { data } = await response.json();
+					return Object.values<{ finished: Record<string, number> }>(
+						data.history,
+					).some((book) => book.finished[idea]);
+				},
+				{ timeout: 25000 },
+			)
+			.toBe(true);
+		await page.goto("/#/preferences");
+		await page.getByRole("button", { name: "Large text", exact: true }).click();
+		await page.goto("/#/profile");
+		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+
+		second = await browser.newPage({
+			baseURL,
+			viewport:
+				page.viewportSize()?.width === 390
+					? { width: 1440, height: 900 }
+					: { width: 390, height: 844 },
+		});
+		await login(second, false);
+		const stats = second.locator(".stats");
+		await expect(stats.getByText("Started").locator("strong")).toHaveText("1");
+		await expect(stats.getByText("Saved ideas").locator("strong")).toHaveText(
+			"1",
+		);
+		await expect(second.locator(".dna progress")).toHaveAttribute(
+			"value",
+			"100",
+		);
+		const profile = await (await second.request.get("/v1/me/profile")).json();
+		expect(profile.ms).toBeGreaterThan(0);
+		expect(profile.saved).toBe(1);
+		expect(profile.dna).toEqual([
+			{ name: await second.locator(".dna span").innerText(), percent: 100 },
+		]);
+		const { data } = await (await second.request.get("/v1/me/library")).json();
+		expect(data.saved).toEqual([idea]);
+		expect(data.likes).toHaveLength(1);
+		await second.goto("/#/preferences");
+		for (const name of ["Large text", "Prefer Hindi"])
+			await expect(
+				second.getByRole("button", { name, exact: true }),
+			).toHaveAttribute("aria-pressed", "true");
+
+		await page.getByText("Delete account", { exact: true }).click();
+		await page.getByLabel("Password").fill(password);
+		await page.getByText("Permanently delete account").click();
+		await expect(
+			page.getByRole("heading", { name: "Guest reader" }),
+		).toBeVisible();
+		for (const client of [page, second])
+			expect((await client.request.get("/v1/me/library")).status()).toBe(401);
+		deleted = true;
+	} finally {
+		await second?.close();
+		if (!deleted) {
+			const headers = { origin: new URL(baseURL).origin };
+			const session = await request.post("/api/auth/sign-in/email", {
+				headers,
+				data: { email, password },
+			});
+			if (session.ok())
+				await expect(
+					await request.post("/api/auth/delete-user", {
+						headers,
+						data: { password },
+					}),
+				).toBeOK();
+		}
+	}
+});

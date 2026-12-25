@@ -4,7 +4,8 @@
 	"type": "module",
 	"scripts": {
 		"lint": "bun lint --max-warnings=0 src",
-		"check": "bun check src"
+		"check": "bun check src",
+		"test": "bun test src"
 	},
 	"dependencies": {
 		"@riffle/core": "workspace:*",

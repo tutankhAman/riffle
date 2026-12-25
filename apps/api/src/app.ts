@@ -13,7 +13,12 @@ export function createApp(db: Database, origin: string, secret: string) {
 	const auth = createAuth(db, origin, secret);
 	const { books, editions, ideas, manifests, supports } = tables;
 	// Only the built-in fixture pairs can be read without a catalog manifest.
-	const fixtures = allStories
+	const fixtures = (
+		process.env.RIFFLE_SERVE_SITE === "true" ||
+		process.env.NODE_ENV === "production"
+			? []
+			: allStories
+	)
 		.filter((item) => !isPrepared(item))
 		.map((item) =>
 			and(eq(ideas.id, item.id), eq(editions.id, storyEdition(item))),

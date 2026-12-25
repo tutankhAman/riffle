@@ -1,0 +1,44 @@
+import { test, expect } from "bun:test";
+import { site } from "./site";
+import { mkdir, mkdtemp, writeFile, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("only the integrated shell and hashed web assets can be served", async () => {
+	const root = await mkdtemp(join(tmpdir(), "riffle-site-"));
+	await mkdir(root + "/assets");
+	await writeFile(root + "/index.html", "<title>Riffle</title>");
+	await writeFile(root + "/assets/main-12345678.js", "const text=1");
+	await writeFile(root + "/.env", "private");
+	await symlink(root + "/.env", root + "/assets/bad-12345678.js");
+	expect(() => site(root)).toThrow();
+	await writeFile(root + "/catalog-build", "v1");
+	const app = site(root);
+	const read = (path: string) =>
+		app.handle(
+			new Request("http://localhost" + path, {
+				headers: { "accept-encoding": "gzip" },
+			}),
+		);
+	const html = await read("/");
+	expect(html.status).toBe(200);
+	expect(html.headers.get("content-security-policy")).toContain(
+		"frame-ancestors 'none'",
+	);
+	const js = await read("/assets/main-12345678.js");
+	expect(js.headers.get("cache-control")).toContain("immutable");
+	expect(js.headers.get("content-encoding")).toBe("gzip");
+	expect(new TextDecoder().decode(Bun.gunzipSync(await js.bytes()))).toBe(
+		"const text=1",
+	);
+	for (const path of [
+		"/.env",
+		"/assets/bad-12345678.js",
+		"/assets/main-12345678.js.map",
+		"/fixtures/next.json",
+		"/v1/missing",
+		"/api/auth/missing",
+		"/.riffle/private",
+		"/catalog-build",
+	])
+		expect((await read(path)).status).toBe(404);
+});

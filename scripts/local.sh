@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Start the integrated site without inheriting any hosted database configuration.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .riffle
+name=riffle-reader
+credentials=.riffle/reader.env
+if [[ ! -f "$credentials" ]]; then
+  if docker container inspect "$name" >/dev/null 2>&1 || docker volume inspect "$name" >/dev/null 2>&1; then
+    echo "Restore .riffle/reader.env for the existing reader database." >&2
+    exit 1
+  fi
+  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$credentials")
+fi
+while IFS='=' read -r key value; do
+  if [[ "$key" =~ ^(POSTGRES_PASSWORD|BETTER_AUTH_SECRET)$ && "$value" =~ ^[0-9a-f]{64}$ ]]; then
+    export "$key=$value"
+  else
+    echo "Invalid local database credentials file." >&2
+    exit 1
+  fi
+done < "$credentials"
+: "${POSTGRES_PASSWORD:?Missing local database password}" "${BETTER_AUTH_SECRET:?Missing local auth secret}"
+if docker container inspect "$name" >/dev/null 2>&1; then
+  [[ "$(docker inspect -f '{{index .Config.Labels "riffle.local"}}' "$name")" == reader ]]
+  docker start "$name" >/dev/null
+else
+  docker run -d --name "$name" --label riffle.local=reader \
+    --mount "type=volume,src=$name,dst=/var/lib/postgresql" \
+    -e POSTGRES_PASSWORD -e POSTGRES_DB=riffle -p 127.0.0.1::5432 postgres:18 >/dev/null
+fi
+address=$(docker port "$name" 5432/tcp)
+[[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]] || exit 1
+export DATABASE_URL="postgres://postgres:$POSTGRES_PASSWORD@$address/riffle"
+unset POSTGRES_PASSWORD
+export DIRECT_DATABASE_URL="$DATABASE_URL" PUBLIC_ORIGIN=http://127.0.0.1:4176 PORT=4176 HOST=127.0.0.1
+export RIFFLE_SERVE_SITE=true RIFFLE_CLOUD=disabled RIFFLE_PRISM_ENABLED=false RIFFLE_BULBUL_LIMIT_INR=0 RIFFLE_105B_LIMIT_INR=0
+for attempt in {1..60}; do
+  if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres -d riffle >/dev/null; then break; fi
+  if [[ "$attempt" == 60 ]]; then echo "Local database unavailable" >&2; exit 1; fi
+  sleep 1
+done
+bun run db:migrate
+bun run db:catalog
+bun run build:site
+export RIFFLE_AUDIO_MODE=release
+if [[ "${1:-}" == "--development-audio" ]]; then
+  export RIFFLE_AUDIO_MODE=development
+  bun apps/worker/src/cli.ts serve &
+  worker=$!
+  trap 'kill "$worker" 2>/dev/null || true' EXIT
+fi
+echo "Opening Riffle at $PUBLIC_ORIGIN"
+bun apps/api/src/index.ts

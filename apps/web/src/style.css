@@ -329,6 +329,9 @@ em {
 	flex-shrink: 0;
 }
 .art {
+	/* Dragging the cover must not select playback labels. */
+	-webkit-user-select: none;
+	user-select: none;
 	display: grid;
 	place-items: center;
 }
