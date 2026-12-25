@@ -15,9 +15,12 @@
     "apps/api": {
       "name": "@riffle/api",
       "dependencies": {
+        "@riffle/ai": "workspace:*",
         "@riffle/auth": "workspace:*",
         "@riffle/core": "workspace:*",
         "@riffle/db": "workspace:*",
+        "@riffle/infrastructure": "workspace:*",
+        "@riffle/media": "workspace:*",
         "drizzle-orm": "0.45.4",
         "elysia": "1.4.34",
       },
@@ -57,6 +60,7 @@
         "@riffle/db": "workspace:*",
         "@riffle/infrastructure": "workspace:*",
         "@riffle/ingestion": "workspace:*",
+        "@riffle/media": "workspace:*",
         "drizzle-orm": "0.45.4",
         "zod": "4.6.7",
       },
@@ -111,6 +115,15 @@
         "fflate": "0.8.4",
         "pdfjs-dist": "6.5.438",
         "saxes": "6.0.0",
+      },
+    },
+    "packages/media": {
+      "name": "@riffle/media",
+      "dependencies": {
+        "@riffle/ai": "workspace:*",
+        "@riffle/db": "workspace:*",
+        "@riffle/infrastructure": "workspace:*",
+        "drizzle-orm": "0.45.4",
       },
     },
   },
@@ -280,6 +293,8 @@
     "@riffle/infrastructure": ["@riffle/infrastructure@workspace:packages/infrastructure"],
 
     "@riffle/ingestion": ["@riffle/ingestion@workspace:packages/ingestion"],
+
+    "@riffle/media": ["@riffle/media@workspace:packages/media"],
 
     "@riffle/web": ["@riffle/web@workspace:apps/web"],
 

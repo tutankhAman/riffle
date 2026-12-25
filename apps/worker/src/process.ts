@@ -9,7 +9,7 @@ import { Ledger } from "@riffle/ai/budget";
 import { flux } from "@riffle/ai/speech";
 import type { Store } from "@riffle/infrastructure";
 import { Blocked, type Job } from "./loop";
-import { runClip } from "./media";
+import { runClip } from "@riffle/media/jobs";
 
 const slug = z
 	.string()

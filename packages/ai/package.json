@@ -3,6 +3,11 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./prism": {
+			"browser": null,
+			"react-native": null,
+			"default": "./src/prism.ts"
+		},
 		"./speech": {
 			"browser": null,
 			"react-native": null,

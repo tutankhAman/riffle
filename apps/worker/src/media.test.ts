@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Database } from "@riffle/db";
 import type { Store } from "@riffle/infrastructure";
-import { runClip } from "./media";
+import { runClip } from "@riffle/media/jobs";
 
 test("invalid job payloads never reach storage, the database or a voice provider", async () => {
 	const job: Parameters<typeof runClip>[1] = {

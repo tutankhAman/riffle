@@ -11,7 +11,10 @@
 		"drizzle-orm": "0.45.4",
 		"@riffle/db": "workspace:*",
 		"@riffle/auth": "workspace:*",
-		"elysia": "1.4.34"
+		"elysia": "1.4.34",
+		"@riffle/media": "workspace:*",
+		"@riffle/ai": "workspace:*",
+		"@riffle/infrastructure": "workspace:*"
 	},
 	"exports": {
 		"./types": {

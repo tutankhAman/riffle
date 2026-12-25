@@ -1,3 +1,6 @@
+import { release } from "@riffle/media/release";
+import { catalogClips, resolveClip, Unavailable } from "@riffle/media/jobs";
+import { bulbul, speechKey } from "@riffle/ai/speech";
 import { mkdir, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { connect } from "@riffle/db";
@@ -14,7 +17,7 @@ import {
 	approve,
 	type Services,
 } from "./process";
-import { requestClip, withdraw } from "./media";
+import { requestClip, withdraw } from "@riffle/media/jobs";
 import { tick, Blocked } from "./loop";
 
 function required(key: string) {
@@ -105,6 +108,45 @@ async function operate(
 			if (action === "publish") return publish(db, [record]);
 			return write(value, record);
 		}
+		case "release": {
+			if (queue) throw new Blocked("invalid_input");
+			const catalog = () => catalogClips(db);
+			if (id !== "preview" && id !== "activate" && id !== "generate")
+				throw new Blocked("invalid_input");
+			const { missingKeys, ...summary } = await release(
+				mediaStore,
+				catalog,
+				id === "preview"
+					? { kind: "preview" }
+					: id === "activate"
+						? { kind: "activate", hash: value }
+						: {
+								kind: "generate",
+								hash: value,
+								limit: Number(rest[0] ?? 1),
+								synthesize: (clip) => bulbul(clip, required("SARVAM_API_KEY")),
+								approved: async (clip) => {
+									try {
+										const current = await resolveClip(
+											db,
+											clip.idea,
+											clip.locale,
+										);
+										return (
+											speechKey("bulbul", current.clip) ===
+											speechKey("bulbul", clip)
+										);
+									} catch (error) {
+										if (error instanceof Unavailable) return false;
+										throw error;
+									}
+								},
+							},
+			);
+			if (id === "preview" && value)
+				await write(value, { ...summary, missingKeys });
+			return summary;
+		}
 		case "clip": {
 			if (value !== "en" && value !== "hi") throw new Blocked("invalid_input");
 			return requestClip(db, id, value);
@@ -141,7 +183,7 @@ async function operate(
 					console.error("Worker transport unavailable");
 				}
 				await Bun.sleep(wait);
-				wait = Math.min(wait * 2, 10000);
+				wait = Math.min(wait * 2, 2000);
 			}
 			return;
 		}

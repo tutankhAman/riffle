@@ -33,6 +33,9 @@ export function Recall({ feed }: { feed: string }) {
 	const [story] = useState(() => due(data, Date.now()));
 	const [result, setResult] = useState<Outcome>();
 	const [expired, setExpired] = useState(false);
+	const [busy, setBusy] = useState(false);
+	const pending = useRef<AbortController | null>(null);
+	useEffect(() => () => pending.current?.abort(), []);
 	const feedback = useRef<HTMLHeadingElement>(null);
 	useEffect(() => {
 		if (result) feedback.current?.focus();
@@ -58,6 +61,42 @@ export function Recall({ feed }: { feed: string }) {
 			}
 		: prompts[story.id];
 	if (!prompt) return <p role="status">Question unavailable.</p>;
+	async function check(answer: string) {
+		if (!story || pending.current) return;
+		if (!prepared) return submit(assess(story, answer));
+		const controller = new AbortController();
+		pending.current = controller;
+		setBusy(true);
+		let outcome: Outcome = "uncertain";
+		try {
+			const { createClient } = await import("@riffle/api-client");
+			controller.signal.throwIfAborted();
+			const res = await createClient(location.origin).recall.post(
+				{ idea: story.id, answer },
+				{
+					fetch: {
+						signal: AbortSignal.any([
+							controller.signal,
+							AbortSignal.timeout(12000),
+						]),
+						redirect: "error",
+					},
+				},
+			);
+			if (res.status === 404) {
+				setExpired(true);
+				return;
+			}
+			const decision = res.data?.outcome;
+			if (decision === "success" || decision === "partial") outcome = decision;
+		} catch {
+			// Reader can always compare their own answer to the reviewed source.
+		} finally {
+			pending.current = null;
+			if (!controller.signal.aborted) setBusy(false);
+		}
+		if (!controller.signal.aborted) submit(outcome);
+	}
 	const original = story.credit === "Original";
 	const hindi = !prepared && data.taste.hindi;
 	function submit(outcome: Outcome) {
@@ -80,7 +119,9 @@ export function Recall({ feed }: { feed: string }) {
 								skip: "Skipped",
 								uncertain: "Review it yourself",
 								partial: "Partly recalled",
-								success: "You recalled both details",
+								success: prepared
+									? "You recalled the idea"
+									: "You recalled both details",
 							}[result]
 						}
 					</h2>
@@ -91,7 +132,19 @@ export function Recall({ feed }: { feed: string }) {
 								: "The sample checker couldn’t match your answer. Compare it with the passage."}
 						</p>
 					)}
-					{(result === "success" || result === "partial") && (
+					{prepared && result !== "skip" && (
+						<>
+							{result === "partial" && (
+								<p>
+									You remembered part of the idea. Compare the details with the
+									reference answer.
+								</p>
+							)}
+							{result !== "uncertain" && <p>{prompt.captured}</p>}
+							<blockquote lang="en">{story.passage.en[0]}</blockquote>
+						</>
+					)}
+					{!prepared && (result === "success" || result === "partial") && (
 						<p>
 							{prompt.captured}{" "}
 							{result === "partial" && "One detail to revisit. "}
@@ -99,7 +152,12 @@ export function Recall({ feed }: { feed: string }) {
 						</p>
 					)}
 					<small>
-						{prepared ? "Self-review" : "Simulated feedback"} ·{" "}
+						{prepared
+							? result === "partial" || result === "success"
+								? "Prism assessment"
+								: "Self-review"
+							: "Simulated feedback"}{" "}
+						·{" "}
 						{result === "skip" || result === "uncertain"
 							? "Unassessed"
 							: "Assessed"}
@@ -127,7 +185,7 @@ export function Recall({ feed }: { feed: string }) {
 						event.preventDefault();
 						const answer = new FormData(event.currentTarget).get("answer");
 						if (typeof answer === "string" && answer.trim())
-							submit(assess(story, answer));
+							void check(answer.trim());
 					}}
 				>
 					{expired && (
@@ -137,6 +195,7 @@ export function Recall({ feed }: { feed: string }) {
 						Your answer
 						<textarea
 							required
+							disabled={busy}
 							name="answer"
 							autoComplete="off"
 							rows={4}
@@ -152,19 +211,22 @@ export function Recall({ feed }: { feed: string }) {
 					</label>
 					<small>
 						{prepared
-							? "Compare your answer with the original."
-							: "Simulated feedback in English."}{" "}
-						Your words stay on this page. Only the outcome and time since
-						reading are saved.
+							? "Submit sends your answer to Riffle and, when enabled, Sarvam Prism for assessment. Skip keeps it private."
+							: "Simulated feedback in English. Your words stay on this page."}{" "}
+						Only the outcome and time since reading are saved.
 					</small>
 					<div className="actions">
-						<button className="primary" type="submit" disabled={expired}>
-							Submit
+						<button
+							className="primary"
+							type="submit"
+							disabled={expired || busy}
+						>
+							{busy ? "Checking…" : "Submit"}
 						</button>
 						<button
 							className="pill"
 							type="button"
-							disabled={expired}
+							disabled={expired || busy}
 							onClick={() => submit("skip")}
 						>
 							Skip

@@ -4,7 +4,7 @@ import { connect, tables, type Database } from "@riffle/db";
 import { claim, finish } from "@riffle/db/jobs";
 import { speechKey, type Clip } from "@riffle/ai/speech";
 import type { Store } from "@riffle/infrastructure";
-import { requestClip, runClip, withdraw } from "../src/media";
+import { requestClip, runClip, withdraw } from "@riffle/media/jobs";
 
 const { books, editions, manifests, ideas, jobs, outbox, synthesis } = tables;
 
@@ -245,4 +245,19 @@ test("cleanup failures leave the edition unpublished and withdrawal can retry de
 		store.remove = remove;
 		await withdraw(db, editionId, store);
 		expect(store.files.has(key)).toBe(false);
+	}));
+
+test("withdrawing a reviewed edition purges both release languages even without a development job", () =>
+	fixture(async ({ db, ideaId, editionId, store }) => {
+		for (const locale of ["en", "hi"] as const) {
+			const key = speechKey("bulbul", {
+				locale,
+				text: locale === "en" ? "Why paper?" : "कागज़ क्यों?",
+				idea: ideaId,
+				scope: "public/" + editionId,
+			});
+			store.files.set(key, new Uint8Array([1]));
+		}
+		await withdraw(db, editionId, store);
+		expect(store.files.size).toBe(0);
 	}));
