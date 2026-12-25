@@ -1,0 +1,287 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createClient, createQueries } from "@riffle/api-client";
+import {
+	installDirectory,
+	bookOrder,
+	type PreparedStory,
+	type Card,
+	type Story,
+} from "@riffle/core/catalog";
+import { translations } from "@riffle/core/hindi";
+import { displayGenre } from "@riffle/core/library";
+import { account } from "../account/port";
+import { interest } from "@riffle/core/ranking";
+import { currentData } from "../library/session";
+import { useHash } from "../navigation";
+import { due } from "../recall/model";
+
+const queries = createQueries();
+const client = createClient(location.origin);
+const directory = new Map<string, PreparedStory>();
+export async function loadDirectory() {
+	const result = await client.directory.get();
+	if (!result.data?.length) throw Error("Catalog unavailable");
+	const records = installDirectory(
+		result.data.flatMap(({ edition, items }) =>
+			items.map((item) => ({ ...edition, ...item })),
+		),
+	);
+	directory.clear();
+	for (const story of records) directory.set(story.id, story);
+}
+function hydrate(card: Card) {
+	const item = directory.get(card.id);
+	if (!item) throw Error("Catalog changed");
+	Object.assign(item, card);
+	translations[item.id] = {
+		hook: card.hookHi,
+		action: "कहानी पढ़ें",
+		question: "",
+		passage: [],
+	};
+	return item;
+}
+async function openEdition(story: PreparedStory, signal: AbortSignal) {
+	const response = await client
+		.editions({ id: story.editionId })
+		.text.get({ fetch: { signal } });
+	const items = response.data;
+	const siblings = bookOrder(story);
+	if (
+		signal.aborted ||
+		!items ||
+		items.length !== siblings.length ||
+		items.some((row, index) => siblings[index]?.id !== row.id)
+	)
+		throw Error("Edition unavailable");
+	for (const { en, ...card } of items) hydrate(card).passage = { en };
+	return true;
+}
+function preferences() {
+	const data = currentData();
+	const scores = Object.entries(data.history)
+		.map(([id, h]) => ({ id, score: interest(h, false, Date.now()) }))
+		.sort((a, b) => b.score - a.score);
+	const preferred = new Set(scores.filter((s) => s.score > 0).map((s) => s.id));
+	for (const id of data.saved) {
+		const book = directory.get(id)?.bookId;
+		if (book) preferred.add(book);
+	}
+	const genres = new Set(data.taste.genres);
+	for (const id of data.taste.samples) {
+		const sample = directory.get(id);
+		if (sample) genres.add(displayGenre(sample.genre));
+	}
+	return {
+		locale: data.taste.hindi ? ("hi" as const) : ("en" as const),
+		genres: [...genres],
+		likes: data.likes.slice(-10),
+		preferred: [...preferred].slice(0, 8),
+		avoided: scores
+			.filter((s) => s.score < 0)
+			.slice(-8)
+			.map((s) => s.id),
+	};
+}
+type Request = ReturnType<typeof preferences> & {
+	requestId: string;
+	mode: "mixed";
+	cursor?: string;
+};
+type Status = "loading" | "ready" | "idle" | "error";
+export type Selection = {
+	stories: Story[];
+	state: Status;
+	retry: () => void;
+	restart: () => void;
+};
+function Failure({ retry }: { retry: () => void }) {
+	return (
+		<main className="sheet">
+			<h1>Reading paused</h1>
+			<p>
+				This selection is unavailable. Check your connection or try a new
+				selection.
+			</p>
+			<button className="primary" type="button" onClick={retry}>
+				Try again
+			</button>{" "}
+			<a className="pill" href="#/discover">
+				Discover
+			</a>
+		</main>
+	);
+}
+function EditionGate({
+	story,
+	children,
+}: {
+	story: PreparedStory;
+	children: ReactNode;
+}) {
+	const [state, setState] = useState<Status>("loading");
+	const [attempt, retry] = useState(0);
+	useEffect(() => {
+		const controller = new AbortController();
+		setState("loading");
+		openEdition(story, controller.signal)
+			.then(() => {
+				if (!controller.signal.aborted) setState("ready");
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setState("error");
+			});
+		return () => controller.abort();
+	}, [story, attempt]);
+	if (state === "error") return <Failure retry={() => retry((n) => n + 1)} />;
+	return state === "ready" ? (
+		children
+	) : (
+		<main className="sheet" role="status">
+			Opening book…
+		</main>
+	);
+}
+function RecallGate({ children }: { children: ReactNode }) {
+	const [story] = useState(() =>
+		directory.get(due(currentData(), Date.now())?.id ?? ""),
+	);
+	return story ? <EditionGate story={story}>{children}</EditionGate> : children;
+}
+function request(cursor?: string): Request {
+	return {
+		requestId: crypto.randomUUID(),
+		mode: "mixed",
+		...preferences(),
+		...(cursor ? { cursor } : {}),
+	};
+}
+export function PreparedFeed({
+	children,
+}: {
+	children: (feed: Selection) => ReactNode;
+}) {
+	const hash = useHash();
+	const [, page, id] = hash.split("/");
+	const target = page === "discover" ? id : history.state?.mixed;
+	const [stories, setStories] = useState<Story[]>([]);
+	const [status, setStatus] = useState<Status>("idle");
+	const pending = useRef<Request | null>(null);
+	const cursor = useRef<string | undefined>(undefined);
+	const [round, change] = useState(0);
+	const index = stories.findIndex((s) => s.id === target);
+	const discovery = page === "discover" || !hash;
+	const missing = discovery && !!target && directory.has(target) && index < 0;
+	const near =
+		!stories.length || missing || (discovery && index >= stories.length - 5);
+	const failed = status === "error";
+	const done = status === "ready";
+	const pinned = missing || !stories.length ? target : undefined;
+	useEffect(() => {
+		if (!near || failed) return;
+		if (missing && stories.length) {
+			const anchor = directory.get(pinned);
+			if (!anchor) return;
+			const controller = new AbortController();
+			openEdition(anchor, controller.signal)
+				.then(() => {
+					if (!controller.signal.aborted)
+						setStories([anchor, ...stories.slice(0, 74)]);
+				})
+				.catch(() => {
+					if (!controller.signal.aborted) setStatus("error");
+				});
+			return () => controller.abort();
+		}
+		if (done) return;
+		const input = pending.current ?? request(cursor.current);
+		pending.current = input;
+		let active = true;
+		setStatus("loading");
+		const start = async () => {
+			if (!input.cursor && account)
+				await account.flush().catch(() => undefined);
+			if (!active) return;
+			const result = await queries.fetchQuery({
+				queryKey: ["feed", input.requestId],
+				gcTime: 0,
+				queryFn: async () => {
+					const response = await client.feed.post(input);
+					if (!response.data) {
+						if (response.status === 409 && active) {
+							cursor.current = undefined;
+							pending.current = null;
+						}
+						throw Error("Unavailable");
+					}
+					return response.data;
+				},
+			});
+			if (!active) return;
+			const delivered = new Set(stories.map((s) => s.id));
+			const fresh = result.cards
+				.map(hydrate)
+				.filter((s) => !delivered.has(s.id));
+			const anchor = directory.get(pinned ?? "");
+			if (anchor && !delivered.has(anchor.id) && !fresh.includes(anchor)) {
+				await openEdition(anchor, new AbortController().signal);
+				if (!active) return;
+				fresh.unshift(anchor);
+			}
+			const history = currentData().history;
+			const unread = fresh.filter((s) => {
+				const entry = history[s.bookId];
+				const finished = entry?.finished[s.id];
+				return (
+					s.id === pinned ||
+					!finished ||
+					(!entry?.attempts[s.id] && Date.now() - finished >= 30000)
+				);
+			});
+			const append = unread.length ? unread : fresh;
+			cursor.current = result.cursor ?? undefined;
+			pending.current = null;
+			setStories([...stories, ...append].slice(-75));
+			setStatus(result.cursor ? "idle" : "ready");
+		};
+		start().catch(() => {
+			if (active) setStatus("error");
+		});
+		return () => {
+			active = false;
+		};
+	}, [near, round, stories, failed, done, missing, pinned]);
+	function restart() {
+		cursor.current = undefined;
+		pending.current = null;
+		setStories([]);
+		setStatus("idle");
+		change((n) => n + 1);
+	}
+	const retry = () => {
+		setStatus("idle");
+		change((n) => n + 1);
+	};
+	if (discovery && (!stories.length || missing)) {
+		if (status === "error") return <Failure retry={retry} />;
+		if (status === "ready" && !missing) return <Failure retry={restart} />;
+		return (
+			<main className="sheet" role="status">
+				Finding your next story…
+			</main>
+		);
+	}
+	const content = children({ stories, retry, state: status, restart });
+	if (page === "recall") return <RecallGate>{content}</RecallGate>;
+	const entry = directory.get(id ?? "");
+	if (entry && ["source", "read", "book", "mode"].includes(page ?? ""))
+		return (
+			<EditionGate
+				key={entry.editionId + page}
+				story={directory.get(bookOrder(entry)[0]?.id ?? "") ?? entry}
+			>
+				{content}
+			</EditionGate>
+		);
+	return content;
+}

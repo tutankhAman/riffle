@@ -4,7 +4,12 @@ import { translations } from "@riffle/core/hindi";
 import { switchText, Player } from "../narration/Player";
 import { useSession } from "../library/session";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
-import { bookOrder, sourceLabel, type Story } from "@riffle/core/catalog";
+import {
+	bookOrder,
+	isPrepared,
+	sourceLabel,
+	type Story,
+} from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { remember, report, validPosition, type Position } from "./positions";
 
@@ -75,6 +80,11 @@ export function Source({
 }: SourceProps) {
 	const { hindi } = useSession().data.taste;
 	const chapters = useMemo(() => bookOrder(story), [story]);
+	const prepared = isPrepared(story);
+	const canTranslate =
+		!prepared &&
+		chapters.every((chapter) => !!translations[chapter.id]?.passage.length);
+	const translated = hindi && canTranslate;
 	const root = useRef<HTMLElement>(null);
 	const [failed, setFailed] = useState(false);
 	const [position, setPosition] = useState<Position>(() =>
@@ -173,7 +183,9 @@ export function Source({
 				<a href={"#/book/" + current.id} onClick={openLink}>
 					{sourceLabel(current)}
 				</a>
-				<span>¶ {position.paragraph}</span>
+				<span>
+					{prepared ? "EN · " : ""}¶ {position.paragraph}
+				</span>
 				{next && (
 					<a
 						onClick={(event) => {
@@ -199,9 +211,13 @@ export function Source({
 				<details className="reader-menu">
 					<summary>Options</summary>
 					<div className="reader-popover">
-						<button type="button" className="pill" onClick={switchText}>
-							{hindi ? "English" : "हिन्दी"}
-						</button>
+						{canTranslate ? (
+							<button type="button" className="pill" onClick={switchText}>
+								{translated ? "English" : "हिन्दी"}
+							</button>
+						) : (
+							<span>English original only</span>
+						)}
 						<Report
 							key={current.id + position.paragraph}
 							story={current}
@@ -219,19 +235,24 @@ export function Source({
 			{failed && <p role="status">Position could not be saved.</p>}
 			<article ref={root}>
 				<span className="label">
-					{hindi ? "Hindi translation" : "Original"} · {story.author}
+					{translated
+						? "Hindi translation"
+						: prepared
+							? "English original"
+							: "Original"}{" "}
+					· {story.author}
 				</span>
 				<h1>{story.title}</h1>
 				<Player story={current} layer="read" />
 				{chapters.map((chapter) => (
 					<section key={chapter.id}>
 						<h2>{sourceLabel(chapter)}</h2>
-						{(hindi
-							? translations[chapter.id].passage
+						{(translated
+							? (translations[chapter.id]?.passage ?? chapter.passage.en)
 							: chapter.passage.en
 						).map((line, i) => (
 							<p
-								lang={hindi ? "hi" : "en"}
+								lang={translated ? "hi" : "en"}
 								key={chapter.id + i}
 								data-chapter={chapter.id}
 								data-paragraph={i + 1}

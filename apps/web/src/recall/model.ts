@@ -95,7 +95,7 @@ export const prompts: Record<Story["id"], Prompt> = {
 };
 export function assess(story: Story, text: string) {
 	const p = prompts[story.id];
-	if (!p.idea.test(text)) return "uncertain";
+	if (!p || !p.idea.test(text)) return "uncertain";
 	return p.detail.test(text) ? "success" : "partial";
 }
 const delay = 30000;

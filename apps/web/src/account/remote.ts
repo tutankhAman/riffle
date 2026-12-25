@@ -2,12 +2,13 @@ import { authClient } from "@riffle/auth/client";
 import { createClient, createQueries } from "@riffle/api-client";
 import {
 	applyEvent,
-	eventSchema,
+	eventInput,
+	syncCatalog,
 	snapshotSchema,
 	type Snapshot,
 	type ReaderEvent,
 } from "@riffle/core/sync";
-import type { Story } from "@riffle/core/catalog";
+import { allStories, type Story } from "@riffle/core/catalog";
 import type { Activity, ReaderData } from "@riffle/core/library";
 import { getMany, keys, set, delMany, get } from "idb-keyval";
 import { db } from "../library/storage";
@@ -83,17 +84,20 @@ export class Remote implements AccountPort {
 			showAccount(this, this.conflict ? this.warning : message);
 	}
 	private replay() {
+		if (!this.queue.length) {
+			this.snapshot = this.confirmed;
+			return;
+		}
+		const catalog = syncCatalog(allStories);
 		this.snapshot = this.queue.reduce(
-			(s, p) => applyEvent(s, p.event),
+			(s, p) => applyEvent(s, p.event, catalog),
 			this.confirmed,
 		);
 	}
 	async start(revalidate = false) {
 		const saved = await getMany<Pending>(await pendingKeys(this.owner), db);
 		this.queue = saved
-			.filter(
-				(p): p is Pending => !!p && eventSchema.safeParse(p.event).success,
-			)
+			.filter((p): p is Pending => !!p && eventInput.safeParse(p.event).success)
 			.sort((a, b) => a.event.at - b.event.at);
 		// The consent screen may have stayed open while a different tab
 		// signed out, revoked this session, or selected another account.
@@ -173,6 +177,7 @@ export class Remote implements AccountPort {
 	}
 	private async send() {
 		let retries = 0;
+		let rejected = false;
 		while (this.queue.length && account === this) {
 			if (this.conflict) throw new Error("Resolve pending conflict");
 			await this.writes;
@@ -209,12 +214,9 @@ export class Remote implements AccountPort {
 			);
 			this.queue.splice(0, batch.length);
 			this.replay();
-			if (response.data.invalid.length) {
-				this.notify("Some activity was rejected.");
-				return;
-			}
+			if (response.data.invalid.length) rejected = true;
 		}
-		this.notify();
+		this.notify(rejected ? "Some activity was rejected." : "");
 	}
 	flush() {
 		this.running ??= this.send().finally(() => {
@@ -320,15 +322,24 @@ export async function readGuest() {
 		epoch: 0,
 	};
 
-	for (const key of Object.keys(guest.data.history)) {
-		const position = "position:v1:" + key,
-			mode = "mode:v1:" + key;
-
-		const point = await get<{ id: string; paragraph: number }>(position, db);
-		const card = await get<string>(mode, db);
-		if (point) guest.positions[key] = { ...point, at: Date.now() };
-		if (card) guest.modes[key] = { id: card, paragraph: 1, at: Date.now() };
-	}
+	const books = Object.keys(guest.data.history);
+	const [positions, modes] = await Promise.all([
+		getMany<{ id: string; paragraph: number }>(
+			books.map((key) => "position:v1:" + key),
+			db,
+		),
+		getMany<string>(
+			books.map((key) => "mode:v1:" + key),
+			db,
+		),
+	]);
+	const at = Date.now();
+	books.forEach((key, index) => {
+		const point = positions[index];
+		const card = modes[index];
+		if (point) guest.positions[key] = { ...point, at };
+		if (card) guest.modes[key] = { id: card, paragraph: 1, at };
+	});
 	return guest;
 }
 export async function identify() {

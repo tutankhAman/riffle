@@ -1,3 +1,4 @@
+import { isPrepared } from "@riffle/core/catalog";
 import { useEffect, useState, useRef } from "react";
 import { openLink } from "../navigation";
 import { useSession, update } from "../library/session";
@@ -46,9 +47,19 @@ export function Recall({ feed }: { feed: string }) {
 				</p>
 			</>
 		);
-	const prompt = prompts[story.id];
+	const prepared = isPrepared(story);
+	const prompt = prepared
+		? {
+				en: story.prompt,
+				hi: story.prompt,
+				paragraph: 1,
+				captured: story.answer,
+				missing: "",
+			}
+		: prompts[story.id];
+	if (!prompt) return <p role="status">Question unavailable.</p>;
 	const original = story.credit === "Original";
-	const hindi = data.taste.hindi;
+	const hindi = !prepared && data.taste.hindi;
 	function submit(outcome: Outcome) {
 		if (!story || result) return;
 		if (!update((current) => complete(current, story, outcome, Date.now()))) {
@@ -75,8 +86,9 @@ export function Recall({ feed }: { feed: string }) {
 					</h2>
 					{result === "uncertain" && (
 						<p>
-							The sample checker couldn’t match your answer. Compare it with the
-							passage.
+							{prepared
+								? prompt.captured
+								: "The sample checker couldn’t match your answer. Compare it with the passage."}
 						</p>
 					)}
 					{(result === "success" || result === "partial") && (
@@ -87,7 +99,7 @@ export function Recall({ feed }: { feed: string }) {
 						</p>
 					)}
 					<small>
-						Simulated feedback ·{" "}
+						{prepared ? "Self-review" : "Simulated feedback"} ·{" "}
 						{result === "skip" || result === "uncertain"
 							? "Unassessed"
 							: "Assessed"}
@@ -139,8 +151,11 @@ export function Recall({ feed }: { feed: string }) {
 						/>
 					</label>
 					<small>
-						Simulated feedback in English. Your words stay on this page. Only
-						the outcome and time since reading are saved.
+						{prepared
+							? "Compare your answer with the original."
+							: "Simulated feedback in English."}{" "}
+						Your words stay on this page. Only the outcome and time since
+						reading are saved.
 					</small>
 					<div className="actions">
 						<button className="primary" type="submit" disabled={expired}>

@@ -6,6 +6,7 @@ export const live = import.meta.env?.VITE_RIFFLE_LIVE === "true";
 export interface AccountPort {
 	snapshot: Snapshot;
 	email: string;
+	flush(): Promise<void>;
 	change(before: ReaderData, after: ReaderData): void;
 	activity(story: Story, event: Activity): void;
 	position(story: Story, paragraph?: number): void;
@@ -16,3 +17,5 @@ export let account: AccountPort | undefined;
 export function bind(value: AccountPort | undefined) {
 	account = value;
 }
+
+export const prepared = live && import.meta.env?.VITE_RIFFLE_CATALOG === "true";

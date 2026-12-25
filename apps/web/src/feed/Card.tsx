@@ -7,7 +7,8 @@ import {
 	ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
-import type { Story } from "@riffle/core/catalog";
+import { PreparedCover } from "../reader/PreparedCover";
+import { isPrepared, type Story } from "@riffle/core/catalog";
 
 import { Player, switchText } from "../narration/Player";
 import { useSession } from "../library/session";
@@ -19,7 +20,11 @@ export function BookLink({ story }: { story: Story }) {
 			className="book flex items-center gap-3"
 			href={`#/book/${story.id}`}
 		>
-			<img alt="" src={story.cover} width="38" height="50" />
+			{isPrepared(story) ? (
+				<PreparedCover story={story} size="thumbnail" />
+			) : (
+				<img alt="" src={story.cover} width="38" height="50" />
+			)}
 			<div>
 				<strong>{story.title}</strong>
 				<span>{story.author}</span>
@@ -65,11 +70,17 @@ export function Card({
 	onSave: () => void;
 }) {
 	const { hindi } = useSession().data.taste;
-	const copy = hindi ? translations[story.id] : story;
+	const translation = translations[story.id];
+	const copy = hindi && translation?.hook ? translation : story;
+	const translated = copy !== story;
 	return (
 		<article className="card">
 			<div className="art">
-				<Artwork story={story} />
+				{isPrepared(story) ? (
+					<PreparedCover story={story} size="panel" />
+				) : (
+					<Artwork story={story} />
+				)}
 				{active && (
 					<>
 						<Player story={story} layer="hook" />
@@ -79,7 +90,7 @@ export function Card({
 							aria-label="Switch text language"
 							onClick={switchText}
 						>
-							{hindi ? "EN" : "हिन्दी"}
+							{translated ? "EN" : "हिन्दी"}
 						</button>
 					</>
 				)}
@@ -87,8 +98,16 @@ export function Card({
 			<div className="copy">
 				<div className="flex items-center justify-between gap-3">
 					<span className="label">
-						{story.format} <span>·</span> {story.credit}
-						{hindi ? " · Translation" : ""}
+						{isPrepared(story) ? (
+							<>
+								{story.genre} <span>·</span> {story.chapter}
+							</>
+						) : (
+							<>
+								{story.format} <span>·</span> {story.credit}
+								{translated ? " · Translation" : ""}
+							</>
+						)}
 					</span>
 					<button
 						className="circle"
@@ -109,13 +128,13 @@ export function Card({
 						<Bookmark fill={saved ? "currentColor" : "none"} />
 					</button>
 				</div>
-				<h1 lang={hindi ? "hi" : "en"}>
+				<h1 lang={translated ? "hi" : "en"}>
 					{story.format === "Quote" ? <q>{copy.hook}</q> : copy.hook}{" "}
 					{copy.question && <em>{copy.question}</em>}
 				</h1>
 				<div className="flex flex-wrap items-center gap-4">
 					<a
-						lang={hindi ? "hi" : "en"}
+						lang={translated ? "hi" : "en"}
 						onClick={openLink}
 						className="primary"
 						href={`#/read/${story.id}`}
@@ -125,6 +144,9 @@ export function Card({
 					</a>
 					<span className="time flex items-center gap-1">
 						<Clock3 /> &lt; 1 min
+						{isPrepared(story) && translated && (
+							<span lang="hi"> · उत्तर अंग्रेज़ी में</span>
+						)}
 					</span>
 				</div>
 				<BookLink story={story} />

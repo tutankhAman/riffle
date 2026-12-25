@@ -8,6 +8,7 @@ export function useActivity(page: string, story: Story | undefined) {
 		if (!story) return;
 		const card = page === "discover" || page === "mode";
 		let visited = false;
+		const entered = performance.now();
 		function encounter() {
 			if (!story || visited || document.hidden) return;
 			visited = true;
@@ -19,6 +20,7 @@ export function useActivity(page: string, story: Story | undefined) {
 			document.removeEventListener("visibilitychange", encounter);
 			if (
 				card &&
+				performance.now() - entered < 2000 &&
 				visited &&
 				location.hash.startsWith("#/" + page + "/") &&
 				!location.hash.endsWith("/" + story.id)

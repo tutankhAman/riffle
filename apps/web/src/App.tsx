@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { live } from "./account/port";
+import { live, prepared } from "./account/port";
 import { Recall, ReviewLink } from "./recall/Recall";
 import {
 	ArrowLeft,
@@ -26,6 +26,10 @@ import { rememberMode } from "./reader/positions";
 import { Reader } from "./reader/Reader";
 
 import { back, changeCard, openLink, parseRoute, useHash } from "./navigation";
+import type { Selection } from "./feed/prepared";
+const PreparedFeed = lazy(() =>
+	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
+);
 const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
 const editorial = catalog.feed();
@@ -41,17 +45,28 @@ export function App() {
 			{error && (
 				<div role="alert">Changes may not persist. Check browser storage.</div>
 			)}
-			<Shell key={owner} />
+			{prepared ? (
+				<Suspense fallback={<p role="status">Opening Riffle…</p>}>
+					<PreparedFeed key={owner}>
+						{(selection) => <Shell selection={selection} />}
+					</PreparedFeed>
+				</Suspense>
+			) : (
+				<Shell key={owner} />
+			)}
 		</>
 	);
 }
-function Shell() {
+function Shell({ selection }: { selection?: Selection }) {
 	const hash = useHash();
 	const { data } = useSession();
 	const { likes, taste } = data;
 	const { large, hindi } = taste;
 	const saved = allStories.filter((item) => data.saved.includes(item.id));
-	const [stories, setStories] = useState(() => rank(editorial, taste, likes));
+	const [fixtures, setStories] = useState(() =>
+		selection ? [] : rank(editorial, taste, likes),
+	);
+	const stories = selection?.stories ?? fixtures;
 	function setTaste(next: Taste) {
 		update((value) => ({ ...value, taste: next }));
 	}
@@ -63,6 +78,12 @@ function Shell() {
 	}
 	function apply(next: Taste) {
 		setTaste(next);
+		if (selection) {
+			const anchor = taste.introduced ? history.state?.mixed : undefined;
+			location.replace(anchor ? "#/discover/" + anchor : "#/discover");
+			selection.restart();
+			return;
+		}
 		const order = rank(editorial, next, likes);
 		setStories(order);
 		const anchor = history.state?.mixed;
@@ -78,7 +99,13 @@ function Shell() {
 	const story = "story" in route ? route.story : undefined;
 
 	const mixedIndex = stories.findIndex((item) => item === story);
-	const mixedFeed = useFeed(stories, page === "discover" ? mixedIndex : -1);
+	const fixtureFeed = useFeed(
+		fixtures,
+		!selection && page === "discover" ? mixedIndex : -1,
+	);
+	const mixedFeed = selection
+		? { ...selection, feed: selection.stories }
+		: fixtureFeed;
 	const mode = page === "mode" && story;
 	const feed = mode ? bookOrder(mode) : mixedFeed.feed;
 	const index = feed.findIndex((item) => item === story);
@@ -181,7 +208,7 @@ function Shell() {
 			return (
 				<Tastes
 					taste={taste}
-					stories={editorial}
+					stories={selection?.stories ?? editorial}
 					apply={apply}
 					first={!taste.introduced}
 				/>
@@ -199,7 +226,8 @@ function Shell() {
 							className="pill"
 							onClick={() => {
 								setTaste(defaults());
-								setStories([...editorial]);
+								if (selection) selection.restart();
+								else setStories([...editorial]);
 							}}
 						>
 							Reset preferences

@@ -2,7 +2,7 @@ import { Player } from "../narration/Player";
 import { translations } from "@riffle/core/hindi";
 import { animate } from "motion/mini";
 import { useLayoutEffect, useRef } from "react";
-import { type Story, sourceLabel } from "@riffle/core/catalog";
+import { type Story, isPrepared, sourceLabel } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { BookLink } from "../feed/Card";
 
@@ -36,22 +36,63 @@ export function Reader({
 		);
 		return () => animation.stop();
 	}, []);
-	const translated = hindi;
-	const paragraphs = translated
-		? translations[story.id].passage
-		: story.passage.en;
+	const prepared = isPrepared(story);
+	const translation = translations[story.id];
+	const translated = hindi && !prepared && !!translation?.passage.length;
+	const paragraphs = translated ? translation.passage : story.passage.en;
+	const hindiHook = prepared && hindi && !!story.hookHi;
 	return (
 		<article ref={article}>
 			<div className="flex flex-wrap justify-between items-center gap-3">
 				<span className="label">
-					{translated ? "Hindi translation" : credit(story)}
+					{prepared
+						? story.topic
+						: translated
+							? "Hindi translation"
+							: credit(story)}
 				</span>
-				<button className="pill" type="button" onClick={toggle}>
-					{translated ? "English" : <span lang="hi">हिन्दी</span>}
-				</button>
+				{(prepared ? story.hookHi : translation?.passage.length) ? (
+					<button className="pill" type="button" onClick={toggle}>
+						{prepared ? (
+							hindiHook ? (
+								"Question in English"
+							) : (
+								<span lang="hi">प्रश्न हिन्दी में</span>
+							)
+						) : translated ? (
+							"English"
+						) : (
+							<span lang="hi">हिन्दी</span>
+						)}
+					</button>
+				) : null}
 			</div>
-			<h1>{story.title}</h1>
-			<Player story={story} layer="read" />
+			{prepared ? (
+				<>
+					<h1 lang={hindiHook ? "hi" : "en"}>
+						{hindiHook ? story.hookHi : story.hook}
+					</h1>
+					{hindiHook && (
+						<span className="fine" lang="hi">
+							उत्तर और मूल पाठ अंग्रेज़ी में हैं।
+						</span>
+					)}
+					<p className="prepared-answer" lang="en">
+						{story.reveal}
+					</p>
+					<div className="prepared-source">
+						<span className="label">
+							English original · {sourceLabel(story)}
+						</span>
+						<h2>{story.title}</h2>
+					</div>
+				</>
+			) : (
+				<>
+					<h1>{story.title}</h1>
+					<Player story={story} layer="read" />
+				</>
+			)}
 			<section lang={translated ? "hi" : "en"}>
 				{paragraphs.map((line, i) => (
 					<p key={story.id + i} data-chapter={story.id} data-paragraph={i + 1}>
@@ -63,6 +104,7 @@ export function Reader({
 					</p>
 				))}
 			</section>
+			{prepared && <Player story={story} layer="read" />}
 			{story.access === "retelling" && (
 				<p>Editorial retelling. Source text unavailable.</p>
 			)}

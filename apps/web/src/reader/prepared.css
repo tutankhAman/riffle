@@ -1,0 +1,34 @@
+.print.panel {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.book .print.thumbnail {
+	width: 38px;
+	height: 50px;
+	margin: 0;
+	border-radius: 2px 5px 5px 2px;
+	box-shadow: 2px 3px 4px #0002;
+}
+.print.cover {
+	height: auto;
+	aspect-ratio: 560 / 680;
+}
+.prepared-audio {
+	display: block;
+	font-size: 0.875rem;
+	color: var(--muted);
+	margin-block: 0.75rem;
+}
+.sheet .prepared-answer {
+	color: var(--rust);
+	font-weight: 550;
+}
+.prepared-source {
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--line);
+}
+.sheet .prepared-source h2 {
+	margin: 0.625rem 0;
+}

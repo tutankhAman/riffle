@@ -1,6 +1,6 @@
 import { Headphones, Pause } from "lucide-react";
 import { useRef, useLayoutEffect, useState } from "react";
-import type { Story } from "@riffle/core/catalog";
+import { isPrepared, type Story } from "@riffle/core/catalog";
 import { update, useSession } from "../library/session";
 
 export function setNarration(hindi: boolean) {
@@ -17,6 +17,15 @@ export function switchText() {
 }
 type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
+	if (isPrepared(story))
+		return layer === "hook" ? null : (
+			<span className="prepared-audio">
+				Narration unavailable for this edition
+			</span>
+		);
+	return <SamplePlayer story={story} layer={layer} />;
+}
+function SamplePlayer({ story, layer }: Props) {
 	const { taste } = useSession().data;
 	const language = taste.narrateHindi ? "hi" : "en";
 	const src =

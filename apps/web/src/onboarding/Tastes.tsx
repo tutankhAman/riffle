@@ -83,7 +83,13 @@ export function Tastes({
 					<span className="label">
 						Sample {sample + 1} of {examples.length}
 					</span>
-					<p>{current.passage.en[0]}</p>
+					<p>
+						{"prepared" in current
+							? draft.hindi
+								? current.hookHi
+								: current.hook
+							: current.passage.en[0]}
+					</p>
 					<div className="actions">
 						<button type="button" className="pill" onClick={() => rate(true)}>
 							More like this

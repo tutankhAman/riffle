@@ -50,8 +50,11 @@ export function showAccount(value: AccountPort, sync = "") {
 export async function showGuest() {
 	bind(undefined);
 	selectIdentity("guest");
-	publish({ owner: "guest", error: false, data: empty() });
-	await initialize();
+	try {
+		publish({ owner: "guest", error: false, data: await load("guest") });
+	} catch {
+		publish({ owner: "guest", error: true, data: empty() });
+	}
 }
 export function currentData() {
 	return state.data;

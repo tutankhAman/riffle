@@ -176,7 +176,7 @@ export function LibraryView({
 							saved.map((item) => (
 								<div className="actions" key={item.id}>
 									<a href={"#/read/" + item.id} onClick={openLink}>
-										{item.action}
+										{"prepared" in item ? item.chapter : item.action}
 									</a>
 									<button
 										className="pill"
