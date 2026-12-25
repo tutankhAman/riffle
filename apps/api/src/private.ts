@@ -42,17 +42,37 @@ export function privateRoutes(
 			return { userId, sync };
 		})
 		.get("/me/library", ({ userId }) => loadReader(db, userId))
-		.get("/me/profile", async ({ userId }) => {
-			const { data } = await loadReader(db, userId);
-			const catalog = await readerCatalog(db, {
-				books: Object.keys(data.history),
-			});
-			return {
-				...summary(data, [...catalog.books.values()], new Date()),
-				discovered: Object.keys(data.history).length,
-				saved: data.saved.length,
-			};
-		})
+		.get(
+			"/me/profile",
+			async ({ userId, query }) => {
+				// Activity is keyed to the reader’s local calendar, even on UTC hosts.
+				const now = new Date();
+				const day = new Date(
+					now.getTime() -
+						(query.offsetMinutes ?? now.getTimezoneOffset()) * 60000,
+				);
+				const today = new Date(
+					day.getUTCFullYear(),
+					day.getUTCMonth(),
+					day.getUTCDate(),
+					12,
+				);
+				const { data } = await loadReader(db, userId);
+				const catalog = await readerCatalog(db, {
+					books: Object.keys(data.history),
+				});
+				return {
+					...summary(data, [...catalog.books.values()], today),
+					discovered: Object.keys(data.history).length,
+					saved: data.saved.length,
+				};
+			},
+			{
+				query: t.Object({
+					offsetMinutes: t.Optional(t.Integer({ minimum: -840, maximum: 720 })),
+				}),
+			},
+		)
 		.post("/me/events", ({ body, sync }) => sync({ ...body, kind: "events" }), {
 			body: batch,
 		})

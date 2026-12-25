@@ -103,7 +103,12 @@ test("prepared reading and preferences sync across devices until account deletio
 			"value",
 			"100",
 		);
-		const profile = await (await second.request.get("/v1/me/profile")).json();
+		const offsetMinutes = await second.evaluate(() =>
+			new Date().getTimezoneOffset(),
+		);
+		const profile = await (
+			await second.request.get("/v1/me/profile", { params: { offsetMinutes } })
+		).json();
 		expect(profile.ms).toBeGreaterThan(0);
 		expect(profile.saved).toBe(1);
 		expect(profile.dna).toEqual([
