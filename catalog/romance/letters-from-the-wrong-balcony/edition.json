@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "letters-from-the-wrong-balcony-v1",
+	"bookId": "letters-from-the-wrong-balcony",
+	"version": 1,
+	"title": "Letters from the Wrong Balcony",
+	"author": "Riffle",
+	"genre": "romance",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "ad3ef3f7846bcf3c3223ab7e565dc8645555fdecda944037e35b7fd171347896",
+	"blocks": [
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "My first love letter landed in the wrong balcony. I know because its recipient returned it with three spelling corrections and a request for clearer handwriting."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "I had aimed for the violinist on the third floor. A gust carried my paper glider one balcony lower into a pot of mint."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "My critic signed herself Mira, second floor, afternoon shift. Beneath her signature she enclosed a diagram showing how to balance a paper aircraft."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "I thanked her in block capitals and asked what she did for a living. The reply came folded into a surprisingly efficient little dart."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "She inspected parachutes at a sporting goods factory. Every afternoon she counted stitches along seams that would soon carry somebody else's weight."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "I sold mattresses in my uncle's shop across the lane. Mira wrote that between us we had both ends of a fall covered."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "My second attempt at reaching the violinist succeeded on Tuesday. He unfolded the letter, read it twice and called down to ask my name."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "“Anu,” I shouted across the lane. He thanked me kindly and introduced the tall man beside him as his fiancé of two years."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "I spent the afternoon hiding behind a double mattress. At closing time a paper crane sailed through the shop door bearing a single mint leaf."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "Inside the crane Mira had listed five respectable reasons to hide behind a mattress. My favourite was conducting a private inspection of the stitching."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "I sent Mira a sample square of blue cotton and asked for a professional opinion. She returned it with a tiny red heart sewn into one corner."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "I pinned the sample above the till. For weeks my uncle tried to order a hundred metres of the charming new heart pattern."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Mira moved her mint pot to the downstairs porch. Each morning I collected her question from the pot on my way to buy milk."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "Her first question asked which sound I would miss most if I moved away. I chose the squeak of her balcony door at seven."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "The next morning the door opened without a sound. Mira's landlord had oiled the hinges and she was furious at his first act of maintenance."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "At seven the following day Mira stood outside and made an excellent squeaking noise herself. My uncle dropped a whole box of dressmaker's pins."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "I wanted to invite her out but every written attempt sounded like a mattress advertisement. One promised unparalleled comfort and a full evening's guarantee."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "My uncle read the discarded drafts while wrapping a pillow. He advised me to leave out the guarantee and name a place instead."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "I wrote the address of a rooftop café on a paper plane and underneath it a question about Saturday. This time I delivered it by hand."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "Mira took the plane apart, smoothed the creases and wrote yes in enormous capitals. Then she asked whether she could bring her binoculars."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "The café overlooked an old airfield. On Saturdays a flying club sent beginners up in yellow gliders that turned pink in the evening light."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "Mira handed me the binoculars and pointed towards a hangar. Painted across its roof was her mother's name in letters big enough for pilots to read."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "Her mother had taught half the club to fly. Mira had inherited her steady hands and an unfortunate tendency to feel sick on escalators."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "I confessed that I slept on a mat because soft beds hurt my back. Mira laughed so hard the binoculars slipped into our bread basket."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "We stayed until the last glider landed. On the stairs Mira took my hand and asked if I still wanted to send letters upstairs to the violinist."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "I told her I had spent a month aiming every sentence at the second floor. She stopped on the landing and kissed my cheek."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "On Sunday the violinist knocked at our shop with a stack of old sheet music. He wanted help folding wedding invitations into paper birds."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "Mira taught us to fold a swallow that could stand upright on a dinner plate. The first successful bird carried both our names as guests."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "At the reception a sudden gust scattered the birds across the lawn. Mira caught ours against her chest and solemnly inspected its wings."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "She added one correction beneath our names before handing it back. In her finest factory lettering she had changed our separate addresses to one proposed address."
+		}
+	],
+	"ideas": [
+		{
+			"id": "letters-from-the-wrong-balcony-v1-1",
+			"block": 0,
+			"quote": "My first love letter landed in the wrong balcony. I know because its recipient returned it with three spelling corrections and a request for clearer handwriting.",
+			"hook": "How did a misplaced love letter come back improved?",
+			"hookHi": "ग़लत जगह पहुँचा प्रेमपत्र सुधरकर कैसे लौटा?",
+			"reveal": "The stranger corrected three spelling errors and asked for clearer handwriting.",
+			"topic": "correspondence",
+			"prompt": "What changes did the stranger make to the letter?",
+			"answer": "The stranger corrected three spelling errors and asked for clearer handwriting."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-2",
+			"block": 1,
+			"quote": "I had aimed for the violinist on the third floor. A gust carried my paper glider one balcony lower into a pot of mint.",
+			"hook": "What diverted a confession into a herb garden?",
+			"hookHi": "प्यार का इज़हार पुदीने के गमले तक कैसे पहुँचा?",
+			"reveal": "A gust blew it into a pot of mint one floor below the violinist.",
+			"topic": "wind",
+			"prompt": "Where did the glider land after the wind caught it?",
+			"answer": "A gust blew it into a pot of mint one floor below the violinist."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-3",
+			"block": 2,
+			"quote": "My critic signed herself Mira, second floor, afternoon shift. Beneath her signature she enclosed a diagram showing how to balance a paper aircraft.",
+			"hook": "What unexpected flying lesson came from the second floor?",
+			"hookHi": "दूसरी मंज़िल से उड़ान का कौन सा अनोखा सबक आया?",
+			"reveal": "Mira illustrated how to balance a paper aircraft.",
+			"topic": "aerodynamics",
+			"prompt": "What did Mira's diagram explain?",
+			"answer": "Mira illustrated how to balance a paper aircraft."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-4",
+			"block": 3,
+			"quote": "I thanked her in block capitals and asked what she did for a living. The reply came folded into a surprisingly efficient little dart.",
+			"hook": "How did Mira demonstrate her folding skills?",
+			"hookHi": "मीरा ने कागज़ मोड़ने का हुनर कैसे दिखाया?",
+			"reveal": "She folded her reply into a little dart that flew well.",
+			"topic": "reply",
+			"prompt": "What shape did Mira give her reply?",
+			"answer": "She folded her reply into a little dart that flew well."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-5",
+			"block": 4,
+			"quote": "She inspected parachutes at a sporting goods factory. Every afternoon she counted stitches along seams that would soon carry somebody else's weight.",
+			"hook": "Why did Mira care so much about tiny details?",
+			"hookHi": "मीरा बारीकियों पर इतना ध्यान क्यों देती थी?",
+			"reveal": "She inspected parachutes, counting stitches on seams that would support people.",
+			"topic": "precision",
+			"prompt": "What equipment did Mira inspect at work?",
+			"answer": "She inspected parachutes, counting stitches on seams that would support people."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-6",
+			"block": 5,
+			"quote": "I sold mattresses in my uncle's shop across the lane. Mira wrote that between us we had both ends of a fall covered.",
+			"hook": "How did two strangers cover both ends of a fall?",
+			"hookHi": "दो अजनबियों ने गिरने की शुरुआत और अंत कैसे सँभाल लिए?",
+			"reveal": "Mira inspected parachutes and the writer sold mattresses for a soft landing.",
+			"topic": "humour",
+			"prompt": "What did the letter writer sell to complement Mira's parachutes?",
+			"answer": "Mira inspected parachutes and the writer sold mattresses for a soft landing."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-7",
+			"block": 6,
+			"quote": "My second attempt at reaching the violinist succeeded on Tuesday. He unfolded the letter, read it twice and called down to ask my name.",
+			"hook": "How did the violinist react to a surprise confession?",
+			"hookHi": "अचानक मिले प्रेमपत्र पर वायलिन वादक ने क्या किया?",
+			"reveal": "He called down to ask the letter writer's name.",
+			"topic": "introduction",
+			"prompt": "What did he ask after reading twice?",
+			"answer": "He called down to ask the letter writer's name."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-8",
+			"block": 7,
+			"quote": "“Anu,” I shouted across the lane. He thanked me kindly and introduced the tall man beside him as his fiancé of two years.",
+			"hook": "What did Anu learn about the violinist's companion?",
+			"hookHi": "अनु को वायलिन वादक के साथी के बारे में क्या पता चला?",
+			"reveal": "The tall man was his fiancé of two years.",
+			"topic": "revelation",
+			"prompt": "Who was the tall man beside the violinist?",
+			"answer": "The tall man was his fiancé of two years."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-9",
+			"block": 8,
+			"quote": "I spent the afternoon hiding behind a double mattress. At closing time a paper crane sailed through the shop door bearing a single mint leaf.",
+			"hook": "What tiny offering reached Anu after an embarrassing afternoon?",
+			"hookHi": "शर्मिंदगी भरी दोपहर के बाद अनु को कौन सा छोटा तोहफ़ा मिला?",
+			"reveal": "A paper crane delivered a single mint leaf.",
+			"topic": "comfort",
+			"prompt": "What did the paper crane carry?",
+			"answer": "A paper crane delivered a single mint leaf."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-10",
+			"block": 9,
+			"quote": "Inside the crane Mira had listed five respectable reasons to hide behind a mattress. My favourite was conducting a private inspection of the stitching.",
+			"hook": "What respectable excuse rescued Anu's dignity?",
+			"hookHi": "किस सम्मानजनक बहाने ने अनु की लाज रख ली?",
+			"reveal": "Anu liked the excuse of privately inspecting the mattress stitching.",
+			"topic": "consolation",
+			"prompt": "Which of Mira's five excuses did Anu prefer?",
+			"answer": "Anu liked the excuse of privately inspecting the mattress stitching."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-11",
+			"block": 10,
+			"quote": "I sent Mira a sample square of blue cotton and asked for a professional opinion. She returned it with a tiny red heart sewn into one corner.",
+			"hook": "What verdict did the fabric inspector sew onto cotton?",
+			"hookHi": "कपड़े की जाँच करने वाली ने सूती टुकड़े पर क्या फ़ैसला सिला?",
+			"reveal": "Mira stitched a tiny red heart into one corner.",
+			"topic": "signal",
+			"prompt": "What appeared in the sample's corner?",
+			"answer": "Mira stitched a tiny red heart into one corner."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-12",
+			"block": 11,
+			"quote": "I pinned the sample above the till. For weeks my uncle tried to order a hundred metres of the charming new heart pattern.",
+			"hook": "What did Anu's uncle mistake for a commercial design?",
+			"hookHi": "अनु के चाचा ने किस चीज़ को बाज़ार का डिज़ाइन समझा?",
+			"reveal": "He tried to order a hundred metres of Mira's hand-sewn heart design.",
+			"topic": "misunderstanding",
+			"prompt": "What pattern did her uncle try to order?",
+			"answer": "He tried to order a hundred metres of Mira's hand-sewn heart design."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-13",
+			"block": 12,
+			"quote": "Mira moved her mint pot to the downstairs porch. Each morning I collected her question from the pot on my way to buy milk.",
+			"hook": "Where did two neighbours keep a private mailbox?",
+			"hookHi": "दो पड़ोसियों ने अपनी चिट्ठियों का डिब्बा कहाँ बनाया?",
+			"reveal": "She left it in the mint pot for Anu to collect.",
+			"topic": "routine",
+			"prompt": "Where did Mira put her daily question?",
+			"answer": "She left it in the mint pot for Anu to collect."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-14",
+			"block": 13,
+			"quote": "Her first question asked which sound I would miss most if I moved away. I chose the squeak of her balcony door at seven.",
+			"hook": "What ordinary sound had become precious to Anu?",
+			"hookHi": "कौन सी मामूली आवाज़ अनु को प्यारी हो गई थी?",
+			"reveal": "She would miss Mira's balcony door squeaking at seven.",
+			"topic": "affection",
+			"prompt": "Which sound did Anu say she would miss?",
+			"answer": "She would miss Mira's balcony door squeaking at seven."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-15",
+			"block": 14,
+			"quote": "The next morning the door opened without a sound. Mira's landlord had oiled the hinges and she was furious at his first act of maintenance.",
+			"hook": "Why did a helpful repair annoy Mira?",
+			"hookHi": "काम की मरम्मत से मीरा नाराज़ क्यों हुई?",
+			"reveal": "He oiled the hinges and silenced the squeak Anu loved.",
+			"topic": "repair",
+			"prompt": "What had the landlord done to the balcony door?",
+			"answer": "He oiled the hinges and silenced the squeak Anu loved."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-16",
+			"block": 15,
+			"quote": "At seven the following day Mira stood outside and made an excellent squeaking noise herself. My uncle dropped a whole box of dressmaker's pins.",
+			"hook": "How did Mira bring back a vanished morning sound?",
+			"hookHi": "मीरा ने सुबह की खोई आवाज़ कैसे लौटाई?",
+			"reveal": "Mira stood outside at seven and imitated the squeaky door herself.",
+			"topic": "playfulness",
+			"prompt": "Who imitated the door the next day?",
+			"answer": "Mira stood outside at seven and imitated the squeaky door herself."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-17",
+			"block": 16,
+			"quote": "I wanted to invite her out but every written attempt sounded like a mattress advertisement. One promised unparalleled comfort and a full evening's guarantee.",
+			"hook": "Why did Anu's invitation sound like a sales pitch?",
+			"hookHi": "अनु का न्योता बिक्री के विज्ञापन जैसा क्यों लगा?",
+			"reveal": "She promised unparalleled comfort and an evening's guarantee in the language of mattress ads.",
+			"topic": "nerves",
+			"prompt": "Which two promises slipped into the invitation?",
+			"answer": "She promised unparalleled comfort and an evening's guarantee in the language of mattress ads."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-18",
+			"block": 17,
+			"quote": "My uncle read the discarded drafts while wrapping a pillow. He advised me to leave out the guarantee and name a place instead.",
+			"hook": "Which part of the invitation did a salesman reject?",
+			"hookHi": "दुकानदार ने न्योते का कौन सा हिस्सा हटाने को कहा?",
+			"reveal": "He told her to drop the guarantee and name a place.",
+			"topic": "advice",
+			"prompt": "What did Anu's uncle suggest replacing with a place name?",
+			"answer": "He told her to drop the guarantee and name a place."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-19",
+			"block": 18,
+			"quote": "I wrote the address of a rooftop café on a paper plane and underneath it a question about Saturday. This time I delivered it by hand.",
+			"hook": "How did Anu make sure the next invitation landed safely?",
+			"hookHi": "अनु ने अगला न्योता सही जगह कैसे पहुँचाया?",
+			"reveal": "She handed the plane directly to Mira.",
+			"topic": "courage",
+			"prompt": "How did Anu deliver the paper plane with the café address?",
+			"answer": "She handed the plane directly to Mira."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-20",
+			"block": 19,
+			"quote": "Mira took the plane apart, smoothed the creases and wrote yes in enormous capitals. Then she asked whether she could bring her binoculars.",
+			"hook": "What unusual equipment did Mira request for a date?",
+			"hookHi": "मीरा डेट पर कौन सा अनोखा सामान लाना चाहती थी?",
+			"reveal": "She asked to bring her binoculars.",
+			"topic": "curiosity",
+			"prompt": "What did Mira want to bring to the café?",
+			"answer": "She asked to bring her binoculars."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-21",
+			"block": 20,
+			"quote": "The café overlooked an old airfield. On Saturdays a flying club sent beginners up in yellow gliders that turned pink in the evening light.",
+			"hook": "Why was a rooftop café perfect for binoculars?",
+			"hookHi": "छत वाले कैफ़े में दूरबीन क्यों काम आई?",
+			"reveal": "They could watch beginners flying yellow gliders over the airfield.",
+			"topic": "gliding",
+			"prompt": "What could the pair watch above the old airfield?",
+			"answer": "They could watch beginners flying yellow gliders over the airfield."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-22",
+			"block": 21,
+			"quote": "Mira handed me the binoculars and pointed towards a hangar. Painted across its roof was her mother's name in letters big enough for pilots to read.",
+			"hook": "Whose name could pilots read from the sky?",
+			"hookHi": "आसमान से पायलट किसका नाम पढ़ सकते थे?",
+			"reveal": "The hangar roof bore the name of Mira's mother.",
+			"topic": "legacy",
+			"prompt": "Whose name appeared on the hangar roof?",
+			"answer": "The hangar roof bore the name of Mira's mother."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-23",
+			"block": 22,
+			"quote": "Her mother had taught half the club to fly. Mira had inherited her steady hands and an unfortunate tendency to feel sick on escalators.",
+			"hook": "Which small journey troubled a flying instructor's daughter?",
+			"hookHi": "उड़ान सिखाने वाली की बेटी को कौन सा छोटा सफ़र परेशान करता था?",
+			"reveal": "Even riding an escalator made Mira feel sick.",
+			"topic": "vulnerability",
+			"prompt": "What made Mira feel sick despite her family history?",
+			"answer": "Even riding an escalator made Mira feel sick."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-24",
+			"block": 23,
+			"quote": "I confessed that I slept on a mat because soft beds hurt my back. Mira laughed so hard the binoculars slipped into our bread basket.",
+			"hook": "What secret did a mattress seller finally confess?",
+			"hookHi": "गद्दे बेचने वाली ने आख़िर कौन सा राज़ खोला?",
+			"reveal": "Anu slept on a mat because soft beds hurt her back.",
+			"topic": "honesty",
+			"prompt": "Why did Anu sleep on a mat?",
+			"answer": "Anu slept on a mat because soft beds hurt her back."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-25",
+			"block": 24,
+			"quote": "We stayed until the last glider landed. On the stairs Mira took my hand and asked if I still wanted to send letters upstairs to the violinist.",
+			"hook": "What did Mira ask as she took Anu's hand?",
+			"hookHi": "अनु का हाथ थामते हुए मीरा ने क्या पूछा?",
+			"reveal": "She asked if Anu still wanted to send letters upstairs to the violinist.",
+			"topic": "uncertainty",
+			"prompt": "Which old habit did Mira ask about after the date?",
+			"answer": "She asked if Anu still wanted to send letters upstairs to the violinist."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-26",
+			"block": 25,
+			"quote": "I told her I had spent a month aiming every sentence at the second floor. She stopped on the landing and kissed my cheek.",
+			"hook": "Where had Anu been aiming her words for a month?",
+			"hookHi": "एक महीने से अनु की हर बात किस मंज़िल के लिए थी?",
+			"reveal": "Anu had been writing for Mira on the second floor.",
+			"topic": "confession",
+			"prompt": "Which floor did Anu say her sentences were meant for?",
+			"answer": "Anu had been writing for Mira on the second floor."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-27",
+			"block": 26,
+			"quote": "On Sunday the violinist knocked at our shop with a stack of old sheet music. He wanted help folding wedding invitations into paper birds.",
+			"hook": "What did the violinist want Anu to make for his wedding?",
+			"hookHi": "वायलिन वादक अपनी शादी के लिए अनु से क्या बनवाना चाहता था?",
+			"reveal": "He wanted his wedding invitations folded into paper birds.",
+			"topic": "wedding",
+			"prompt": "Which shape did he choose for his invitations?",
+			"answer": "He wanted his wedding invitations folded into paper birds."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-28",
+			"block": 27,
+			"quote": "Mira taught us to fold a swallow that could stand upright on a dinner plate. The first successful bird carried both our names as guests.",
+			"hook": "Which two guests shared the first paper swallow?",
+			"hookHi": "पहली कागज़ी अबाबील पर किन दो मेहमानों के नाम थे?",
+			"reveal": "Anu and Mira shared the first swallow invitation.",
+			"topic": "couple",
+			"prompt": "Whose names appeared together on the first successful invitation?",
+			"answer": "Anu and Mira shared the first swallow invitation."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-29",
+			"block": 28,
+			"quote": "At the reception a sudden gust scattered the birds across the lawn. Mira caught ours against her chest and solemnly inspected its wings.",
+			"hook": "What did Mira rescue from another gust of wind?",
+			"hookHi": "हवा के एक और झोंके से मीरा ने क्या बचाया?",
+			"reveal": "She caught the swallow bearing her name and Anu's.",
+			"topic": "wind",
+			"prompt": "Which paper bird did Mira catch at the reception?",
+			"answer": "She caught the swallow bearing her name and Anu's."
+		},
+		{
+			"id": "letters-from-the-wrong-balcony-v1-30",
+			"block": 29,
+			"quote": "She added one correction beneath our names before handing it back. In her finest factory lettering she had changed our separate addresses to one proposed address.",
+			"hook": "What future did Mira propose with one last correction?",
+			"hookHi": "आख़िरी सुधार से मीरा ने किस भविष्य का प्रस्ताव रखा?",
+			"reveal": "She replaced their two addresses with one, proposing they share a home.",
+			"topic": "future",
+			"prompt": "What did Mira change beneath their names?",
+			"answer": "She replaced their two addresses with one, proposing they share a home."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "3f2b853d1e3fd6ec136deb8e817b9335ce6fc1fb275ddbb96dcd4b8e2f85c0ba"
+	}
+}

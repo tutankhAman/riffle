@@ -1,0 +1,56 @@
+import { test, expect } from "bun:test";
+import { fluxURL, bulbulPayload, decodeSpeech, speechKey } from "./speech";
+const clip = {
+	locale: "hi",
+	text: "रास्ता कहाँ जाता है?",
+	scope: "public/river-v1",
+	idea: "river-1",
+} as const;
+test("voices, text, owners and providers never share storage keys", () => {
+	const key = speechKey("flux", clip);
+	for (const change of [
+		{ locale: "en" } as const,
+		{ scope: "account2" },
+		{ text: "क्या?" },
+		{ idea: "other" },
+	])
+		expect(speechKey("flux", { ...clip, ...change })).not.toBe(key);
+	expect(speechKey("bulbul", clip)).not.toBe(key);
+	expect(key).not.toContain(clip.scope);
+});
+test("provider requests select the correct language and opt out of training", () => {
+	expect(fluxURL("hi")).toContain("flux-divya-hi");
+	expect(fluxURL("en")).toContain("mip_opt_out=true");
+	expect(bulbulPayload(clip)).toMatchObject({
+		language_code: "hi-IN",
+		model: "bulbul:v4-flash",
+	});
+});
+test("credit exhaustion and corrupt audio stop synthesis", async () => {
+	await expect(
+		decodeSpeech("bulbul", new Response("secret", { status: 402 })),
+	).rejects.toThrow("HTTP 402");
+	await expect(decodeSpeech("flux", new Response("invalid"))).rejects.toThrow(
+		"audio",
+	);
+});
+test("a partial stream ending on frame boundaries is still blocked", async () => {
+	const audio = new Uint8Array(144 * 6);
+	for (let i = 0; i < audio.length; i += 144)
+		audio.set([255, 243, 100, 196], i);
+	expect((await decodeSpeech("flux", new Response(audio))).length).toBe(
+		audio.length,
+	);
+	await expect(
+		decodeSpeech("flux", new Response(audio.slice(0, -1))),
+	).rejects.toThrow("audio");
+	await expect(
+		decodeSpeech("flux", new Response(audio, { status: 206 })),
+	).rejects.toThrow();
+	await expect(
+		decodeSpeech(
+			"flux",
+			new Response(audio, { headers: { "content-range": "bytes 0-863/900" } }),
+		),
+	).rejects.toThrow();
+});

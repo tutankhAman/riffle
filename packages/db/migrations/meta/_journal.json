@@ -15,6 +15,20 @@
 			"when": 1798189867577,
 			"tag": "0001_active_windows",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1798191488868,
+			"tag": "0002_catalog",
+			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1798192212469,
+			"tag": "0003_edition_support",
+			"breakpoints": true
 		}
 	]
 }

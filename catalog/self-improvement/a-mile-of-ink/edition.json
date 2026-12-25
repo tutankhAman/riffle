@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "a-mile-of-ink-v1",
+	"bookId": "a-mile-of-ink",
+	"version": 1,
+	"title": "A Mile of Ink",
+	"author": "Riffle",
+	"genre": "self-improvement",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "33ef6ad74a146912d0cfb75be8acd42b9d51e1bb5391ec684b2db751bd447415",
+	"blocks": [
+		{
+			"id": "a-mile-of-ink-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Dev wanted to draw his entire walk to work. His first sketchbook stayed home for a week because it weighed more than his lunch."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "He folded yesterday's bakery receipt into four panels. By the next corner he had filled one with a quick drawing of a sleeping dog."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "The dog woke and wandered away halfway through the tail. Dev finished the curve from memory and gave it an extra cheerful curl."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "He showed the drawing to the baker, who recognized the dog by its collar. Dev had spent most of his time shading the paws."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "On Tuesday Dev drew only collars, cuffs and buckles. The smallest buckle belonged to a red sandal hanging outside the cobbler's stall."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "A customer asked to see his drawing of the sandal. She turned the paper sideways and found a second shoe hidden in its shadow."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "Dev filled his next page with shadows alone. His favorite stretched across the gutter from a bicycle balanced against a blue wall."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "He returned at noon to finish the spokes. The shadow had shrunk beneath the wheels, leaving his carefully chosen patch of pavement bare."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "He wrote the hour on the back of the receipt. The next morning the long spokes returned almost exactly where he expected."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "A gust scattered five loose drawings along the pavement. Dev recovered four before the sketch of the sleeping dog sailed through the open window of a bus."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "The next day he carried a small clip from the office supply drawer. It held the receipts together and doubled as a pen rest."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "A conductor returned the lost sketch with a route number penciled above the dog. Dev added the other bus numbers to his street map."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Soon the map carried so many numbers that the buildings disappeared. Dev copied the routes onto a separate sheet of thin tracing paper."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "He held the two sheets against the bakery window. The baker spotted a route line running straight through his brick oven."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "Dev walked the turn again and found a narrow lane behind the bakery. His original walk had hidden it behind a stack of flour sacks."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "The lane tempted him toward three adjoining courtyards. He marked them with small hollow circles and continued toward work before the factory siren."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "On Sunday the courtyards opened into a bird market. Dev listened for several minutes before deciding how to draw the sound of wings."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "He tried splashes, dots and a row of short curved strokes. The bird seller tapped the curves and whistled a quick fluttering tune."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "Dev borrowed the curves for the bakery's steam. At the first glance his sister asked why birds were escaping from the bread."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "He redrew steam as a single wavering thread. His sister traced it with a fingertip and asked whether the bread was still warm."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "By midmonth he had reached the post office in ink. His real walk continued another half mile beyond the red iron gate."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "Dev counted the remaining doorways and divided them among his ten unused receipt panels. One crowded block needed a sheet of its own."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "He decided to show that block as a row of handles. The brass lion at the locksmith's shop took up half a panel alone."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The locksmith pointed out a scratch below the lion's chin. Dev left it visible, delighted to find the same scratch in a sketch from three weeks earlier."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "A shower blurred the last block into purple clouds. Dev held the wet page under the awning and watched two rooftops run together."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "He kept the purple clouds as a weather strip along the map's edge. A dry sheet underneath carried a fresh drawing of the roofs."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "At the factory gate he expected a grand final scene. Instead he drew the square patch of clean paint where every worker pushed the door."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "The baker offered his window for a week. Dev laid out the pages and found that the walk ran backward for people standing outside."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "He stepped outside after placing each panel. By dusk a child could follow the entire route with one finger along the cold glass."
+		},
+		{
+			"id": "a-mile-of-ink-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "On Monday Dev took a different road home. He bought a bun at the corner stall and asked for the longest receipt they had."
+		}
+	],
+	"ideas": [
+		{
+			"id": "a-mile-of-ink-v1-1",
+			"block": 0,
+			"quote": "Dev wanted to draw his entire walk to work. His first sketchbook stayed home for a week because it weighed more than his lunch.",
+			"hook": "Why did the first sketchbook stay empty?",
+			"hookHi": "पहली चित्र-पुस्तिका खाली क्यों रही?",
+			"reveal": "It weighed more than his lunch, so he left it at home.",
+			"topic": "Friction",
+			"prompt": "What made Dev leave the book behind?",
+			"answer": "It weighed more than his lunch, so he left it at home."
+		},
+		{
+			"id": "a-mile-of-ink-v1-2",
+			"block": 1,
+			"quote": "He folded yesterday's bakery receipt into four panels. By the next corner he had filled one with a quick drawing of a sleeping dog.",
+			"hook": "What fit a dog into his pocket?",
+			"hookHi": "कुत्ते की तस्वीर जेब में कैसे समाई?",
+			"reveal": "A folded bakery receipt gave him a pocket-sized drawing surface.",
+			"topic": "Resourcefulness",
+			"prompt": "What paper held Dev's first street sketch?",
+			"answer": "A folded bakery receipt gave him a pocket-sized drawing surface."
+		},
+		{
+			"id": "a-mile-of-ink-v1-3",
+			"block": 2,
+			"quote": "The dog woke and wandered away halfway through the tail. Dev finished the curve from memory and gave it an extra cheerful curl.",
+			"hook": "Who ended the first sitting?",
+			"hookHi": "पहली बैठक किसने ख़त्म की?",
+			"reveal": "The dog wandered off before he could finish its tail.",
+			"topic": "Improvisation",
+			"prompt": "Why did Dev draw the tail from memory?",
+			"answer": "The dog wandered off before he could finish its tail."
+		},
+		{
+			"id": "a-mile-of-ink-v1-4",
+			"block": 3,
+			"quote": "He showed the drawing to the baker, who recognized the dog by its collar. Dev had spent most of his time shading the paws.",
+			"hook": "Which tiny detail named the dog?",
+			"hookHi": "किस छोटी सी बात से कुत्ते की पहचान हुई?",
+			"reveal": "The collar identified the dog for the baker.",
+			"topic": "Feedback",
+			"prompt": "What did the baker recognize in the sketch?",
+			"answer": "The collar identified the dog for the baker."
+		},
+		{
+			"id": "a-mile-of-ink-v1-5",
+			"block": 4,
+			"quote": "On Tuesday Dev drew only collars, cuffs and buckles. The smallest buckle belonged to a red sandal hanging outside the cobbler's stall.",
+			"hook": "Where was the tiniest buckle?",
+			"hookHi": "सबसे छोटा बकसुआ कहाँ था?",
+			"reveal": "A red sandal outside the cobbler's stall had it.",
+			"topic": "Focus",
+			"prompt": "Which item carried the smallest buckle?",
+			"answer": "A red sandal outside the cobbler's stall had it."
+		},
+		{
+			"id": "a-mile-of-ink-v1-6",
+			"block": 5,
+			"quote": "A customer asked to see his drawing of the sandal. She turned the paper sideways and found a second shoe hidden in its shadow.",
+			"hook": "What appeared when the page turned?",
+			"hookHi": "पन्ना घुमाने पर क्या दिखा?",
+			"reveal": "She saw the outline of another shoe.",
+			"topic": "Perspective",
+			"prompt": "Which shape did the customer find in the shadow?",
+			"answer": "She saw the outline of another shoe."
+		},
+		{
+			"id": "a-mile-of-ink-v1-7",
+			"block": 6,
+			"quote": "Dev filled his next page with shadows alone. His favorite stretched across the gutter from a bicycle balanced against a blue wall.",
+			"hook": "Which bicycle crossed the gutter without moving?",
+			"hookHi": "कौन सी साइकिल बिना चले नाली पार कर गई?",
+			"reveal": "The bicycle's shadow reached across the gutter.",
+			"topic": "Light",
+			"prompt": "What stretched across the gutter in his sketch?",
+			"answer": "The bicycle's shadow reached across the gutter."
+		},
+		{
+			"id": "a-mile-of-ink-v1-8",
+			"block": 7,
+			"quote": "He returned at noon to finish the spokes. The shadow had shrunk beneath the wheels, leaving his carefully chosen patch of pavement bare.",
+			"hook": "Why couldn't he finish the spokes at noon?",
+			"hookHi": "दोपहर में तीलियाँ पूरी क्यों नहीं बन सकीं?",
+			"reveal": "The shadow had shrunk beneath the wheels by noon.",
+			"topic": "Timing",
+			"prompt": "Where had the bicycle's shadow gone?",
+			"answer": "The shadow had shrunk beneath the wheels by noon."
+		},
+		{
+			"id": "a-mile-of-ink-v1-9",
+			"block": 8,
+			"quote": "He wrote the hour on the back of the receipt. The next morning the long spokes returned almost exactly where he expected.",
+			"hook": "Which note brought the spokes back?",
+			"hookHi": "कौन सा लिख लिया हुआ सुराग तीलियाँ वापस लाया?",
+			"reveal": "Recording the hour helped him find the same morning shadow.",
+			"topic": "Scheduling",
+			"prompt": "What did Dev record before returning?",
+			"answer": "Recording the hour helped him find the same morning shadow."
+		},
+		{
+			"id": "a-mile-of-ink-v1-10",
+			"block": 9,
+			"quote": "A gust scattered five loose drawings along the pavement. Dev recovered four before the sketch of the sleeping dog sailed through the open window of a bus.",
+			"hook": "Which drawing took public transport?",
+			"hookHi": "कौन सा चित्र बस में सवार हो गया?",
+			"reveal": "The drawing of the sleeping dog blew through a bus window.",
+			"topic": "Mishap",
+			"prompt": "Where did the fifth loose page land?",
+			"answer": "The drawing of the sleeping dog blew through a bus window."
+		},
+		{
+			"id": "a-mile-of-ink-v1-11",
+			"block": 10,
+			"quote": "The next day he carried a small clip from the office supply drawer. It held the receipts together and doubled as a pen rest.",
+			"hook": "What did two jobs in his pocket?",
+			"hookHi": "जेब में रखी किस चीज़ ने दो काम किए?",
+			"reveal": "The office clip secured his sketches and doubled as a pen rest.",
+			"topic": "Equipment",
+			"prompt": "How did Dev use the small clip?",
+			"answer": "The office clip secured his sketches and doubled as a pen rest."
+		},
+		{
+			"id": "a-mile-of-ink-v1-12",
+			"block": 11,
+			"quote": "A conductor returned the lost sketch with a route number penciled above the dog. Dev added the other bus numbers to his street map.",
+			"hook": "What did a stranger add to the project?",
+			"hookHi": "एक अजनबी ने इस काम में क्या जोड़ा?",
+			"reveal": "The conductor wrote a route number on the returned sketch.",
+			"topic": "Collaboration",
+			"prompt": "Which detail inspired Dev to map bus routes?",
+			"answer": "The conductor wrote a route number on the returned sketch."
+		},
+		{
+			"id": "a-mile-of-ink-v1-13",
+			"block": 12,
+			"quote": "Soon the map carried so many numbers that the buildings disappeared. Dev copied the routes onto a separate sheet of thin tracing paper.",
+			"hook": "How did the buildings reappear?",
+			"hookHi": "इमारतें फिर कैसे दिखने लगीं?",
+			"reveal": "He moved the routes onto a separate transparent sheet.",
+			"topic": "Clarity",
+			"prompt": "Where did the bus numbers go?",
+			"answer": "He moved the routes onto a separate transparent sheet."
+		},
+		{
+			"id": "a-mile-of-ink-v1-14",
+			"block": 13,
+			"quote": "He held the two sheets against the bakery window. The baker spotted a route line running straight through his brick oven.",
+			"hook": "What impossible shortcut did the baker find?",
+			"hookHi": "नानबाई ने कौन सा नामुमकिन छोटा रास्ता पकड़ा?",
+			"reveal": "Dev had drawn a bus route straight through the bakery oven.",
+			"topic": "Verification",
+			"prompt": "Where did one mistaken bus route run?",
+			"answer": "Dev had drawn a bus route straight through the bakery oven."
+		},
+		{
+			"id": "a-mile-of-ink-v1-15",
+			"block": 14,
+			"quote": "Dev walked the turn again and found a narrow lane behind the bakery. His original walk had hidden it behind a stack of flour sacks.",
+			"hook": "What lay beyond the flour sacks?",
+			"hookHi": "आटे की बोरियों के पीछे क्या था?",
+			"reveal": "A narrow lane ran behind the bakery.",
+			"topic": "Exploration",
+			"prompt": "Which street had Dev missed on his first walk?",
+			"answer": "A narrow lane ran behind the bakery."
+		},
+		{
+			"id": "a-mile-of-ink-v1-16",
+			"block": 15,
+			"quote": "The lane tempted him toward three adjoining courtyards. He marked them with small hollow circles and continued toward work before the factory siren.",
+			"hook": "How did he save a detour for later?",
+			"hookHi": "बाद में घूमने की जगह उसने कैसे याद रखी?",
+			"reveal": "He marked the three courtyards with hollow circles for a later visit.",
+			"topic": "Boundaries",
+			"prompt": "What did the hollow circles mark?",
+			"answer": "He marked the three courtyards with hollow circles for a later visit."
+		},
+		{
+			"id": "a-mile-of-ink-v1-17",
+			"block": 16,
+			"quote": "On Sunday the courtyards opened into a bird market. Dev listened for several minutes before deciding how to draw the sound of wings.",
+			"hook": "What new challenge waited on Sunday?",
+			"hookHi": "रविवार को कौन सी नई चुनौती मिली?",
+			"reveal": "He wanted to draw the sound of wings at the bird market.",
+			"topic": "Experiment",
+			"prompt": "Which sound did Dev want to capture in ink?",
+			"answer": "He wanted to draw the sound of wings at the bird market."
+		},
+		{
+			"id": "a-mile-of-ink-v1-18",
+			"block": 17,
+			"quote": "He tried splashes, dots and a row of short curved strokes. The bird seller tapped the curves and whistled a quick fluttering tune.",
+			"hook": "Which marks made a seller whistle?",
+			"hookHi": "किन निशानों को देखकर दुकानदार ने सीटी बजाई?",
+			"reveal": "The short curved strokes prompted a fluttering whistle.",
+			"topic": "Expression",
+			"prompt": "What pattern did the bird seller respond to?",
+			"answer": "The short curved strokes prompted a fluttering whistle."
+		},
+		{
+			"id": "a-mile-of-ink-v1-19",
+			"block": 18,
+			"quote": "Dev borrowed the curves for the bakery's steam. At the first glance his sister asked why birds were escaping from the bread.",
+			"hook": "Why did the bread seem alive?",
+			"hookHi": "रोटी में जान क्यों दिखने लगी?",
+			"reveal": "He reused the wing marks to draw rising steam.",
+			"topic": "Ambiguity",
+			"prompt": "What made his sister imagine birds above the bread?",
+			"answer": "He reused the wing marks to draw rising steam."
+		},
+		{
+			"id": "a-mile-of-ink-v1-20",
+			"block": 19,
+			"quote": "He redrew steam as a single wavering thread. His sister traced it with a fingertip and asked whether the bread was still warm.",
+			"hook": "Which line finally suggested warmth?",
+			"hookHi": "किस लकीर से गर्मी का एहसास हुआ?",
+			"reveal": "He replaced the wing marks with a single wavering thread.",
+			"topic": "Revision",
+			"prompt": "How did Dev change the steam drawing?",
+			"answer": "He replaced the wing marks with a single wavering thread."
+		},
+		{
+			"id": "a-mile-of-ink-v1-21",
+			"block": 20,
+			"quote": "By midmonth he had reached the post office in ink. His real walk continued another half mile beyond the red iron gate.",
+			"hook": "How far behind were his drawings?",
+			"hookHi": "उसके चित्र असली रास्ते से कितने पीछे थे?",
+			"reveal": "He still had half a mile left to draw.",
+			"topic": "Progress",
+			"prompt": "How much of the walk remained after the post office?",
+			"answer": "He still had half a mile left to draw."
+		},
+		{
+			"id": "a-mile-of-ink-v1-22",
+			"block": 21,
+			"quote": "Dev counted the remaining doorways and divided them among his ten unused receipt panels. One crowded block needed a sheet of its own.",
+			"hook": "What broke the ten-panel plan?",
+			"hookHi": "दस खानों की योजना कहाँ बिगड़ी?",
+			"reveal": "A crowded block of doorways required its own sheet.",
+			"topic": "Estimation",
+			"prompt": "Which part needed more drawing space?",
+			"answer": "A crowded block of doorways required its own sheet."
+		},
+		{
+			"id": "a-mile-of-ink-v1-23",
+			"block": 22,
+			"quote": "He decided to show that block as a row of handles. The brass lion at the locksmith's shop took up half a panel alone.",
+			"hook": "Which handle refused to fit quietly?",
+			"hookHi": "कौन सा हत्था सबसे ज़्यादा जगह ले गया?",
+			"reveal": "A brass lion handle occupied half the panel.",
+			"topic": "Selection",
+			"prompt": "What dominated the locksmith's panel?",
+			"answer": "A brass lion handle occupied half the panel."
+		},
+		{
+			"id": "a-mile-of-ink-v1-24",
+			"block": 23,
+			"quote": "The locksmith pointed out a scratch below the lion's chin. Dev left it visible, delighted to find the same scratch in a sketch from three weeks earlier.",
+			"hook": "What linked two drawings made weeks apart?",
+			"hookHi": "कई हफ़्तों के अंतर पर बने चित्रों को क्या जोड़ता था?",
+			"reveal": "The same scratch ran beneath the brass lion's chin.",
+			"topic": "Continuity",
+			"prompt": "Which mark appeared in both sketches?",
+			"answer": "The same scratch ran beneath the brass lion's chin."
+		},
+		{
+			"id": "a-mile-of-ink-v1-25",
+			"block": 24,
+			"quote": "A shower blurred the last block into purple clouds. Dev held the wet page under the awning and watched two rooftops run together.",
+			"hook": "What merged beneath the awning?",
+			"hookHi": "छज्जे के नीचे क्या आपस में मिल गया?",
+			"reveal": "Ink from two rooftops merged on the wet page.",
+			"topic": "Setback",
+			"prompt": "Which shapes ran together in the rain?",
+			"answer": "Ink from two rooftops merged on the wet page."
+		},
+		{
+			"id": "a-mile-of-ink-v1-26",
+			"block": 25,
+			"quote": "He kept the purple clouds as a weather strip along the map's edge. A dry sheet underneath carried a fresh drawing of the roofs.",
+			"hook": "Where did the ruined drawing end up?",
+			"hookHi": "भीगा हुआ चित्र आख़िर कहाँ काम आया?",
+			"reveal": "He turned it into a weather strip along the map.",
+			"topic": "Reuse",
+			"prompt": "How did Dev reuse the purple ink?",
+			"answer": "He turned it into a weather strip along the map."
+		},
+		{
+			"id": "a-mile-of-ink-v1-27",
+			"block": 26,
+			"quote": "At the factory gate he expected a grand final scene. Instead he drew the square patch of clean paint where every worker pushed the door.",
+			"hook": "Which ordinary detail finished the mile?",
+			"hookHi": "किस मामूली निशान ने एक मील पूरा किया?",
+			"reveal": "He drew the clean patch left by workers pushing it open.",
+			"topic": "Observation",
+			"prompt": "What did Dev draw on the factory door?",
+			"answer": "He drew the clean patch left by workers pushing it open."
+		},
+		{
+			"id": "a-mile-of-ink-v1-28",
+			"block": 27,
+			"quote": "The baker offered his window for a week. Dev laid out the pages and found that the walk ran backward for people standing outside.",
+			"hook": "Who saw the street in reverse?",
+			"hookHi": "सड़क किसे उलटी दिखी?",
+			"reveal": "People looking in from the pavement saw the route in reverse.",
+			"topic": "Audience",
+			"prompt": "From where did the displayed walk appear backward?",
+			"answer": "People looking in from the pavement saw the route in reverse."
+		},
+		{
+			"id": "a-mile-of-ink-v1-29",
+			"block": 28,
+			"quote": "He stepped outside after placing each panel. By dusk a child could follow the entire route with one finger along the cold glass.",
+			"hook": "Which check made the route easy to follow?",
+			"hookHi": "किस जाँच से रास्ता समझना आसान हुआ?",
+			"reveal": "He inspected each panel from outside at the viewer's position.",
+			"topic": "Testing",
+			"prompt": "Where did Dev check each panel's position?",
+			"answer": "He inspected each panel from outside at the viewer's position."
+		},
+		{
+			"id": "a-mile-of-ink-v1-30",
+			"block": 29,
+			"quote": "On Monday Dev took a different road home. He bought a bun at the corner stall and asked for the longest receipt they had.",
+			"hook": "What hinted at another mile of ink?",
+			"hookHi": "स्याही से एक और मील बनने का संकेत कैसे मिला?",
+			"reveal": "Dev asked for the longest receipt at the stall on his new route.",
+			"topic": "Curiosity",
+			"prompt": "What did Dev request with his bun?",
+			"answer": "Dev asked for the longest receipt at the stall on his new route."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "e7b7d4db040822e317818dd0bd2c8964bc40324afed8585aacd0af66dab665f2"
+	}
+}

@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-saturday-bench-v1",
+	"bookId": "the-saturday-bench",
+	"version": 1,
+	"title": "The Saturday Bench",
+	"author": "Riffle",
+	"genre": "self-improvement",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "75fe2cf1f4c78ff6e992f30fd5c8421d34b519e5a36f4fad26f1cc7f7e3046c8",
+	"blocks": [
+		{
+			"id": "the-saturday-bench-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Nila promised her father a garden bench by spring. On the first Saturday she spent her entire afternoon choosing a handsome pencil for the drawing."
+		},
+		{
+			"id": "the-saturday-bench-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "Her father brought out two milk crates and a plank. They sat together until he found a comfortable height for his knees."
+		},
+		{
+			"id": "the-saturday-bench-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "Nila marked the height on a broom handle. By morning the cleaner had taken it upstairs, leaving her searching through three cupboards."
+		},
+		{
+			"id": "the-saturday-bench-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "She copied the mark onto a narrow strip of pine and hung it beside the saw. The strip stayed there through every sweeping day."
+		},
+		{
+			"id": "the-saturday-bench-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "The timber merchant asked which boards she needed. Her elegant drawing showed a seat floating gracefully above four entirely invisible legs."
+		},
+		{
+			"id": "the-saturday-bench-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "She drew the bench sideways on a paper sack. In that view she could count the supports and see where each joint belonged."
+		},
+		{
+			"id": "the-saturday-bench-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "At home she discovered two different arm lengths in her notes. One came from measuring her father with his thick winter coat on."
+		},
+		{
+			"id": "the-saturday-bench-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "She invited him outside in the coat and again in shirtsleeves. They settled on a width that left room for both elbows in winter."
+		},
+		{
+			"id": "the-saturday-bench-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Nila borrowed an old saw from her neighbor. Before touching the good boards, she followed five pencil lines across a discarded packing crate."
+		},
+		{
+			"id": "the-saturday-bench-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "Four cuts wandered left. A fifth ran straight after the neighbor showed her a twist in the pencil line itself."
+		},
+		{
+			"id": "the-saturday-bench-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "Nila tested her ruler against the edge of a glass shelf. A sliver of daylight appeared beneath the middle of the wood."
+		},
+		{
+			"id": "the-saturday-bench-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "A new ruler cost as much as her planned brass trim. Nila chose the ruler and drew a border in pencil instead."
+		},
+		{
+			"id": "the-saturday-bench-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Her first pair of legs matched perfectly. She celebrated by carrying them indoors and discovered she had left no room for the seat thickness."
+		},
+		{
+			"id": "the-saturday-bench-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "She put the seat board on the crates and marked its underside against the pine strip. The new line sat two fingers below the old one."
+		},
+		{
+			"id": "the-saturday-bench-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "A cousin offered to finish all four legs that evening. At Nila's request he demonstrated one joint slowly while she sketched each stage."
+		},
+		{
+			"id": "the-saturday-bench-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "On Sunday the drawings showed every movement except the turn of the board. Nila called her cousin to ask which face belonged upward."
+		},
+		{
+			"id": "the-saturday-bench-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "She put a small triangle on each upper face. At the next fitting all four triangles looked up at her from beneath the seat."
+		},
+		{
+			"id": "the-saturday-bench-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "For three Saturdays rain drummed on the workshop roof. The damp floor kept the timber indoors while Nila shaped a cardboard armrest in the kitchen."
+		},
+		{
+			"id": "the-saturday-bench-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "Her father rested his newspaper on the model. Its corner folded over, showing where a wider surface might support his morning reading."
+		},
+		{
+			"id": "the-saturday-bench-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "The wider board would block a narrow path beside the roses. They moved the planned bench half a pace toward the lemon tree."
+		},
+		{
+			"id": "the-saturday-bench-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Nila took a photograph from the doorway each Saturday. In the fourth picture a pile of offcuts had swallowed her only clear work surface."
+		},
+		{
+			"id": "the-saturday-bench-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "She sorted the scraps into a box for wedges and a bag for the school craft room. Her missing pencil rolled out from underneath."
+		},
+		{
+			"id": "the-saturday-bench-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "With the table clear she fitted the bench together without glue. One joint opened like a little mouth when she pressed the opposite corner."
+		},
+		{
+			"id": "the-saturday-bench-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "A curl of wood lay trapped in the joint. She brushed it free and pressed again until the two faces met without daylight."
+		},
+		{
+			"id": "the-saturday-bench-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "Her father requested a smooth hollow for his walking stick. Nila penciled three possibilities and he tested each outline with the stick before choosing one."
+		},
+		{
+			"id": "the-saturday-bench-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "He picked the shallowest hollow because he could lift the stick sideways. The deeper versions required an awkward tug with his wrist."
+		},
+		{
+			"id": "the-saturday-bench-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "On the last Saturday Nila found a small knot in the seat. Her father liked its resemblance to a sleepy owl."
+		},
+		{
+			"id": "the-saturday-bench-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "She dated the underside in pencil and wrote the dimensions beside it. A future repairer would find the numbers without hunting through cupboards."
+		},
+		{
+			"id": "the-saturday-bench-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "They carried the bench to the lemon tree at sunrise. Her father opened his paper and set his tea on the extra width beside him."
+		},
+		{
+			"id": "the-saturday-bench-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "The following Saturday a neighbor arrived with a drawing of a stool. Nila brought out the milk crates and asked him to sit awhile."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-saturday-bench-v1-1",
+			"block": 0,
+			"quote": "Nila promised her father a garden bench by spring. On the first Saturday she spent her entire afternoon choosing a handsome pencil for the drawing.",
+			"hook": "What did a whole afternoon produce?",
+			"hookHi": "पूरी दोपहर में क्या हासिल हुआ?",
+			"reveal": "She chose a pencil and left the bench undrawn.",
+			"topic": "Delay",
+			"prompt": "Which purchase occupied Nila's first Saturday?",
+			"answer": "She chose a pencil and left the bench undrawn."
+		},
+		{
+			"id": "the-saturday-bench-v1-2",
+			"block": 1,
+			"quote": "Her father brought out two milk crates and a plank. They sat together until he found a comfortable height for his knees.",
+			"hook": "What came before a drawing?",
+			"hookHi": "नक़्शे से पहले क्या बना?",
+			"reveal": "They tried a plank balanced on milk crates.",
+			"topic": "Prototyping",
+			"prompt": "How did they test the seat height?",
+			"answer": "They tried a plank balanced on milk crates."
+		},
+		{
+			"id": "the-saturday-bench-v1-3",
+			"block": 2,
+			"quote": "Nila marked the height on a broom handle. By morning the cleaner had taken it upstairs, leaving her searching through three cupboards.",
+			"hook": "Where had yesterday's measurement gone?",
+			"hookHi": "कल की नाप कहाँ चली गई?",
+			"reveal": "The cleaner took the marked broom handle upstairs.",
+			"topic": "Organization",
+			"prompt": "What carried the seat measurement upstairs?",
+			"answer": "The cleaner took the marked broom handle upstairs."
+		},
+		{
+			"id": "the-saturday-bench-v1-4",
+			"block": 3,
+			"quote": "She copied the mark onto a narrow strip of pine and hung it beside the saw. The strip stayed there through every sweeping day.",
+			"hook": "What finally kept the measurement handy?",
+			"hookHi": "नाप हमेशा हाथ में कैसे रहने लगी?",
+			"reveal": "She hung a marked pine strip beside the saw.",
+			"topic": "Storage",
+			"prompt": "Where did Nila keep her new measuring strip?",
+			"answer": "She hung a marked pine strip beside the saw."
+		},
+		{
+			"id": "the-saturday-bench-v1-5",
+			"block": 4,
+			"quote": "The timber merchant asked which boards she needed. Her elegant drawing showed a seat floating gracefully above four entirely invisible legs.",
+			"hook": "What had the drawing left out?",
+			"hookHi": "नक़्शे में क्या छूट गया था?",
+			"reveal": "She had forgotten to draw the four legs.",
+			"topic": "Planning",
+			"prompt": "Which supports were missing from Nila's plan?",
+			"answer": "She had forgotten to draw the four legs."
+		},
+		{
+			"id": "the-saturday-bench-v1-6",
+			"block": 5,
+			"quote": "She drew the bench sideways on a paper sack. In that view she could count the supports and see where each joint belonged.",
+			"hook": "Which view made the joints visible?",
+			"hookHi": "किस तरफ़ से देखने पर जोड़ दिखे?",
+			"reveal": "A side view on a sack showed the joints and legs.",
+			"topic": "Visualization",
+			"prompt": "How did she clarify the supports on paper?",
+			"answer": "A side view on a sack showed the joints and legs."
+		},
+		{
+			"id": "the-saturday-bench-v1-7",
+			"block": 6,
+			"quote": "At home she discovered two different arm lengths in her notes. One came from measuring her father with his thick winter coat on.",
+			"hook": "What made an arm grow longer?",
+			"hookHi": "बाँह की नाप ज़्यादा क्यों आई?",
+			"reveal": "Her father's thick winter coat changed the measured length.",
+			"topic": "Consistency",
+			"prompt": "Which garment affected the second measurement?",
+			"answer": "Her father's thick winter coat changed the measured length."
+		},
+		{
+			"id": "the-saturday-bench-v1-8",
+			"block": 7,
+			"quote": "She invited him outside in the coat and again in shirtsleeves. They settled on a width that left room for both elbows in winter.",
+			"hook": "Whose elbows settled the width?",
+			"hookHi": "किसकी कोहनियों से चौड़ाई तय हुई?",
+			"reveal": "They allowed enough space for her father's elbows in his winter coat.",
+			"topic": "Requirements",
+			"prompt": "Which fit did they choose for the finished bench?",
+			"answer": "They allowed enough space for her father's elbows in his winter coat."
+		},
+		{
+			"id": "the-saturday-bench-v1-9",
+			"block": 8,
+			"quote": "Nila borrowed an old saw from her neighbor. Before touching the good boards, she followed five pencil lines across a discarded packing crate.",
+			"hook": "Where did Nila risk her first cuts?",
+			"hookHi": "नीला ने पहली बार आरी कहाँ आज़माई?",
+			"reveal": "She made her practice cuts on a discarded crate.",
+			"topic": "Practice",
+			"prompt": "What did Nila practice cutting first?",
+			"answer": "She made her practice cuts on a discarded crate."
+		},
+		{
+			"id": "the-saturday-bench-v1-10",
+			"block": 9,
+			"quote": "Four cuts wandered left. A fifth ran straight after the neighbor showed her a twist in the pencil line itself.",
+			"hook": "Why did the saw seem to wander?",
+			"hookHi": "आरी भटकी हुई क्यों लग रही थी?",
+			"reveal": "The guide line itself had a twist.",
+			"topic": "Diagnosis",
+			"prompt": "What flaw did the neighbor spot before the straight cut?",
+			"answer": "The guide line itself had a twist."
+		},
+		{
+			"id": "the-saturday-bench-v1-11",
+			"block": 10,
+			"quote": "Nila tested her ruler against the edge of a glass shelf. A sliver of daylight appeared beneath the middle of the wood.",
+			"hook": "What did daylight expose?",
+			"hookHi": "रोशनी ने कौन सी कमी दिखा दी?",
+			"reveal": "A gap in the middle revealed a bowed ruler.",
+			"topic": "Tools",
+			"prompt": "Where did light pass under the ruler?",
+			"answer": "A gap in the middle revealed a bowed ruler."
+		},
+		{
+			"id": "the-saturday-bench-v1-12",
+			"block": 11,
+			"quote": "A new ruler cost as much as her planned brass trim. Nila chose the ruler and drew a border in pencil instead.",
+			"hook": "Which decoration paid for accuracy?",
+			"hookHi": "सही नाप के लिए कौन सी सजावट छोड़ी गई?",
+			"reveal": "She gave up the brass trim for a straighter ruler.",
+			"topic": "Priorities",
+			"prompt": "What did Nila sacrifice to buy a ruler?",
+			"answer": "She gave up the brass trim for a straighter ruler."
+		},
+		{
+			"id": "the-saturday-bench-v1-13",
+			"block": 12,
+			"quote": "Her first pair of legs matched perfectly. She celebrated by carrying them indoors and discovered she had left no room for the seat thickness.",
+			"hook": "Why were matching legs still wrong?",
+			"hookHi": "बराबर पाये भी ग़लत क्यों निकले?",
+			"reveal": "She had forgotten to subtract the seat thickness.",
+			"topic": "Error",
+			"prompt": "What dimension had Nila overlooked?",
+			"answer": "She had forgotten to subtract the seat thickness."
+		},
+		{
+			"id": "the-saturday-bench-v1-14",
+			"block": 13,
+			"quote": "She put the seat board on the crates and marked its underside against the pine strip. The new line sat two fingers below the old one.",
+			"hook": "Which line guided the shorter legs?",
+			"hookHi": "छोटे पायों के लिए कौन सी लकीर काम आई?",
+			"reveal": "The board's underside gave her a line two fingers lower.",
+			"topic": "Correction",
+			"prompt": "Where did she mark the corrected length?",
+			"answer": "The board's underside gave her a line two fingers lower."
+		},
+		{
+			"id": "the-saturday-bench-v1-15",
+			"block": 14,
+			"quote": "A cousin offered to finish all four legs that evening. At Nila's request he demonstrated one joint slowly while she sketched each stage.",
+			"hook": "What did she ask for instead of speed?",
+			"hookHi": "जल्दी काम पूरा करने की जगह उसने क्या माँगा?",
+			"reveal": "He demonstrated one joint slowly enough for her to sketch it.",
+			"topic": "Learning",
+			"prompt": "How did the cousin help Nila learn the joint?",
+			"answer": "He demonstrated one joint slowly enough for her to sketch it."
+		},
+		{
+			"id": "the-saturday-bench-v1-16",
+			"block": 15,
+			"quote": "On Sunday the drawings showed every movement except the turn of the board. Nila called her cousin to ask which face belonged upward.",
+			"hook": "Which movement escaped the sketchbook?",
+			"hookHi": "कौन सी हरकत चित्रों में छूट गई?",
+			"reveal": "She needed to know which way to turn the board.",
+			"topic": "Documentation",
+			"prompt": "What did she need her cousin to clarify?",
+			"answer": "She needed to know which way to turn the board."
+		},
+		{
+			"id": "the-saturday-bench-v1-17",
+			"block": 16,
+			"quote": "She put a small triangle on each upper face. At the next fitting all four triangles looked up at her from beneath the seat.",
+			"hook": "What did four triangles confirm?",
+			"hookHi": "चार तिकोनों से क्या पक्का हुआ?",
+			"reveal": "The triangles confirmed every upper face pointed up.",
+			"topic": "Orientation",
+			"prompt": "Which direction did Nila mark on the legs?",
+			"answer": "The triangles confirmed every upper face pointed up."
+		},
+		{
+			"id": "the-saturday-bench-v1-18",
+			"block": 17,
+			"quote": "For three Saturdays rain drummed on the workshop roof. The damp floor kept the timber indoors while Nila shaped a cardboard armrest in the kitchen.",
+			"hook": "What could she build during the rain?",
+			"hookHi": "बारिश के दिनों में वह क्या बना सकी?",
+			"reveal": "Nila shaped a cardboard armrest in the kitchen.",
+			"topic": "Adaptability",
+			"prompt": "Which material stood in for timber indoors?",
+			"answer": "Nila shaped a cardboard armrest in the kitchen."
+		},
+		{
+			"id": "the-saturday-bench-v1-19",
+			"block": 18,
+			"quote": "Her father rested his newspaper on the model. Its corner folded over, showing where a wider surface might support his morning reading.",
+			"hook": "What did a newspaper teach her?",
+			"hookHi": "अख़बार ने उसे क्या सिखाया?",
+			"reveal": "The folding cardboard showed the armrest needed a wider top.",
+			"topic": "Observation",
+			"prompt": "Which part needed extra width for reading?",
+			"answer": "The folding cardboard showed the armrest needed a wider top."
+		},
+		{
+			"id": "the-saturday-bench-v1-20",
+			"block": 19,
+			"quote": "The wider board would block a narrow path beside the roses. They moved the planned bench half a pace toward the lemon tree.",
+			"hook": "How did the roses keep their path?",
+			"hookHi": "गुलाबों के पास रास्ता कैसे बचा?",
+			"reveal": "They shifted the bench site toward the lemon tree to clear the path.",
+			"topic": "Adjustment",
+			"prompt": "Where did they move the bench site?",
+			"answer": "They shifted the bench site toward the lemon tree to clear the path."
+		},
+		{
+			"id": "the-saturday-bench-v1-21",
+			"block": 20,
+			"quote": "Nila took a photograph from the doorway each Saturday. In the fourth picture a pile of offcuts had swallowed her only clear work surface.",
+			"hook": "What grew faster than the bench?",
+			"hookHi": "बेंच से तेज़ी से क्या बढ़ा?",
+			"reveal": "A growing pile of offcuts had covered the work surface.",
+			"topic": "Review",
+			"prompt": "What did the fourth photograph reveal on the worktable?",
+			"answer": "A growing pile of offcuts had covered the work surface."
+		},
+		{
+			"id": "the-saturday-bench-v1-22",
+			"block": 21,
+			"quote": "She sorted the scraps into a box for wedges and a bag for the school craft room. Her missing pencil rolled out from underneath.",
+			"hook": "What reward rolled out during cleanup?",
+			"hookHi": "सफ़ाई करते हुए क्या लुढ़ककर मिला?",
+			"reveal": "Her missing pencil rolled out when she sorted the wood.",
+			"topic": "Tidying",
+			"prompt": "Which lost tool had been under the scraps?",
+			"answer": "Her missing pencil rolled out when she sorted the wood."
+		},
+		{
+			"id": "the-saturday-bench-v1-23",
+			"block": 22,
+			"quote": "With the table clear she fitted the bench together without glue. One joint opened like a little mouth when she pressed the opposite corner.",
+			"hook": "Why postpone the glue?",
+			"hookHi": "गोंद लगाने में देर क्यों की?",
+			"reveal": "Fitting the bench before gluing exposed a joint that opened under pressure.",
+			"topic": "Testing",
+			"prompt": "What did the dry fitting reveal?",
+			"answer": "Fitting the bench before gluing exposed a joint that opened under pressure."
+		},
+		{
+			"id": "the-saturday-bench-v1-24",
+			"block": 23,
+			"quote": "A curl of wood lay trapped in the joint. She brushed it free and pressed again until the two faces met without daylight.",
+			"hook": "What kept the joint apart?",
+			"hookHi": "जोड़ के बीच क्या फँसा था?",
+			"reveal": "A trapped curl of wood had held the faces apart.",
+			"topic": "Detail",
+			"prompt": "What did Nila brush out before the pieces met?",
+			"answer": "A trapped curl of wood had held the faces apart."
+		},
+		{
+			"id": "the-saturday-bench-v1-25",
+			"block": 24,
+			"quote": "Her father requested a smooth hollow for his walking stick. Nila penciled three possibilities and he tested each outline with the stick before choosing one.",
+			"hook": "Who chose the final curve?",
+			"hookHi": "आख़िरी घुमाव किसने चुना?",
+			"reveal": "Her father chose the curve after testing the stick against each outline.",
+			"topic": "Participation",
+			"prompt": "How did her father compare the three outlines?",
+			"answer": "Her father chose the curve after testing the stick against each outline."
+		},
+		{
+			"id": "the-saturday-bench-v1-26",
+			"block": 25,
+			"quote": "He picked the shallowest hollow because he could lift the stick sideways. The deeper versions required an awkward tug with his wrist.",
+			"hook": "Why did a shallow curve win?",
+			"hookHi": "कम गहरा घुमाव क्यों चुना गया?",
+			"reveal": "It let him lift the stick sideways without twisting his wrist.",
+			"topic": "Usability",
+			"prompt": "Which movement did the chosen hollow allow?",
+			"answer": "It let him lift the stick sideways without twisting his wrist."
+		},
+		{
+			"id": "the-saturday-bench-v1-27",
+			"block": 26,
+			"quote": "On the last Saturday Nila found a small knot in the seat. Her father liked its resemblance to a sleepy owl.",
+			"hook": "Which imperfection became a favorite?",
+			"hookHi": "कौन सी कमी सबको प्यारी लगी?",
+			"reveal": "The knot looked like a sleepy owl to him.",
+			"topic": "Acceptance",
+			"prompt": "What did her father see in the wood knot?",
+			"answer": "The knot looked like a sleepy owl to him."
+		},
+		{
+			"id": "the-saturday-bench-v1-28",
+			"block": 27,
+			"quote": "She dated the underside in pencil and wrote the dimensions beside it. A future repairer would find the numbers without hunting through cupboards.",
+			"hook": "Where did the final measurements live?",
+			"hookHi": "आख़िरी नाप कहाँ लिखी गई?",
+			"reveal": "She wrote the date and dimensions beneath the seat.",
+			"topic": "Maintenance",
+			"prompt": "What did Nila record under the bench?",
+			"answer": "She wrote the date and dimensions beneath the seat."
+		},
+		{
+			"id": "the-saturday-bench-v1-29",
+			"block": 28,
+			"quote": "They carried the bench to the lemon tree at sunrise. Her father opened his paper and set his tea on the extra width beside him.",
+			"hook": "What earned its place at breakfast?",
+			"hookHi": "नाश्ते के वक़्त कौन सा बदलाव काम आया?",
+			"reveal": "The wider armrest held his morning tea.",
+			"topic": "Payoff",
+			"prompt": "Where did her father put his tea?",
+			"answer": "The wider armrest held his morning tea."
+		},
+		{
+			"id": "the-saturday-bench-v1-30",
+			"block": 29,
+			"quote": "The following Saturday a neighbor arrived with a drawing of a stool. Nila brought out the milk crates and asked him to sit awhile.",
+			"hook": "Which old lesson began the new project?",
+			"hookHi": "नए काम की शुरुआत किस पुराने सबक से हुई?",
+			"reveal": "Nila brought out the milk crates to test the seat before building.",
+			"topic": "Teaching",
+			"prompt": "What did Nila fetch to begin testing the stool?",
+			"answer": "Nila brought out the milk crates to test the seat before building."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "23d51dfb56f6778a6de23ee332442de8437db1b32763feed9088a133b0e171d6"
+	}
+}

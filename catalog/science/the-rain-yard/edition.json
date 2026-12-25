@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-rain-yard-v1",
+	"bookId": "the-rain-yard",
+	"version": 1,
+	"title": "The Rain Yard",
+	"author": "Riffle",
+	"genre": "science",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "847844c9e6f8c2b6cee4e06818041768b7ee36378bcbd6e9fc1dc8a1c4aa21b4",
+	"blocks": [
+		{
+			"id": "the-rain-yard-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Before the day's rain Mina arrived at the school with two dry socks. By the bicycle shed her left sock was soaked. One paving stone had tipped like a seesaw and pumped water up her leg."
+		},
+		{
+			"id": "the-rain-yard-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "The caretaker blamed a broken pipe. Mina lifted the stone with him. A wet line in the sand led all the way back to the roof drain."
+		},
+		{
+			"id": "the-rain-yard-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "At lunch the drain was silent. A single bead appeared on its lip every minute or so. Upstairs, a sag in the gutter held a long brown puddle."
+		},
+		{
+			"id": "the-rain-yard-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Mina marked the puddle's edge with chalk. By the final bell a finger of dry metal separated water from chalk. She had measured a retreat without catching a drop."
+		},
+		{
+			"id": "the-rain-yard-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "She wrote evaporation in her notebook. Then another drop fell on the page. Water was leaving through the drain too. Her chalk line could hardly say how much went each way."
+		},
+		{
+			"id": "the-rain-yard-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "Two identical saucers went on the windowsill with a spoonful of water each. Mina covered one with a clear lid. At tea the uncovered saucer was dry and the lid sparkled underneath."
+		},
+		{
+			"id": "the-rain-yard-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "The covered saucer weighed the same as before, lid included, within one gram. Mina crossed out her triumphant word exactly. The kitchen scale showed only whole grams."
+		},
+		{
+			"id": "the-rain-yard-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "A new shower sent Mina racing to the yard with a jam jar. Beneath the drain it filled in seconds. In the open another jar barely wet its bottom."
+		},
+		{
+			"id": "the-rain-yard-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Mina set two jars side by side in the open. One had straight sides. The other caught rain in a wide, flared mouth that fed a much narrower body. Its water rose higher."
+		},
+		{
+			"id": "the-rain-yard-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "The kitchen donated three straight tins from the same shelf. Mina set them together in the open. By morning their water lines matched within the width of her pencil stroke."
+		},
+		{
+			"id": "the-rain-yard-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "She moved one tin under a mango tree. During a brief sprinkle its bottom stayed dusty, though the tin outside collected a thin silver sheet."
+		},
+		{
+			"id": "the-rain-yard-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "After the next storm the sheltered tin held twice as much as its neighbor. Mina watched a bent leaf pour a steady thread directly into it."
+		},
+		{
+			"id": "the-rain-yard-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "She set five cups in a line beneath the branch. The middle cup overflowed. A handspan to either side, the two nearest cups held scarcely a sip."
+		},
+		{
+			"id": "the-rain-yard-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "Mina wrote ten millimeters for the middle cup, then hesitated. Ten was the height of its rim. The rest of the water had spread across her sandals."
+		},
+		{
+			"id": "the-rain-yard-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "A gust sent one empty tin rolling into the roses. Mina wedged the replacements in rings of clay, keeping every rim well above the brown splash marks."
+		},
+		{
+			"id": "the-rain-yard-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "On Monday the yard smelled of wet brick. Sunday's square in the notebook was empty. Mina drew a dash there and saved zero for Tuesday, when she checked a dry tin."
+		},
+		{
+			"id": "the-rain-yard-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "The caretaker emptied every tin before assembly on Wednesday. He brought Mina a full watering can with a proud grin. All three measurements were swimming together."
+		},
+		{
+			"id": "the-rain-yard-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "They painted a small clock on each tin. Its hands pointed to eight. At that hour one of them would read the depth, record it and empty the tin."
+		},
+		{
+			"id": "the-rain-yard-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "A thin shower fell at seven fifty. Another swept through at eight ten. They occupied different notebook squares although Mina had worn the same damp shirt through both."
+		},
+		{
+			"id": "the-rain-yard-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "The tins agreed on six millimeters twice that week. On Thursday the yard flooded. On Friday it barely glistened. Thursday's rain had arrived in one frantic recess."
+		},
+		{
+			"id": "the-rain-yard-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Mina poured one jug slowly onto a tray with a tiny outlet. A second jug, tipped all at once, sent water over the edge before the outlet could clear it."
+		},
+		{
+			"id": "the-rain-yard-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "A fallen flower settled across the outlet. Even the slow pour backed up now. Mina carried the soggy flower outside and looked inside the bicycle shed's grate."
+		},
+		{
+			"id": "the-rain-yard-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "Under the grate lay a mat of tamarind leaves stitched together with kite string. The caretaker lifted it intact. A shallow pool rushed away with a hollow gulp."
+		},
+		{
+			"id": "the-rain-yard-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The grate was clear, yet a crescent of water remained beside the wall. A marble released there rolled away from the drain and settled in the crescent."
+		},
+		{
+			"id": "the-rain-yard-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "Mina stretched string between two bricks above the crescent. The string dipped in the middle. Her ruler blamed the ground until she pulled the string tight."
+		},
+		{
+			"id": "the-rain-yard-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "With a level borrowed from the workshop, they set the string horizontal. The longest gap beneath it lay precisely where the marble had stopped."
+		},
+		{
+			"id": "the-rain-yard-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "The caretaker reset two stones in fresh sand. Mina poured a bucket by the wall. A silver tongue curled toward the grate, leaving only wet freckles behind."
+		},
+		{
+			"id": "the-rain-yard-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "On the next wet morning Mina stepped hard on the old seesaw stone. Neither edge rose. Her socks stayed dry until a passing bicycle found a different puddle."
+		},
+		{
+			"id": "the-rain-yard-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "She drew the remaining puddles in blue on a map. Three clustered along the raised lip of a new path. Water stopped exactly where the brickwork began."
+		},
+		{
+			"id": "the-rain-yard-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "At the exhibition Mina placed a damp sock beside her map. Visitors kept asking which puddle it came from. She had washed it that morning and forgotten to label it."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-rain-yard-v1-1",
+			"block": 0,
+			"quote": "Before the day's rain Mina arrived at the school with two dry socks. By the bicycle shed her left sock was soaked. One paving stone had tipped like a seesaw and pumped water up her leg.",
+			"hook": "What soaked Mina before the rain started?",
+			"hookHi": "बारिश से पहले ही मीना कैसे भीग गई?",
+			"reveal": "A loose paving stone tipped and squirted trapped water up her leg.",
+			"topic": "Hidden water",
+			"prompt": "How did water reach Mina's sock?",
+			"answer": "A loose paving stone tipped and squirted trapped water up her leg."
+		},
+		{
+			"id": "the-rain-yard-v1-2",
+			"block": 1,
+			"quote": "The caretaker blamed a broken pipe. Mina lifted the stone with him. A wet line in the sand led all the way back to the roof drain.",
+			"hook": "Where did the trail under the stone lead?",
+			"hookHi": "पत्थर के नीचे से पानी की लकीर कहाँ तक गई?",
+			"reveal": "A wet trail in the sand led back to the roof drain.",
+			"topic": "Tracing flow",
+			"prompt": "What pointed away from a broken pipe?",
+			"answer": "A wet trail in the sand led back to the roof drain."
+		},
+		{
+			"id": "the-rain-yard-v1-3",
+			"block": 2,
+			"quote": "At lunch the drain was silent. A single bead appeared on its lip every minute or so. Upstairs, a sag in the gutter held a long brown puddle.",
+			"hook": "Why was the drain dripping under a blue sky?",
+			"hookHi": "आसमान साफ़ था तो नाली क्यों टपक रही थी?",
+			"reveal": "A sagging gutter held a puddle that slowly fed the drain.",
+			"topic": "Delayed runoff",
+			"prompt": "Where had yesterday's rain waited?",
+			"answer": "A sagging gutter held a puddle that slowly fed the drain."
+		},
+		{
+			"id": "the-rain-yard-v1-4",
+			"block": 3,
+			"quote": "Mina marked the puddle's edge with chalk. By the final bell a finger of dry metal separated water from chalk. She had measured a retreat without catching a drop.",
+			"hook": "How did chalk catch a puddle moving?",
+			"hookHi": "खड़िया से पोखर का खिसकना कैसे दिखा?",
+			"reveal": "The water's edge retreated, leaving a strip of dry metal beside the mark.",
+			"topic": "Reference marks",
+			"prompt": "What changed beside the chalk mark?",
+			"answer": "The water's edge retreated, leaving a strip of dry metal beside the mark."
+		},
+		{
+			"id": "the-rain-yard-v1-5",
+			"block": 4,
+			"quote": "She wrote evaporation in her notebook. Then another drop fell on the page. Water was leaving through the drain too. Her chalk line could hardly say how much went each way.",
+			"hook": "What couldn't the chalk line tell her?",
+			"hookHi": "खड़िया की लकीर क्या नहीं बता सकी?",
+			"reveal": "The line showed total loss without distinguishing evaporation from drainage.",
+			"topic": "Competing explanations",
+			"prompt": "Why couldn't Mina measure evaporation from the shrinking puddle alone?",
+			"answer": "The line showed total loss without distinguishing evaporation from drainage."
+		},
+		{
+			"id": "the-rain-yard-v1-6",
+			"block": 5,
+			"quote": "Two identical saucers went on the windowsill with a spoonful of water each. Mina covered one with a clear lid. At tea the uncovered saucer was dry and the lid sparkled underneath.",
+			"hook": "Where did the missing spoonful leave a clue?",
+			"hookHi": "गायब पानी का सुराग कहाँ मिला?",
+			"reveal": "Tiny droplets gathered under the clear lid while the open saucer dried.",
+			"topic": "Condensation",
+			"prompt": "What appeared inside the covered saucer?",
+			"answer": "Tiny droplets gathered under the clear lid while the open saucer dried."
+		},
+		{
+			"id": "the-rain-yard-v1-7",
+			"block": 6,
+			"quote": "The covered saucer weighed the same as before, lid included, within one gram. Mina crossed out her triumphant word exactly. The kitchen scale showed only whole grams.",
+			"hook": "Why did Mina cross out one word?",
+			"hookHi": "मीना ने एक शब्द क्यों काट दिया?",
+			"reveal": "Mina crossed out exactly because the scale showed whole grams and could hide smaller changes.",
+			"topic": "Resolution",
+			"prompt": "What limited the precision of her weighing?",
+			"answer": "Mina crossed out exactly because the scale showed whole grams and could hide smaller changes."
+		},
+		{
+			"id": "the-rain-yard-v1-8",
+			"block": 7,
+			"quote": "A new shower sent Mina racing to the yard with a jam jar. Beneath the drain it filled in seconds. In the open another jar barely wet its bottom.",
+			"hook": "How did one shower fill just one jar?",
+			"hookHi": "एक ही बौछार में बस एक मर्तबान कैसे भर गया?",
+			"reveal": "The drain collected rain from a whole roof and delivered it to one jar.",
+			"topic": "Catchment",
+			"prompt": "Why did the jar under the drain fill first?",
+			"answer": "The drain collected rain from a whole roof and delivered it to one jar."
+		},
+		{
+			"id": "the-rain-yard-v1-9",
+			"block": 8,
+			"quote": "Mina set two jars side by side in the open. One had straight sides. The other caught rain in a wide, flared mouth that fed a much narrower body. Its water rose higher.",
+			"hook": "Why did two open jars disagree about the rain?",
+			"hookHi": "खुले में रखे दो मर्तबानों में बारिश का माप अलग क्यों था?",
+			"reveal": "The jar with deeper water had a much wider mouth feeding its narrower body.",
+			"topic": "Collector shape",
+			"prompt": "What differed between the two collectors?",
+			"answer": "The jar with deeper water had a much wider mouth feeding its narrower body."
+		},
+		{
+			"id": "the-rain-yard-v1-10",
+			"block": 9,
+			"quote": "The kitchen donated three straight tins from the same shelf. Mina set them together in the open. By morning their water lines matched within the width of her pencil stroke.",
+			"hook": "What made three rain readings agree?",
+			"hookHi": "बारिश के तीनों माप एक जैसे कैसे आए?",
+			"reveal": "She used matching straight tins side by side and saw nearly identical water levels.",
+			"topic": "Matched equipment",
+			"prompt": "How did Mina improve the comparison?",
+			"answer": "She used matching straight tins side by side and saw nearly identical water levels."
+		},
+		{
+			"id": "the-rain-yard-v1-11",
+			"block": 10,
+			"quote": "She moved one tin under a mango tree. During a brief sprinkle its bottom stayed dusty, though the tin outside collected a thin silver sheet.",
+			"hook": "Where could dust survive a shower?",
+			"hookHi": "बौछार में भी धूल कहाँ बची रही?",
+			"reveal": "The tin sheltered under the mango tree stayed dusty while the open tin caught rain.",
+			"topic": "Canopy shelter",
+			"prompt": "Which collector stayed dry during the sprinkle?",
+			"answer": "The tin sheltered under the mango tree stayed dusty while the open tin caught rain."
+		},
+		{
+			"id": "the-rain-yard-v1-12",
+			"block": 11,
+			"quote": "After the next storm the sheltered tin held twice as much as its neighbor. Mina watched a bent leaf pour a steady thread directly into it.",
+			"hook": "How did the driest tin become the wettest?",
+			"hookHi": "सबसे सूखा डिब्बा सबसे ज़्यादा कैसे भर गया?",
+			"reveal": "A bent mango leaf funneled a steady stream into the tin.",
+			"topic": "Concentrated drip",
+			"prompt": "What fed the tin under the tree during the storm?",
+			"answer": "A bent mango leaf funneled a steady stream into the tin."
+		},
+		{
+			"id": "the-rain-yard-v1-13",
+			"block": 12,
+			"quote": "She set five cups in a line beneath the branch. The middle cup overflowed. A handspan to either side, the two nearest cups held scarcely a sip.",
+			"hook": "How far apart were a flood and a trickle?",
+			"hookHi": "लबालब पानी और चंद बूँदों में कितनी दूरी थी?",
+			"reveal": "Only a handspan separated the overflowing middle cup from nearly empty neighbors.",
+			"topic": "Spatial variation",
+			"prompt": "What did the neighboring cups reveal?",
+			"answer": "Only a handspan separated the overflowing middle cup from nearly empty neighbors."
+		},
+		{
+			"id": "the-rain-yard-v1-14",
+			"block": 13,
+			"quote": "Mina wrote ten millimeters for the middle cup, then hesitated. Ten was the height of its rim. The rest of the water had spread across her sandals.",
+			"hook": "When is ten millimeters only a minimum?",
+			"hookHi": "दस मिलीमीटर को सिर्फ़ निचली सीमा क्यों मानें?",
+			"reveal": "The cup overflowed at ten millimeters, losing an unknown amount over the rim.",
+			"topic": "Overflow",
+			"prompt": "Why was the full cup's reading incomplete?",
+			"answer": "The cup overflowed at ten millimeters, losing an unknown amount over the rim."
+		},
+		{
+			"id": "the-rain-yard-v1-15",
+			"block": 14,
+			"quote": "A gust sent one empty tin rolling into the roses. Mina wedged the replacements in rings of clay, keeping every rim well above the brown splash marks.",
+			"hook": "What kept the rain gauges out of the roses?",
+			"hookHi": "बारिश नापने के डिब्बे गुलाब की क्यारी में जाने से कैसे बचे?",
+			"reveal": "She anchored them in clay rings with their rims above the splash marks.",
+			"topic": "Instrument stability",
+			"prompt": "How did Mina steady the tins?",
+			"answer": "She anchored them in clay rings with their rims above the splash marks."
+		},
+		{
+			"id": "the-rain-yard-v1-16",
+			"block": 15,
+			"quote": "On Monday the yard smelled of wet brick. Sunday's square in the notebook was empty. Mina drew a dash there and saved zero for Tuesday, when she checked a dry tin.",
+			"hook": "Why did Sunday get a dash and Tuesday a zero?",
+			"hookHi": "रविवार को लकीर और मंगलवार को शून्य क्यों लिखा?",
+			"reveal": "Nobody checked the tin on Sunday. Tuesday's zero recorded an actual dry observation.",
+			"topic": "Missing observations",
+			"prompt": "What distinguished the two entries?",
+			"answer": "Nobody checked the tin on Sunday. Tuesday's zero recorded an actual dry observation."
+		},
+		{
+			"id": "the-rain-yard-v1-17",
+			"block": 16,
+			"quote": "The caretaker emptied every tin before assembly on Wednesday. He brought Mina a full watering can with a proud grin. All three measurements were swimming together.",
+			"hook": "How did a full can erase three readings?",
+			"hookHi": "भरी हुई कैन ने तीन माप कैसे मिटा दिए?",
+			"reveal": "Mixing the tins erased how much rain each location had collected.",
+			"topic": "Pooling samples",
+			"prompt": "What information disappeared when the water was combined?",
+			"answer": "Mixing the tins erased how much rain each location had collected."
+		},
+		{
+			"id": "the-rain-yard-v1-18",
+			"block": 17,
+			"quote": "They painted a small clock on each tin. Its hands pointed to eight. At that hour one of them would read the depth, record it and empty the tin.",
+			"hook": "Why paint clocks on rain collectors?",
+			"hookHi": "बारिश के डिब्बों पर घड़ियाँ क्यों बनाई गईं?",
+			"reveal": "At eight they would record each depth and empty the tins for the next interval.",
+			"topic": "Sampling schedule",
+			"prompt": "What did the painted clocks remind them to do?",
+			"answer": "At eight they would record each depth and empty the tins for the next interval."
+		},
+		{
+			"id": "the-rain-yard-v1-19",
+			"block": 18,
+			"quote": "A thin shower fell at seven fifty. Another swept through at eight ten. They occupied different notebook squares although Mina had worn the same damp shirt through both.",
+			"hook": "How did twenty minutes become two rain days?",
+			"hookHi": "बीस मिनट की बारिश दो दिनों में कैसे बँट गई?",
+			"reveal": "The eight o'clock reading split showers at seven fifty and eight ten into separate intervals.",
+			"topic": "Time boundaries",
+			"prompt": "What separated the two showers in the notebook?",
+			"answer": "The eight o'clock reading split showers at seven fifty and eight ten into separate intervals."
+		},
+		{
+			"id": "the-rain-yard-v1-20",
+			"block": 19,
+			"quote": "The tins agreed on six millimeters twice that week. On Thursday the yard flooded. On Friday it barely glistened. Thursday's rain had arrived in one frantic recess.",
+			"hook": "Why did equal rainfall flood the yard only once?",
+			"hookHi": "बराबर बारिश में आँगन एक बार ही क्यों डूबा?",
+			"reveal": "Thursday delivered all six millimeters in one short recess, while Friday spread them out.",
+			"topic": "Rain intensity",
+			"prompt": "How did Thursday's rain differ from Friday's?",
+			"answer": "Thursday delivered all six millimeters in one short recess, while Friday spread them out."
+		},
+		{
+			"id": "the-rain-yard-v1-21",
+			"block": 20,
+			"quote": "Mina poured one jug slowly onto a tray with a tiny outlet. A second jug, tipped all at once, sent water over the edge before the outlet could clear it.",
+			"hook": "What made a tray act like the schoolyard?",
+			"hookHi": "थाली में स्कूल के आँगन जैसा क्या हुआ?",
+			"reveal": "The sudden pour delivered water faster than the tiny outlet could drain it.",
+			"topic": "Drain capacity",
+			"prompt": "Why did the second pour spill?",
+			"answer": "The sudden pour delivered water faster than the tiny outlet could drain it."
+		},
+		{
+			"id": "the-rain-yard-v1-22",
+			"block": 21,
+			"quote": "A fallen flower settled across the outlet. Even the slow pour backed up now. Mina carried the soggy flower outside and looked inside the bicycle shed's grate.",
+			"hook": "What sent Mina looking under the grate?",
+			"hookHi": "मीना ने जाली के नीचे क्यों झाँका?",
+			"reveal": "A flower blocked the outlet and made even the slow pour back up.",
+			"topic": "Obstruction",
+			"prompt": "What changed the slow pour's result?",
+			"answer": "A flower blocked the outlet and made even the slow pour back up."
+		},
+		{
+			"id": "the-rain-yard-v1-23",
+			"block": 22,
+			"quote": "Under the grate lay a mat of tamarind leaves stitched together with kite string. The caretaker lifted it intact. A shallow pool rushed away with a hollow gulp.",
+			"hook": "What held a whole pool in place?",
+			"hookHi": "इतना सारा पानी किसने रोक रखा था?",
+			"reveal": "A mat of tamarind leaves tangled in kite string had blocked the grate.",
+			"topic": "Drain blockage",
+			"prompt": "What did the caretaker remove from the grate?",
+			"answer": "A mat of tamarind leaves tangled in kite string had blocked the grate."
+		},
+		{
+			"id": "the-rain-yard-v1-24",
+			"block": 23,
+			"quote": "The grate was clear, yet a crescent of water remained beside the wall. A marble released there rolled away from the drain and settled in the crescent.",
+			"hook": "What could a marble tell about a puddle?",
+			"hookHi": "कंचे से पोखर का कौन सा राज़ खुला?",
+			"reveal": "The paving sloped toward a low spot by the wall, away from the drain.",
+			"topic": "Local slope",
+			"prompt": "What did the marble reveal about the paving?",
+			"answer": "The paving sloped toward a low spot by the wall, away from the drain."
+		},
+		{
+			"id": "the-rain-yard-v1-25",
+			"block": 24,
+			"quote": "Mina stretched string between two bricks above the crescent. The string dipped in the middle. Her ruler blamed the ground until she pulled the string tight.",
+			"hook": "How did a string invent a hill?",
+			"hookHi": "डोरी ने ऊँचाई का झूठा आभास कैसे दिया?",
+			"reveal": "A sag in the reference string shortened the measured gap in the middle, making the ground appear higher.",
+			"topic": "Measurement error",
+			"prompt": "What distorted the first height measurements?",
+			"answer": "A sag in the reference string shortened the measured gap in the middle, making the ground appear higher."
+		},
+		{
+			"id": "the-rain-yard-v1-26",
+			"block": 25,
+			"quote": "With a level borrowed from the workshop, they set the string horizontal. The longest gap beneath it lay precisely where the marble had stopped.",
+			"hook": "Which gap marked the lowest paving stone?",
+			"hookHi": "किस फ़ासले से सबसे नीचा पत्थर मिला?",
+			"reveal": "The greatest distance below the level string occurred where the marble stopped.",
+			"topic": "Elevation",
+			"prompt": "How did they confirm the marble's result?",
+			"answer": "The greatest distance below the level string occurred where the marble stopped."
+		},
+		{
+			"id": "the-rain-yard-v1-27",
+			"block": 26,
+			"quote": "The caretaker reset two stones in fresh sand. Mina poured a bucket by the wall. A silver tongue curled toward the grate, leaving only wet freckles behind.",
+			"hook": "Where did the bucketful of water go after the repair?",
+			"hookHi": "मरम्मत के बाद बाल्टी का पानी किधर गया?",
+			"reveal": "Water ran toward the grate instead of pooling against the wall.",
+			"topic": "Flow test",
+			"prompt": "What changed after the stones were reset?",
+			"answer": "Water ran toward the grate instead of pooling against the wall."
+		},
+		{
+			"id": "the-rain-yard-v1-28",
+			"block": 27,
+			"quote": "On the next wet morning Mina stepped hard on the old seesaw stone. Neither edge rose. Her socks stayed dry until a passing bicycle found a different puddle.",
+			"hook": "Did dry socks prove the whole yard was fixed?",
+			"hookHi": "क्या सूखे मोज़ों से पूरे आँगन की मरम्मत साबित हो गई?",
+			"reveal": "The stone stayed firm, but a bicycle splashed Mina from another puddle.",
+			"topic": "Scope of repair",
+			"prompt": "What remained after the loose stone was fixed?",
+			"answer": "The stone stayed firm, but a bicycle splashed Mina from another puddle."
+		},
+		{
+			"id": "the-rain-yard-v1-29",
+			"block": 28,
+			"quote": "She drew the remaining puddles in blue on a map. Three clustered along the raised lip of a new path. Water stopped exactly where the brickwork began.",
+			"hook": "What line connected three separate puddles?",
+			"hookHi": "तीन अलग पोखरों को कौन सी रेखा जोड़ रही थी?",
+			"reveal": "All three puddles sat against the raised edge of the new brick path.",
+			"topic": "Mapping patterns",
+			"prompt": "What common feature did the map reveal?",
+			"answer": "All three puddles sat against the raised edge of the new brick path."
+		},
+		{
+			"id": "the-rain-yard-v1-30",
+			"block": 29,
+			"quote": "At the exhibition Mina placed a damp sock beside her map. Visitors kept asking which puddle it came from. She had washed it that morning and forgotten to label it.",
+			"hook": "Which piece of evidence defeated the young investigator?",
+			"hookHi": "किस सबूत ने नन्ही जाँचकर्ता को उलझा दिया?",
+			"reveal": "She had washed the sock and left it unlabeled, losing its link to any puddle.",
+			"topic": "Provenance",
+			"prompt": "Why couldn't Mina identify the sock's puddle?",
+			"answer": "She had washed the sock and left it unlabeled, losing its link to any puddle."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "cb4bd95ea28e5b75ff9aa33ce51f7a25c44bd6f781b44e4412c3eb186facf3ef"
+	}
+}

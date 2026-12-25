@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-blue-tiffin-v1",
+	"bookId": "the-blue-tiffin",
+	"version": 1,
+	"title": "The Blue Tiffin",
+	"author": "Riffle",
+	"genre": "business",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "de056374cc3afb7056347b5ef4fcf4c1a652e28f1409dbdbfba055c342ee71de",
+	"blocks": [
+		{
+			"id": "the-blue-tiffin-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Asha sold twelve lunches from her blue bicycle on Monday. At sunset she counted thirteen empty boxes. Her brother had quietly packed his own lunch in the thirteenth."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "Tuesday's chalkboard promised hot rice at noon. The tailoring shop closed for lunch at eleven thirty. Six hungry tailors watched her pedal past on their way back to work."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "She offered an earlier stop outside the shop. Four tailors raised their hands. Two more pointed to steel carriers already hanging from their bicycle handles."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "On Wednesday Asha delivered four boxes at eleven thirty. The tailors paid for three. One raised hand had meant a request for the price."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "The shopkeeper offered a scrap of brown wrapping paper. Each buyer wrote a name beside a dish. The following morning Asha packed exactly three named lunches."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "A tailor named Zoya circled less rice and underlined more beans. By Friday five customers had copied her note. Asha measured the beans left after packing."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "The bean pot emptied with two boxes still open. The rice pot held a small white mountain. Both cooks had followed last week's shopping list."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "Asha weighed one extra ladle of beans at fifty grams. Six requests meant another three hundred grams of cooked beans before the first lid clicked shut."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Her brother wrote three hundred grams on the dry bean sack. Asha pointed at the soaking bowl. Tomorrow they would weigh a batch before and after cooking."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "A test batch started with two hundred grams dry and ended with five hundred grams cooked. Asha marked ten extra ladles beside that batch in her notebook."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "The grocer sold smaller bags at a higher price per kilo. Asha chose one anyway. The kitchen shelf had room for precisely one little bag beside the rice."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "A customer praised her generous pickle. That evening the jar was empty after ten lunches, though its label promised twenty servings. Asha took out her spoon."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Each lunch sold for sixty rupees. Food and disposable wrapping took thirty-eight. Asha put twenty-two coins in a saucer and looked at the unpaid kitchen rent."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "The kitchen charged two hundred twenty rupees a day. Asha lined up ten paper circles worth twenty-two each. Together they covered rent and left the saucer bare."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "Her brother tapped the bicycle bell. The repairman had replaced a spoke that morning for forty rupees. No paper circle on the table carried his name."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "On Saturday the tailors paid in advance for Monday. The cash drawer looked splendid. Twelve blank spaces on Monday's order sheet reminded Asha how much cooking she owed."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "Monday brought a shuttered tailoring shop and a note about a wedding. Asha reached Zoya by phone before the rice went on. They moved the paid lunches to Tuesday."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "Tuesday's bicycle basket held ten boxes in two neat layers. The remaining pair stood on the kitchen step like passengers left behind at a station."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "The second trip took eighteen minutes. Zoya's break lasted fifteen. She ate her beans cold beside a humming sewing machine while Asha folded the empty delivery slip."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "A fruit seller offered his cart for thirty rupees per morning. It held sixteen boxes against the bicycle's ten, but its wheels could barely squeeze between the tailor's gateposts."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Zoya suggested the tea stall outside the gate as a meeting point. All twelve buyers passed it on their way to the courtyard anyway."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "One customer collected two boxes by mistake. Both lids carried the letter S. Salim and Sana stood by the stall comparing identical swirls of blue ink."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "Asha wrote full names on washable tags. At noon Sana found hers immediately, then asked whether everyone in line needed to know her full name."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The next tags carried little drawings matched to paper tokens. Sana handed over a sunflower and received a sunflower lid. Salim's boat sailed past without confusion."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "Rain turned Salim's paper boat into blue pulp. His lid was still legible, but Asha had no matching token until he produced his order receipt."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "A crate of returned boxes rattled on the cart. Three lids were missing. Asha found two beneath the tea stall bench and one serving biscuits in the shop."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "She added paired outlines of a box and lid to the return shelf. By closing time a lonely empty circle showed exactly which piece was missing."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "A new office wanted twenty lunches at noon. Asha looked at the sixteen spaces on the cart and the twelve sunflower and boat orders already promised nearby."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "The office agreed to a later delivery of eight lunches for a trial. Asha timed the return journey with a kitchen timer tucked inside her apron."
+		},
+		{
+			"id": "the-blue-tiffin-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "On Friday a folded note came back inside an empty box. It read Same time next week. Asha pinned it beside the first scrap of brown paper."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-blue-tiffin-v1-1",
+			"block": 0,
+			"quote": "Asha sold twelve lunches from her blue bicycle on Monday. At sunset she counted thirteen empty boxes. Her brother had quietly packed his own lunch in the thirteenth.",
+			"hook": "Why did twelve sales leave thirteen empty boxes?",
+			"hookHi": "बारह बिक्री के बाद तेरह डिब्बे खाली क्यों थे?",
+			"reveal": "Asha's brother packed his own lunch in the thirteenth box.",
+			"topic": "Sales counts",
+			"prompt": "Who used the extra lunch box?",
+			"answer": "Asha's brother packed his own lunch in the thirteenth box."
+		},
+		{
+			"id": "the-blue-tiffin-v1-2",
+			"block": 1,
+			"quote": "Tuesday's chalkboard promised hot rice at noon. The tailoring shop closed for lunch at eleven thirty. Six hungry tailors watched her pedal past on their way back to work.",
+			"hook": "How did hot rice miss six hungry customers?",
+			"hookHi": "गरम चावल छह भूखे ग्राहकों तक क्यों नहीं पहुँचे?",
+			"reveal": "Their break began half an hour before her noon delivery.",
+			"topic": "Customer timing",
+			"prompt": "Why did the tailors miss Asha's lunch service?",
+			"answer": "Their break began half an hour before her noon delivery."
+		},
+		{
+			"id": "the-blue-tiffin-v1-3",
+			"block": 2,
+			"quote": "She offered an earlier stop outside the shop. Four tailors raised their hands. Two more pointed to steel carriers already hanging from their bicycle handles.",
+			"hook": "Why did only four tailors want lunch?",
+			"hookHi": "सिर्फ़ चार दर्जियों ने खाना क्यों माँगा?",
+			"reveal": "The other two tailors already carried lunch from home in steel carriers.",
+			"topic": "Available demand",
+			"prompt": "What distinguished the two tailors who declined?",
+			"answer": "The other two tailors already carried lunch from home in steel carriers."
+		},
+		{
+			"id": "the-blue-tiffin-v1-4",
+			"block": 3,
+			"quote": "On Wednesday Asha delivered four boxes at eleven thirty. The tailors paid for three. One raised hand had meant a request for the price.",
+			"hook": "Why did a raised hand leave one lunch unsold?",
+			"hookHi": "हाथ उठाने पर भी एक डिब्बा क्यों नहीं बिका?",
+			"reveal": "One tailor had raised his hand to ask the price without placing an order.",
+			"topic": "Buying intent",
+			"prompt": "Why was the fourth lunch unsold?",
+			"answer": "One tailor had raised his hand to ask the price without placing an order."
+		},
+		{
+			"id": "the-blue-tiffin-v1-5",
+			"block": 4,
+			"quote": "The shopkeeper offered a scrap of brown wrapping paper. Each buyer wrote a name beside a dish. The following morning Asha packed exactly three named lunches.",
+			"hook": "What turned gestures into firm orders?",
+			"hookHi": "इशारों की जगह पक्के ऑर्डर कैसे मिले?",
+			"reveal": "Each buyer put a name beside a chosen dish, confirming three orders.",
+			"topic": "Order confirmation",
+			"prompt": "What did the tailors write on the brown paper?",
+			"answer": "Each buyer put a name beside a chosen dish, confirming three orders."
+		},
+		{
+			"id": "the-blue-tiffin-v1-6",
+			"block": 5,
+			"quote": "A tailor named Zoya circled less rice and underlined more beans. By Friday five customers had copied her note. Asha measured the beans left after packing.",
+			"hook": "Which handwritten request changed Friday's pot?",
+			"hookHi": "हाथ से लिखी किस माँग ने शुक्रवार की हांडी बदल दी?",
+			"reveal": "Zoya's request for less rice and more beans spread to five others.",
+			"topic": "Customer preferences",
+			"prompt": "What adjustment spread among customers?",
+			"answer": "Zoya's request for less rice and more beans spread to five others."
+		},
+		{
+			"id": "the-blue-tiffin-v1-7",
+			"block": 6,
+			"quote": "The bean pot emptied with two boxes still open. The rice pot held a small white mountain. Both cooks had followed last week's shopping list.",
+			"hook": "Why did a kitchen full of food run short?",
+			"hookHi": "खाने से भरी रसोई में भी कमी कैसे पड़ गई?",
+			"reveal": "The old shopping list ignored the shift toward larger bean portions.",
+			"topic": "Product mix",
+			"prompt": "What caused the shortage of beans?",
+			"answer": "The old shopping list ignored the shift toward larger bean portions."
+		},
+		{
+			"id": "the-blue-tiffin-v1-8",
+			"block": 7,
+			"quote": "Asha weighed one extra ladle of beans at fifty grams. Six requests meant another three hundred grams of cooked beans before the first lid clicked shut.",
+			"hook": "What did six extra ladles weigh?",
+			"hookHi": "छह अतिरिक्त कलछी का वज़न कितना निकला?",
+			"reveal": "Six additional fifty-gram ladles required three hundred grams of cooked beans.",
+			"topic": "Portion planning",
+			"prompt": "How much extra cooked food did six requests need?",
+			"answer": "Six additional fifty-gram ladles required three hundred grams of cooked beans."
+		},
+		{
+			"id": "the-blue-tiffin-v1-9",
+			"block": 8,
+			"quote": "Her brother wrote three hundred grams on the dry bean sack. Asha pointed at the soaking bowl. Tomorrow they would weigh a batch before and after cooking.",
+			"hook": "Why did Asha question the number on the sack?",
+			"hookHi": "आशा ने बोरी पर लिखे वज़न पर सवाल क्यों उठाया?",
+			"reveal": "The order measured cooked portions, while the sack contained dry beans that absorbed water.",
+			"topic": "Ingredient yield",
+			"prompt": "What distinction mattered for buying beans?",
+			"answer": "The order measured cooked portions, while the sack contained dry beans that absorbed water."
+		},
+		{
+			"id": "the-blue-tiffin-v1-10",
+			"block": 9,
+			"quote": "A test batch started with two hundred grams dry and ended with five hundred grams cooked. Asha marked ten extra ladles beside that batch in her notebook.",
+			"hook": "How many ladles hid in a small dry scoop?",
+			"hookHi": "थोड़ी सी सूखी फलियों से कितनी कलछियाँ निकलीं?",
+			"reveal": "The five hundred grams of cooked beans filled ten fifty-gram ladles.",
+			"topic": "Batch yield",
+			"prompt": "How many fifty-gram portions did the test batch yield?",
+			"answer": "The five hundred grams of cooked beans filled ten fifty-gram ladles."
+		},
+		{
+			"id": "the-blue-tiffin-v1-11",
+			"block": 10,
+			"quote": "The grocer sold smaller bags at a higher price per kilo. Asha chose one anyway. The kitchen shelf had room for precisely one little bag beside the rice.",
+			"hook": "Why did Asha choose dearer beans?",
+			"hookHi": "आशा ने महँगी फलियाँ क्यों चुनीं?",
+			"reveal": "Only the smaller bag fit on the kitchen shelf beside the rice.",
+			"topic": "Storage limits",
+			"prompt": "What constraint ruled out the larger bag?",
+			"answer": "Only the smaller bag fit on the kitchen shelf beside the rice."
+		},
+		{
+			"id": "the-blue-tiffin-v1-12",
+			"block": 11,
+			"quote": "A customer praised her generous pickle. That evening the jar was empty after ten lunches, though its label promised twenty servings. Asha took out her spoon.",
+			"hook": "How did twenty helpings vanish in ten lunches?",
+			"hookHi": "बीस हिस्सों का अचार दस डिब्बों में कैसे ख़त्म हुआ?",
+			"reveal": "Her generous spoonfuls used roughly twice the labeled serving per lunch.",
+			"topic": "Serving costs",
+			"prompt": "Why did the pickle disappear so quickly?",
+			"answer": "Her generous spoonfuls used roughly twice the labeled serving per lunch."
+		},
+		{
+			"id": "the-blue-tiffin-v1-13",
+			"block": 12,
+			"quote": "Each lunch sold for sixty rupees. Food and disposable wrapping took thirty-eight. Asha put twenty-two coins in a saucer and looked at the unpaid kitchen rent.",
+			"hook": "Were the twenty-two rupees hers to keep?",
+			"hookHi": "क्या बचे बाईस रुपये आशा की कमाई थे?",
+			"reveal": "The twenty-two rupees left after food and wrapping still had to cover rent and other costs.",
+			"topic": "Contribution",
+			"prompt": "What still had to come from each lunch's remainder?",
+			"answer": "The twenty-two rupees left after food and wrapping still had to cover rent and other costs."
+		},
+		{
+			"id": "the-blue-tiffin-v1-14",
+			"block": 13,
+			"quote": "The kitchen charged two hundred twenty rupees a day. Asha lined up ten paper circles worth twenty-two each. Together they covered rent and left the saucer bare.",
+			"hook": "How many lunches paid just the rent?",
+			"hookHi": "सिर्फ़ किराया चुकाने में कितने खाने लगे?",
+			"reveal": "Ten lunches covered the daily kitchen rent of two hundred twenty rupees exactly.",
+			"topic": "Fixed cost",
+			"prompt": "What did ten contributions of twenty-two rupees cover?",
+			"answer": "Ten lunches covered the daily kitchen rent of two hundred twenty rupees exactly."
+		},
+		{
+			"id": "the-blue-tiffin-v1-15",
+			"block": 14,
+			"quote": "Her brother tapped the bicycle bell. The repairman had replaced a spoke that morning for forty rupees. No paper circle on the table carried his name.",
+			"hook": "What expense rang the bicycle bell?",
+			"hookHi": "साइकिल की घंटी ने किस खर्च की याद दिलाई?",
+			"reveal": "A forty-rupee spoke repair was missing from the day's calculation.",
+			"topic": "Maintenance",
+			"prompt": "Which cost had Asha left out of the circles?",
+			"answer": "A forty-rupee spoke repair was missing from the day's calculation."
+		},
+		{
+			"id": "the-blue-tiffin-v1-16",
+			"block": 15,
+			"quote": "On Saturday the tailors paid in advance for Monday. The cash drawer looked splendid. Twelve blank spaces on Monday's order sheet reminded Asha how much cooking she owed.",
+			"hook": "Why did a full drawer mean more work owed?",
+			"hookHi": "भरी दराज़ का मतलब और काम बाकी होना क्यों था?",
+			"reveal": "Customers had prepaid for Monday lunches that Asha still owed them.",
+			"topic": "Prepayments",
+			"prompt": "What did Saturday's extra cash represent?",
+			"answer": "Customers had prepaid for Monday lunches that Asha still owed them."
+		},
+		{
+			"id": "the-blue-tiffin-v1-17",
+			"block": 16,
+			"quote": "Monday brought a shuttered tailoring shop and a note about a wedding. Asha reached Zoya by phone before the rice went on. They moved the paid lunches to Tuesday.",
+			"hook": "What saved twelve lunches from a wedding?",
+			"hookHi": "शादी के दिन बारह खाने बर्बाद होने से कैसे बचे?",
+			"reveal": "She called Zoya before cooking and moved the prepaid lunches to Tuesday.",
+			"topic": "Rescheduling",
+			"prompt": "How did Asha handle the unexpected closure?",
+			"answer": "She called Zoya before cooking and moved the prepaid lunches to Tuesday."
+		},
+		{
+			"id": "the-blue-tiffin-v1-18",
+			"block": 17,
+			"quote": "Tuesday's bicycle basket held ten boxes in two neat layers. The remaining pair stood on the kitchen step like passengers left behind at a station.",
+			"hook": "What stopped the twelfth lunch from leaving?",
+			"hookHi": "बारहवाँ डिब्बा रसोई से क्यों नहीं निकला?",
+			"reveal": "The basket held ten boxes, leaving two of the twelve behind.",
+			"topic": "Capacity",
+			"prompt": "How many boxes exceeded the bicycle's capacity?",
+			"answer": "The basket held ten boxes, leaving two of the twelve behind."
+		},
+		{
+			"id": "the-blue-tiffin-v1-19",
+			"block": 18,
+			"quote": "The second trip took eighteen minutes. Zoya's break lasted fifteen. She ate her beans cold beside a humming sewing machine while Asha folded the empty delivery slip.",
+			"hook": "Why was eighteen minutes three minutes too many?",
+			"hookHi": "अठारह मिनट के सफ़र में तीन मिनट क्यों भारी पड़े?",
+			"reveal": "The second trip lasted eighteen minutes, outlasting her fifteen-minute break.",
+			"topic": "Delivery window",
+			"prompt": "What caused Zoya's lunch to arrive late?",
+			"answer": "The second trip lasted eighteen minutes, outlasting her fifteen-minute break."
+		},
+		{
+			"id": "the-blue-tiffin-v1-20",
+			"block": 19,
+			"quote": "A fruit seller offered his cart for thirty rupees per morning. It held sixteen boxes against the bicycle's ten, but its wheels could barely squeeze between the tailor's gateposts.",
+			"hook": "What obstacle came with six extra spaces?",
+			"hookHi": "छह अतिरिक्त जगहों के साथ कौन सी अड़चन आई?",
+			"reveal": "The sixteen-box cart barely fitted through the tailoring shop's narrow gate.",
+			"topic": "Access",
+			"prompt": "What made the larger cart awkward at delivery?",
+			"answer": "The sixteen-box cart barely fitted through the tailoring shop's narrow gate."
+		},
+		{
+			"id": "the-blue-tiffin-v1-21",
+			"block": 20,
+			"quote": "Zoya suggested the tea stall outside the gate as a meeting point. All twelve buyers passed it on their way to the courtyard anyway.",
+			"hook": "How did a tea stall solve a cart problem?",
+			"hookHi": "चाय की दुकान ने ठेले की दिक्कत कैसे सुलझाई?",
+			"reveal": "Every buyer already passed the stall, so the cart could stay outside the gate.",
+			"topic": "Pickup point",
+			"prompt": "Why did the tea stall suit the new delivery plan?",
+			"answer": "Every buyer already passed the stall, so the cart could stay outside the gate."
+		},
+		{
+			"id": "the-blue-tiffin-v1-22",
+			"block": 21,
+			"quote": "One customer collected two boxes by mistake. Both lids carried the letter S. Salim and Sana stood by the stall comparing identical swirls of blue ink.",
+			"hook": "How did one letter confuse two lunches?",
+			"hookHi": "एक अक्षर ने दो डिब्बे कैसे उलझा दिए?",
+			"reveal": "Salim and Sana shared the same initial on otherwise identical lids.",
+			"topic": "Identification",
+			"prompt": "Why couldn't the two buyers identify their boxes?",
+			"answer": "Salim and Sana shared the same initial on otherwise identical lids."
+		},
+		{
+			"id": "the-blue-tiffin-v1-23",
+			"block": 22,
+			"quote": "Asha wrote full names on washable tags. At noon Sana found hers immediately, then asked whether everyone in line needed to know her full name.",
+			"hook": "Which solution made Sana uncomfortable?",
+			"hookHi": "किस उपाय से सना असहज हुई?",
+			"reveal": "The full-name tags exposed her identity to everyone waiting in line.",
+			"topic": "Customer privacy",
+			"prompt": "What bothered Sana about the new labels?",
+			"answer": "The full-name tags exposed her identity to everyone waiting in line."
+		},
+		{
+			"id": "the-blue-tiffin-v1-24",
+			"block": 23,
+			"quote": "The next tags carried little drawings matched to paper tokens. Sana handed over a sunflower and received a sunflower lid. Salim's boat sailed past without confusion.",
+			"hook": "How did a sunflower protect a customer's name?",
+			"hookHi": "सूरजमुखी ने ग्राहक का नाम कैसे छिपाया?",
+			"reveal": "Customers matched picture tokens to lids without displaying their names.",
+			"topic": "Anonymous pickup",
+			"prompt": "How did the illustrated tags work?",
+			"answer": "Customers matched picture tokens to lids without displaying their names."
+		},
+		{
+			"id": "the-blue-tiffin-v1-25",
+			"block": 24,
+			"quote": "Rain turned Salim's paper boat into blue pulp. His lid was still legible, but Asha had no matching token until he produced his order receipt.",
+			"hook": "Which boat sank on dry land?",
+			"hookHi": "ज़मीन पर कौन सी नाव डूब गई?",
+			"reveal": "Rain ruined Salim's paper boat token, so he used his order receipt to collect lunch.",
+			"topic": "Fallback records",
+			"prompt": "What helped Salim collect lunch after his token dissolved?",
+			"answer": "Rain ruined Salim's paper boat token, so he used his order receipt to collect lunch."
+		},
+		{
+			"id": "the-blue-tiffin-v1-26",
+			"block": 25,
+			"quote": "A crate of returned boxes rattled on the cart. Three lids were missing. Asha found two beneath the tea stall bench and one serving biscuits in the shop.",
+			"hook": "Where did the third missing lid find work?",
+			"hookHi": "तीसरे गायब ढक्कन को कहाँ काम मिला?",
+			"reveal": "Someone in the shop was using the third lid as a biscuit plate.",
+			"topic": "Reusable packaging",
+			"prompt": "What had happened to the last missing lid?",
+			"answer": "Someone in the shop was using the third lid as a biscuit plate."
+		},
+		{
+			"id": "the-blue-tiffin-v1-27",
+			"block": 26,
+			"quote": "She added paired outlines of a box and lid to the return shelf. By closing time a lonely empty circle showed exactly which piece was missing.",
+			"hook": "How could an empty circle count a loss?",
+			"hookHi": "खाली गोले से गुम चीज़ का पता कैसे चला?",
+			"reveal": "The box had returned without the lid that belonged in its matching circle.",
+			"topic": "Visual inventory",
+			"prompt": "What did the unfilled circle represent?",
+			"answer": "The box had returned without the lid that belonged in its matching circle."
+		},
+		{
+			"id": "the-blue-tiffin-v1-28",
+			"block": 27,
+			"quote": "A new office wanted twenty lunches at noon. Asha looked at the sixteen spaces on the cart and the twelve sunflower and boat orders already promised nearby.",
+			"hook": "Why did a big order make Asha hesitate?",
+			"hookHi": "बड़े ऑर्डर से आशा क्यों हिचकिचाई?",
+			"reveal": "The cart held sixteen boxes and twelve spaces were already committed on the existing round.",
+			"topic": "Committed capacity",
+			"prompt": "What limited her ability to accept twenty more lunches?",
+			"answer": "The cart held sixteen boxes and twelve spaces were already committed on the existing round."
+		},
+		{
+			"id": "the-blue-tiffin-v1-29",
+			"block": 28,
+			"quote": "The office agreed to a later delivery of eight lunches for a trial. Asha timed the return journey with a kitchen timer tucked inside her apron.",
+			"hook": "What made a smaller office order possible?",
+			"hookHi": "दफ़्तर का छोटा ऑर्डर कैसे मुमकिन हुआ?",
+			"reveal": "The office accepted eight lunches later, allowing the cart to make another round.",
+			"topic": "Negotiation",
+			"prompt": "What terms changed for the office trial?",
+			"answer": "The office accepted eight lunches later, allowing the cart to make another round."
+		},
+		{
+			"id": "the-blue-tiffin-v1-30",
+			"block": 29,
+			"quote": "On Friday a folded note came back inside an empty box. It read Same time next week. Asha pinned it beside the first scrap of brown paper.",
+			"hook": "Which four words mattered more than an empty box?",
+			"hookHi": "खाली डिब्बे से ज़्यादा किन चार अंग्रेज़ी शब्दों की अहमियत थी?",
+			"reveal": "The note saying Same time next week requested another round of lunches.",
+			"topic": "Repeat business",
+			"prompt": "What signaled that the office wanted another delivery?",
+			"answer": "The note saying Same time next week requested another round of lunches."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "0a617027c7f4f35c3813ff9f895d986ad23b6bb9797c1e47737e0a06d483a6a0"
+	}
+}

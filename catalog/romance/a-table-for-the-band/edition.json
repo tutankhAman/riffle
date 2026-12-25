@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "a-table-for-the-band-v1",
+	"bookId": "a-table-for-the-band",
+	"version": 1,
+	"title": "A Table for the Band",
+	"author": "Riffle",
+	"genre": "romance",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "5118eb4037cac562c3617ecf6434fc271a091c115b3b136d19e334c78d80218a",
+	"blocks": [
+		{
+			"id": "a-table-for-the-band-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "My wedding catering contract promised dinner to every musician. At half past eleven I found the trumpet player eating a banana beside the generator."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "He introduced himself as Kabir and showed me a paper plate full of gravy. Somebody had stacked the bread baskets on the departing florist's truck."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "I rolled out six fresh breads on the lid of a rice tin. Kabir kept time with the rolling pin by tapping his trumpet valves."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Instead of eating first he carried the warm stack to the drummer, whose hands had been occupied since the groom climbed onto his horse."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "I saved Kabir the crisp edges from the pan. He ate them standing up and asked if anyone had remembered to feed me."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "We shared a bowl of lentils on an overturned crate. He drew a little table for two in the steam on the kitchen window."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "Before leaving he handed me a band card with his number circled twice. I wrote my name, Tara, on the back of his last invoice."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "I called on Monday to offer the band a proper meal. Kabir accepted for twelve people and then asked if thirteen would be possible."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "The extra chair was mine. Kabir brought his own apron and took charge of the stove before I could object to a guest working."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "His speciality turned out to be scrambled eggs with green chillies. He made enough for a platoon and burnt only one of my wooden spoons."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "The drummer asked how long we had been seeing each other. I dropped a fork and Kabir spent a suspiciously long time looking for it beneath the table."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "After the others left, Kabir put the fork on the table. “For the record,” he said, “I'd like to start seeing you on Thursday.”"
+		},
+		{
+			"id": "a-table-for-the-band-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Thursday was market day and the vegetable stalls stood in mud. I told him to meet me at dawn by the coriander seller and wear shoes he could wash."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "He arrived in rubber boots with two cups of coffee. Mine had a paper lid bearing a tiny drawing of our table for two."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "At the tomato auction Kabir lifted a hand to wave at a friend. We became the bewildered owners of forty kilos of ripe tomatoes."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "We spent our first date bottling sauce. By sunset every jar bore a handwritten label naming Kabir as the victim of an expensive greeting."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "Our next six Thursdays passed in markets and kitchens. On the seventh he brought a train timetable instead of his usual shopping bags."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "An orchestra in another city had offered him a steady job. For once his rent would cease to depend on the popularity of marriage."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "I congratulated him so briskly that he folded the timetable and left before breakfast. I found myself peeling potatoes for a party that didn't exist."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "That evening he sent a photo of the timetable with one service underlined. It left his new city every Wednesday just after the evening performance."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "I counted the hours and rang him back. The return journey would take longer than our entire date, even if we bought another mountain of tomatoes."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "“Then take turns,” suggested my assistant, who had been listening shamelessly. She volunteered to run the kitchen every other Thursday for a raise."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "My first trip ended at an unfamiliar station in pouring rain. Above a crowd of umbrellas rose a cardboard drawing of a table for two."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "Kabir had rented a room so small that opening the cupboard blocked the door. A folding table hung from the wall beneath the window."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "He lowered it with a flourish. On the wood he had carved two initials, a crooked trumpet and a tomato considerably larger than either letter."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "I kissed him while he was explaining how to oil the hinges. For the next minute neither of us noticed the table slowly folding shut."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "A year later my assistant bought half the business. We drew up a calendar giving each of us a fortnight off in every month."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "Kabir proposed on a Wednesday platform while balancing a suitcase on his knee. He asked whether I would share two addresses and one very small table."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "I accepted on condition that we hire somebody else to cook at our wedding. He added a clause forbidding any musician to bring a trumpet."
+		},
+		{
+			"id": "a-table-for-the-band-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "At our reception the band sat down before anybody else. On every plate lay a warm round of bread and a tiny jar of tomato sauce."
+		}
+	],
+	"ideas": [
+		{
+			"id": "a-table-for-the-band-v1-1",
+			"block": 0,
+			"quote": "My wedding catering contract promised dinner to every musician. At half past eleven I found the trumpet player eating a banana beside the generator.",
+			"hook": "Who was making do with fruit at a feast?",
+			"hookHi": "दावत में कौन फल से काम चला रहा था?",
+			"reveal": "The trumpet player was eating a banana beside the generator.",
+			"topic": "encounter",
+			"prompt": "Which musician ate a banana by the generator?",
+			"answer": "The trumpet player was eating a banana beside the generator."
+		},
+		{
+			"id": "a-table-for-the-band-v1-2",
+			"block": 1,
+			"quote": "He introduced himself as Kabir and showed me a paper plate full of gravy. Somebody had stacked the bread baskets on the departing florist's truck.",
+			"hook": "Where had the wedding bread gone?",
+			"hookHi": "शादी की रोटियाँ कहाँ चली गई थीं?",
+			"reveal": "The bread baskets had left on the florist's truck.",
+			"topic": "mishap",
+			"prompt": "Whose truck carried the missing baskets?",
+			"answer": "The bread baskets had left on the florist's truck."
+		},
+		{
+			"id": "a-table-for-the-band-v1-3",
+			"block": 2,
+			"quote": "I rolled out six fresh breads on the lid of a rice tin. Kabir kept time with the rolling pin by tapping his trumpet valves.",
+			"hook": "How did Kabir accompany an emergency cook?",
+			"hookHi": "कबीर ने हड़बड़ी में खाना बना रही रसोइया का साथ कैसे दिया?",
+			"reveal": "He tapped his trumpet valves to the rhythm of the rolling pin.",
+			"topic": "rhythm",
+			"prompt": "What did Kabir tap in time with the rolling pin?",
+			"answer": "He tapped his trumpet valves to the rhythm of the rolling pin."
+		},
+		{
+			"id": "a-table-for-the-band-v1-4",
+			"block": 3,
+			"quote": "Instead of eating first he carried the warm stack to the drummer, whose hands had been occupied since the groom climbed onto his horse.",
+			"hook": "Who received the first hot bread?",
+			"hookHi": "पहली गरम रोटी किसे मिली?",
+			"reveal": "Kabir took the bread to the drummer first.",
+			"topic": "kindness",
+			"prompt": "Which busy musician did Kabir serve before himself?",
+			"answer": "Kabir took the bread to the drummer first."
+		},
+		{
+			"id": "a-table-for-the-band-v1-5",
+			"block": 4,
+			"quote": "I saved Kabir the crisp edges from the pan. He ate them standing up and asked if anyone had remembered to feed me.",
+			"hook": "Which question surprised the woman feeding everyone else?",
+			"hookHi": "सबको खाना खिलाने वाली को किस सवाल ने चौंकाया?",
+			"reveal": "He asked whether anyone had remembered to feed her.",
+			"topic": "attention",
+			"prompt": "What did Kabir ask the caterer about her own dinner?",
+			"answer": "He asked whether anyone had remembered to feed her."
+		},
+		{
+			"id": "a-table-for-the-band-v1-6",
+			"block": 5,
+			"quote": "We shared a bowl of lentils on an overturned crate. He drew a little table for two in the steam on the kitchen window.",
+			"hook": "What appeared in the steam during dinner?",
+			"hookHi": "खाने के दौरान भाप पर क्या उभर आया?",
+			"reveal": "He drew a small table for two in the steam.",
+			"topic": "flirtation",
+			"prompt": "What did Kabir draw on the kitchen window?",
+			"answer": "He drew a small table for two in the steam."
+		},
+		{
+			"id": "a-table-for-the-band-v1-7",
+			"block": 6,
+			"quote": "Before leaving he handed me a band card with his number circled twice. I wrote my name, Tara, on the back of his last invoice.",
+			"hook": "How did Kabir make his number easy to find?",
+			"hookHi": "कबीर ने अपना नंबर पहचानना कैसे आसान किया?",
+			"reveal": "He circled his telephone number twice.",
+			"topic": "invitation",
+			"prompt": "What mark did he make on the band card?",
+			"answer": "He circled his telephone number twice."
+		},
+		{
+			"id": "a-table-for-the-band-v1-8",
+			"block": 7,
+			"quote": "I called on Monday to offer the band a proper meal. Kabir accepted for twelve people and then asked if thirteen would be possible.",
+			"hook": "How many places did Kabir want for a dozen musicians?",
+			"hookHi": "बारह संगीतकारों के लिए कबीर ने कितनी जगह माँगी?",
+			"reveal": "He asked Tara to make room for thirteen people.",
+			"topic": "reservation",
+			"prompt": "What was Kabir's revised dinner count?",
+			"answer": "He asked Tara to make room for thirteen people."
+		},
+		{
+			"id": "a-table-for-the-band-v1-9",
+			"block": 8,
+			"quote": "The extra chair was mine. Kabir brought his own apron and took charge of the stove before I could object to a guest working.",
+			"hook": "Who was the mysterious thirteenth diner?",
+			"hookHi": "रहस्यमय तेरहवाँ मेहमान कौन था?",
+			"reveal": "Kabir added a chair for Tara so she could sit down and eat.",
+			"topic": "inclusion",
+			"prompt": "Whose seat did Kabir add before taking over the stove?",
+			"answer": "Kabir added a chair for Tara so she could sit down and eat."
+		},
+		{
+			"id": "a-table-for-the-band-v1-10",
+			"block": 9,
+			"quote": "His speciality turned out to be scrambled eggs with green chillies. He made enough for a platoon and burnt only one of my wooden spoons.",
+			"hook": "What did a trumpet player cook for a crowd?",
+			"hookHi": "तुरही बजाने वाले ने सबके लिए क्या पकाया?",
+			"reveal": "Kabir cooked a mountain of scrambled eggs with green chillies.",
+			"topic": "cooking",
+			"prompt": "What gave Kabir's scrambled eggs their heat?",
+			"answer": "Kabir cooked a mountain of scrambled eggs with green chillies."
+		},
+		{
+			"id": "a-table-for-the-band-v1-11",
+			"block": 10,
+			"quote": "The drummer asked how long we had been seeing each other. I dropped a fork and Kabir spent a suspiciously long time looking for it beneath the table.",
+			"hook": "What question sent Kabir beneath the table?",
+			"hookHi": "किस सवाल ने कबीर को मेज़ के नीचे पहुँचा दिया?",
+			"reveal": "He asked how long they had been dating, prompting Kabir to search beneath the table for the fork.",
+			"topic": "embarrassment",
+			"prompt": "What did the drummer ask about Tara and Kabir?",
+			"answer": "He asked how long they had been dating, prompting Kabir to search beneath the table for the fork."
+		},
+		{
+			"id": "a-table-for-the-band-v1-12",
+			"block": 11,
+			"quote": "After the others left, Kabir put the fork on the table. “For the record,” he said, “I'd like to start seeing you on Thursday.”",
+			"hook": "Which day did Kabir choose for a first date?",
+			"hookHi": "कबीर ने पहली मुलाक़ात के लिए कौन सा दिन चुना?",
+			"reveal": "He proposed their first date for Thursday.",
+			"topic": "proposal",
+			"prompt": "When did Kabir propose they start dating?",
+			"answer": "He proposed their first date for Thursday."
+		},
+		{
+			"id": "a-table-for-the-band-v1-13",
+			"block": 12,
+			"quote": "Thursday was market day and the vegetable stalls stood in mud. I told him to meet me at dawn by the coriander seller and wear shoes he could wash.",
+			"hook": "Why did a first date require washable shoes?",
+			"hookHi": "पहली डेट के लिए धुल सकने वाले जूते क्यों चाहिए थे?",
+			"reveal": "They were meeting beside the coriander seller at a muddy vegetable market.",
+			"topic": "market",
+			"prompt": "Where did Tara arrange to meet Kabir at dawn?",
+			"answer": "They were meeting beside the coriander seller at a muddy vegetable market."
+		},
+		{
+			"id": "a-table-for-the-band-v1-14",
+			"block": 13,
+			"quote": "He arrived in rubber boots with two cups of coffee. Mine had a paper lid bearing a tiny drawing of our table for two.",
+			"hook": "How did Kabir recall their first shared supper?",
+			"hookHi": "कबीर ने साथ खाए पहले खाने की याद कैसे दिलाई?",
+			"reveal": "He drew their familiar table for two on her coffee lid.",
+			"topic": "memory",
+			"prompt": "What drawing appeared on Tara's coffee lid?",
+			"answer": "He drew their familiar table for two on her coffee lid."
+		},
+		{
+			"id": "a-table-for-the-band-v1-15",
+			"block": 14,
+			"quote": "At the tomato auction Kabir lifted a hand to wave at a friend. We became the bewildered owners of forty kilos of ripe tomatoes.",
+			"hook": "What did an innocent wave buy at auction?",
+			"hookHi": "नीलामी में हाथ हिलाने भर से क्या ख़रीद लिया गया?",
+			"reveal": "Kabir's wave bought them forty kilos of ripe tomatoes.",
+			"topic": "accident",
+			"prompt": "How many tomatoes did the accidental bid secure?",
+			"answer": "Kabir's wave bought them forty kilos of ripe tomatoes."
+		},
+		{
+			"id": "a-table-for-the-band-v1-16",
+			"block": 15,
+			"quote": "We spent our first date bottling sauce. By sunset every jar bore a handwritten label naming Kabir as the victim of an expensive greeting.",
+			"hook": "How did forty kilos of tomatoes become souvenirs?",
+			"hookHi": "चालीस किलो टमाटर यादगार कैसे बने?",
+			"reveal": "They made sauce and bottled it with labels recalling Kabir's costly wave.",
+			"topic": "souvenir",
+			"prompt": "What did Tara and Kabir bottle on their first date?",
+			"answer": "They made sauce and bottled it with labels recalling Kabir's costly wave."
+		},
+		{
+			"id": "a-table-for-the-band-v1-17",
+			"block": 16,
+			"quote": "Our next six Thursdays passed in markets and kitchens. On the seventh he brought a train timetable instead of his usual shopping bags.",
+			"hook": "What replaced Kabir's shopping bags on the seventh Thursday?",
+			"hookHi": "सातवें गुरुवार कबीर थैलों की जगह क्या लाया?",
+			"reveal": "Kabir brought a train timetable to their Thursday meeting.",
+			"topic": "change",
+			"prompt": "Which document broke the couple's market routine?",
+			"answer": "Kabir brought a train timetable to their Thursday meeting."
+		},
+		{
+			"id": "a-table-for-the-band-v1-18",
+			"block": 17,
+			"quote": "An orchestra in another city had offered him a steady job. For once his rent would cease to depend on the popularity of marriage.",
+			"hook": "Why would fewer weddings stop worrying Kabir?",
+			"hookHi": "अब शादियाँ कम होने से कबीर को चिंता क्यों नहीं होती?",
+			"reveal": "A steady orchestra job in another city offered steady pay.",
+			"topic": "career",
+			"prompt": "What kind of work promised Kabir a regular income?",
+			"answer": "A steady orchestra job in another city offered steady pay."
+		},
+		{
+			"id": "a-table-for-the-band-v1-19",
+			"block": 18,
+			"quote": "I congratulated him so briskly that he folded the timetable and left before breakfast. I found myself peeling potatoes for a party that didn't exist.",
+			"hook": "What needless task betrayed Tara's distress?",
+			"hookHi": "किस बेकार काम ने तारा की बेचैनी ज़ाहिर कर दी?",
+			"reveal": "She peeled potatoes for a party nobody had booked.",
+			"topic": "distress",
+			"prompt": "What did Tara do after Kabir left before breakfast?",
+			"answer": "She peeled potatoes for a party nobody had booked."
+		},
+		{
+			"id": "a-table-for-the-band-v1-20",
+			"block": 19,
+			"quote": "That evening he sent a photo of the timetable with one service underlined. It left his new city every Wednesday just after the evening performance.",
+			"hook": "Which train offered a chance to save their Thursdays?",
+			"hookHi": "किस ट्रेन से दोनों के गुरुवार बच सकते थे?",
+			"reveal": "He marked a Wednesday train leaving just after his evening performance.",
+			"topic": "planning",
+			"prompt": "When would Kabir leave after his weekly performance?",
+			"answer": "He marked a Wednesday train leaving just after his evening performance."
+		},
+		{
+			"id": "a-table-for-the-band-v1-21",
+			"block": 20,
+			"quote": "I counted the hours and rang him back. The return journey would take longer than our entire date, even if we bought another mountain of tomatoes.",
+			"hook": "What worried Tara about the return trip?",
+			"hookHi": "वापसी की यात्रा को लेकर तारा क्यों परेशान थी?",
+			"reveal": "The journey back would take longer than the whole date.",
+			"topic": "distance",
+			"prompt": "How did travel time compare with their date?",
+			"answer": "The journey back would take longer than the whole date."
+		},
+		{
+			"id": "a-table-for-the-band-v1-22",
+			"block": 21,
+			"quote": "“Then take turns,” suggested my assistant, who had been listening shamelessly. She volunteered to run the kitchen every other Thursday for a raise.",
+			"hook": "How could Tara share the travelling?",
+			"hookHi": "तारा सफ़र की ज़िम्मेदारी कैसे बाँट सकती थी?",
+			"reveal": "Her assistant offered to cover alternate Thursdays so Tara and Kabir could take turns travelling.",
+			"topic": "support",
+			"prompt": "What arrangement did the assistant offer for a raise?",
+			"answer": "Her assistant offered to cover alternate Thursdays so Tara and Kabir could take turns travelling."
+		},
+		{
+			"id": "a-table-for-the-band-v1-23",
+			"block": 22,
+			"quote": "My first trip ended at an unfamiliar station in pouring rain. Above a crowd of umbrellas rose a cardboard drawing of a table for two.",
+			"hook": "Which sign helped Tara spot her date in a crowd?",
+			"hookHi": "भीड़ में तारा को अपना साथी किस निशान से मिला?",
+			"reveal": "Kabir's cardboard sign showed their little table for two.",
+			"topic": "arrival",
+			"prompt": "What picture rose above the umbrellas?",
+			"answer": "Kabir's cardboard sign showed their little table for two."
+		},
+		{
+			"id": "a-table-for-the-band-v1-24",
+			"block": 23,
+			"quote": "Kabir had rented a room so small that opening the cupboard blocked the door. A folding table hung from the wall beneath the window.",
+			"hook": "How did Kabir fit a dining table into one tiny room?",
+			"hookHi": "कबीर ने छोटे से कमरे में खाने की मेज़ कैसे समाई?",
+			"reveal": "A folding table hung on the wall beneath the window.",
+			"topic": "space",
+			"prompt": "Where was the folding table mounted?",
+			"answer": "A folding table hung on the wall beneath the window."
+		},
+		{
+			"id": "a-table-for-the-band-v1-25",
+			"block": 24,
+			"quote": "He lowered it with a flourish. On the wood he had carved two initials, a crooked trumpet and a tomato considerably larger than either letter.",
+			"hook": "Which first-date disaster earned a place on the furniture?",
+			"hookHi": "पहली डेट की किस गड़बड़ी को फ़र्नीचर पर जगह मिली?",
+			"reveal": "He carved a large tomato to commemorate their accidental auction purchase.",
+			"topic": "keepsake",
+			"prompt": "What oversized fruit had Kabir carved beside the initials?",
+			"answer": "He carved a large tomato to commemorate their accidental auction purchase."
+		},
+		{
+			"id": "a-table-for-the-band-v1-26",
+			"block": 25,
+			"quote": "I kissed him while he was explaining how to oil the hinges. For the next minute neither of us noticed the table slowly folding shut.",
+			"hook": "What interrupted Kabir's lesson on hinge maintenance?",
+			"hookHi": "कबीर का कब्ज़ों पर तेल लगाने का पाठ कैसे रुका?",
+			"reveal": "Tara kissed him in the middle of his explanation.",
+			"topic": "kiss",
+			"prompt": "What did Tara do while Kabir explained the hinges?",
+			"answer": "Tara kissed him in the middle of his explanation."
+		},
+		{
+			"id": "a-table-for-the-band-v1-27",
+			"block": 26,
+			"quote": "A year later my assistant bought half the business. We drew up a calendar giving each of us a fortnight off in every month.",
+			"hook": "What did a new business partner give Tara besides money?",
+			"hookHi": "नई साझेदार ने तारा को पैसे के अलावा क्या दिया?",
+			"reveal": "Each partner gained a fortnight off every month.",
+			"topic": "partnership",
+			"prompt": "How much free time did their calendar allow each partner?",
+			"answer": "Each partner gained a fortnight off every month."
+		},
+		{
+			"id": "a-table-for-the-band-v1-28",
+			"block": 27,
+			"quote": "Kabir proposed on a Wednesday platform while balancing a suitcase on his knee. He asked whether I would share two addresses and one very small table.",
+			"hook": "What unusual household did Kabir propose?",
+			"hookHi": "कबीर ने कैसी अनोखी गृहस्थी का प्रस्ताव रखा?",
+			"reveal": "He proposed marriage with two addresses and one very small table.",
+			"topic": "marriage",
+			"prompt": "What did Kabir ask Tara to share with him?",
+			"answer": "He proposed marriage with two addresses and one very small table."
+		},
+		{
+			"id": "a-table-for-the-band-v1-29",
+			"block": 28,
+			"quote": "I accepted on condition that we hire somebody else to cook at our wedding. He added a clause forbidding any musician to bring a trumpet.",
+			"hook": "Which two jobs were banned for the bridal couple?",
+			"hookHi": "दूल्हा-दुल्हन अपनी शादी में कौन से दो काम नहीं करेंगे?",
+			"reveal": "Tara would leave the cooking to others and Kabir would leave his trumpet at home.",
+			"topic": "celebration",
+			"prompt": "What did Tara and Kabir leave out of their wedding duties?",
+			"answer": "Tara would leave the cooking to others and Kabir would leave his trumpet at home."
+		},
+		{
+			"id": "a-table-for-the-band-v1-30",
+			"block": 29,
+			"quote": "At our reception the band sat down before anybody else. On every plate lay a warm round of bread and a tiny jar of tomato sauce.",
+			"hook": "What did the newlyweds serve as edible memories?",
+			"hookHi": "नवविवाहितों ने यादों की कौन सी चीज़ें खाने में परोसीं?",
+			"reveal": "The musicians found warm bread and a small jar of tomato sauce on every plate.",
+			"topic": "full circle",
+			"prompt": "Which two foods greeted the wedding band?",
+			"answer": "The musicians found warm bread and a small jar of tomato sauce on every plate."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "9a21ba9d12c601141ee757d816cd6b4bd24d287a660e1fd98810c0a916d4e8a7"
+	}
+}

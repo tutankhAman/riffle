@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-island-court-v1",
+	"bookId": "the-island-court",
+	"version": 1,
+	"title": "The Island Court",
+	"author": "Riffle",
+	"genre": "philosophy",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "5b055a2046179f4f853736e7c1b0ef743a1024ea9b2ffe17a9db3ca12ac73737",
+	"blocks": [
+		{
+			"id": "the-island-court-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "When the tide covered the courthouse steps, Judge Mira held hearings in a boat. The first dispute concerned a ladder floating between two gardens."
+		},
+		{
+			"id": "the-island-court-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "A potter claimed the ladder because he had cut its bamboo. A roofer laid both hands on the knots he had tied."
+		},
+		{
+			"id": "the-island-court-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "A girl on a roof called for help. Mira sent the ladder up at once and let the two men continue arguing underneath."
+		},
+		{
+			"id": "the-island-court-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Once ashore, the girl showed a receipt for one copper coin. She thought she had rented the ladder from a man who owned neither knots nor bamboo."
+		},
+		{
+			"id": "the-island-court-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "The stranger turned out to be the ferryman. He had charged for carrying the ladder upriver, and his receipt named the journey."
+		},
+		{
+			"id": "the-island-court-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "Mira asked who had promised to return the ladder. Both craftsmen pointed toward the empty roof where the girl had stood."
+		},
+		{
+			"id": "the-island-court-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "The girl had left to find her little brother. The roofer shouldered the ladder himself when he heard the boy was missing."
+		},
+		{
+			"id": "the-island-court-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "They found the boy guarding a crate of mangoes in a tree. He said a promise to his grandmother kept him there."
+		},
+		{
+			"id": "the-island-court-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Grandmother arrived by canoe and threw the mangoes into the boat. She had wanted them safe so the children would have breakfast."
+		},
+		{
+			"id": "the-island-court-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "Four families gathered around the crate. Dividing the fruit equally gave each household five mangoes, though one household held nine people."
+		},
+		{
+			"id": "the-island-court-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "Mira counted heads instead of doors. A mother then asked whether a sleeping baby who drank only milk counted as a mango eater."
+		},
+		{
+			"id": "the-island-court-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "The smallest boy offered to waive his share if he could keep the seeds. He wanted a nursery when the flood withdrew."
+		},
+		{
+			"id": "the-island-court-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "A grocer offered him ten seeds in exchange for a single mango. The boy asked how many summers the grocer would wait for his trees to bear that fruit."
+		},
+		{
+			"id": "the-island-court-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "The grocer wanted a mango today. Grandmother offered hers, provided the first tree would shade the path used by the whole village."
+		},
+		{
+			"id": "the-island-court-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "The path ran through a widow's yard. Nobody had asked whether she wanted roots lifting the stones beside her front door."
+		},
+		{
+			"id": "the-island-court-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "The widow welcomed a tree where the village path passed her well instead. In summer she could barely touch the iron handle under the noon sun."
+		},
+		{
+			"id": "the-island-court-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "The well carried a painted notice allowing one bucket per visitor. A fisherman arrived with a bucket big enough to bathe in."
+		},
+		{
+			"id": "the-island-court-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "He needed the water for six families sheltering on his deck. Mira put away the fine she had begun to write."
+		},
+		{
+			"id": "the-island-court-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "A neighbor objected that nobody else had received a hearing before a fine. He unfolded three damp slips from his pocket."
+		},
+		{
+			"id": "the-island-court-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "Mira opened yesterday's register to hear the old complaints. Her own signature had blurred into a dark little fish on every page."
+		},
+		{
+			"id": "the-island-court-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "One slip accused the neighbor of ringing the alarm bell after midnight. Three witnesses agreed that the bell had rung only once."
+		},
+		{
+			"id": "the-island-court-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "The neighbor admitted pulling the rope. His boat had slipped its mooring and the bell rope was the nearest thing within reach."
+		},
+		{
+			"id": "the-island-court-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "The ring woke a nurse who spotted water rising under the clinic door. She moved the medicine upstairs before the shelves flooded."
+		},
+		{
+			"id": "the-island-court-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The neighbor wanted a medal for saving the medicine. The nurse asked whether he had even known the clinic kept supplies downstairs."
+		},
+		{
+			"id": "the-island-court-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "He surrendered his claim and offered to fix the mooring. The nurse asked him to move the bell rope nearer her night desk."
+		},
+		{
+			"id": "the-island-court-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "By dusk the tide had fallen below the steps. Half the witnesses remained across the channel without enough daylight to row home."
+		},
+		{
+			"id": "the-island-court-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "The ferryman offered his boat for free if Mira would forget a docking fee. She asked him to write both amounts on paper."
+		},
+		{
+			"id": "the-island-court-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "The fare came to half the fee. Mira paid the fare from the court purse and handed him a separate bill for docking."
+		},
+		{
+			"id": "the-island-court-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "At last the craftsmen returned with the ladder. They had agreed to share it, alternating weeks, with a hook outside for emergency use."
+		},
+		{
+			"id": "the-island-court-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "Mira wrote the agreement on a strip of bamboo. The potter asked who owned the strip, and the whole boat rocked with laughter."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-island-court-v1-1",
+			"block": 0,
+			"quote": "When the tide covered the courthouse steps, Judge Mira held hearings in a boat. The first dispute concerned a ladder floating between two gardens.",
+			"hook": "What brought a court afloat?",
+			"hookHi": "अदालत नाव पर क्यों लगी?",
+			"reveal": "The tide had covered the courthouse steps.",
+			"topic": "Adaptation",
+			"prompt": "Why did Mira use a boat for hearings?",
+			"answer": "The tide had covered the courthouse steps."
+		},
+		{
+			"id": "the-island-court-v1-2",
+			"block": 1,
+			"quote": "A potter claimed the ladder because he had cut its bamboo. A roofer laid both hands on the knots he had tied.",
+			"hook": "Who could claim the ladder?",
+			"hookHi": "सीढ़ी पर किसका हक़ था?",
+			"reveal": "The potter supplied bamboo and the roofer tied the knots.",
+			"topic": "Ownership",
+			"prompt": "What had each claimant contributed?",
+			"answer": "The potter supplied bamboo and the roofer tied the knots."
+		},
+		{
+			"id": "the-island-court-v1-3",
+			"block": 2,
+			"quote": "A girl on a roof called for help. Mira sent the ladder up at once and let the two men continue arguing underneath.",
+			"hook": "What mattered before ownership?",
+			"hookHi": "मालिकाना हक़ से पहले क्या ज़रूरी था?",
+			"reveal": "A stranded girl needed the ladder immediately.",
+			"topic": "Urgency",
+			"prompt": "Whose need interrupted the ladder dispute?",
+			"answer": "A stranded girl needed the ladder immediately."
+		},
+		{
+			"id": "the-island-court-v1-4",
+			"block": 3,
+			"quote": "Once ashore, the girl showed a receipt for one copper coin. She thought she had rented the ladder from a man who owned neither knots nor bamboo.",
+			"hook": "Who seemed to have rented out the ladder?",
+			"hookHi": "किसने सीढ़ी किराए पर दी होगी?",
+			"reveal": "She thought a man who owned neither knots nor bamboo had rented it out.",
+			"topic": "Exploitation",
+			"prompt": "Whom did the girl think she had paid for the ladder?",
+			"answer": "She thought a man who owned neither knots nor bamboo had rented it out."
+		},
+		{
+			"id": "the-island-court-v1-5",
+			"block": 4,
+			"quote": "The stranger turned out to be the ferryman. He had charged for carrying the ladder upriver, and his receipt named the journey.",
+			"hook": "What difference did a receipt make?",
+			"hookHi": "रसीद ने क्या फ़र्क डाला?",
+			"reveal": "His receipt showed payment for transport upriver.",
+			"topic": "Evidence",
+			"prompt": "What service had the ferryman actually charged for?",
+			"answer": "His receipt showed payment for transport upriver."
+		},
+		{
+			"id": "the-island-court-v1-6",
+			"block": 5,
+			"quote": "Mira asked who had promised to return the ladder. Both craftsmen pointed toward the empty roof where the girl had stood.",
+			"hook": "Which duty followed the rescue?",
+			"hookHi": "बचाव के बाद किसकी ज़िम्मेदारी बची?",
+			"reveal": "Both craftsmen expected the rescued girl to return the ladder.",
+			"topic": "Obligation",
+			"prompt": "Whom did both craftsmen expect to return the ladder?",
+			"answer": "Both craftsmen expected the rescued girl to return the ladder."
+		},
+		{
+			"id": "the-island-court-v1-7",
+			"block": 6,
+			"quote": "The girl had left to find her little brother. The roofer shouldered the ladder himself when he heard the boy was missing.",
+			"hook": "What changed the roofer's demand?",
+			"hookHi": "छत बनाने वाले ने अपनी माँग क्यों बदली?",
+			"reveal": "The girl was searching for her missing brother.",
+			"topic": "Compassion",
+			"prompt": "Why did the roofer carry the ladder himself?",
+			"answer": "The girl was searching for her missing brother."
+		},
+		{
+			"id": "the-island-court-v1-8",
+			"block": 7,
+			"quote": "They found the boy guarding a crate of mangoes in a tree. He said a promise to his grandmother kept him there.",
+			"hook": "Why stay in a tree during a flood?",
+			"hookHi": "बाढ़ के बीच पेड़ पर क्यों बैठा रहा?",
+			"reveal": "He had promised his grandmother to watch the mangoes.",
+			"topic": "Promises",
+			"prompt": "What had the boy promised to guard?",
+			"answer": "He had promised his grandmother to watch the mangoes."
+		},
+		{
+			"id": "the-island-court-v1-9",
+			"block": 8,
+			"quote": "Grandmother arrived by canoe and threw the mangoes into the boat. She had wanted them safe so the children would have breakfast.",
+			"hook": "What was the promise for?",
+			"hookHi": "उस वादे का मक़सद क्या था?",
+			"reveal": "She wanted food for the children at breakfast.",
+			"topic": "Purpose",
+			"prompt": "Why did Grandmother value the fruit?",
+			"answer": "She wanted food for the children at breakfast."
+		},
+		{
+			"id": "the-island-court-v1-10",
+			"block": 9,
+			"quote": "Four families gathered around the crate. Dividing the fruit equally gave each household five mangoes, though one household held nine people.",
+			"hook": "How could equal shares leave someone short?",
+			"hookHi": "बराबर बाँटने पर भी किसे कम मिला?",
+			"reveal": "The family of nine had to share the same five mangoes.",
+			"topic": "Equality",
+			"prompt": "Which household stretched five mangoes furthest?",
+			"answer": "The family of nine had to share the same five mangoes."
+		},
+		{
+			"id": "the-island-court-v1-11",
+			"block": 10,
+			"quote": "Mira counted heads instead of doors. A mother then asked whether a sleeping baby who drank only milk counted as a mango eater.",
+			"hook": "Who complicated a count by heads?",
+			"hookHi": "लोगों की गिनती में किसने उलझन पैदा की?",
+			"reveal": "The milk-fed baby had no use for a mango yet.",
+			"topic": "Need",
+			"prompt": "Which child would receive fruit without eating it?",
+			"answer": "The milk-fed baby had no use for a mango yet."
+		},
+		{
+			"id": "the-island-court-v1-12",
+			"block": 11,
+			"quote": "The smallest boy offered to waive his share if he could keep the seeds. He wanted a nursery when the flood withdrew.",
+			"hook": "Why choose seeds over fruit?",
+			"hookHi": "फल छोड़कर बीज क्यों चुने?",
+			"reveal": "He wanted to grow a mango nursery after the flood.",
+			"topic": "Time",
+			"prompt": "What future did the boy imagine for the seeds?",
+			"answer": "He wanted to grow a mango nursery after the flood."
+		},
+		{
+			"id": "the-island-court-v1-13",
+			"block": 12,
+			"quote": "A grocer offered him ten seeds in exchange for a single mango. The boy asked how many summers the grocer would wait for his trees to bear that fruit.",
+			"hook": "Why did the boy ask for patience?",
+			"hookHi": "लड़के ने इंतज़ार की बात क्यों छेड़ी?",
+			"reveal": "His trees would need summers to produce a mango in return.",
+			"topic": "Patience",
+			"prompt": "What delay concerned the boy about the seed bargain?",
+			"answer": "His trees would need summers to produce a mango in return."
+		},
+		{
+			"id": "the-island-court-v1-14",
+			"block": 13,
+			"quote": "The grocer wanted a mango today. Grandmother offered hers, provided the first tree would shade the path used by the whole village.",
+			"hook": "What did Grandmother want in return?",
+			"hookHi": "दादी ने बदले में क्या माँगा?",
+			"reveal": "She wanted its shade along the village path.",
+			"topic": "Common good",
+			"prompt": "Where should the first tree grow?",
+			"answer": "She wanted its shade along the village path."
+		},
+		{
+			"id": "the-island-court-v1-15",
+			"block": 14,
+			"quote": "The path ran through a widow's yard. Nobody had asked whether she wanted roots lifting the stones beside her front door.",
+			"hook": "Whose voice had the village missed?",
+			"hookHi": "गाँव ने किसकी राय नहीं ली थी?",
+			"reveal": "The widow risked roots displacing her doorstep stones.",
+			"topic": "Consent",
+			"prompt": "Who might bear the cost of public shade?",
+			"answer": "The widow risked roots displacing her doorstep stones."
+		},
+		{
+			"id": "the-island-court-v1-16",
+			"block": 15,
+			"quote": "The widow welcomed a tree where the village path passed her well instead. In summer she could barely touch the iron handle under the noon sun.",
+			"hook": "Where would shade serve two purposes?",
+			"hookHi": "छाँव से दो काम कहाँ बनते?",
+			"reveal": "A tree by the well could shade both the path and the hot iron handle.",
+			"topic": "Compromise",
+			"prompt": "What did the widow want to keep cool?",
+			"answer": "A tree by the well could shade both the path and the hot iron handle."
+		},
+		{
+			"id": "the-island-court-v1-17",
+			"block": 16,
+			"quote": "The well carried a painted notice allowing one bucket per visitor. A fisherman arrived with a bucket big enough to bathe in.",
+			"hook": "How did a fisherman stretch a rule?",
+			"hookHi": "मछुआरे ने नियम का फ़ायदा कैसे उठाया?",
+			"reveal": "His enormous bucket held enough water for a bath.",
+			"topic": "Loopholes",
+			"prompt": "What made his one bucket remarkable?",
+			"answer": "His enormous bucket held enough water for a bath."
+		},
+		{
+			"id": "the-island-court-v1-18",
+			"block": 17,
+			"quote": "He needed the water for six families sheltering on his deck. Mira put away the fine she had begun to write.",
+			"hook": "Why did Mira put away her pen?",
+			"hookHi": "मीरा ने क़लम क्यों रख दी?",
+			"reveal": "The fisherman needed the water for six families sheltering on his deck.",
+			"topic": "Context",
+			"prompt": "Who would share the fisherman's water?",
+			"answer": "The fisherman needed the water for six families sheltering on his deck."
+		},
+		{
+			"id": "the-island-court-v1-19",
+			"block": 18,
+			"quote": "A neighbor objected that nobody else had received a hearing before a fine. He unfolded three damp slips from his pocket.",
+			"hook": "What bothered the neighbor about mercy?",
+			"hookHi": "पड़ोसी को इस रियायत पर आपत्ति क्यों थी?",
+			"reveal": "He had received three fines without the same chance to explain.",
+			"topic": "Consistency",
+			"prompt": "What did the neighbor's damp slips represent?",
+			"answer": "He had received three fines without the same chance to explain."
+		},
+		{
+			"id": "the-island-court-v1-20",
+			"block": 19,
+			"quote": "Mira opened yesterday's register to hear the old complaints. Her own signature had blurred into a dark little fish on every page.",
+			"hook": "Which mark did floodwater turn into a fish?",
+			"hookHi": "बाढ़ के पानी ने किस निशान को मछली जैसा बना दिया?",
+			"reveal": "Mira's signature had blurred into a fish-shaped stain.",
+			"topic": "Records",
+			"prompt": "What mark became unreadable in the register?",
+			"answer": "Mira's signature had blurred into a fish-shaped stain."
+		},
+		{
+			"id": "the-island-court-v1-21",
+			"block": 20,
+			"quote": "One slip accused the neighbor of ringing the alarm bell after midnight. Three witnesses agreed that the bell had rung only once.",
+			"hook": "What did three witnesses actually establish?",
+			"hookHi": "तीन गवाहों ने सच में क्या साबित किया?",
+			"reveal": "They confirmed a single ring of the bell.",
+			"topic": "Testimony",
+			"prompt": "What detail did all three witnesses confirm?",
+			"answer": "They confirmed a single ring of the bell."
+		},
+		{
+			"id": "the-island-court-v1-22",
+			"block": 21,
+			"quote": "The neighbor admitted pulling the rope. His boat had slipped its mooring and the bell rope was the nearest thing within reach.",
+			"hook": "Why ring an alarm without danger ashore?",
+			"hookHi": "किनारे पर ख़तरा नहीं था तो घंटी क्यों बजाई?",
+			"reveal": "He grabbed the bell rope to stop his drifting boat.",
+			"topic": "Intent",
+			"prompt": "What was the neighbor trying to stop?",
+			"answer": "He grabbed the bell rope to stop his drifting boat."
+		},
+		{
+			"id": "the-island-court-v1-23",
+			"block": 22,
+			"quote": "The ring woke a nurse who spotted water rising under the clinic door. She moved the medicine upstairs before the shelves flooded.",
+			"hook": "What good came of a stray ring?",
+			"hookHi": "अनजाने में बजी घंटी से क्या भला हुआ?",
+			"reveal": "The awakened nurse carried the clinic's medicine upstairs in time.",
+			"topic": "Consequences",
+			"prompt": "What did the awakened nurse save?",
+			"answer": "The awakened nurse carried the clinic's medicine upstairs in time."
+		},
+		{
+			"id": "the-island-court-v1-24",
+			"block": 23,
+			"quote": "The neighbor wanted a medal for saving the medicine. The nurse asked whether he had even known the clinic kept supplies downstairs.",
+			"hook": "Why hesitate over a medal?",
+			"hookHi": "पदक देने में झिझक क्यों हुई?",
+			"reveal": "The nurse questioned whether the neighbor even knew where the medicine was kept.",
+			"topic": "Credit",
+			"prompt": "What knowledge did the nurse question?",
+			"answer": "The nurse questioned whether the neighbor even knew where the medicine was kept."
+		},
+		{
+			"id": "the-island-court-v1-25",
+			"block": 24,
+			"quote": "He surrendered his claim and offered to fix the mooring. The nurse asked him to move the bell rope nearer her night desk.",
+			"hook": "What would make the next alarm deliberate?",
+			"hookHi": "अगली बार जानबूझकर घंटी कैसे बज सकेगी?",
+			"reveal": "The nurse wanted the bell rope within reach of her night desk.",
+			"topic": "Responsibility",
+			"prompt": "Where did the nurse want the rope?",
+			"answer": "The nurse wanted the bell rope within reach of her night desk."
+		},
+		{
+			"id": "the-island-court-v1-26",
+			"block": 25,
+			"quote": "By dusk the tide had fallen below the steps. Half the witnesses remained across the channel without enough daylight to row home.",
+			"hook": "Why was the court boat still needed?",
+			"hookHi": "अदालत की नाव की अब भी ज़रूरत क्यों थी?",
+			"reveal": "Witnesses across the channel needed a ride before dark.",
+			"topic": "Access",
+			"prompt": "Who still needed the court boat?",
+			"answer": "Witnesses across the channel needed a ride before dark."
+		},
+		{
+			"id": "the-island-court-v1-27",
+			"block": 26,
+			"quote": "The ferryman offered his boat for free if Mira would forget a docking fee. She asked him to write both amounts on paper.",
+			"hook": "How free was the proposed ride?",
+			"hookHi": "मुफ़्त की सवारी कितनी मुफ़्त थी?",
+			"reveal": "He wanted Mira to waive his docking fee.",
+			"topic": "Exchange",
+			"prompt": "What did the ferryman request in exchange?",
+			"answer": "He wanted Mira to waive his docking fee."
+		},
+		{
+			"id": "the-island-court-v1-28",
+			"block": 27,
+			"quote": "The fare came to half the fee. Mira paid the fare from the court purse and handed him a separate bill for docking.",
+			"hook": "Why keep two accounts?",
+			"hookHi": "दो अलग हिसाब क्यों रखे गए?",
+			"reveal": "The fare was only half the docking fee, so Mira paid and billed separately.",
+			"topic": "Transparency",
+			"prompt": "How did Mira handle the unequal charges?",
+			"answer": "The fare was only half the docking fee, so Mira paid and billed separately."
+		},
+		{
+			"id": "the-island-court-v1-29",
+			"block": 28,
+			"quote": "At last the craftsmen returned with the ladder. They had agreed to share it, alternating weeks, with a hook outside for emergency use.",
+			"hook": "Who could use the ladder on any day?",
+			"hookHi": "सीढ़ी किसी भी दिन कौन ले सकता था?",
+			"reveal": "Anyone facing an emergency could take the ladder from its hook.",
+			"topic": "Stewardship",
+			"prompt": "What exception broke the weekly rotation?",
+			"answer": "Anyone facing an emergency could take the ladder from its hook."
+		},
+		{
+			"id": "the-island-court-v1-30",
+			"block": 29,
+			"quote": "Mira wrote the agreement on a strip of bamboo. The potter asked who owned the strip, and the whole boat rocked with laughter.",
+			"hook": "Which question almost restarted court?",
+			"hookHi": "किस सवाल से अदालत फिर लगने वाली थी?",
+			"reveal": "He asked who owned the bamboo carrying their agreement.",
+			"topic": "Irony",
+			"prompt": "What new ownership dispute did the potter suggest?",
+			"answer": "He asked who owned the bamboo carrying their agreement."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "6b12f7b98e8be219c19ac0199c231e80dd5a5115209834ff5c15d2817fc44759"
+	}
+}

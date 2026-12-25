@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-back-row-v1",
+	"bookId": "the-back-row",
+	"version": 1,
+	"title": "The Back Row",
+	"author": "Riffle",
+	"genre": "psychology",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "ae97c824d233e7a412b9db38ace7736e360e46c0988c1265125999dded6eff77",
+	"blocks": [
+		{
+			"id": "the-back-row-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "At the first rehearsal Leela chose a seat behind a pillar. From there she could watch the pianist without seeing the audience seats."
+		},
+		{
+			"id": "the-back-row-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "She had sung through six winters of washing dishes. In the empty theater the first note came out smaller than a kettle's whistle."
+		},
+		{
+			"id": "the-back-row-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "The pianist opened a newspaper on the music stand. By the sports scores Leela had managed the entire first verse."
+		},
+		{
+			"id": "the-back-row-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "A carpenter dropped a screw in the aisle. Leela stopped midword, certain that the little intake of breath belonged to a disappointed listener."
+		},
+		{
+			"id": "the-back-row-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "Over lunch she played the rehearsal recording for her cousin. He asked about the rain, which she had missed completely."
+		},
+		{
+			"id": "the-back-row-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "Her cousin marked the seconds when he heard her stumble. His pencil made one dot against the eleven crosses in her notebook."
+		},
+		{
+			"id": "the-back-row-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "The dot fell under a word she loved, pomegranate. She had held its last syllable long enough to swallow the next breath."
+		},
+		{
+			"id": "the-back-row-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "She wrote a comma in red ink before the fruit. The tiny mark gave her lungs a place to fill."
+		},
+		{
+			"id": "the-back-row-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "At home she put a wooden spoon upright in a mug. It was her first spectator and proved agreeably difficult to offend."
+		},
+		{
+			"id": "the-back-row-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "Her nephew gave the spoon paper eyes. Leela caught herself turning it toward the wall before she attempted the highest note."
+		},
+		{
+			"id": "the-back-row-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "Her nephew offered to listen from under the table. She could see only his socks beating time against the chair legs."
+		},
+		{
+			"id": "the-back-row-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "Halfway through the chorus his feet went still. Leela leaned down and found him carefully tying the laces of her two shoes together."
+		},
+		{
+			"id": "the-back-row-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Leela laughed straight through the second verse. When she started again, she sang to the boy about the mischief in the song."
+		},
+		{
+			"id": "the-back-row-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "At rehearsal she chose a real face to sing to. The carpenter leaned on his broom, smiling at exactly the wrong line."
+		},
+		{
+			"id": "the-back-row-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "He explained that the line reminded him of his wife's terrible pickles. Leela had always thought of it as the saddest part."
+		},
+		{
+			"id": "the-back-row-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "The director asked for a softer ending. Leela crossed out the entire last page before learning that he meant only the final chord."
+		},
+		{
+			"id": "the-back-row-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "She put a small circle around the chord. The rest of the page returned to service under a veil of eraser crumbs."
+		},
+		{
+			"id": "the-back-row-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "On Thursday a second singer arrived in gold sandals. Leela counted three perfect high notes before learning the woman was warming up for a different show."
+		},
+		{
+			"id": "the-back-row-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "They traded dressing rooms because the singer in gold sandals needed a mirror near the floor. Leela gained a window overlooking the river."
+		},
+		{
+			"id": "the-back-row-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "She watched a ferry leave the landing between verses. Its slow crossing lasted almost exactly as long as the difficult bridge."
+		},
+		{
+			"id": "the-back-row-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Opening night brought fog so thick the landing disappeared. She traced the ferry's route across the glass with one finger."
+		},
+		{
+			"id": "the-back-row-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "Behind the curtain her pulse struck hard against her collar. The drummer offered his wrist, beating just as fast beneath a silver bracelet."
+		},
+		{
+			"id": "the-back-row-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "The curtain snagged halfway up. For several seconds the audience could admire only six shoes and the brass wheels of the piano."
+		},
+		{
+			"id": "the-back-row-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "Someone in the back row called for a dance. The drummer shuffled his feet and the whole room broke into applause."
+		},
+		{
+			"id": "the-back-row-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "When the curtain rose Leela looked for her nephew. A pair of striped socks waved above the balcony rail like little flags."
+		},
+		{
+			"id": "the-back-row-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "She missed the red comma and cut the fruit short. The pianist caught her glance and waited a beat before continuing."
+		},
+		{
+			"id": "the-back-row-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "A woman near the aisle wiped her eyes during the line that amused the carpenter. This time Leela let the woman keep her own reasons."
+		},
+		{
+			"id": "the-back-row-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "At the last chord Leela heard the rain again. It tapped against the high windows while the pianist lifted both hands."
+		},
+		{
+			"id": "the-back-row-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "She went home with three bouquets and one complaint. Her nephew insisted the wooden spoon deserved a ticket for the next performance."
+		},
+		{
+			"id": "the-back-row-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "At the next rehearsal Leela chose the back row again. She sat clear of the pillar, listening for a new singer's quiet opening line."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-back-row-v1-1",
+			"block": 0,
+			"quote": "At the first rehearsal Leela chose a seat behind a pillar. From there she could watch the pianist without seeing the audience seats.",
+			"hook": "Why pick the worst seat?",
+			"hookHi": "सबसे ख़राब सीट क्यों चुनी?",
+			"reveal": "The pillar hid the audience seats while leaving the pianist in view.",
+			"topic": "Anticipation",
+			"prompt": "What did the pillar hide from Leela?",
+			"answer": "The pillar hid the audience seats while leaving the pianist in view."
+		},
+		{
+			"id": "the-back-row-v1-2",
+			"block": 1,
+			"quote": "She had sung through six winters of washing dishes. In the empty theater the first note came out smaller than a kettle's whistle.",
+			"hook": "Where was her voice bigger?",
+			"hookHi": "उसकी आवाज़ कहाँ ज़्यादा खुलती थी?",
+			"reveal": "She sang freely while washing dishes at home.",
+			"topic": "Setting",
+			"prompt": "Which chore usually accompanied her singing?",
+			"answer": "She sang freely while washing dishes at home."
+		},
+		{
+			"id": "the-back-row-v1-3",
+			"block": 2,
+			"quote": "The pianist opened a newspaper on the music stand. By the sports scores Leela had managed the entire first verse.",
+			"hook": "What useful thing did the pianist read?",
+			"hookHi": "पियानो बजाने वाले ने ऐसा क्या पढ़ा जिससे मदद मिली?",
+			"reveal": "His newspaper gave Leela a break from being watched.",
+			"topic": "Attention",
+			"prompt": "What occupied the pianist during the verse?",
+			"answer": "His newspaper gave Leela a break from being watched."
+		},
+		{
+			"id": "the-back-row-v1-4",
+			"block": 3,
+			"quote": "A carpenter dropped a screw in the aisle. Leela stopped midword, certain that the little intake of breath belonged to a disappointed listener.",
+			"hook": "Whose gasp stopped the song?",
+			"hookHi": "किसकी हड़बड़ाहट से गाना रुक गया?",
+			"reveal": "A carpenter lost a screw and gasped over it.",
+			"topic": "Interpretation",
+			"prompt": "What happened in the aisle?",
+			"answer": "A carpenter lost a screw and gasped over it."
+		},
+		{
+			"id": "the-back-row-v1-5",
+			"block": 4,
+			"quote": "Over lunch she played the rehearsal recording for her cousin. He asked about the rain, which she had missed completely.",
+			"hook": "What had the microphone heard outside?",
+			"hookHi": "माइक ने बाहर की कौन सी आवाज़ पकड़ी?",
+			"reveal": "Her cousin heard rain that had escaped Leela's attention.",
+			"topic": "Listening",
+			"prompt": "Which sound did her cousin notice?",
+			"answer": "Her cousin heard rain that had escaped Leela's attention."
+		},
+		{
+			"id": "the-back-row-v1-6",
+			"block": 5,
+			"quote": "Her cousin marked the seconds when he heard her stumble. His pencil made one dot against the eleven crosses in her notebook.",
+			"hook": "How far apart were their counts?",
+			"hookHi": "दोनों की गिनती में कितना फ़र्क था?",
+			"reveal": "He heard one slip where Leela had counted eleven.",
+			"topic": "Self-assessment",
+			"prompt": "How many slips did her cousin mark?",
+			"answer": "He heard one slip where Leela had counted eleven."
+		},
+		{
+			"id": "the-back-row-v1-7",
+			"block": 6,
+			"quote": "The dot fell under a word she loved, pomegranate. She had held its last syllable long enough to swallow the next breath.",
+			"hook": "Which fruit upset the rhythm?",
+			"hookHi": "किस फल ने लय बिगाड़ी?",
+			"reveal": "She stretched the last syllable of pomegranate too long.",
+			"topic": "Phrasing",
+			"prompt": "Why did she run out of breath?",
+			"answer": "She stretched the last syllable of pomegranate too long."
+		},
+		{
+			"id": "the-back-row-v1-8",
+			"block": 7,
+			"quote": "She wrote a comma in red ink before the fruit. The tiny mark gave her lungs a place to fill.",
+			"hook": "How could punctuation help a singer?",
+			"hookHi": "विराम चिह्न गाने में कैसे काम आया?",
+			"reveal": "The red comma reminded her to breathe before the long word.",
+			"topic": "Cue",
+			"prompt": "What did the red comma signal?",
+			"answer": "The red comma reminded her to breathe before the long word."
+		},
+		{
+			"id": "the-back-row-v1-9",
+			"block": 8,
+			"quote": "At home she put a wooden spoon upright in a mug. It was her first spectator and proved agreeably difficult to offend.",
+			"hook": "Who attended the kitchen concert?",
+			"hookHi": "रसोई के संगीत समारोह में कौन आया?",
+			"reveal": "A wooden spoon in a mug became her first practice spectator.",
+			"topic": "Imagination",
+			"prompt": "What stood in for a listener?",
+			"answer": "A wooden spoon in a mug became her first practice spectator."
+		},
+		{
+			"id": "the-back-row-v1-10",
+			"block": 9,
+			"quote": "Her nephew gave the spoon paper eyes. Leela caught herself turning it toward the wall before she attempted the highest note.",
+			"hook": "What made the spoon intimidating?",
+			"hookHi": "चम्मच से झिझक क्यों होने लगी?",
+			"reveal": "Paper eyes made it feel like someone was watching.",
+			"topic": "Observation",
+			"prompt": "What did her nephew add to the spoon?",
+			"answer": "Paper eyes made it feel like someone was watching."
+		},
+		{
+			"id": "the-back-row-v1-11",
+			"block": 10,
+			"quote": "Her nephew offered to listen from under the table. She could see only his socks beating time against the chair legs.",
+			"hook": "What kept time under the table?",
+			"hookHi": "मेज़ के नीचे ताल कौन दे रहा था?",
+			"reveal": "Her nephew tapped his socked feet against the chairs.",
+			"topic": "Support",
+			"prompt": "How did the hidden listener accompany her?",
+			"answer": "Her nephew tapped his socked feet against the chairs."
+		},
+		{
+			"id": "the-back-row-v1-12",
+			"block": 11,
+			"quote": "Halfway through the chorus his feet went still. Leela leaned down and found him carefully tying the laces of her two shoes together.",
+			"hook": "Why did the tapping stop?",
+			"hookHi": "थाप अचानक क्यों रुक गई?",
+			"reveal": "He was busy tying Leela's shoes together.",
+			"topic": "Distraction",
+			"prompt": "What distracted the boy during the chorus?",
+			"answer": "He was busy tying Leela's shoes together."
+		},
+		{
+			"id": "the-back-row-v1-13",
+			"block": 12,
+			"quote": "Leela laughed straight through the second verse. When she started again, she sang to the boy about the mischief in the song.",
+			"hook": "What changed after the prank?",
+			"hookHi": "शरारत के बाद गाने में क्या बदला?",
+			"reveal": "She sang directly to her mischievous nephew.",
+			"topic": "Connection",
+			"prompt": "Who received the story in the second verse?",
+			"answer": "She sang directly to her mischievous nephew."
+		},
+		{
+			"id": "the-back-row-v1-14",
+			"block": 13,
+			"quote": "At rehearsal she chose a real face to sing to. The carpenter leaned on his broom, smiling at exactly the wrong line.",
+			"hook": "Who smiled out of turn?",
+			"hookHi": "ग़लत वक़्त पर कौन मुस्कुराया?",
+			"reveal": "The carpenter leaning on his broom smiled at the wrong line.",
+			"topic": "Audience",
+			"prompt": "Which listener did Leela choose at rehearsal?",
+			"answer": "The carpenter leaning on his broom smiled at the wrong line."
+		},
+		{
+			"id": "the-back-row-v1-15",
+			"block": 14,
+			"quote": "He explained that the line reminded him of his wife's terrible pickles. Leela had always thought of it as the saddest part.",
+			"hook": "Why smile at a sad lyric?",
+			"hookHi": "उदास बोल सुनकर मुस्कान क्यों आई?",
+			"reveal": "He remembered his wife's terrible pickles.",
+			"topic": "Associations",
+			"prompt": "What private memory amused the carpenter?",
+			"answer": "He remembered his wife's terrible pickles."
+		},
+		{
+			"id": "the-back-row-v1-16",
+			"block": 15,
+			"quote": "The director asked for a softer ending. Leela crossed out the entire last page before learning that he meant only the final chord.",
+			"hook": "How much needed changing?",
+			"hookHi": "कितने हिस्से में बदलाव चाहिए था?",
+			"reveal": "He wanted only the final chord softer.",
+			"topic": "Feedback",
+			"prompt": "Where did the director want less volume?",
+			"answer": "He wanted only the final chord softer."
+		},
+		{
+			"id": "the-back-row-v1-17",
+			"block": 16,
+			"quote": "She put a small circle around the chord. The rest of the page returned to service under a veil of eraser crumbs.",
+			"hook": "What rescued a page of music?",
+			"hookHi": "सुरों का पूरा पन्ना कैसे बचा?",
+			"reveal": "She circled the single chord and erased the marks crossing out the page.",
+			"topic": "Revision",
+			"prompt": "How did Leela narrow the correction?",
+			"answer": "She circled the single chord and erased the marks crossing out the page."
+		},
+		{
+			"id": "the-back-row-v1-18",
+			"block": 17,
+			"quote": "On Thursday a second singer arrived in gold sandals. Leela counted three perfect high notes before learning the woman was warming up for a different show.",
+			"hook": "Who was the supposed rival?",
+			"hookHi": "जिसे वह अपनी प्रतिद्वंद्वी समझी, वह कौन थी?",
+			"reveal": "The woman in gold sandals was rehearsing for a different show.",
+			"topic": "Comparison",
+			"prompt": "Why was the second singer at the theater?",
+			"answer": "The woman in gold sandals was rehearsing for a different show."
+		},
+		{
+			"id": "the-back-row-v1-19",
+			"block": 18,
+			"quote": "They traded dressing rooms because the singer in gold sandals needed a mirror near the floor. Leela gained a window overlooking the river.",
+			"hook": "What did a pair of sandals earn Leela?",
+			"hookHi": "एक जोड़ी सैंडल से लीला को क्या मिला?",
+			"reveal": "The room swap gave her a river view.",
+			"topic": "Exchange",
+			"prompt": "What feature came with her new room?",
+			"answer": "The room swap gave her a river view."
+		},
+		{
+			"id": "the-back-row-v1-20",
+			"block": 19,
+			"quote": "She watched a ferry leave the landing between verses. Its slow crossing lasted almost exactly as long as the difficult bridge.",
+			"hook": "Which boat helped her rehearse?",
+			"hookHi": "किस नाव ने रियाज़ में मदद की?",
+			"reveal": "The ferry took about as long as the song's difficult bridge.",
+			"topic": "Pacing",
+			"prompt": "What passage matched the ferry crossing?",
+			"answer": "The ferry took about as long as the song's difficult bridge."
+		},
+		{
+			"id": "the-back-row-v1-21",
+			"block": 20,
+			"quote": "Opening night brought fog so thick the landing disappeared. She traced the ferry's route across the glass with one finger.",
+			"hook": "How did she follow an invisible boat?",
+			"hookHi": "बिना दिखे नाव का पीछा उसने कैसे किया?",
+			"reveal": "She traced the remembered ferry route with her finger.",
+			"topic": "Visualization",
+			"prompt": "What did she trace on the window?",
+			"answer": "She traced the remembered ferry route with her finger."
+		},
+		{
+			"id": "the-back-row-v1-22",
+			"block": 21,
+			"quote": "Behind the curtain her pulse struck hard against her collar. The drummer offered his wrist, beating just as fast beneath a silver bracelet.",
+			"hook": "Whose wrist surprised her?",
+			"hookHi": "किसकी कलाई ने उसे चौंकाया?",
+			"reveal": "The drummer's pulse raced as quickly as hers.",
+			"topic": "Solidarity",
+			"prompt": "What did Leela feel beneath the bracelet?",
+			"answer": "The drummer's pulse raced as quickly as hers."
+		},
+		{
+			"id": "the-back-row-v1-23",
+			"block": 22,
+			"quote": "The curtain snagged halfway up. For several seconds the audience could admire only six shoes and the brass wheels of the piano.",
+			"hook": "What opened the show instead of faces?",
+			"hookHi": "पर्दा उठते ही चेहरों की जगह क्या दिखा?",
+			"reveal": "They saw six shoes and the piano wheels.",
+			"topic": "Surprise",
+			"prompt": "What could the audience see below the curtain?",
+			"answer": "They saw six shoes and the piano wheels."
+		},
+		{
+			"id": "the-back-row-v1-24",
+			"block": 23,
+			"quote": "Someone in the back row called for a dance. The drummer shuffled his feet and the whole room broke into applause.",
+			"hook": "What earned the first applause?",
+			"hookHi": "पहली तालियाँ किसके लिए बजीं?",
+			"reveal": "The drummer shuffled his feet beneath the stuck curtain.",
+			"topic": "Humor",
+			"prompt": "How did the drummer answer the request?",
+			"answer": "The drummer shuffled his feet beneath the stuck curtain."
+		},
+		{
+			"id": "the-back-row-v1-25",
+			"block": 24,
+			"quote": "When the curtain rose Leela looked for her nephew. A pair of striped socks waved above the balcony rail like little flags.",
+			"hook": "How did her nephew announce himself?",
+			"hookHi": "भांजे ने अपनी जगह का इशारा कैसे दिया?",
+			"reveal": "His striped socks rose over the rail.",
+			"topic": "Recognition",
+			"prompt": "What waved from the balcony?",
+			"answer": "His striped socks rose over the rail."
+		},
+		{
+			"id": "the-back-row-v1-26",
+			"block": 25,
+			"quote": "She missed the red comma and cut the fruit short. The pianist caught her glance and waited a beat before continuing.",
+			"hook": "Who made room for a breath?",
+			"hookHi": "साँस लेने की मोहलत किसने दी?",
+			"reveal": "The pianist waited one beat so Leela could breathe.",
+			"topic": "Coordination",
+			"prompt": "How did the pianist respond to Leela's glance?",
+			"answer": "The pianist waited one beat so Leela could breathe."
+		},
+		{
+			"id": "the-back-row-v1-27",
+			"block": 26,
+			"quote": "A woman near the aisle wiped her eyes during the line that amused the carpenter. This time Leela let the woman keep her own reasons.",
+			"hook": "Which reaction went unexplained?",
+			"hookHi": "किस प्रतिक्रिया की वजह अनकही रह गई?",
+			"reveal": "A woman wiped her eyes during the line that amused the carpenter.",
+			"topic": "Ambiguity",
+			"prompt": "What did Leela notice near the aisle?",
+			"answer": "A woman wiped her eyes during the line that amused the carpenter."
+		},
+		{
+			"id": "the-back-row-v1-28",
+			"block": 27,
+			"quote": "At the last chord Leela heard the rain again. It tapped against the high windows while the pianist lifted both hands.",
+			"hook": "What sound returned at the ending?",
+			"hookHi": "अंत में कौन सी आवाज़ फिर सुनाई दी?",
+			"reveal": "Leela noticed the rain she had missed at rehearsal.",
+			"topic": "Awareness",
+			"prompt": "What tapped against the theater windows?",
+			"answer": "Leela noticed the rain she had missed at rehearsal."
+		},
+		{
+			"id": "the-back-row-v1-29",
+			"block": 28,
+			"quote": "She went home with three bouquets and one complaint. Her nephew insisted the wooden spoon deserved a ticket for the next performance.",
+			"hook": "Who had been left off the guest list?",
+			"hookHi": "मेहमानों की सूची में कौन छूट गया?",
+			"reveal": "He wanted a ticket for the wooden spoon.",
+			"topic": "Affection",
+			"prompt": "Which spectator did her nephew want invited?",
+			"answer": "He wanted a ticket for the wooden spoon."
+		},
+		{
+			"id": "the-back-row-v1-30",
+			"block": 29,
+			"quote": "At the next rehearsal Leela chose the back row again. She sat clear of the pillar, listening for a new singer's quiet opening line.",
+			"hook": "Why return to the back row?",
+			"hookHi": "वह पीछे की कतार में फिर क्यों बैठी?",
+			"reveal": "She wanted to hear a new singer's opening from the far seats.",
+			"topic": "Empathy",
+			"prompt": "What was Leela listening for this time?",
+			"answer": "She wanted to hear a new singer's opening from the far seats."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "6918aab064c6ca04afb34069d973c19313da56d54459f5c979a3121124c534e9"
+	}
+}

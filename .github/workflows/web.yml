@@ -15,3 +15,5 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run verify
+      - name: Verify accounts and prepared publication on disposable PostgreSQL
+        run: bash scripts/test-database.sh

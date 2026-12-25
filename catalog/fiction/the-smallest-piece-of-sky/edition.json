@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-smallest-piece-of-sky-v1",
+	"bookId": "the-smallest-piece-of-sky",
+	"version": 1,
+	"title": "The Smallest Piece of Sky",
+	"author": "Riffle",
+	"genre": "fiction",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "454cd420e8b9adfaa737e903a2a91b391b1e2bb32b32ef6d65b39c4919ba3cc9",
+	"blocks": [
+		{
+			"id": "the-smallest-piece-of-sky-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "My aunt bought the smallest piece of sky in the city for the price of a secondhand scooter. It came with a staircase and a spectacular dispute."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "The staircase rose from the back of our laundry to a flat roof barely wide enough for two beds. A neighbour claimed the space above it."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "He flew pigeons there every evening. According to him, three generations of birds had established a right of way between our chimney and the telephone exchange."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Auntie had bought the roof to grow pumpkins. She invited the neighbour to explain the probable altitude of his birds at each stage of their journey."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "He returned with a drawing on butter paper showing a dangerous dip shortly after takeoff. It put the lowest pigeon somewhere inside our water tank."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "I suggested we train the vines along the parapet. Auntie handed me a ball of string and promoted me to chief engineer of the vegetable department."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "We planted six seeds in discarded tins of cooking oil. Five came up in a week and the sixth produced a perfectly respectable little sandal."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "A child upstairs in the neighbouring building waved its twin at us. Thus began my acquaintance with Noor, who was seven and an excellent shot."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "She sent over a marble, a piece of chalk and a note asking if we knew that pumpkins had separate male and female flowers."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "I looked it up in the school library. That evening I sent her a paper aeroplane carrying a formal invitation to join the department."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "By July our leaves sheltered sleeping cats. All twenty flowers were handsome bachelors without a single female flower for them to pollinate."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "One morning Noor spotted a tiny green swelling beneath a bud. She rang our laundry bell until Auntie came out in a cloud of steam."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "The flower would open early and fade before lunch. We needed a bee, and the only visitor we could count on was a limping pigeon."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "Auntie took a soft brush from her sewing box. With great ceremony Noor carried yellow dust across the roof from one flower to the other."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "For three days we measured the swelling with a strip of paper. On the fourth it doubled in size while I was away at school."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "The pumpkin grew through the iron railing towards the neighbour’s courtyard. By the time we noticed, its waist was several inches wider than the gap."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "Our neighbour leaned out to inspect the trespass. From below the iron railing looked like a tight helmet round a big green head."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "We tried easing it back with laundry soap. The pumpkin slipped entirely outwards and hung by its stem above twenty thousand rupees’ worth of pigeons."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "The neighbour caught it in his best pillowcase. For the rest of August he slept on a folded towel and we shared custody of a vegetable."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "Each Sunday he lowered the pillowcase onto his bathroom scales. Noor plotted the figures on graph paper until the line ran off the top."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Then a family came to see his flat. They measured the windows, counted the sockets and asked how soon the birds could be removed."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "His daughter had found him a place near her own, with a garden. He seemed embarrassed to admit how much he wanted that garden."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "That evening he brought up the butter paper and showed us where his father had marked the flight of a pigeon returning from a race."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The fine brown line wandered clear off the map. His father had waited nine days for that bird and missed a cousin’s wedding in the process."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "Auntie offered him our roof for the flock until moving day. The birds occupied the laundry baskets and treated the vines with surprising delicacy."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "When the stem finally turned corky, we lowered the pumpkin into the courtyard. It took a bread knife and three determined adults to open it."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "Inside were enough seeds to furnish a small province. Noor counted out fifty for our neighbour and packed them in the missing sandal’s cardboard box."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "He left us the flight map. On the reverse, in his careful hand, he had drawn the shortest bus route to his new house."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "We took that bus in spring, carrying a tin of sweets and a brush. The garden was already green with pumpkin runners climbing every available fence."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "Above the gate hung a familiar pillowcase, heavy with fruit. Through a hole in its corner a small grey pigeon was looking down at us."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-smallest-piece-of-sky-v1-1",
+			"block": 0,
+			"quote": "My aunt bought the smallest piece of sky in the city for the price of a secondhand scooter. It came with a staircase and a spectacular dispute.",
+			"hook": "What could a used scooter's price buy above the city?",
+			"hookHi": "पुराने स्कूटर की क़ीमत में शहर के ऊपर क्या मिला?",
+			"reveal": "She bought a tiny patch of rooftop sky for the price of a used scooter.",
+			"topic": "purchase",
+			"prompt": "What did Auntie acquire with a staircase and a dispute?",
+			"answer": "She bought a tiny patch of rooftop sky for the price of a used scooter."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-2",
+			"block": 1,
+			"quote": "The staircase rose from the back of our laundry to a flat roof barely wide enough for two beds. A neighbour claimed the space above it.",
+			"hook": "Which part of a tiny roof did a neighbour claim?",
+			"hookHi": "इतनी छोटी छत के किस हिस्से पर पड़ोसी ने दावा किया?",
+			"reveal": "He claimed the air above the laundry roof.",
+			"topic": "property",
+			"prompt": "Where did the neighbour say his claim began?",
+			"answer": "He claimed the air above the laundry roof."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-3",
+			"block": 2,
+			"quote": "He flew pigeons there every evening. According to him, three generations of birds had established a right of way between our chimney and the telephone exchange.",
+			"hook": "Who had travelled the same sky for three generations?",
+			"hookHi": "तीन पीढ़ियों से आसमान के उसी रास्ते पर कौन उड़ रहा था?",
+			"reveal": "The neighbour claimed that three generations of pigeons had earned the route.",
+			"topic": "tradition",
+			"prompt": "Which travellers supposedly had a right of way?",
+			"answer": "The neighbour claimed that three generations of pigeons had earned the route."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-4",
+			"block": 3,
+			"quote": "Auntie had bought the roof to grow pumpkins. She invited the neighbour to explain the probable altitude of his birds at each stage of their journey.",
+			"hook": "Why would a vegetable gardener need flight data?",
+			"hookHi": "सब्ज़ी उगाने वाली को उड़ान की ऊँचाई क्यों जाननी थी?",
+			"reveal": "She wanted to grow pumpkins and needed to know how low the pigeons flew.",
+			"topic": "planning",
+			"prompt": "What crop did Auntie hope to grow beneath the pigeons?",
+			"answer": "She wanted to grow pumpkins and needed to know how low the pigeons flew."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-5",
+			"block": 4,
+			"quote": "He returned with a drawing on butter paper showing a dangerous dip shortly after takeoff. It put the lowest pigeon somewhere inside our water tank.",
+			"hook": "Where did the neighbour's diagram put his lowest bird?",
+			"hookHi": "पड़ोसी के नक़्शे में सबसे नीचे वाला कबूतर कहाँ पहुँचा?",
+			"reveal": "The lowest route on his drawing ran straight into the water tank.",
+			"topic": "diagram",
+			"prompt": "What obstacle intersected the pigeon flight path?",
+			"answer": "The lowest route on his drawing ran straight into the water tank."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-6",
+			"block": 5,
+			"quote": "I suggested we train the vines along the parapet. Auntie handed me a ball of string and promoted me to chief engineer of the vegetable department.",
+			"hook": "What earned a child an engineering job on a rooftop?",
+			"hookHi": "छत पर एक बच्चे को इंजीनियर का काम कैसे मिला?",
+			"reveal": "The child proposed training the pumpkin vines along the parapet.",
+			"topic": "engineering",
+			"prompt": "Where did the new engineer propose guiding the vines?",
+			"answer": "The child proposed training the pumpkin vines along the parapet."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-7",
+			"block": 6,
+			"quote": "We planted six seeds in discarded tins of cooking oil. Five came up in a week and the sixth produced a perfectly respectable little sandal.",
+			"hook": "What sprouted beside five pumpkin seedlings?",
+			"hookHi": "कद्दू के पाँच पौधों के साथ और क्या उग आया?",
+			"reveal": "A little sandal turned up where the sixth seed should have sprouted.",
+			"topic": "surprise",
+			"prompt": "What appeared in the sixth cooking oil tin?",
+			"answer": "A little sandal turned up where the sixth seed should have sprouted."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-8",
+			"block": 7,
+			"quote": "A child upstairs in the neighbouring building waved its twin at us. Thus began my acquaintance with Noor, who was seven and an excellent shot.",
+			"hook": "How did a shoe introduce two neighbours?",
+			"hookHi": "एक जूती ने दो पड़ोसियों की मुलाक़ात कैसे कराई?",
+			"reveal": "Seven-year-old Noor waved the matching sandal from the neighbouring building.",
+			"topic": "friendship",
+			"prompt": "Who waved the matching sandal from next door?",
+			"answer": "Seven-year-old Noor waved the matching sandal from the neighbouring building."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-9",
+			"block": 8,
+			"quote": "She sent over a marble, a piece of chalk and a note asking if we knew that pumpkins had separate male and female flowers.",
+			"hook": "What lesson in botany flew across the gap?",
+			"hookHi": "दो इमारतों के बीच उड़कर वनस्पति का कौन सा पाठ आया?",
+			"reveal": "Noor explained that pumpkins produce separate male and female flowers.",
+			"topic": "botany",
+			"prompt": "What did Noor's note explain about pumpkin flowers?",
+			"answer": "Noor explained that pumpkins produce separate male and female flowers."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-10",
+			"block": 9,
+			"quote": "I looked it up in the school library. That evening I sent her a paper aeroplane carrying a formal invitation to join the department.",
+			"hook": "How did Noor get recruited from the next building?",
+			"hookHi": "दूसरी इमारत में बैठी नूर को काम का न्योता कैसे मिला?",
+			"reveal": "A paper aeroplane delivered her formal invitation to join.",
+			"topic": "recruitment",
+			"prompt": "What carried Noor's invitation to the vegetable department?",
+			"answer": "A paper aeroplane delivered her formal invitation to join."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-11",
+			"block": 10,
+			"quote": "By July our leaves sheltered sleeping cats. All twenty flowers were handsome bachelors without a single female flower for them to pollinate.",
+			"hook": "Why were twenty blossoms a disappointment?",
+			"hookHi": "बीस फूल खिलने पर भी निराशा क्यों हुई?",
+			"reveal": "All twenty flowers were male, leaving no female flower to pollinate.",
+			"topic": "flowering",
+			"prompt": "What did the twenty bachelors represent?",
+			"answer": "All twenty flowers were male, leaving no female flower to pollinate."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-12",
+			"block": 11,
+			"quote": "One morning Noor spotted a tiny green swelling beneath a bud. She rang our laundry bell until Auntie came out in a cloud of steam.",
+			"hook": "Which tiny discovery set the laundry bell ringing?",
+			"hookHi": "कौन सी छोटी सी खोज पर धुलाईघर की घंटी बज उठी?",
+			"reveal": "Noor spotted a tiny green swelling beneath a flower bud.",
+			"topic": "observation",
+			"prompt": "What did Noor notice under a bud?",
+			"answer": "Noor spotted a tiny green swelling beneath a flower bud."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-13",
+			"block": 12,
+			"quote": "The flower would open early and fade before lunch. We needed a bee, and the only visitor we could count on was a limping pigeon.",
+			"hook": "Why was there only one morning to find a bee?",
+			"hookHi": "मधुमक्खी ढूँढ़ने के लिए बस एक सुबह क्यों थी?",
+			"reveal": "The flower would open early and fade before lunch.",
+			"topic": "timing",
+			"prompt": "When would the flower fade?",
+			"answer": "The flower would open early and fade before lunch."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-14",
+			"block": 13,
+			"quote": "Auntie took a soft brush from her sewing box. With great ceremony Noor carried yellow dust across the roof from one flower to the other.",
+			"hook": "How did Noor take over a bee's job?",
+			"hookHi": "नूर ने मधुमक्खी का काम कैसे सँभाला?",
+			"reveal": "Noor used a soft brush to move pollen from one flower to the other.",
+			"topic": "pollination",
+			"prompt": "Which sewing box tool carried pollen between flowers?",
+			"answer": "Noor used a soft brush to move pollen from one flower to the other."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-15",
+			"block": 14,
+			"quote": "For three days we measured the swelling with a strip of paper. On the fourth it doubled in size while I was away at school.",
+			"hook": "What happened to the pumpkin during a single school day?",
+			"hookHi": "स्कूल से लौटने तक कद्दू कितना बदल गया?",
+			"reveal": "The young pumpkin doubled in size during the fourth school day.",
+			"topic": "growth",
+			"prompt": "How much did the swelling grow on the fourth day?",
+			"answer": "The young pumpkin doubled in size during the fourth school day."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-16",
+			"block": 15,
+			"quote": "The pumpkin grew through the iron railing towards the neighbour’s courtyard. By the time we noticed, its waist was several inches wider than the gap.",
+			"hook": "How did a railing trap a growing pumpkin?",
+			"hookHi": "लोहे की रेलिंग में बढ़ता कद्दू कैसे फँस गया?",
+			"reveal": "It grew out through the railing until its middle was wider than the gap.",
+			"topic": "obstacle",
+			"prompt": "Why couldn't the fruit pass back between the bars?",
+			"answer": "It grew out through the railing until its middle was wider than the gap."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-17",
+			"block": 16,
+			"quote": "Our neighbour leaned out to inspect the trespass. From below the iron railing looked like a tight helmet round a big green head.",
+			"hook": "Why did a pumpkin look like a head in a helmet?",
+			"hookHi": "कद्दू हेलमेट पहने सिर जैसा क्यों दिख रहा था?",
+			"reveal": "Viewed from below, the tight iron railing looked like a helmet around the green fruit.",
+			"topic": "perspective",
+			"prompt": "What formed the fruit's apparent helmet?",
+			"answer": "Viewed from below, the tight iron railing looked like a helmet around the green fruit."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-18",
+			"block": 17,
+			"quote": "We tried easing it back with laundry soap. The pumpkin slipped entirely outwards and hung by its stem above twenty thousand rupees’ worth of pigeons.",
+			"hook": "How did laundry soap endanger a prized flock?",
+			"hookHi": "कपड़े धोने के साबुन ने क़ीमती कबूतरों को ख़तरे में कैसे डाल दिया?",
+			"reveal": "The pumpkin slid outwards and dangled by its stem above the pigeons.",
+			"topic": "accident",
+			"prompt": "Which direction did the fruit slip after soaping?",
+			"answer": "The pumpkin slid outwards and dangled by its stem above the pigeons."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-19",
+			"block": 18,
+			"quote": "The neighbour caught it in his best pillowcase. For the rest of August he slept on a folded towel and we shared custody of a vegetable.",
+			"hook": "What did the neighbour sacrifice to save the pumpkin?",
+			"hookHi": "कद्दू बचाने के लिए पड़ोसी को किस चीज़ की क़ुर्बानी देनी पड़ी?",
+			"reveal": "He caught it in his best pillowcase and slept on a folded towel.",
+			"topic": "cooperation",
+			"prompt": "What caught the pumpkin above the courtyard?",
+			"answer": "He caught it in his best pillowcase and slept on a folded towel."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-20",
+			"block": 19,
+			"quote": "Each Sunday he lowered the pillowcase onto his bathroom scales. Noor plotted the figures on graph paper until the line ran off the top.",
+			"hook": "What outgrew Noor's graph paper?",
+			"hookHi": "नूर के ग्राफ़ का कागज़ किसके लिए छोटा पड़ गया?",
+			"reveal": "He weighed the growing pumpkin every Sunday until its weight exceeded Noor's graph.",
+			"topic": "measurement",
+			"prompt": "What measurement did the neighbour take each Sunday?",
+			"answer": "He weighed the growing pumpkin every Sunday until its weight exceeded Noor's graph."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-21",
+			"block": 20,
+			"quote": "Then a family came to see his flat. They measured the windows, counted the sockets and asked how soon the birds could be removed.",
+			"hook": "Which question worried anyone fond of the rooftop birds?",
+			"hookHi": "किस सवाल ने कबूतरों से लगाव रखने वालों को चिंता में डाल दिया?",
+			"reveal": "The family viewing the flat asked how soon the birds could be removed.",
+			"topic": "moving",
+			"prompt": "What did the visiting family want removed?",
+			"answer": "The family viewing the flat asked how soon the birds could be removed."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-22",
+			"block": 21,
+			"quote": "His daughter had found him a place near her own, with a garden. He seemed embarrassed to admit how much he wanted that garden.",
+			"hook": "What secretly appealed to the neighbour about leaving?",
+			"hookHi": "पड़ोसी को घर बदलने की कौन सी बात मन ही मन भा गई थी?",
+			"reveal": "The new home near his daughter had a garden he badly wanted.",
+			"topic": "desire",
+			"prompt": "What feature came with the home near his daughter?",
+			"answer": "The new home near his daughter had a garden he badly wanted."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-23",
+			"block": 22,
+			"quote": "That evening he brought up the butter paper and showed us where his father had marked the flight of a pigeon returning from a race.",
+			"hook": "What family history survived on butter paper?",
+			"hookHi": "बटर पेपर पर परिवार की कौन सी याद बची थी?",
+			"reveal": "The neighbour's father had drawn the returning pigeon's flight on the paper.",
+			"topic": "family history",
+			"prompt": "Whose drawing recorded a racing pigeon's return?",
+			"answer": "The neighbour's father had drawn the returning pigeon's flight on the paper."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-24",
+			"block": 23,
+			"quote": "The fine brown line wandered clear off the map. His father had waited nine days for that bird and missed a cousin’s wedding in the process.",
+			"hook": "Which family celebration lost out to a pigeon race?",
+			"hookHi": "कबूतर की दौड़ के कारण कौन सा पारिवारिक समारोह छूट गया?",
+			"reveal": "He missed a cousin's wedding while waiting for his racing pigeon.",
+			"topic": "devotion",
+			"prompt": "What did the father miss during his nine-day wait?",
+			"answer": "He missed a cousin's wedding while waiting for his racing pigeon."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-25",
+			"block": 24,
+			"quote": "Auntie offered him our roof for the flock until moving day. The birds occupied the laundry baskets and treated the vines with surprising delicacy.",
+			"hook": "Where did the displaced flock find temporary beds?",
+			"hookHi": "बेघर कबूतरों को कुछ दिन के लिए बिस्तर कहाँ मिला?",
+			"reveal": "The pigeons settled into Auntie's laundry baskets until moving day.",
+			"topic": "hospitality",
+			"prompt": "What did the pigeons occupy on Auntie's roof?",
+			"answer": "The pigeons settled into Auntie's laundry baskets until moving day."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-26",
+			"block": 25,
+			"quote": "When the stem finally turned corky, we lowered the pumpkin into the courtyard. It took a bread knife and three determined adults to open it.",
+			"hook": "How many people did it take to open a rooftop pumpkin?",
+			"hookHi": "छत वाला कद्दू काटने में कितने लोग लगे?",
+			"reveal": "Three determined adults used a bread knife to open the pumpkin.",
+			"topic": "harvest",
+			"prompt": "What tool did the three adults use on the fruit?",
+			"answer": "Three determined adults used a bread knife to open the pumpkin."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-27",
+			"block": 26,
+			"quote": "Inside were enough seeds to furnish a small province. Noor counted out fifty for our neighbour and packed them in the missing sandal’s cardboard box.",
+			"hook": "What did Noor put in a shoebox for a new garden?",
+			"hookHi": "नूर ने नए बगीचे के लिए जूते के डिब्बे में क्या रखा?",
+			"reveal": "She packed fifty pumpkin seeds in the sandal's cardboard box.",
+			"topic": "gift",
+			"prompt": "How many seeds did Noor pack for the neighbour?",
+			"answer": "She packed fifty pumpkin seeds in the sandal's cardboard box."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-28",
+			"block": 27,
+			"quote": "He left us the flight map. On the reverse, in his careful hand, he had drawn the shortest bus route to his new house.",
+			"hook": "What journey hid on the back of the flight map?",
+			"hookHi": "उड़ान के नक़्शे के पीछे कौन सा सफ़र छिपा था?",
+			"reveal": "The neighbour drew the shortest bus route to his new house.",
+			"topic": "invitation",
+			"prompt": "Where did the bus route on the reverse lead?",
+			"answer": "The neighbour drew the shortest bus route to his new house."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-29",
+			"block": 28,
+			"quote": "We took that bus in spring, carrying a tin of sweets and a brush. The garden was already green with pumpkin runners climbing every available fence.",
+			"hook": "What greeted the visitors when they followed the bus map?",
+			"hookHi": "बस के नक़्शे पर चलकर पहुँचे मेहमानों को क्या दिखा?",
+			"reveal": "Green pumpkin runners had already climbed every available fence.",
+			"topic": "spring",
+			"prompt": "What had spread across the new garden's fences?",
+			"answer": "Green pumpkin runners had already climbed every available fence."
+		},
+		{
+			"id": "the-smallest-piece-of-sky-v1-30",
+			"block": 29,
+			"quote": "Above the gate hung a familiar pillowcase, heavy with fruit. Through a hole in its corner a small grey pigeon was looking down at us.",
+			"hook": "Who peeked out of the old pillowcase in its new home?",
+			"hookHi": "नए घर में पुराने तकिए के गिलाफ़ से कौन झाँक रहा था?",
+			"reveal": "A small grey pigeon peered out of the pillowcase hanging above the gate.",
+			"topic": "homecoming",
+			"prompt": "Which bird looked through the hole above the gate?",
+			"answer": "A small grey pigeon peered out of the pillowcase hanging above the gate."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "8fae7ddff09c13c993ab3ed299559632d14c245fca356017c356a13badbf2cf4"
+	}
+}
