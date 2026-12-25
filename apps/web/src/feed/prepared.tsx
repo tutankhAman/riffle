@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient, createQueries } from "@riffle/api-client";
 import {
 	installDirectory,
+	makePrepared,
 	bookOrder,
 	type PreparedStory,
 	type Card,
@@ -17,6 +18,8 @@ import { due } from "../recall/model";
 
 const queries = createQueries();
 const client = createClient(location.origin);
+// A rejected edition invalidates the in-memory snapshot until the next catalog load.
+const revoked = new Set<string>();
 const directory = new Map<string, PreparedStory>();
 export async function loadDirectory() {
 	const result = await client.directory.get();
@@ -27,11 +30,16 @@ export async function loadDirectory() {
 		),
 	);
 	directory.clear();
+	revoked.clear();
 	for (const story of records) directory.set(story.id, story);
+}
+function available(item: { id: string }) {
+	const entry = directory.get(item.id);
+	return !entry || !revoked.has(entry.editionId);
 }
 function hydrate(card: Card) {
 	const item = directory.get(card.id);
-	if (!item) throw Error("Catalog changed");
+	if (!item || revoked.has(item.editionId)) throw Error("Catalog changed");
 	Object.assign(item, card);
 	translations[item.id] = {
 		hook: card.hookHi,
@@ -41,21 +49,55 @@ function hydrate(card: Card) {
 	};
 	return item;
 }
-async function openEdition(story: PreparedStory, signal: AbortSignal) {
-	const response = await client
-		.editions({ id: story.editionId })
-		.text.get({ fetch: { signal } });
+async function openEdition(
+	story: PreparedStory,
+	signal: AbortSignal,
+	includeSource = false,
+) {
+	const response = await client.editions({ id: story.editionId }).text.get({
+		fetch: { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) },
+	});
+	signal.throwIfAborted();
 	const items = response.data;
 	const siblings = bookOrder(story);
 	if (
-		signal.aborted ||
-		!items ||
-		items.length !== siblings.length ||
-		items.some((row, index) => siblings[index]?.id !== row.id)
-	)
+		[401, 403, 404, 410].includes(response.status) ||
+		(items &&
+			(items.length !== siblings.length ||
+				items.some((row, index) => siblings[index]?.id !== row.id)))
+	) {
+		revoked.add(story.editionId);
+		for (const member of siblings) {
+			const entry = directory.get(member.id);
+			if (!entry) continue;
+			Object.assign(entry, makePrepared(entry));
+			delete translations[member.id];
+		}
+	}
+	if (!items || revoked.has(story.editionId))
 		throw Error("Edition unavailable");
-	for (const { en, ...card } of items) hydrate(card).passage = { en };
-	return true;
+	for (const { en, ...card } of items) {
+		const item = hydrate(card);
+		if (includeSource) item.passage = { en };
+	}
+}
+function Unavailable() {
+	return (
+		<main className="sheet">
+			<h1>Edition unavailable</h1>
+			<p>The catalog has changed. Refresh to find another story.</p>
+			<button
+				className="primary"
+				type="button"
+				onClick={() => {
+					history.replaceState(null, "", "#/discover");
+					location.reload();
+				}}
+			>
+				Refresh catalog
+			</button>
+		</main>
+	);
 }
 function preferences() {
 	const data = currentData();
@@ -91,6 +133,7 @@ type Request = ReturnType<typeof preferences> & {
 type Status = "loading" | "ready" | "idle" | "error";
 export type Selection = {
 	stories: Story[];
+	passageNotice?: ReactNode;
 	state: Status;
 	retry: () => void;
 	restart: () => void;
@@ -114,9 +157,11 @@ function Failure({ retry }: { retry: () => void }) {
 }
 function EditionGate({
 	story,
+	preview,
 	children,
 }: {
 	story: PreparedStory;
+	preview?: (notice: ReactNode) => ReactNode;
 	children: ReactNode;
 }) {
 	const [state, setState] = useState<Status>("loading");
@@ -124,15 +169,45 @@ function EditionGate({
 	useEffect(() => {
 		const controller = new AbortController();
 		setState("loading");
-		openEdition(story, controller.signal)
+		openEdition(story, controller.signal, true)
 			.then(() => {
 				if (!controller.signal.aborted) setState("ready");
 			})
 			.catch(() => {
 				if (!controller.signal.aborted) setState("error");
 			});
-		return () => controller.abort();
+		return () => {
+			controller.abort();
+			// Keep only card text and paragraph counts after leaving the authorized screen.
+			for (const chapter of bookOrder(story)) {
+				const entry = directory.get(chapter.id);
+				if (entry)
+					entry.passage = { en: Array<string>(entry.blockCount).fill("") };
+			}
+		};
 	}, [story, attempt]);
+	if (revoked.has(story.editionId)) return <Unavailable />;
+	if (preview && state !== "ready") {
+		return preview(
+			state === "error" ? (
+				<div role="status">
+					<p>
+						The original passage couldn’t load. Check your connection and try
+						again.
+					</p>
+					<button
+						className="primary"
+						type="button"
+						onClick={() => retry((n) => n + 1)}
+					>
+						Retry passage
+					</button>
+				</div>
+			) : (
+				<p role="status">Opening the original passage…</p>
+			),
+		);
+	}
 	if (state === "error") return <Failure retry={() => retry((n) => n + 1)} />;
 	return state === "ready" ? (
 		children
@@ -197,6 +272,7 @@ export function PreparedFeed({
 		const input = pending.current ?? request(cursor.current);
 		pending.current = input;
 		let active = true;
+		const controller = new AbortController();
 		setStatus("loading");
 		const start = async () => {
 			if (!input.cursor && account)
@@ -220,11 +296,12 @@ export function PreparedFeed({
 			if (!active) return;
 			const delivered = new Set(stories.map((s) => s.id));
 			const fresh = result.cards
+				.filter(available)
 				.map(hydrate)
 				.filter((s) => !delivered.has(s.id));
 			const anchor = directory.get(pinned ?? "");
 			if (anchor && !delivered.has(anchor.id) && !fresh.includes(anchor)) {
-				await openEdition(anchor, new AbortController().signal);
+				await openEdition(anchor, controller.signal);
 				if (!active) return;
 				fresh.unshift(anchor);
 			}
@@ -249,6 +326,7 @@ export function PreparedFeed({
 		});
 		return () => {
 			active = false;
+			controller.abort();
 		};
 	}, [near, round, stories, failed, done, missing, pinned]);
 	function restart() {
@@ -262,6 +340,10 @@ export function PreparedFeed({
 		setStatus("idle");
 		change((n) => n + 1);
 	};
+	const requested = directory.get(
+		id ?? (discovery ? (stories[0]?.id ?? "") : ""),
+	);
+	if (requested && !available(requested)) return <Unavailable />;
 	if (discovery && (!stories.length || missing)) {
 		if (status === "error") return <Failure retry={retry} />;
 		if (status === "ready" && !missing) return <Failure retry={restart} />;
@@ -271,13 +353,25 @@ export function PreparedFeed({
 			</main>
 		);
 	}
-	const content = children({ stories, retry, state: status, restart });
+	const selection = {
+		stories: revoked.size ? stories.filter(available) : stories,
+		retry,
+		state: status,
+		restart,
+	};
+	const content = children(selection);
 	if (page === "recall") return <RecallGate>{content}</RecallGate>;
 	const entry = directory.get(id ?? "");
 	if (entry && ["source", "read", "book", "mode"].includes(page ?? ""))
 		return (
 			<EditionGate
 				key={entry.editionId + page}
+				{...(page === "read" && entry.reveal
+					? {
+							preview: (passageNotice: ReactNode) =>
+								children({ ...selection, passageNotice }),
+						}
+					: {})}
 				story={directory.get(bookOrder(entry)[0]?.id ?? "") ?? entry}
 			>
 				{content}

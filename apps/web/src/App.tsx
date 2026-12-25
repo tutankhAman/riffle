@@ -112,7 +112,11 @@ function Shell({ selection }: { selection?: Selection }) {
 	const discover = (page === "discover" || page === "mode") && story;
 	const detail =
 		story && (page === "read" || page === "book" || page === "source");
-	useActivity(page, live && detail ? undefined : story);
+	const requiresFixtureCheck = live && detail && !selection;
+	useActivity(
+		page,
+		requiresFixtureCheck || selection?.passageNotice ? undefined : story,
+	);
 	const canGoBack =
 		detail ||
 		page === "preferences" ||
@@ -197,7 +201,13 @@ function Shell({ selection }: { selection?: Selection }) {
 			);
 		if (detail && page === "read")
 			return (
-				<Reader story={story} hindi={hindi} toggle={() => setHindi(!hindi)} />
+				<Reader
+					key={story.id}
+					passageNotice={selection?.passageNotice}
+					story={story}
+					hindi={hindi}
+					toggle={() => setHindi(!hindi)}
+				/>
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
 		if (page === "recall") return <Recall feed={mixedLink} />;
@@ -352,7 +362,7 @@ function Shell({ selection }: { selection?: Selection }) {
 								Back
 							</button>
 						)}
-						{live && detail && story ? (
+						{requiresFixtureCheck && story ? (
 							<Suspense fallback={<p role="status">Opening book…</p>}>
 								<LiveEdition key={hash} page={page} story={story}>
 									{renderPage()}
