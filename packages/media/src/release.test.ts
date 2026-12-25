@@ -31,6 +31,14 @@ function audio() {
 	return bytes;
 }
 
+async function reviewedActivation() {
+	const { hash, reviewHash } = await release(store, catalog, {
+		kind: "preview",
+	});
+	if (!reviewHash) throw Error("Expected a complete preview");
+	return { kind: "activate", hash, reviewHash } as const;
+}
+
 test("the cumulative INR ceiling includes a 20% reserve and retains failed attempts", () => {
 	const path = join(root, "ledger.db");
 	for (const policy of [
@@ -55,6 +63,7 @@ test("preview, partial generation and restart never repurchase a stored variant"
 	expect(preview).toMatchObject({
 		variants: 2,
 		missing: 2,
+		reviewHash: null,
 		generated: 0,
 		active: false,
 		en: 4,
@@ -76,14 +85,20 @@ test("preview, partial generation and restart never repurchase a stored variant"
 	expect(
 		await release(store, catalog, { ...generate, limit: 1 }),
 	).toMatchObject({ generated: 1, missing: 1 });
-	const activate = { kind: "activate", hash: preview.hash } as const;
-	await expect(release(store, catalog, activate)).rejects.toThrow();
+	await expect(
+		release(store, catalog, {
+			kind: "activate",
+			hash: preview.hash,
+			reviewHash: preview.hash,
+		}),
+	).rejects.toThrow("Incomplete release");
 	expect(await isActive(store, key)).toBe(false);
 	expect(await release(store, async () => [hi, en], generate)).toMatchObject({
 		generated: 1,
 		missing: 0,
 		active: false,
 	});
+	const activate = await reviewedActivation();
 	expect(await release(store, catalog, activate)).toMatchObject({
 		active: true,
 	});
@@ -104,7 +119,8 @@ test("invalid pairs, corrupt audio and changed approvals cannot replace an activ
 		synthesize: async () => audio(),
 	} as const;
 	await release(store, catalog, generate);
-	await release(store, catalog, { kind: "activate", hash });
+	const activate = await reviewedActivation();
+	await release(store, catalog, activate);
 	const original = await store.get("release/active.json");
 	for (const clips of [
 		[],
@@ -113,18 +129,14 @@ test("invalid pairs, corrupt audio and changed approvals cannot replace an activ
 		[en, { ...hi, scope: "public/other-v1" }],
 		[hi, { ...en, text: "Changed?" }],
 	]) {
-		await expect(
-			release(store, async () => clips, { kind: "activate", hash }),
-		).rejects.toThrow();
+		await expect(release(store, async () => clips, activate)).rejects.toThrow();
 	}
 	const modified = audio();
 	modified[20] = 1;
 	await store.put(key, modified, "audio/mpeg");
 	expect(await isActive(store, key)).toBe(false);
 	await store.put(key, new Uint8Array([1, 2]), "audio/mpeg");
-	await expect(
-		release(store, catalog, { kind: "activate", hash }),
-	).rejects.toThrow();
+	await expect(release(store, catalog, activate)).rejects.toThrow();
 	expect(await store.get("release/active.json")).toEqual(original);
 	await store.remove(key);
 	expect(await isActive(store, key)).toBe(false);
@@ -151,12 +163,10 @@ test("withdrawal during generation or verification prevents publication", async 
 		hash,
 		synthesize: async () => audio(),
 	});
+	const activate = await reviewedActivation();
 	let checks = 0;
 	await expect(
-		release(store, async () => (++checks === 1 ? [en, hi] : []), {
-			kind: "activate",
-			hash,
-		}),
+		release(store, async () => (++checks === 1 ? [en, hi] : []), activate),
 	).rejects.toThrow();
 	expect(await store.get("release/active.json")).toBeNull();
 });
@@ -219,4 +229,50 @@ test("a timed out generation keeps the first clip private and resumes only the m
 			synthesize: async () => audio(),
 		}),
 	).toMatchObject({ generated: 1, missing: 0 });
+});
+
+test("a valid replacement MP3 cannot be activated with the previous review", async () => {
+	for (const clip of [en, hi])
+		await store.put(speechKey("bulbul", clip), audio(), "audio/mpeg");
+	const activate = await reviewedActivation();
+	await release(store, catalog, activate);
+	const previous = await store.get("release/active.json");
+	const replacement = audio();
+	replacement[20] = 1;
+	await store.put(key, replacement, "audio/mpeg");
+	await expect(release(store, catalog, activate)).rejects.toThrow(
+		"Release audio changed",
+	);
+	expect(await store.get("release/active.json")).toEqual(previous);
+	expect(await isActive(store, key)).toBe(false);
+	const reviewed = await reviewedActivation();
+	expect(reviewed.hash).toBe(activate.hash);
+	expect(reviewed.reviewHash).not.toBe(activate.reviewHash);
+	expect((await release(store, async () => [hi, en], reviewed)).active).toBe(
+		true,
+	);
+	expect(await isActive(store, key)).toBe(true);
+});
+
+test("a catalog hash alone cannot approve a complete but unreviewed release", async () => {
+	for (const clip of [en, hi])
+		await store.put(speechKey("bulbul", clip), audio(), "audio/mpeg");
+	const activate = await reviewedActivation();
+	for (const reviewHash of ["", activate.hash]) {
+		await expect(
+			release(store, catalog, { ...activate, reviewHash }),
+		).rejects.toThrow("Release audio changed");
+	}
+	expect(await store.get("release/active.json")).toBeNull();
+	await release(store, catalog, activate);
+	const bytes = await store.get("release/active.json");
+	if (!bytes) throw Error("Expected a published pointer");
+	const manifest = JSON.parse(new TextDecoder().decode(bytes));
+	manifest.reviewHash = activate.hash;
+	await store.put(
+		"release/active.json",
+		new TextEncoder().encode(JSON.stringify(manifest)),
+		"application/json",
+	);
+	expect(await isActive(store, key)).toBe(false);
 });

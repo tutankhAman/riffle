@@ -3,8 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
-mkdir -p .riffle
 name=riffle-reader
+if [[ "${1:-}" == "--health" ]]; then
+  [[ -f .riffle/reader.env && "$(docker inspect -f '{{.State.Running}}' "$name")" == true ]] || {
+    echo "Start the local reader database before checking health." >&2
+    exit 1
+  }
+fi
+mkdir -p .riffle
 credentials=.riffle/reader.env
 if [[ ! -f "$credentials" ]]; then
   if docker container inspect "$name" >/dev/null 2>&1 || docker volume inspect "$name" >/dev/null 2>&1; then
@@ -24,7 +30,7 @@ done < "$credentials"
 : "${POSTGRES_PASSWORD:?Missing local database password}" "${BETTER_AUTH_SECRET:?Missing local auth secret}"
 if docker container inspect "$name" >/dev/null 2>&1; then
   [[ "$(docker inspect -f '{{index .Config.Labels "riffle.local"}}' "$name")" == reader ]]
-  docker start "$name" >/dev/null
+  if [[ "${1:-}" != "--health" ]]; then docker start "$name" >/dev/null; fi
 else
   docker run -d --name "$name" --label riffle.local=reader \
     --mount "type=volume,src=$name,dst=/var/lib/postgresql" \
@@ -41,6 +47,9 @@ for attempt in {1..60}; do
   if [[ "$attempt" == 60 ]]; then echo "Local database unavailable" >&2; exit 1; fi
   sleep 1
 done
+if [[ "${1:-}" == "--health" ]]; then
+  exec bun apps/worker/src/cli.ts health
+fi
 bun run db:migrate
 bun run db:catalog
 bun run build:site
