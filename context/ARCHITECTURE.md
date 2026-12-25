@@ -84,7 +84,7 @@ React and Vite produce a responsive web app. On small screens, a card fills the 
 
 Use CSS Scroll Snap for vertical paging and Motion for horizontal expansion. Settle on a card before changing the active ID. Use Intersection Observer and page visibility to observe engagement. Preserve native text selection, vertical reading scroll, and keyboard focus.
 
-Use one browser audio element or equivalent controller. Start sound after an explicit gesture. Use the current card ID and language as a playback token. Discard late results after a swipe, cancellation, or language change. Reserve space for artwork to prevent layout shifts. Load long chapters in chunks around a stable source anchor.
+Use one active narration controller. Attempt automatic playback on the settled visible card, with an explicit play fallback when blocked. Persist mute. Abort stale work on changes to the card, passage, locale or playback intent. Reserve space for artwork to prevent layout shifts.
 
 ### Optional native client
 
@@ -221,7 +221,7 @@ Sarvam 105B proposes segment IDs and supporting spans in a structured response. 
 | Document AI | Scanned pages to text and source locations | Private ingestion or approved catalog ingestion |
 | Mayura or Sarvam Translate | Verified blocks to mapped translations for supported language pairs | Prepare common variants, queue other requests |
 | Deepgram Flux TTS | Approved text to development audio | Live testing on demand, with a separate provider budget |
-| Bulbul v4 Flash (`bulbul:v4-flash`) | Approved text and selected voice to release narration | Prepare bilingual hooks in bulk and longer text on demand |
+| Bulbul v4 Flash (`bulbul:v4-flash`) | Approved text and selected voice to release narration | Stream requested hooks and source segments on demand |
 | Saaras v4 (`saaras:v4`) | Optional spoken answer to editable text | Only when voice input is enabled and requested |
 | Sarvam Prism | Prompt, source, and submitted text to a constrained assessment | Interactive, with an uncertain outcome and self-review |
 
@@ -236,11 +236,11 @@ A server-side narration interface accepts approved text, locale, voice, and synt
 1. Check access and resolve the exact narration text. Build a stable key from the environment, permission scope, source revision, text digest, locale, provider, model version, voice, synthesis settings, and output format. Client playback speed leaves the key unchanged.
 2. Look up the ready asset in Neon and reuse its immutable R2 object. A CDN miss, expired signed URL, or browser cache eviction requires a fresh delivery request only. Recheck storage before treating an object as missing.
 3. On a true miss, use a unique job key to coalesce simultaneous requests. Run the durable worker flow below. Persist audio and timing metadata before exposing a ready reference. Reuse valid objects after retries. Keep recordings until withdrawal, deletion, or explicit retention cleanup. Never cache reader microphone recordings here.
-4. For the release switch, enumerate approved English and Hindi hooks and preview missing Bulbul keys, character totals, and cost. Generate only missing variants in resumable batches. Verify playback, language, voice, and expected coverage before activating the new manifest. Preserve the last good manifest on failure. Keep Deepgram assets isolated in development. Re-running the completed batch incurs no synthesis calls.
+4. Switch providers only after Deepgram development checks. Stream short, stable sentence groups in order, preserving punctuation and dialogue without an LLM. Permit one upcoming segment while listening. Validate complete audio before cache publication and discard incomplete responses. Recheck access on replay. Separate development and release keys.
 
 ### Cost controls
 
-At 24 books × 30 ideas × 2 languages × 120 characters, the illustration covers 172,800 characters. At an assumed 2 credits per 1,000 characters, release hooks cost about 345.6 credits. This excludes preparing the text, Deepgram usage, OCR, longer narration, retries, and interactive calls. Estimate each language from its actual text before approval. Recheck [Sarvam rates](https://docs.sarvam.ai/api/getting-started/pricing) before a batch.
+Estimate cost from submitted characters, including failed attempts. Use an explicit ₹30 cumulative cap for the Sarvam test run. No bulk generation or release manifest is needed.
 
 Track reserved and actual usage by provider, book, card, language, and operation. Reserve budget atomically before dispatch and reconcile usage after completion. Stop scheduling at the configured ceiling. Record model usage and estimated credits per operation. Enforce configurable limits before scheduling work. Prioritize approved reading content and common narration over speculative variants. Preserve reading access if credits run out.
 

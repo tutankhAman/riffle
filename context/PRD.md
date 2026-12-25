@@ -179,7 +179,9 @@ Report successful responses out of assessed attempts with the time since reading
 
 Prepare three distinct titles in each of the eight onboarding genres. Count each title toward one primary genre even when it carries secondary tags. Target 30 reviewed cards per title, approximately 720 unique ideas. English and Hindi variants share the same idea ID. Count them once in progress and recommendations.
 
-Pre-generate the cards and bilingual hooks. Prepare release narration for both hook languages. Longer passages, other languages, and alternate voices are on demand where permitted. Replaying available audio reuses the saved recording. While a new clip is pending, keep the text readable and show the request state.
+Prepare bilingual text only. After the visible card settles, request its hook automatically unless muted. Mute stops playback and pending requests immediately and persists across cards and visits. Provide manual playback when the browser requires a gesture. Never synthesize neighboring cards.
+
+Offer continuous AI narration from the selected source paragraph. Preserve punctuation, expression and natural pauses without a rewriting model. Bound lookahead to one segment. Pause, seek, navigation and language changes invalidate obsolete requests. Resume from the last listening position. Reuse completed recordings server-side. Leave text available on failure.
 
 ### Book processing
 
