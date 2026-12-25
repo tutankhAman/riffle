@@ -59,6 +59,16 @@ export const eventInput = z.discriminatedUnion("kind", [
 		...ref,
 		kind: z.literal("exposure"),
 		blocks: z.array(z.int().nonnegative()).max(64),
+		volume: z
+			.strictObject({
+				position: z.int().min(0).max(49999),
+				read: z
+					.array(
+						z.tuple([z.int().min(0).max(49999), z.int().min(1).max(96000)]),
+					)
+					.max(24),
+			})
+			.optional(),
 		context: z.boolean(),
 		ms: z.number().positive().max(1000),
 		day: z.string().regex(/^\d{4}-\d{1,2}-\d{1,2}$/),
@@ -96,7 +106,12 @@ export function allowsEvent(
 	if (event.kind === "position")
 		return story.credit === "Original" && event.paragraph <= blockCount(story);
 	if (event.kind === "exposure")
-		return event.blocks.every((i) => i < blockCount(story));
+		return event.volume
+			? isPrepared(story) &&
+					story.access === "complete" &&
+					!event.context &&
+					!event.blocks.length
+			: event.blocks.every((i) => i < blockCount(story));
 	return true;
 }
 export const eventSchema = eventInput.refine((event) =>
@@ -267,6 +282,23 @@ export function mergeGuest(
 			completed: right.completed ?? left.completed,
 			days,
 		};
+		const position =
+			(choice === "guest" ? left.volume : right.volume) ??
+			left.volume ??
+			right.volume;
+		if (position) {
+			merged.volume = {
+				...position,
+				weights: {
+					...(left.volume?.edition === position.edition
+						? left.volume.weights
+						: {}),
+					...(right.volume?.edition === position.edition
+						? right.volume.weights
+						: {}),
+				},
+			};
+		}
 		for (const key of ["listened", "previews"] as const) {
 			if (!left[key] && !right[key]) continue;
 			const times = { ...right[key] };
