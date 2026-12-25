@@ -15,12 +15,6 @@
 	height: auto;
 	aspect-ratio: 560 / 680;
 }
-.prepared-audio {
-	display: block;
-	font-size: 0.875rem;
-	color: var(--muted);
-	margin-block: 0.75rem;
-}
 .sheet .prepared-opening {
 	margin: 1.25rem 0 0;
 	color: var(--muted);
@@ -42,7 +36,7 @@
 	top: 1rem;
 	left: 1rem;
 	display: grid;
-	grid-template-columns: auto auto;
+	grid-template-columns: auto auto auto;
 	align-items: center;
 	border-radius: 1.45rem;
 	padding-inline: 0.25rem 0.65rem;
@@ -50,6 +44,15 @@
 	box-shadow: 0 2px 8px #192f2a14;
 	max-width: calc(100% - 6.5rem);
 	color: var(--ink);
+}
+.hook-mute {
+	grid-column: 1;
+	grid-row: 1;
+	width: 44px;
+	border-radius: 50%;
+}
+.hook-mute:hover {
+	background: var(--shade);
 }
 .hook-player > select {
 	grid-column: 2;
@@ -62,7 +65,7 @@
 }
 .hook-player .listen {
 	grid-row: 1;
-	grid-column: 1;
+	grid-column: 3;
 	padding-inline: 0.65rem;
 	font-size: 0.9rem;
 }

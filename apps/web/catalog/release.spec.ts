@@ -5,7 +5,9 @@ test("integrated build serves only prepared content with same-origin authenticat
 	request,
 	baseURL,
 }) => {
-	test.skip(!baseURL?.endsWith(":4176"));
+	test.skip(
+		baseURL !== "http://127.0.0.1:" + (process.env.RIFFLE_LOCAL_PORT ?? "4176"),
+	);
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
 	page.on("response", (r) => {

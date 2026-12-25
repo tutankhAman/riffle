@@ -1,0 +1,215 @@
+import { fileURLToPath } from "node:url";
+import { expect, test, type Route } from "@playwright/test";
+
+const idea = "pride-and-prejudice-v1-1";
+const endpoint = /\/v1\/audio\/[^/]+\/en\?part=book(?:&|$)/;
+const path = fileURLToPath(
+	new URL("../public/audio/david-en-hook.mp3", import.meta.url),
+);
+function recording(
+	route: Route,
+	block: number,
+	another: boolean,
+	text = "Test narration",
+) {
+	return route.fulfill({
+		path,
+		status: 200,
+		contentType: "audio/mpeg",
+		headers: {
+			"X-Speech-Text": encodeURIComponent(text),
+			"X-Block": String(block),
+			"X-Segment": "0",
+			...(another
+				? { "X-Next-Block": String(block + 1), "X-Next-Segment": "0" }
+				: {}),
+		},
+	});
+}
+test.beforeEach(async ({ page }) => {
+	const preloaded: string[] = [];
+	await page.route(endpoint, (route) => {
+		preloaded.push(route.request().url());
+		return route.abort();
+	});
+	await page.goto("/#/read/" + idea);
+	await expect(
+		page.getByRole("button", { name: "Listen from here" }),
+	).toBeVisible();
+	expect(preloaded).toEqual([]);
+	await page.unroute(endpoint);
+});
+test("the audiobook waits for intent, queues one successor and resumes at its own anchor", async ({
+	page,
+}) => {
+	const requests: string[] = [];
+	await page.route(endpoint, (route) => {
+		const req = route.request();
+		const params = new URL(req.url()).searchParams;
+		requests.push(req.method() + " " + params);
+		return recording(route, Number(params.get("block")), true);
+	});
+	const audio = page.getByRole("group", { name: "AI audiobook in English" });
+	const button = (name: string) =>
+		audio.getByRole("button", { name, exact: true });
+	const seek = audio.getByLabel("Seek audio segment");
+	await button("From beginning").click();
+	await button("Pause").click();
+	await expect(button("Resume")).toBeVisible();
+	expect(requests).toEqual(["POST part=book&block=0&segment=0"]);
+	await audio.getByLabel("Audiobook speed").selectOption("1.5");
+	await expect(seek).toBeEnabled();
+	await seek.press("Home");
+	await button("Resume").click();
+	await expect.poll(() => requests.length).toBe(2);
+	await button("Pause").click();
+	await expect(button("Resume")).toBeVisible();
+	expect(requests[1]).toBe("POST part=book&block=1&segment=0");
+	await button("Resume").click();
+	await expect(audio.getByRole("status")).toContainText("¶ 2", {
+		timeout: 10000,
+	});
+	await expect(audio.getByLabel("Audiobook speed")).toHaveValue("1.5");
+	await button("Stop audiobook").click();
+	await expect(button("Resume ¶ 2")).toBeVisible();
+	await page.reload();
+	await button("Resume ¶ 2").click();
+	await expect(button("Pause")).toBeVisible();
+	expect(requests.at(-1)).toEqual("POST part=book&block=1&segment=0");
+	await page.getByRole("link", { name: "Read the passage" }).click();
+	await expect(button("Listen from here")).toBeVisible();
+	await button("Listen from here").click();
+	await expect(button("Pause")).toBeVisible();
+	expect(requests.at(-1)).toEqual("POST part=book");
+	await expect(audio).toBeInViewport();
+	await button("Stop audiobook").click();
+});
+test("cancel detaches a late response and a failed clip requires an explicit retry", async ({
+	page,
+}) => {
+	let calls = 0;
+	let done!: () => void;
+	const wait = new Promise<void>((resolve) => {
+		done = resolve;
+	});
+	await page.route(endpoint, async (route) => {
+		calls++;
+		if (calls === 1) await wait;
+		else if (calls === 2) return route.fulfill({ status: 503 });
+		await recording(route, 0, false);
+	});
+	const listen = page.getByRole("button", { name: "Listen from here" });
+	await listen.click();
+	await expect.poll(() => calls).toBe(1);
+	await page.getByRole("button", { name: "Cancel audio" }).click();
+	done();
+	await listen.click();
+	await expect(page.getByText("Audio unavailable")).toBeVisible();
+	await expect(page.locator("[data-paragraph]").first()).toBeVisible();
+	await page.getByRole("button", { name: "Retry audio" }).click();
+	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+	await page.getByLabel("Audiobook speed").selectOption("2");
+	await expect(page.getByText("End of audiobook")).toBeVisible({
+		timeout: 10000,
+	});
+	expect(calls).toBe(3);
+});
+test("leaving the reader immediately retires the current audio and pending lookahead", async ({
+	page,
+}) => {
+	const calls: string[] = [];
+	const source = page.locator("[data-source-block]").first();
+	const block = Number(await source.getAttribute("data-source-block"));
+	const text = await source.innerText();
+	let finish!: () => void;
+	const pending = new Promise<void>((resolve) => {
+		finish = resolve;
+	});
+	await page.route(endpoint, async (route) => {
+		calls.push(route.request().url());
+		if (calls.length === 1) return recording(route, block, true, text);
+		await pending;
+		return recording(route, block + 1, true);
+	});
+	await page.evaluate(() => {
+		const Original = window.Audio;
+		Object.defineProperty(window, "Audio", {
+			value: class extends Original {
+				constructor() {
+					super();
+					this.addEventListener(
+						"playing",
+						() => (document.documentElement.dataset.bookSound = "playing"),
+					);
+					this.addEventListener(
+						"pause",
+						() => (document.documentElement.dataset.bookSound = "stopped"),
+					);
+					this.addEventListener(
+						"emptied",
+						() => (document.documentElement.dataset.bookSound = "stopped"),
+					);
+				}
+			},
+		});
+	});
+	try {
+		await page.getByRole("button", { name: "Listen from here" }).click();
+		await expect(source.locator("mark.spoken")).toHaveText(text);
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-book-sound",
+			"playing",
+		);
+		await page.getByLabel("Audiobook speed").selectOption("2");
+		await expect.poll(() => calls.length).toBe(2);
+		await page.getByRole("link", { name: "Read the passage" }).click();
+		await expect(
+			page.getByRole("button", { name: "Listen from here" }),
+		).toBeVisible();
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-book-sound",
+			"stopped",
+		);
+	} finally {
+		finish();
+	}
+	await expect(page.locator("mark.spoken")).toHaveCount(0);
+	expect(calls).toHaveLength(2);
+});
+
+test("the exact spoken span advances within a paragraph and clears on stop", async ({
+	page,
+}) => {
+	const line = page.locator("[data-source-block]").first();
+	const block = await line.getAttribute("data-source-block");
+	const original = await line.innerText();
+	const split = original.indexOf(" ", 10);
+	expect(split).toBeGreaterThan(0);
+	const head = original.slice(0, split);
+	const tail = original.slice(split + 1);
+	await page.route(endpoint, (route) => {
+		const second =
+			new URL(route.request().url()).searchParams.get("segment") === "1";
+		return route.fulfill({
+			path,
+			status: 200,
+			contentType: "audio/mpeg",
+			headers: {
+				"X-Block": block!,
+				"X-Segment": second ? "1" : "0",
+				"X-Speech-Text": encodeURIComponent(second ? tail : head),
+				"X-Speech-Offset": second ? String(split + 1) : "0",
+				...(second ? {} : { "X-Next-Block": block!, "X-Next-Segment": "1" }),
+			},
+		});
+	});
+	await page.getByRole("button", { name: "Listen from here" }).click();
+	const highlight = line.locator("mark.spoken");
+	await expect(highlight).toHaveText(head);
+	await expect(line).toHaveText(original);
+	await page.getByLabel("Audiobook speed").selectOption("2");
+	await expect(highlight).toHaveText(tail);
+	await page.getByRole("button", { name: "Stop audiobook" }).click();
+	await expect(highlight).toHaveCount(0);
+	await expect(line).toHaveText(original);
+});

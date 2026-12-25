@@ -87,6 +87,7 @@ export function persistRemoval(
 		for (const id of ids) {
 			store.delete(scope("position:v1:" + id, owner));
 			store.delete(scope("mode:v1:" + id, owner));
+			store.delete(scope("audio:v1:" + id, owner));
 		}
 	}
 	if (owner === "guest")

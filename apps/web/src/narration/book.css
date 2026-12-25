@@ -1,0 +1,77 @@
+.book-audio {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	padding: 0.5rem 0.8rem;
+	background: #f4f3eb;
+	border-radius: 1rem;
+	color: var(--ink);
+	font-size: 0.88rem;
+	margin-block: 1rem;
+}
+.book-audio > [role="status"] {
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+.book-audio .pill {
+	background: #1b4237;
+	color: white;
+	font-size: 0.88rem;
+}
+.book-audio .pill:hover {
+	background: #2b5d4e;
+}
+.book-audio .timeline {
+	min-width: min(100%, 10rem);
+}
+[data-page="source"] .book-audio {
+	position: fixed;
+	bottom: max(0.75rem, env(safe-area-inset-bottom));
+	z-index: 2;
+	inset-inline: 4vw;
+	max-width: 40rem;
+	margin: auto;
+	background: #fffef9;
+	border: 1px solid var(--line);
+	box-shadow: 0 5px 25px #192f2a24;
+}
+[data-source-block] mark.spoken,
+.book-audio mark.spoken {
+	color: #153b32;
+	background: #f9e39b;
+	border-radius: 0.18em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+.spoken-caption {
+	flex-basis: 100%;
+	font: 1.05rem / 1.45 var(--serif);
+	max-height: min(11rem, 25dvh);
+	overflow-y: auto;
+	margin-block: 0.25rem;
+}
+[data-page="read"]
+	article:has([data-source-block] mark.spoken)
+	.spoken-caption {
+	display: none;
+}
+.card:has(audio[data-speaking]) .spoken-hook {
+	background: #ffe3ac;
+	color: #452716;
+	border-radius: 0.14em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+@media (max-width: 500px) {
+	.book-audio {
+		gap: 0.125rem 0.5rem;
+	}
+	.book-audio .pill {
+		padding-inline: 0.65rem;
+	}
+	.book-audio > [role="status"] {
+		flex-basis: 100%;
+		text-align: left;
+	}
+}

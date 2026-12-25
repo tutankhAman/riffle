@@ -44,7 +44,8 @@ test("a Hindi hook keeps the English answer distinct from credited source exposu
 	);
 	expect(html.match(/data-paragraph=/g)).toHaveLength(1);
 	expect(html).toContain("#/source/rain-v1-2/1");
-	expect(html).toContain("Narration unavailable");
+	expect(html).toContain("Listen from here");
+	expect(html).toContain("From beginning");
 	expect(html).not.toContain("<audio");
 });
 test("prepared hook has no sample audio or inactive listen control", () => {

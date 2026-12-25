@@ -1,0 +1,83 @@
+import { streamAudio } from "./stream";
+
+export type Cursor = { block: number; segment: number };
+function field(headers: Headers, key: string) {
+	const raw = headers.get(key);
+	if (!raw || !/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+		throw Error("Invalid position");
+	return Number(raw);
+}
+
+export function parsePosition(headers: Headers, expected?: Cursor) {
+	const position = {
+		block: field(headers, "X-Block"),
+		segment: field(headers, "X-Segment"),
+	};
+	if (
+		expected &&
+		(expected.block !== position.block || expected.segment !== position.segment)
+	)
+		throw Error("Wrong audio segment");
+	if (!headers.has("X-Next-Block") && !headers.has("X-Next-Segment"))
+		return { position, next: null };
+	const next = {
+		block: field(headers, "X-Next-Block"),
+		segment: field(headers, "X-Next-Segment"),
+	};
+	if (
+		!(next.block === position.block && next.segment === position.segment + 1) &&
+		!(next.block > position.block && next.segment === 0)
+	)
+		throw Error("Invalid next position");
+	return { position, next };
+}
+
+export function prepare(idea: string, start?: Cursor) {
+	const player = new Audio();
+	player.preload = "auto";
+	const controller = new AbortController();
+	const signal = AbortSignal.any([
+		controller.signal,
+		AbortSignal.timeout(60000),
+	]);
+	const query = new URLSearchParams({ part: "book" });
+	if (start) {
+		query.set("block", String(start.block));
+		query.set("segment", String(start.segment));
+	}
+	async function load() {
+		const response = await fetch(
+			"/v1/audio/" + encodeURIComponent(idea) + "/en?" + query,
+			{
+				method: "POST",
+				signal,
+				cache: "no-store",
+				redirect: "error",
+			},
+		);
+		signal.throwIfAborted();
+		if (
+			response.status !== 200 ||
+			!/^audio\/mpeg\b/i.test(response.headers.get("Content-Type") ?? "")
+		)
+			throw Error("Audio unavailable");
+		const point = parsePosition(response.headers, start);
+		await streamAudio(player, response, signal);
+		signal.throwIfAborted();
+		const text = decodeURIComponent(
+			response.headers.get("X-Speech-Text") ?? "",
+		);
+		const offset = Number(response.headers.get("X-Speech-Offset"));
+		return { ...point, passage: { block: point.position.block, text, offset } };
+	}
+	// A failed lookahead must not interrupt the current clip or start retries.
+	const ready = load().catch(() => null);
+	function dispose() {
+		controller.abort();
+		player.pause();
+		if (player.src) URL.revokeObjectURL(player.src);
+		player.removeAttribute("src");
+		player.load();
+	}
+	return { player, ready, dispose, signal: controller.signal };
+}

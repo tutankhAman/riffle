@@ -126,7 +126,13 @@ export function Card({
 					ref={heading}
 					lang={translated ? "hi" : "en"}
 				>
-					{story.format === "Quote" ? <q>{copy.hook}</q> : copy.hook}{" "}
+					{isPrepared(story) ? (
+						<span className="spoken-hook">{copy.hook}</span>
+					) : story.format === "Quote" ? (
+						<q>{copy.hook}</q>
+					) : (
+						copy.hook
+					)}{" "}
 					{copy.question && <em>{copy.question}</em>}
 				</h1>
 				<BookLink

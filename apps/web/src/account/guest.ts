@@ -57,6 +57,8 @@ export async function clearMergedGuest(
 				return;
 			}
 			for (const key of records) store.delete(key);
+			for (const book of Object.keys(copy.data.history))
+				store.delete("audio:v1:" + book);
 			store.delete(mergeKey);
 			reset();
 		};

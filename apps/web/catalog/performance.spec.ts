@@ -21,8 +21,9 @@ function stats(samples: number[]) {
 
 // Use the browser clock throughout. The second animation frame allows a paint
 // between observing the usable card and recording its timestamp.
-function observeStartup() {
+function observeStartup(withAudio: boolean) {
 	localStorage.clear();
+	if (!withAudio) localStorage.setItem("riffle:mute-hooks", "true");
 	sessionStorage.clear();
 	performance.setResourceTimingBufferSize(1000);
 	const observer = new MutationObserver(() => {
@@ -60,6 +61,7 @@ function feedTimes() {
 
 async function preloadedPlayback(page: Page) {
 	const active = page.locator('[data-active="true"]');
+	await active.getByRole("button", { name: "Pause", exact: true }).click();
 	const listen = active.getByRole("button", { name: "Listen", exact: true });
 	await listen.evaluate((button) => {
 		button.addEventListener("click", () => performance.mark("listen"), {
@@ -228,7 +230,7 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 			downloadThroughput: profile.downMbps * 125000,
 			uploadThroughput: profile.upMbps * 125000,
 		});
-		await page.addInitScript(observeStartup);
+		await page.addInitScript(observeStartup, audio);
 		const usable: number[] = [];
 		const initial = [];
 		let playback: number | null = null;
@@ -257,7 +259,12 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 				expect(response.status()).toBe(200);
 				expect(await response.finished()).toBeNull();
 				// Finish each probe before navigating so a late response cannot match the next sample.
-				if (i === 4) playback = round(await preloadedPlayback(page));
+				if (i === 4) {
+					playback = round(await preloadedPlayback(page));
+					await page
+						.getByRole("button", { name: "Mute hooks", exact: true })
+						.click();
+				}
 			}
 		}
 		await cdp.send("Network.emulateNetworkConditions", {
