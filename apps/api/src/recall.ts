@@ -1,5 +1,6 @@
-import { Prism, type Assessment } from "@riffle/ai/prism";
-import { tables, type Database } from "@riffle/db";
+import { type Assessment, Prism } from "@riffle/ai/prism";
+import { type Database, tables } from "@riffle/db";
+import { editorialCopy } from "@riffle/db/editorial";
 import { and, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { eligible } from "./directory";
@@ -26,7 +27,13 @@ async function sourceFor(db: Database, id: string) {
 		)
 		.where(and(eq(ideas.id, id), eligible))
 		.limit(1);
-	return source;
+	if (!source) return;
+	const edit = editorialCopy(id);
+	return {
+		source: source.source,
+		prompt: edit?.prompt ?? source.prompt,
+		reference: edit?.answer ?? source.reference,
+	};
 }
 
 // Bound pressure from a single peer before touching the paid service.

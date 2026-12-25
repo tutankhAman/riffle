@@ -1,10 +1,10 @@
-import { Player } from "../narration/Player";
+import { isPrepared, type Story, sourceLabel } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { animate } from "motion/mini";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { type Story, isPrepared, sourceLabel } from "@riffle/core/catalog";
-import { openLink } from "../navigation";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { BookLink } from "../feed/Card";
+import { Player } from "../narration/Player";
+import { openLink } from "../navigation";
 
 function credit(story: Story) {
 	if (story.access === "excerpt") return "Original excerpt";
@@ -57,9 +57,9 @@ export function Reader({
 					<button className="pill" type="button" onClick={toggle}>
 						{prepared ? (
 							hindiHook ? (
-								"Question in English"
+								"Intro in English"
 							) : (
-								<span lang="hi">प्रश्न हिन्दी में</span>
+								<span lang="hi">भूमिका हिन्दी में</span>
 							)
 						) : translated ? (
 							"English"
@@ -71,12 +71,17 @@ export function Reader({
 			</div>
 			{prepared ? (
 				<>
+					{!hindiHook && story.setup && (
+						<p className="prepared-opening" lang="en">
+							{story.setup}
+						</p>
+					)}
 					<h1 lang={hindiHook ? "hi" : "en"}>
 						{hindiHook ? story.hookHi : story.hook}
 					</h1>
 					{hindiHook && (
 						<span className="fine" lang="hi">
-							उत्तर और मूल पाठ अंग्रेज़ी में हैं।
+							व्याख्या और मूल पाठ अंग्रेज़ी में हैं।
 						</span>
 					)}
 					<p className="prepared-answer" lang="en">

@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
 test("prepared swipes, language, passage and Back retain the same idea", async ({
 	page,
 }, info) => {
@@ -25,6 +26,7 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	await next.click();
 	await expect(current.locator("h1")).not.toHaveText(first!);
 	expect(blocking()).toBe(before);
+	const opening = await current.locator(".setup").innerText();
 	const link = await current.locator('[href^="#/read/"]').getAttribute("href");
 	await current.getByRole("button", { name: "Save idea" }).click();
 	await current.getByRole("button", { name: "Like book" }).click();
@@ -33,6 +35,10 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	await save("hindi");
 	await current.locator('[href^="#/read/"]').click();
 	await expect(page.locator(".prepared-answer")).toBeVisible();
+	await expect(page.locator(".prepared-opening")).toHaveCount(0);
+	await page.getByRole("button", { name: "Intro in English" }).click();
+	await expect(page.locator(".prepared-opening")).toHaveText(opening);
+	await page.getByRole("button", { name: "भूमिका हिन्दी में" }).click();
 	await save("read");
 	await page.goBack();
 	await expect(current.locator('[href^="#/read/"]')).toHaveAttribute(

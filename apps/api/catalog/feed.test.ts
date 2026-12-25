@@ -1,9 +1,9 @@
-import { empty } from "@riffle/core/library";
 import { expect, test } from "bun:test";
-import { eq, inArray } from "drizzle-orm";
-import { connect, tables } from "@riffle/db";
-import { createApp } from "../src/app";
 import type { Card } from "@riffle/core/catalog";
+import { empty } from "@riffle/core/library";
+import { connect, tables } from "@riffle/db";
+import { eq, inArray } from "drizzle-orm";
+import { createApp } from "../src/app";
 
 test("feed retries preserve membership, scoped continuation and withdrawal checks", async () => {
 	const url = process.env.DATABASE_URL;
@@ -97,12 +97,18 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 		);
 		expect(response.status).toBe(200);
 		const chapters = (await response.json()) as Card[];
-		const openings = (cards: Card[]) =>
-			cards.map(({ id, setup }) => ({ id, setup }));
+		const copy = (cards: Card[]) =>
+			cards.map(({ id, setup, hook, hookHi, reveal, prompt, answer }) => ({
+				id,
+				setup,
+				hook,
+				hookHi,
+				reveal,
+				prompt,
+				answer,
+			}));
 		for (const chapter of chapters) expect(chapter.setup).toBeTruthy();
-		expect(openings([...start.cards, ...last.cards])).toEqual(
-			openings(chapters),
-		);
+		expect(copy([...start.cards, ...last.cards])).toEqual(copy(chapters));
 		const where = eq(tables.ideas.id, book.edition + "-1");
 		await db.update(tables.ideas).set({ published: false }).where(where);
 		try {

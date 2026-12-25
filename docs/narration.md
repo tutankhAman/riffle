@@ -1,6 +1,6 @@
 # Narration and recall checks
 
-The reader plays the approved question in English or Hindi. The original story and source are English text. Audio has no verified word timings, so playback adds no source coverage. Only the active card checks the cache. An explicit Listen action can request development synthesis on loopback. Changing the card or narration language cancels pending playback.
+The reader plays the approved hook in English or Hindi. The original story and source are English text. Audio has no verified word timings, so playback adds no source coverage. Only the active card checks the cache. An explicit Listen action can request development synthesis on loopback. Changing the card or narration language cancels pending playback.
 
 ## Local playback
 

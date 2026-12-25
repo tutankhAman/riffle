@@ -1,3 +1,4 @@
+import { editorialCopy } from "@riffle/db/editorial";
 import classics from "./classics.json" with { type: "json" };
 
 // English editorial copy follows the edition's source order, never the feed rank.
@@ -14,5 +15,5 @@ export function withSetup<T extends { id: string }>(
 	row: T,
 ): T & { setup?: string } {
 	const setup = setups.get(row.id);
-	return setup ? { ...row, setup } : row;
+	return setup ? { ...row, ...editorialCopy(row.id), setup } : row;
 }

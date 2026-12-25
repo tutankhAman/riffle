@@ -16,6 +16,7 @@
 	},
 	"exports": {
 		"./jobs": "./src/jobs.ts",
+		"./editorial": "./src/editorial.ts",
 		"./prepared": "./src/prepared.ts",
 		".": "./src/index.ts"
 	}

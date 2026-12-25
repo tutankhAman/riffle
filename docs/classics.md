@@ -1,6 +1,6 @@
 # The 24 classics
 
-Each reading guide follows the story or argument of one book. The feed contains 30 cards per title. English setups and payoffs, Hindi questions, and recall prompts are original AI-assisted editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
+Each reading guide follows the story or argument of one book. The feed contains 30 cards per title. English setups and payoffs, Hindi hooks, and recall prompts are original AI-assisted editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
 
 | Work                              | Edition text                                    | Coverage                       | Guide                                                                        |
 | --------------------------------- | ----------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
@@ -12,7 +12,7 @@ Each reading guide follows the story or argument of one book. The feed contains 
 | Jane Eyre                         | Service & Paton text, 1897                      | 38 chapters                    | [Analysis](../catalog/romance/jane-eyre/analysis.md)                         |
 | Beyond Good and Evil              | Helen Zimmern translation                       | 9 chapters and concluding poem | [Analysis](../catalog/philosophy/beyond-good-and-evil/analysis.md)           |
 
-The edition files record the exact Project Gutenberg transcriptions. Archive scans help identify the works and may use different printings or translations. Paragraph boundaries follow the transcriptions and source anchors use normalized whitespace. The full original passages and reading guides are available in English. Hindi story questions point to those English passages.
+The edition files record the exact Project Gutenberg transcriptions. Archive scans help identify the works and may use different printings or translations. Paragraph boundaries follow the transcriptions and source anchors use normalized whitespace. The full original passages and reading guides are available in English. Hindi hooks point to those English passages.
 
 ## Artwork for the first seven books
 
@@ -66,4 +66,4 @@ Each title links to the Project Gutenberg transcription used for the reading tex
 
 ### Reading historical nonfiction
 
-The questions distinguish an author's claims from the observations used to support them. Le Bon's accounts of crowds contain prejudice and unverified anecdotes. Read them as historical arguments. Taylor's workplace studies report management's perspective. The science cards follow the evidence available to their authors at publication. Faraday's lectures describe historical demonstrations and are intended for reading only.
+The cards distinguish an author's claims from the observations used to support them. Le Bon's accounts of crowds contain prejudice and unverified anecdotes. Read them as historical arguments. Taylor's workplace studies report management's perspective. The science cards follow the evidence available to their authors at publication. Faraday's lectures describe historical demonstrations and are intended for reading only.

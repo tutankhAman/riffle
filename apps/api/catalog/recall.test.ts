@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { connect, tables, type Database } from "@riffle/db";
 import type { Reflection } from "@riffle/ai/prism";
+import { connect, type Database, tables } from "@riffle/db";
 import { eq } from "drizzle-orm";
 import { recallRoutes } from "../src/recall";
 
@@ -91,6 +91,32 @@ test("recall uses the published source, returns only an outcome and rechecks wit
 		expect(inputs).toHaveLength(4);
 	} finally {
 		await db.update(tables.ideas).set({ published: true }).where(filter);
+		await db.$client.close();
+	}
+});
+
+test("the assessor sees the revised recall pair with its original passage", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use isolated _test database");
+	const db = connect(url, 1);
+	const inputs: Reflection[] = [];
+	const app = recallRoutes(db, origin, {
+		assess: async (input) => {
+			inputs.push(input);
+			return "success";
+		},
+	});
+	try {
+		await app.handle(
+			post({ idea: "on-the-origin-of-species-v1-12", answer: "Hawks" }),
+		);
+		expect(inputs[0]?.prompt).toBe(
+			"Which birds of prey does Darwin say hunt by sight?",
+		);
+		expect(inputs[0]?.reference).toBe("Hawks.");
+		expect(inputs[0]?.source).toMatch(/hawks/i);
+	} finally {
 		await db.$client.close();
 	}
 });

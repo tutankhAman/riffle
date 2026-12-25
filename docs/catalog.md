@@ -15,6 +15,12 @@ For a new edition, keep the title, author, primary genre and work ID stable. Inc
 - Check the hook in both languages, the answer to its promise, recall prompt, attribution, and quoted source before accepting. A digest pins the exact review payload. It does not authenticate the reviewer. Restrict publication access to trusted operators.
 - The source hash covers the block array. The review hash covers the entire edition except the review object. Both are SHA-256 over UTF-8 JSON with sorted object keys and original array order.
 
+## Revising the writing
+
+The signed-off source, quotations and initial card wording live in each edition. Keep these files immutable. Store a new English setup in `apps/api/src/openings/classics.json` in source order. Store revised hook pairs, reveals and recall corrections in `catalog/editorial.json` under the full idea ID. A different edition has different IDs. A source change still requires a new edition.
+
+The feed and reading view apply the same edits to published cards. Narration uses the current hook in each language, so any change to the spoken text produces a new audio key. Regenerate the release preview before approving any batch. Recall assessment uses the current prompt and answer with the original passage. Reader progress and saved IDs stay in place.
+
 ## Local verification
 
 Use the isolated PostgreSQL setup in [account sync](account-sync.md). Set both database URLs to the local test database. Run from the workspace root.

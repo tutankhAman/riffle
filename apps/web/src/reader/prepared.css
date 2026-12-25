@@ -21,6 +21,11 @@
 	color: var(--muted);
 	margin-block: 0.75rem;
 }
+.sheet .prepared-opening {
+	margin: 1.25rem 0 0;
+	color: var(--muted);
+	text-wrap: pretty;
+}
 .sheet .prepared-answer {
 	color: var(--rust);
 	font-weight: 550;

@@ -1,9 +1,14 @@
+import { editorialCopy } from "./editorial";
 import { loadCatalog } from "./prepared";
 
 const records = await loadCatalog();
 const rows = records.map((r) => {
 	const length = (field: "hook" | "hookHi") =>
-		r.ideas.reduce((sum, i) => sum + Array.from(i[field]).length, 0);
+		r.ideas.reduce(
+			(sum, i) =>
+				sum + Array.from(editorialCopy(i.id)?.[field] ?? i[field]).length,
+			0,
+		);
 	return {
 		genre: r.genre,
 		title: r.title,
