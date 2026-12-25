@@ -1,0 +1,10 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"globalDependencies": ["tsconfig.json"],
+	"tasks": {
+		"build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+		"check": { "dependsOn": ["^check"] },
+		"lint": {},
+		"test": { "dependsOn": ["^build"] }
+	}
+}

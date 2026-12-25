@@ -1,0 +1,13 @@
+{
+	"files": {
+		"includes": [
+			"**",
+			"!!context",
+			"!!**/dist",
+			"!!**/node_modules",
+			"!!**/test-results",
+			"!!**/.turbo"
+		]
+	},
+	"css": { "parser": { "tailwindDirectives": true } }
+}

@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    lint:
+      glob: "*.{js,ts,tsx,jsx}"
+      run: bun lint --staged --max-warnings=0
+    format:
+      glob: "*.{js,ts,tsx,jsx,css,json,html}"
+      run: bunx biome format --staged

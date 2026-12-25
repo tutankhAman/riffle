@@ -1,0 +1,10 @@
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/noto-serif-devanagari";
+import "./style.css";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+const root = document.getElementById("root");
+if (!root) throw new Error("Missing app root");
+createRoot(root).render(<App />);

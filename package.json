@@ -1,0 +1,21 @@
+{
+	"name": "riffle",
+	"private": true,
+	"packageManager": "bun@1.5.0",
+	"workspaces": [
+		"apps/*"
+	],
+	"scripts": {
+		"dev": "bun --cwd apps/web run dev",
+		"build": "turbo run build",
+		"verify": "biome format . && turbo run lint check test build",
+		"e2e": "bun --cwd apps/web run e2e"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.12",
+		"turbo": "2.11.17",
+		"lefthook": "2.3.3",
+		"typescript": "7.1.2",
+		"@types/bun": "1.5.0"
+	}
+}
