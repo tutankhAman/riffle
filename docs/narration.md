@@ -13,7 +13,7 @@ The highlight follows the hook or exact text segment. A caption follows passages
 Use the root launcher with Bun 1.5, Node 22 and Docker. The default `bun run local` allows cached release playback with paid synthesis disabled. Set server credentials only in the ignored root .env. Use `RIFFLE_LOCAL_PORT=4298` if the usual port is occupied.
 
 - For Deepgram development, set DEEPGRAM_API_KEY, RIFFLE_DEEPGRAM_ENABLED=true and a finite RIFFLE_DEEPGRAM_CHARACTER_LIMIT for the direct API. The local launcher caps the configured limit at 850 cumulative characters. Run `bun run local --development-audio` on loopback. Production and CI reject Deepgram.
-- For the limited Sarvam trial, set SARVAM_API_KEY and run `bun run local --sarvam-audio`. The local trial uses a cumulative ₹20 Bulbul reservation ceiling, leaving margin within ₹30 for development tests. The direct API reads RIFFLE_BULBUL_LIMIT_INR. Missing or zero disables spending. Never expose these credentials to Vite.
+- For the limited Sarvam trial, set SARVAM_API_KEY and run `bun run local --sarvam-audio`. The local trial uses a cumulative ₹45 Bulbul reservation ceiling within ₹50 of Sarvam test credits. Reserve ₹5 for all other Sarvam usage including previous tests. Keep the same .riffle ledgers across restarts. Deepgram is metered separately. The direct API reads RIFFLE_BULBUL_LIMIT_INR. Missing or zero disables spending. Never expose these credentials to Vite.
 - Run a single API writer with a persistent .riffle directory. Preserve the flux.sqlite and bulbul.sqlite ledgers across restarts. Attempts count even if the connection fails. Sessions share the budget. Multiple hosts need centralized spending controls before deployment.
 
 ## Delivery and recovery

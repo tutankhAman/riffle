@@ -17,7 +17,10 @@ if [[ ! -f "$credentials" ]]; then
     echo "Restore .riffle/reader.env for the existing reader database." >&2
     exit 1
   fi
-  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$credentials")
+  db_password=$(openssl rand -hex 32)
+  auth_secret=$(openssl rand -hex 32)
+  [[ "$db_password" =~ ^[0-9a-f]{64}$ && "$auth_secret" =~ ^[0-9a-f]{64}$ ]] || exit 1
+  (set -C; printf 'POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\n' "$db_password" "$auth_secret" > "$credentials")
 fi
 while IFS='=' read -r key value; do
   if [[ "$key" =~ ^(POSTGRES_PASSWORD|BETTER_AUTH_SECRET)$ && "$value" =~ ^[0-9a-f]{64}$ ]]; then
@@ -59,9 +62,9 @@ if [[ "${1:-}" == "--development-audio" ]]; then
   cap=$(bun -e 'const raw=process.env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT; console.log(raw==="unlimited"?850:Math.min(850,Number(raw??0)))')
   export RIFFLE_DEEPGRAM_CHARACTER_LIMIT="$cap"
 elif [[ "${1:-}" == "--sarvam-audio" ]]; then
-  # Test ledger is cumulative, including failed attempts. Keep headroom for
-  # the development speech checks under the combined ₹30 test allowance.
-  export RIFFLE_BULBUL_LIMIT_INR=20
+  # Test ledger is cumulative, including failed attempts. Reserve ₹5 of the
+  # ₹50 Sarvam allowance for other models, including earlier usage.
+  export RIFFLE_BULBUL_LIMIT_INR=45
 fi
 if [[ -n "${RIFFLE_LOCAL_PORT:-}" ]]; then
   [[ "$RIFFLE_LOCAL_PORT" =~ ^[0-9]{4,5}$ ]] || exit 1

@@ -1,0 +1,67 @@
+name: riffle-rehearsal
+x-env: &environment
+  DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@127.0.0.1:5432/riffle
+  RIFFLE_CLOUD: disabled
+  RIFFLE_BULBUL_LIMIT_INR: "0"
+  RIFFLE_PRISM_ENABLED: "false"
+  RIFFLE_105B_LIMIT_INR: "0"
+x-app: &app
+  image: riffle:rehearsal
+  network_mode: service:db
+  volumes: [state:/app/.riffle]
+  depends_on:
+    init: { condition: service_completed_successfully }
+  restart: unless-stopped
+  init: true
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: riffle
+    ports: ["127.0.0.1:4280:3000"]
+    volumes: [database:/var/lib/postgresql]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  init:
+    <<: *app
+    build: .
+    environment: *environment
+    restart: "no"
+    command: ["sh", "-ec", "bun run db:migrate && bun run db:catalog"]
+    depends_on:
+      db: { condition: service_healthy }
+  api:
+    <<: *app
+    environment:
+      <<: *environment
+      HOST: 0.0.0.0
+      PORT: 3000
+      PUBLIC_ORIGIN: http://127.0.0.1:4280
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "if(!(await fetch('http://127.0.0.1:3000/v1/directory')).ok)process.exit(1)",
+        ]
+      interval: 15s
+      start_interval: 2s
+      start_period: 10s
+  worker:
+    <<: *app
+    environment: *environment
+    command: ["bun", "apps/worker/src/cli.ts", "serve"]
+    healthcheck:
+      test: ["CMD", "bun", "apps/worker/src/cli.ts", "health"]
+      interval: 30s
+      start_interval: 2s
+      start_period: 10s
+volumes:
+  database:
+  state:
