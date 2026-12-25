@@ -293,3 +293,25 @@ export const synthesis = pgTable("synthesis_calls", {
 	characters: integer().notNull(),
 	createdAt: date("created_at").notNull().defaultNow(),
 });
+
+export const feedSessions = pgTable(
+	"feed_sessions",
+	{
+		id: text().primaryKey(),
+		start: text().notNull().unique(),
+		userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+		guest: text(),
+		editionId: text("edition_id"),
+		pages: jsonb()
+			.$type<{ request: string; ids: string[]; next: string | null }[]>()
+			.notNull()
+			.default([]),
+		balance: jsonb().$type<Record<string, number>>().notNull().default({}),
+		expires: date("expires_at").notNull(),
+	},
+	(t) => [
+		index().on(t.expires),
+		index().on(t.userId),
+		check("feed_owner", sql`(${t.userId} is null)<>(${t.guest} is null)`),
+	],
+);

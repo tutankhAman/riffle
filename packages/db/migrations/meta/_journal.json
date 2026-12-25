@@ -36,6 +36,13 @@
 			"when": 1798192587033,
 			"tag": "0004_processing",
 			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1798193711333,
+			"tag": "0005_feed_sessions",
+			"breakpoints": true
 		}
 	]
 }
