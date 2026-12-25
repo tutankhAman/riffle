@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("onboarding tunes discovery without liking samples", async ({
 	page,
@@ -108,39 +108,37 @@ test("test account preview requires consent and isolates guest data", async ({
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await expect(page.getByText(/No books here/)).toBeVisible();
 });
+function guestRecord(page: Page, key: string) {
+	return page.evaluate(async (name) => {
+		const connection = await new Promise<IDBDatabase>((resolve, reject) => {
+			const open = indexedDB.open("riffle-guest");
+			open.onsuccess = () => resolve(open.result);
+			open.onerror = () => reject(open.error);
+		});
+		try {
+			return await new Promise<unknown>((resolve, reject) => {
+				const read = connection
+					.transaction("activity")
+					.objectStore("activity")
+					.get(name);
+				read.onsuccess = () => resolve(read.result);
+				read.onerror = () => reject(read.error);
+			});
+		} finally {
+			connection.close();
+		}
+	}, key);
+}
 test("active original reading creates a current read and genre breakdown", async ({
 	page,
 }, info) => {
 	await page.goto("/#/source/bell/2");
 	await expect(page.getByText("¶ 2")).toBeVisible();
 	await expect
-		.poll(
-			() =>
-				page.evaluate(async () => {
-					const store = await new Promise<IDBDatabase>((resolve, reject) => {
-						const request = indexedDB.open("riffle-guest");
-						request.onsuccess = () => resolve(request.result);
-						request.onerror = () => reject(request.error);
-					});
-					try {
-						return await new Promise<boolean>((resolve) => {
-							const request = store
-								.transaction("activity")
-								.objectStore("activity")
-								.get("reader:v1");
-							request.onsuccess = () =>
-								resolve(
-									request.result?.history?.ledger?.seen?.includes("bell:2") ===
-										true,
-								);
-						});
-					} finally {
-						store.close();
-					}
-				}),
-			{ timeout: 8000 },
-		)
-		.toBe(true);
+		.poll(() => guestRecord(page, "reader:v1"), { timeout: 8000 })
+		.toMatchObject({
+			history: { ledger: { seen: expect.arrayContaining(["bell:2"]) } },
+		});
 	await page.goto("/#/profile");
 	await expect(page.getByText("Mystery and thriller")).toBeVisible();
 	await page.screenshot({
@@ -151,4 +149,79 @@ test("active original reading creates a current read and genre breakdown", async
 	await page.getByText("Current", { exact: true }).click();
 	await expect(page.getByText(/The Lightkeeper/)).toBeVisible();
 	await expect(page.getByText(/0 \/ 3 ideas/)).toBeVisible();
+});
+
+test("a stale guest tab cannot restore history after deletion", async ({
+	page,
+}) => {
+	await page.goto("/#/discover/bell");
+	await page.getByLabel("Save idea").click();
+	// Verify the save has committed before hard navigation tears down IndexedDB.
+	await expect
+		.poll(() => guestRecord(page, "reader:v1"))
+		.toMatchObject({ saved: ["bell"] });
+	await page.goto("/#/profile");
+	await page.reload();
+	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
+		"1",
+	);
+	const other = await page.context().newPage();
+	// Simulate a frozen tab that missed the invalidation notification.
+	await other.addInitScript(() => {
+		window.BroadcastChannel = class extends BroadcastChannel {
+			constructor(name: string) {
+				super("isolated-" + name);
+			}
+		};
+	});
+	await other.goto("/#/preferences");
+	const large = other.getByRole("button", { name: "Large text", exact: true });
+	await expect(large).toBeVisible();
+	await page.getByText("Clear all history").click();
+	await page.getByText("Confirm removal").click();
+	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
+		"0",
+	);
+	await large.click();
+	await expect(other).toHaveURL(/#\/profile$/);
+	await expect(other.locator(".stats").getByText("Discovered")).toContainText(
+		"0",
+		{ timeout: 3000 },
+	);
+	await page.reload();
+	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
+		"0",
+	);
+	await expect(page.locator(".stats").getByText("Saved ideas")).toContainText(
+		"1",
+	);
+	await other.close();
+});
+
+test("a guest merge clears the other tab's active reader and resume point", async ({
+	page,
+}) => {
+	await page.goto("/#/source/bell/2");
+	await expect(page.getByText("¶ 2")).toBeVisible();
+	await expect
+		.poll(() => guestRecord(page, "position:v1:ledger"))
+		.toMatchObject({ id: "bell", paragraph: 2 });
+	const other = await page.context().newPage();
+	await other.goto("/#/profile");
+	await expect(other.locator(".stats").getByText("Discovered")).toContainText(
+		"1",
+	);
+	await other.getByText("Preview a test account").click();
+	await other.getByText(/Keep guest choices/).click();
+	await expect(
+		other.getByRole("heading", { name: "Local test account" }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
+	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
+		"0",
+	);
+	expect(await guestRecord(page, "position:v1:ledger")).toBeUndefined();
+	await other.close();
 });

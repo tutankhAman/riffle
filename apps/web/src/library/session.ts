@@ -1,11 +1,12 @@
 import { account, bind, type AccountPort } from "../account/port";
 import { useSyncExternalStore } from "react";
-import { delMany, get, set } from "idb-keyval";
+import { get, set } from "idb-keyval";
 import {
 	db,
 	load,
 	persist,
 	persistRemoval,
+	onGuestReset,
 	scope,
 	selectIdentity,
 	type Identity,
@@ -48,14 +49,27 @@ export function showAccount(value: AccountPort, sync = "") {
 	publish({ owner: "account", error: false, data: value.snapshot.data, sync });
 }
 export async function showGuest() {
+	const previous = account;
+	let data: ReaderData;
+	let error = false;
+	try {
+		data = await load("guest");
+	} catch {
+		data = empty();
+		error = true;
+	}
+	if (account !== previous) return;
 	bind(undefined);
 	selectIdentity("guest");
-	try {
-		publish({ owner: "guest", error: false, data: await load("guest") });
-	} catch {
-		publish({ owner: "guest", error: true, data: empty() });
-	}
+	publish({ owner: "guest", error, data });
 }
+onGuestReset(() => {
+	if (state.owner !== "guest") return;
+	// Leave any open passage before its dwell timer can create new activity.
+	history.replaceState(null, "", "#/profile");
+	window.dispatchEvent(new Event("riffle-navigation"));
+	void showGuest();
+});
 export function currentData() {
 	return state.data;
 }
@@ -153,7 +167,7 @@ export async function switchReader(
 					await set(dest, value, db);
 			}
 			await persist(target, owner);
-			await delMany([...keys, "reader:v1"], db);
+			await persistRemoval(empty(), Object.keys(guest.history), "guest");
 		}
 		selectIdentity(owner);
 		publish({ owner, data: target, error: false });

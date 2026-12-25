@@ -39,3 +39,9 @@ The API derives identity from Better Auth. The owner field rejects writes queued
 The integration tests use generated addresses and passwords. They cover cookie renewal, revocation, cross-account denial, merge replay, malformed batches, concurrent duplicate IDs, time overlap, denial of unavailable text, history deletion, offline edits, a second browser resuming the selected paragraph and account deletion. The account captures in [visuals/sync](visuals/sync) mask generated addresses. The local and isolated Neon checks used PostgreSQL 18. The hosted preview ran in Singapore with a 0.25 CU ceiling. The web browser accessed a local proxy and a local Bun API. Release latency, email delivery and deployment remain unverified.
 
 The API verifies each requested sample edition before the web reader displays it. The public sample text remains in the fixture bundle. Only publish material permitted for that distribution. The small catalog uses a single owner projection and the event endpoint for desired preference, like and save state. The release catalog and recommendation service require their own pagination and load checks.
+
+## Clearing guest history across tabs
+
+When a guest removes history or merges it into an account, other open guest tabs on the same origin return to Profile and reload the remaining guest data. This stops ongoing passage timers. The notification carries no reader data. A tab that missed it must match the current IndexedDB generation before saving guest data or a resume position. A stale write is rejected and the tab reloads the current guest snapshot. Reapply any interrupted preference edit after the reload.
+
+The [library tests](../apps/web/e2e/library.spec.ts) cover both live notifications and a tab isolated from broadcasts. The [account tests](../apps/web/integration/sync.spec.ts) verify that a second guest tab loses the merged history and that newer guest edits survive a conflicting merge.
