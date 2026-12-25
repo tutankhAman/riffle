@@ -1,0 +1,30 @@
+{
+	"name": "@riffle/web",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"lint": "bun lint src *.ts",
+		"check": "bun check",
+		"test": "bun test src",
+		"e2e": "playwright test"
+	},
+	"dependencies": {
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"lucide-react": "1.96.0",
+		"@fontsource-variable/dm-sans": "5.3.1",
+		"@fontsource-variable/newsreader": "5.3.1",
+		"@fontsource-variable/noto-serif-devanagari": "5.3.1"
+	},
+	"devDependencies": {
+		"vite": "8.4.6",
+		"@vitejs/plugin-react": "6.4.0",
+		"tailwindcss": "4.3.5",
+		"@tailwindcss/vite": "4.3.5",
+		"@playwright/test": "1.66.1",
+		"@types/react": "19.3.4",
+		"@types/react-dom": "19.3.0"
+	}
+}
