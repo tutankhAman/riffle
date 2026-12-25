@@ -1,6 +1,6 @@
 # Riffle
 
-Explore 210 ideas from seven public-domain classics. Switch the question between English and Hindi, follow the English source and answer a delayed question directly in Discover by typing or dictating. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
+Explore 720 ideas from 24 public-domain classics across eight genres. Switch the question between English and Hindi, follow the English source and answer a delayed question directly in Discover by typing or dictating. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
 
 ## Run the integrated reader
 

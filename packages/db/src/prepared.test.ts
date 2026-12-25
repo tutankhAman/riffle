@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 import { loadCatalog } from "./prepared";
 
-test("only the seven complete public-domain books supply bilingual discovery ideas", async () => {
+test("each genre supplies three complete public-domain books with distinct bilingual ideas", async () => {
 	const rows = await loadCatalog();
-	expect(rows).toHaveLength(7);
-	expect(new Set(rows.map((r) => r.bookId)).size).toBe(7);
+	expect(rows).toHaveLength(24);
+	expect(new Set(rows.map((r) => r.bookId)).size).toBe(24);
+	const genres = new Set(rows.map((r) => r.genre));
+	expect(genres.size).toBe(8);
+	for (const genre of genres)
+		expect(rows.filter((r) => r.genre === genre)).toHaveLength(3);
 	for (const row of rows) {
 		expect(row.author).not.toBe("Riffle");
 		expect(row.depth).toBe("complete");
@@ -12,10 +16,19 @@ test("only the seven complete public-domain books supply bilingual discovery ide
 		expect(row.blocks.length).toBeGreaterThan(100);
 		expect(row.provenance).toContain("https://www.gutenberg.org/");
 		expect(row.rights.narrate).toBe(true);
+		const positions = row.ideas.map((idea) => idea.block);
+		expect(positions).toEqual([...positions].sort((a, b) => a - b));
 	}
 	const ideas = rows.flatMap((r) => r.ideas);
-	for (const field of ["id", "hook", "hookHi", "quote"] as const)
+	for (const field of [
+		"id",
+		"hook",
+		"hookHi",
+		"quote",
+		"prompt",
+		"reveal",
+	] as const)
 		expect(new Set(ideas.map((i) => i[field].trim().toLowerCase())).size).toBe(
-			210,
+			720,
 		);
 });

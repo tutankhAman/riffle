@@ -1,0 +1,1017 @@
+{
+	"schema": 1,
+	"id": "as-a-man-thinketh-v1",
+	"bookId": "as-a-man-thinketh",
+	"version": 1,
+	"title": "As a Man Thinketh",
+	"author": "James Allen",
+	"genre": "self-improvement",
+	"depth": "complete",
+	"provenance": "Authorized Edition, New York. Public-domain text transcribed by Project Gutenberg (https://www.gutenberg.org/ebooks/4507). Riffle prepared the English setups, bilingual questions, recall prompts and reading guide with AI assistance.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "7e03b564f3b9cde110191fe32c503896a3ab17f4542a18452e23814c7f3df96f",
+	"blocks": [
+		{
+			"id": "as-a-man-thinketh-v1-s1",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "THIS little volume (the result of meditation and experience) is not intended as an exhaustive treatise on the much-written-upon subject of the power of thought. It is suggestive rather than explanatory, its object being to stimulate men and women to the discovery and perception of the truth that--"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s2",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "\"They themselves are makers of themselves.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s3",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "by virtue of the thoughts, which they choose and encourage; that mind is the master-weaver, both of the inner garment of character and the outer garment of circumstance, and that, as they may have hitherto woven in ignorance and pain they may now weave in enlightenment and happiness."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s4",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "JAMES ALLEN."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s5",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "BROAD PARK AVENUE,"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s6",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "ILFRACOMBE,"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s7",
+			"chapter": "Foreword",
+			"page": null,
+			"text": "ENGLAND"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s8",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "THE aphorism, \"As a man thinketh in his heart so is he,\" not only embraces the whole of a man's being, but is so comprehensive as to reach out to every condition and circumstance of his life. A man is literally what he thinks, his character being the complete sum of all his thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s9",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "As the plant springs from, and could not be without, the seed, so every act of a man springs from the hidden seeds of thought, and could not have appeared without them. This applies equally to those acts called \"spontaneous\" and \"unpremeditated\" as to those, which are deliberately executed."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s10",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Act is the blossom of thought, and joy and suffering are its fruits; thus does a man garner in the sweet and bitter fruitage of his own husbandry."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s11",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "\"Thought in the mind hath made us, What we are By thought was wrought and built. If a man's mind Hath evil thoughts, pain comes on him as comes The wheel the ox behind...."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s12",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "..If one endure In purity of thought, joy follows him As his own shadow--sure.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s13",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Man is a growth by law, and not a creation by artifice, and cause and effect is as absolute and undeviating in the hidden realm of thought as in the world of visible and material things. A noble and Godlike character is not a thing of favour or chance, but is the natural result of continued effort in right thinking, the effect of long-cherished association with Godlike thoughts. An ignoble and bestial character, by the same process, is the result of the continued harbouring of grovelling thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s14",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Man is made or unmade by himself; in the armoury of thought he forges the weapons by which he destroys himself; he also fashions the tools with which he builds for himself heavenly mansions of joy and strength and peace. By the right choice and true application of thought, man ascends to the Divine Perfection; by the abuse and wrong application of thought, he descends below the level of the beast. Between these two extremes are all the grades of character, and man is their maker and master."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s15",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Of all the beautiful truths pertaining to the soul which have been restored and brought to light in this age, none is more gladdening or fruitful of divine promise and confidence than this--that man is the master of thought, the moulder of character, and the maker and shaper of condition, environment, and destiny."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s16",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "As a being of Power, Intelligence, and Love, and the lord of his own thoughts, man holds the key to every situation, and contains within himself that transforming and regenerative agency by which he may make himself what he wills."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s17",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Man is always the master, even in his weaker and most abandoned state; but in his weakness and degradation he is the foolish master who misgoverns his \"household.\" When he begins to reflect upon his condition, and to search diligently for the Law upon which his being is established, he then becomes the wise master, directing his energies with intelligence, and fashioning his thoughts to fruitful issues. Such is the conscious master, and man can only thus become by discovering within himself the laws of thought; which discovery is totally a matter of application, self analysis, and experience."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s18",
+			"chapter": "Thought and character",
+			"page": null,
+			"text": "Only by much searching and mining, are gold and diamonds obtained, and man can find every truth connected with his being, if he will dig deep into the mine of his soul; and that he is the maker of his character, the moulder of his life, and the builder of his destiny, he may unerringly prove, if he will watch, control, and alter his thoughts, tracing their effects upon himself, upon others, and upon his life and circumstances, linking cause and effect by patient practice and investigation, and utilizing his every experience, even to the most trivial, everyday occurrence, as a means of obtaining that knowledge of himself which is Understanding, Wisdom, Power. In this direction, as in no other, is the law absolute that \"He that seeketh findeth; and to him that knocketh it shall be opened;\" for only by patience, practice, and ceaseless importunity can a man enter the Door of the Temple of Knowledge."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s19",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "MAN'S mind may be likened to a garden, which may be intelligently cultivated or allowed to run wild; but whether cultivated or neglected, it must, and will, bring forth. If no useful seeds are put into it, then an abundance of useless weed-seeds will fall therein, and will continue to produce their kind."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s20",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Just as a gardener cultivates his plot, keeping it free from weeds, and growing the flowers and fruits which he requires, so may a man tend the garden of his mind, weeding out all the wrong, useless, and impure thoughts, and cultivating toward perfection the flowers and fruits of right, useful, and pure thoughts. By pursuing this process, a man sooner or later discovers that he is the master-gardener of his soul, the director of his life. He also reveals, within himself, the laws of thought, and understands, with ever-increasing accuracy, how the thought-forces and mind elements operate in the shaping of his character, circumstances, and destiny."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s21",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Thought and character are one, and as character can only manifest and discover itself through environment and circumstance, the outer conditions of a person's life will always be found to be harmoniously related to his inner state. This does not mean that a man's circumstances at any given time are an indication of his entire character, but that those circumstances are so intimately connected with some vital thought-element within himself that, for the time being, they are indispensable to his development."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s22",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Every man is where he is by the law of his being; the thoughts which he has built into his character have brought him there, and in the arrangement of his life there is no element of chance, but all is the result of a law which cannot err. This is just as true of those who feel \"out of harmony\" with their surroundings as of those who are contented with them."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s23",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "As a progressive and evolving being, man is where he is that he may learn that he may grow; and as he learns the spiritual lesson which any circumstance contains for him, it passes away and gives place to other circumstances."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s24",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Man is buffeted by circumstances so long as he believes himself to be the creature of outside conditions, but when he realizes that he is a creative power, and that he may command the hidden soil and seeds of his being out of which circumstances grow, he then becomes the rightful master of himself."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s25",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "That circumstances grow out of thought every man knows who has for any length of time practised self-control and self-purification, for he will have noticed that the alteration in his circumstances has been in exact ratio with his altered mental condition. So true is this that when a man earnestly applies himself to remedy the defects in his character, and makes swift and marked progress, he passes rapidly through a succession of vicissitudes."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s26",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "The soul attracts that which it secretly harbours; that which it loves, and also that which it fears; it reaches the height of its cherished aspirations; it falls to the level of its unchastened desires,--and circumstances are the means by which the soul receives its own."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s27",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Every thought-seed sown or allowed to fall into the mind, and to take root there, produces its own, blossoming sooner or later into act, and bearing its own fruitage of opportunity and circumstance. Good thoughts bear good fruit, bad thoughts bad fruit."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s28",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "The outer world of circumstance shapes itself to the inner world of thought, and both pleasant and unpleasant external conditions are factors, which make for the ultimate good of the individual. As the reaper of his own harvest, man learns both by suffering and bliss."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s29",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Following the inmost desires, aspirations, thoughts, by which he allows himself to be dominated, (pursuing the will-o'-the-wisps of impure imaginings or steadfastly walking the highway of strong and high endeavour), a man at last arrives at their fruition and fulfilment in the outer conditions of his life. The laws of growth and adjustment everywhere obtains."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s30",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "A man does not come to the almshouse or the jail by the tyranny of fate or circumstance, but by the pathway of grovelling thoughts and base desires. Nor does a pure-minded man fall suddenly into crime by stress of any mere external force; the criminal thought had long been secretly fostered in the heart, and the hour of opportunity revealed its gathered power. Circumstance does not make the man; it reveals him to himself No such conditions can exist as descending into vice and its attendant sufferings apart from vicious inclinations, or ascending into virtue and its pure happiness without the continued cultivation of virtuous aspirations; and man, therefore, as the lord and master of thought, is the maker of himself the shaper and author of environment. Even at birth the soul comes to its own and through every step of its earthly pilgrimage it attracts those combinations of conditions which reveal itself, which are the reflections of its own purity and, impurity, its strength and weakness."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s31",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Men do not attract that which they want, but that which they are. Their whims, fancies, and ambitions are thwarted at every step, but their inmost thoughts and desires are fed with their own food, be it foul or clean. The \"divinity that shapes our ends\" is in ourselves; it is our very self. Only himself manacles man: thought and action are the gaolers of Fate--they imprison, being base; they are also the angels of Freedom--they liberate, being noble. Not what he wishes and prays for does a man get, but what he justly earns. His wishes and prayers are only gratified and answered when they harmonize with his thoughts and actions."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s32",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "In the light of this truth, what, then, is the meaning of \"fighting against circumstances?\" It means that a man is continually revolting against an effect without, while all the time he is nourishing and preserving its cause in his heart. That cause may take the form of a conscious vice or an unconscious weakness; but whatever it is, it stubbornly retards the efforts of its possessor, and thus calls aloud for remedy."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s33",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Men are anxious to improve their circumstances, but are unwilling to improve themselves; they therefore remain bound. The man who does not shrink from self-crucifixion can never fail to accomplish the object upon which his heart is set. This is as true of earthly as of heavenly things. Even the man whose sole object is to acquire wealth must be prepared to make great personal sacrifices before he can accomplish his object; and how much more so he who would realize a strong and well-poised life?"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s34",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Here is a man who is wretchedly poor. He is extremely anxious that his surroundings and home comforts should be improved, yet all the time he shirks his work, and considers he is justified in trying to deceive his employer on the ground of the insufficiency of his wages. Such a man does not understand the simplest rudiments of those principles which are the basis of true prosperity, and is not only totally unfitted to rise out of his wretchedness, but is actually attracting to himself a still deeper wretchedness by dwelling in, and acting out, indolent, deceptive, and unmanly thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s35",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Here is a rich man who is the victim of a painful and persistent disease as the result of gluttony. He is willing to give large sums of money to get rid of it, but he will not sacrifice his gluttonous desires. He wants to gratify his taste for rich and unnatural viands and have his health as well. Such a man is totally unfit to have health, because he has not yet learned the first principles of a healthy life."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s36",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Here is an employer of labour who adopts crooked measures to avoid paying the regulation wage, and, in the hope of making larger profits, reduces the wages of his workpeople. Such a man is altogether unfitted for prosperity, and when he finds himself bankrupt, both as regards reputation and riches, he blames circumstances, not knowing that he is the sole author of his condition."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s37",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "I have introduced these three cases merely as illustrative of the truth that man is the causer (though nearly always is unconsciously) of his circumstances, and that, whilst aiming at a good end, he is continually frustrating its accomplishment by encouraging thoughts and desires which cannot possibly harmonize with that end. Such cases could be multiplied and varied almost indefinitely, but this is not necessary, as the reader can, if he so resolves, trace the action of the laws of thought in his own mind and life, and until this is done, mere external facts cannot serve as a ground of reasoning."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s38",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Circumstances, however, are so complicated, thought is so deeply rooted, and the conditions of happiness vary so, vastly with individuals, that a man's entire soul-condition (although it may be known to himself) cannot be judged by another from the external aspect of his life alone. A man may be honest in certain directions, yet suffer privations; a man may be dishonest in certain directions, yet acquire wealth; but the conclusion usually formed that the one man fails because of his particular honesty, and that the other prospers because of his particular dishonesty, is the result of a superficial judgment, which assumes that the dishonest man is almost totally corrupt, and the honest man almost entirely virtuous. In the light of a deeper knowledge and wider experience such judgment is found to be erroneous. The dishonest man may have some admirable virtues, which the other does, not possess; and the honest man obnoxious vices which are absent in the other. The honest man reaps the good results of his honest thoughts and acts; he also brings upon himself the sufferings, which his vices produce. The dishonest man likewise garners his own suffering and happiness."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s39",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "It is pleasing to human vanity to believe that one suffers because of one's virtue; but not until a man has extirpated every sickly, bitter, and impure thought from his mind, and washed every sinful stain from his soul, can he be in a position to know and declare that his sufferings are the result of his good, and not of his bad qualities; and on the way to, yet long before he has reached, that supreme perfection, he will have found, working in his mind and life, the Great Law which is absolutely just, and which cannot, therefore, give good for evil, evil for good. Possessed of such knowledge, he will then know, looking back upon his past ignorance and blindness, that his life is, and always was, justly ordered, and that all his past experiences, good and bad, were the equitable outworking of his evolving, yet unevolved self."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s40",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Good thoughts and actions can never produce bad results; bad thoughts and actions can never produce good results. This is but saying that nothing can come from corn but corn, nothing from nettles but nettles. Men understand this law in the natural world, and work with it; but few understand it in the mental and moral world (though its operation there is just as simple and undeviating), and they, therefore, do not co-operate with it."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s41",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Suffering is always the effect of wrong thought in some direction. It is an indication that the individual is out of harmony with himself, with the Law of his being. The sole and supreme use of suffering is to purify, to burn out all that is useless and impure. Suffering ceases for him who is pure. There could be no object in burning gold after the dross had been removed, and a perfectly pure and enlightened being could not suffer."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s42",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "The circumstances, which a man encounters with suffering, are the result of his own mental in harmony. The circumstances, which a man encounters with blessedness, are the result of his own mental harmony. Blessedness, not material possessions, is the measure of right thought; wretchedness, not lack of material possessions, is the measure of wrong thought. A man may be cursed and rich; he may be blessed and poor. Blessedness and riches are only joined together when the riches are rightly and wisely used; and the poor man only descends into wretchedness when he regards his lot as a burden unjustly imposed."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s43",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Indigence and indulgence are the two extremes of wretchedness. They are both equally unnatural and the result of mental disorder. A man is not rightly conditioned until he is a happy, healthy, and prosperous being; and happiness, health, and prosperity are the result of a harmonious adjustment of the inner with the outer, of the man with his surroundings."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s44",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "A man only begins to be a man when he ceases to whine and revile, and commences to search for the hidden justice which regulates his life. And as he adapts his mind to that regulating factor, he ceases to accuse others as the cause of his condition, and builds himself up in strong and noble thoughts; ceases to kick against circumstances, but begins to use them as aids to his more rapid progress, and as a means of discovering the hidden powers and possibilities within himself."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s45",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Law, not confusion, is the dominating principle in the universe; justice, not injustice, is the soul and substance of life; and righteousness, not corruption, is the moulding and moving force in the spiritual government of the world. This being so, man has but to right himself to find that the universe is right; and during the process of putting himself right he will find that as he alters his thoughts towards things and other people, things and other people will alter towards him."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s46",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "The proof of this truth is in every person, and it therefore admits of easy investigation by systematic introspection and self-analysis. Let a man radically alter his thoughts, and he will be astonished at the rapid transformation it will effect in the material conditions of his life. Men imagine that thought can be kept secret, but it cannot; it rapidly crystallizes into habit, and habit solidifies into circumstance. Bestial thoughts crystallize into habits of drunkenness and sensuality, which solidify into circumstances of destitution and disease: impure thoughts of every kind crystallize into enervating and confusing habits, which solidify into distracting and adverse circumstances: thoughts of fear, doubt, and indecision crystallize into weak, unmanly, and irresolute habits, which solidify into circumstances of failure, indigence, and slavish dependence: lazy thoughts crystallize into habits of uncleanliness and dishonesty, which solidify into circumstances of foulness and beggary: hateful and condemnatory thoughts crystallize into habits of accusation and violence, which solidify into circumstances of injury and persecution: selfish thoughts of all kinds crystallize into habits of self-seeking, which solidify into circumstances more or less distressing. On the other hand, beautiful thoughts of all kinds crystallize into habits of grace and kindliness, which solidify into genial and sunny circumstances: pure thoughts crystallize into habits of temperance and self-control, which solidify into circumstances of repose and peace: thoughts of courage, self-reliance, and decision crystallize into manly habits, which solidify into circumstances of success, plenty, and freedom: energetic thoughts crystallize into habits of cleanliness and industry, which solidify into circumstances of pleasantness: gentle and forgiving thoughts crystallize into habits of gentleness, which solidify into protective and preservative circumstances: loving and unselfish thoughts crystallize into habits of self-forgetfulness for others, which solidify into circumstances of sure and abiding prosperity and true riches."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s47",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "A particular train of thought persisted in, be it good or bad, cannot fail to produce its results on the character and circumstances. A man cannot directly choose his circumstances, but he can choose his thoughts, and so indirectly, yet surely, shape his circumstances."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s48",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Nature helps every man to the gratification of the thoughts, which he most encourages, and opportunities are presented which will most speedily bring to the surface both the good and evil thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s49",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "Let a man cease from his sinful thoughts, and all the world will soften towards him, and be ready to help him; let him put away his weakly and sickly thoughts, and lo, opportunities will spring up on every hand to aid his strong resolves; let him encourage good thoughts, and no hard fate shall bind him down to wretchedness and shame. The world is your kaleidoscope, and the varying combinations of colours, which at every succeeding moment it presents to you are the exquisitely adjusted pictures of your ever-moving thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s50",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "\"So You will be what you will to be; Let failure find its false content In that poor word, 'environment,' But spirit scorns it, and is free."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s51",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "\"It masters time, it conquers space; It cowes that boastful trickster, Chance, And bids the tyrant Circumstance Uncrown, and fill a servant's place."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s52",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "\"The human Will, that force unseen, The offspring of a deathless Soul, Can hew a way to any goal, Though walls of granite intervene."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s53",
+			"chapter": "Effect of thought on circumstances",
+			"page": null,
+			"text": "\"Be not impatient in delays But wait as one who understands; When spirit rises and commands The gods are ready to obey.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s54",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "THE body is the servant of the mind. It obeys the operations of the mind, whether they be deliberately chosen or automatically expressed. At the bidding of unlawful thoughts the body sinks rapidly into disease and decay; at the command of glad and beautiful thoughts it becomes clothed with youthfulness and beauty."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s55",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "Disease and health, like circumstances, are rooted in thought. Sickly thoughts will express themselves through a sickly body. Thoughts of fear have been known to kill a man as speedily as a bullet, and they are continually killing thousands of people just as surely though less rapidly. The people who live in fear of disease are the people who get it. Anxiety quickly demoralizes the whole body, and lays it open to the entrance of disease; while impure thoughts, even if not physically indulged, will soon shatter the nervous system."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s56",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "Strong, pure, and happy thoughts build up the body in vigour and grace. The body is a delicate and plastic instrument, which responds readily to the thoughts by which it is impressed, and habits of thought will produce their own effects, good or bad, upon it."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s57",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "Men will continue to have impure and poisoned blood, so long as they propagate unclean thoughts. Out of a clean heart comes a clean life and a clean body. Out of a defiled mind proceeds a defiled life and a corrupt body. Thought is the fount of action, life, and manifestation; make the fountain pure, and all will be pure."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s58",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "Change of diet will not help a man who will not change his thoughts. When a man makes his thoughts pure, he no longer desires impure food."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s59",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "Clean thoughts make clean habits. The so-called saint who does not wash his body is not a saint. He who has strengthened and purified his thoughts does not need to consider the malevolent microbe."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s60",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "If you would protect your body, guard your mind. If you would renew your body, beautify your mind. Thoughts of malice, envy, disappointment, despondency, rob the body of its health and grace. A sour face does not come by chance; it is made by sour thoughts. Wrinkles that mar are drawn by folly, passion, and pride."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s61",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "I know a woman of ninety-six who has the bright, innocent face of a girl. I know a man well under middle age whose face is drawn into inharmonious contours. The one is the result of a sweet and sunny disposition; the other is the outcome of passion and discontent."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s62",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "As you cannot have a sweet and wholesome abode unless you admit the air and sunshine freely into your rooms, so a strong body and a bright, happy, or serene countenance can only result from the free admittance into the mind of thoughts of joy and goodwill and serenity."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s63",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "On the faces of the aged there are wrinkles made by sympathy, others by strong and pure thought, and others are carved by passion: who cannot distinguish them? With those who have lived righteously, age is calm, peaceful, and softly mellowed, like the setting sun. I have recently seen a philosopher on his deathbed. He was not old except in years. He died as sweetly and peacefully as he had lived."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s64",
+			"chapter": "Effect of thought on health and the body",
+			"page": null,
+			"text": "There is no physician like cheerful thought for dissipating the ills of the body; there is no comforter to compare with goodwill for dispersing the shadows of grief and sorrow. To live continually in thoughts of ill will, cynicism, suspicion, and envy, is to be confined in a self made prison-hole. But to think well of all, to be cheerful with all, to patiently learn to find the good in all--such unselfish thoughts are the very portals of heaven; and to dwell day by day in thoughts of peace toward every creature will bring abounding peace to their possessor."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s65",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "UNTIL thought is linked with purpose there is no intelligent accomplishment. With the majority the bark of thought is allowed to \"drift\" upon the ocean of life. Aimlessness is a vice, and such drifting must not continue for him who would steer clear of catastrophe and destruction."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s66",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "They who have no central purpose in their life fall an easy prey to petty worries, fears, troubles, and self-pityings, all of which are indications of weakness, which lead, just as surely as deliberately planned sins (though by a different route), to failure, unhappiness, and loss, for weakness cannot persist in a power evolving universe."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s67",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "A man should conceive of a legitimate purpose in his heart, and set out to accomplish it. He should make this purpose the centralizing point of his thoughts. It may take the form of a spiritual ideal, or it may be a worldly object, according to his nature at the time being; but whichever it is, he should steadily focus his thought-forces upon the object, which he has set before him. He should make this purpose his supreme duty, and should devote himself to its attainment, not allowing his thoughts to wander away into ephemeral fancies, longings, and imaginings. This is the royal road to self-control and true concentration of thought. Even if he fails again and again to accomplish his purpose (as he necessarily must until weakness is overcome), the strength of character gained will be the measure of his true success, and this will form a new starting-point for future power and triumph."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s68",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "Those who are not prepared for the apprehension of a great purpose should fix the thoughts upon the faultless performance of their duty, no matter how insignificant their task may appear. Only in this way can the thoughts be gathered and focussed, and resolution and energy be developed, which being done, there is nothing which may not be accomplished."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s69",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "The weakest soul, knowing its own weakness, and believing this truth that strength can only be developed by effort and practice, will, thus believing, at once begin to exert itself, and, adding effort to effort, patience to patience, and strength to strength, will never cease to develop, and will at last grow divinely strong."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s70",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "As the physically weak man can make himself strong by careful and patient training, so the man of weak thoughts can make them strong by exercising himself in right thinking."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s71",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "To put away aimlessness and weakness, and to begin to think with purpose, is to enter the ranks of those strong ones who only recognize failure as one of the pathways to attainment; who make all conditions serve them, and who think strongly, attempt fearlessly, and accomplish masterfully."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s72",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "Having conceived of his purpose, a man should mentally mark out a straight pathway to its achievement, looking neither to the right nor the left. Doubts and fears should be rigorously excluded; they are disintegrating elements, which break up the straight line of effort, rendering it crooked, ineffectual, useless. Thoughts of doubt and fear never accomplished anything, and never can. They always lead to failure. Purpose, energy, power to do, and all strong thoughts cease when doubt and fear creep in."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s73",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "The will to do springs from the knowledge that we can do. Doubt and fear are the great enemies of knowledge, and he who encourages them, who does not slay them, thwarts himself at every step."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s74",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "He who has conquered doubt and fear has conquered failure. His every thought is allied with power, and all difficulties are bravely met and wisely overcome. His purposes are seasonably planted, and they bloom and bring forth fruit, which does not fall prematurely to the ground."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s75",
+			"chapter": "Thought and purpose",
+			"page": null,
+			"text": "Thought allied fearlessly to purpose becomes creative force: he who knows this is ready to become something higher and stronger than a mere bundle of wavering thoughts and fluctuating sensations; he who does this has become the conscious and intelligent wielder of his mental powers."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s76",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "ALL that a man achieves and all that he fails to achieve is the direct result of his own thoughts. In a justly ordered universe, where loss of equipoise would mean total destruction, individual responsibility must be absolute. A man's weakness and strength, purity and impurity, are his own, and not another man's; they are brought about by himself, and not by another; and they can only be altered by himself, never by another. His condition is also his own, and not another man's. His suffering and his happiness are evolved from within. As he thinks, so he is; as he continues to think, so he remains."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s77",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "A strong man cannot help a weaker unless that weaker is willing to be helped, and even then the weak man must become strong of himself; he must, by his own efforts, develop the strength which he admires in another. None but himself can alter his condition."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s78",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "It has been usual for men to think and to say, \"Many men are slaves because one is an oppressor; let us hate the oppressor.\" Now, however, there is amongst an increasing few a tendency to reverse this judgment, and to say, \"One man is an oppressor because many are slaves; let us despise the slaves.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s79",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "The truth is that oppressor and slave are co-operators in ignorance, and, while seeming to afflict each other, are in reality afflicting themselves. A perfect Knowledge perceives the action of law in the weakness of the oppressed and the misapplied power of the oppressor; a perfect Love, seeing the suffering, which both states entail, condemns neither; a perfect Compassion embraces both oppressor and oppressed."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s80",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "He who has conquered weakness, and has put away all selfish thoughts, belongs neither to oppressor nor oppressed. He is free."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s81",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "A man can only rise, conquer, and achieve by lifting up his thoughts. He can only remain weak, and abject, and miserable by refusing to lift up his thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s82",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "Before a man can achieve anything, even in worldly things, he must lift his thoughts above slavish animal indulgence. He may not, in order to succeed, give up all animality and selfishness, by any means; but a portion of it must, at least, be sacrificed. A man whose first thought is bestial indulgence could neither think clearly nor plan methodically; he could not find and develop his latent resources, and would fail in any undertaking. Not having commenced to manfully control his thoughts, he is not in a position to control affairs and to adopt serious responsibilities. He is not fit to act independently and stand alone. But he is limited only by the thoughts, which he chooses."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s83",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "There can be no progress, no achievement without sacrifice, and a man's worldly success will be in the measure that he sacrifices his confused animal thoughts, and fixes his mind on the development of his plans, and the strengthening of his resolution and self-reliance. And the higher he lifts his thoughts, the more manly, upright, and righteous he becomes, the greater will be his success, the more blessed and enduring will be his achievements."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s84",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "The universe does not favour the greedy, the dishonest, the vicious, although on the mere surface it may sometimes appear to do so; it helps the honest, the magnanimous, the virtuous. All the great Teachers of the ages have declared this in varying forms, and to prove and know it a man has but to persist in making himself more and more virtuous by lifting up his thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s85",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "Intellectual achievements are the result of thought consecrated to the search for knowledge, or for the beautiful and true in life and nature. Such achievements may be sometimes connected with vanity and ambition, but they are not the outcome of those characteristics; they are the natural outgrowth of long and arduous effort, and of pure and unselfish thoughts."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s86",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "Spiritual achievements are the consummation of holy aspirations. He who lives constantly in the conception of noble and lofty thoughts, who dwells upon all that is pure and unselfish, will, as surely as the sun reaches its zenith and the moon its full, become wise and noble in character, and rise into a position of influence and blessedness."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s87",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "Achievement, of whatever kind, is the crown of effort, the diadem of thought. By the aid of self-control, resolution, purity, righteousness, and well-directed thought a man ascends; by the aid of animality, indolence, impurity, corruption, and confusion of thought a man descends."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s88",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "A man may rise to high success in the world, and even to lofty altitudes in the spiritual realm, and again descend into weakness and wretchedness by allowing arrogant, selfish, and corrupt thoughts to take possession of him."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s89",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "Victories attained by right thought can only be maintained by watchfulness. Many give way when success is assured, and rapidly fall back into failure."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s90",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "All achievements, whether in the business, intellectual, or spiritual world, are the result of definitely directed thought, are governed by the same law and are of the same method; the only difference lies in the object of attainment."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s91",
+			"chapter": "The thought-factor in achievement",
+			"page": null,
+			"text": "He who would accomplish little must sacrifice little; he who would achieve much must sacrifice much; he who would attain highly must sacrifice greatly."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s92",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "THE dreamers are the saviours of the world. As the visible world is sustained by the invisible, so men, through all their trials and sins and sordid vocations, are nourished by the beautiful visions of their solitary dreamers. Humanity cannot forget its dreamers; it cannot let their ideals fade and die; it lives in them; it knows them as the realities which it shall one day see and know."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s93",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "Composer, sculptor, painter, poet, prophet, sage, these are the makers of the after-world, the architects of heaven. The world is beautiful because they have lived; without them, labouring humanity would perish."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s94",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "He who cherishes a beautiful vision, a lofty ideal in his heart, will one day realize it. Columbus cherished a vision of another world, and he discovered it; Copernicus fostered the vision of a multiplicity of worlds and a wider universe, and he revealed it; Buddha beheld the vision of a spiritual world of stainless beauty and perfect peace, and he entered into it."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s95",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "Cherish your visions; cherish your ideals; cherish the music that stirs in your heart, the beauty that forms in your mind, the loveliness that drapes your purest thoughts, for out of them will grow all delightful conditions, all, heavenly environment; of these, if you but remain true to them, your world will at last be built."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s96",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "To desire is to obtain; to aspire is to, achieve. Shall man's basest desires receive the fullest measure of gratification, and his purest aspirations starve for lack of sustenance? Such is not the Law: such a condition of things can never obtain: \"ask and receive.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s97",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "Dream lofty dreams, and as you dream, so shall you become. Your Vision is the promise of what you shall one day be; your Ideal is the prophecy of what you shall at last unveil."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s98",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "The greatest achievement was at first and for a time a dream. The oak sleeps in the acorn; the bird waits in the egg; and in the highest vision of the soul a waking angel stirs. Dreams are the seedlings of realities."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s99",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "Your circumstances may be uncongenial, but they shall not long remain so if you but perceive an Ideal and strive to reach it. You cannot travel within and stand still without. Here is a youth hard pressed by poverty and labour; confined long hours in an unhealthy workshop; unschooled, and lacking all the arts of refinement. But he dreams of better things; he thinks of intelligence, of refinement, of grace and beauty. He conceives of, mentally builds up, an ideal condition of life; the vision of a wider liberty and a larger scope takes possession of him; unrest urges him to action, and he utilizes all his spare time and means, small though they are, to the development of his latent powers and resources. Very soon so altered has his mind become that the workshop can no longer hold him. It has become so out of harmony with his mentality that it falls out of his life as a garment is cast aside, and, with the growth of opportunities, which fit the scope of his expanding powers, he passes out of it forever. Years later we see this youth as a full-grown man. We find him a master of certain forces of the mind, which he wields with worldwide influence and almost unequalled power. In his hands he holds the cords of gigantic responsibilities; he speaks, and lo, lives are changed; men and women hang upon his words and remould their characters, and, sunlike, he becomes the fixed and luminous centre round which innumerable destinies revolve. He has realized the Vision of his youth. He has become one with his Ideal."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s100",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "And you, too, youthful reader, will realize the Vision (not the idle wish) of your heart, be it base or beautiful, or a mixture of both, for you will always gravitate toward that which you, secretly, most love. Into your hands will be placed the exact results of your own thoughts; you will receive that which you earn; no more, no less. Whatever your present environment may be, you will fall, remain, or rise with your thoughts, your Vision, your Ideal. You will become as small as your controlling desire; as great as your dominant aspiration: in the beautiful words of Stanton Kirkham Davis, \"You may be keeping accounts, and presently you shall walk out of the door that for so long has seemed to you the barrier of your ideals, and shall find yourself before an audience--the pen still behind your ear, the ink stains on your fingers and then and there shall pour out the torrent of your inspiration. You may be driving sheep, and you shall wander to the city-bucolic and open-mouthed; shall wander under the intrepid guidance of the spirit into the studio of the master, and after a time he shall say, 'I have nothing more to teach you.' And now you have become the master, who did so recently dream of great things while driving sheep. You shall lay down the saw and the plane to take upon yourself the regeneration of the world.\""
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s101",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "The thoughtless, the ignorant, and the indolent, seeing only the apparent effects of things and not the things themselves, talk of luck, of fortune, and chance. Seeing a man grow rich, they say, \"How lucky he is!\" Observing another become intellectual, they exclaim, \"How highly favoured he is!\" And noting the saintly character and wide influence of another, they remark, \"How chance aids him at every turn!\" They do not see the trials and failures and struggles which these men have voluntarily encountered in order to gain their experience; have no knowledge of the sacrifices they have made, of the undaunted efforts they have put forth, of the faith they have exercised, that they might overcome the apparently insurmountable, and realize the Vision of their heart. They do not know the darkness and the heartaches; they only see the light and joy, and call it \"luck\". They do not see the long and arduous journey, but only behold the pleasant goal, and call it \"good fortune,\" do not understand the process, but only perceive the result, and call it chance."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s102",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "In all human affairs there are efforts, and there are results, and the strength of the effort is the measure of the result. Chance is not. Gifts, powers, material, intellectual, and spiritual possessions are the fruits of effort; they are thoughts completed, objects accomplished, visions realized."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s103",
+			"chapter": "Visions and ideals",
+			"page": null,
+			"text": "The Vision that you glorify in your mind, the Ideal that you enthrone in your heart--this you will build your life by, this you will become."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s104",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "CALMNESS of mind is one of the beautiful jewels of wisdom. It is the result of long and patient effort in self-control. Its presence is an indication of ripened experience, and of a more than ordinary knowledge of the laws and operations of thought."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s105",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "A man becomes calm in the measure that he understands himself as a thought evolved being, for such knowledge necessitates the understanding of others as the result of thought, and as he develops a right understanding, and sees more and more clearly the internal relations of things by the action of cause and effect he ceases to fuss and fume and worry and grieve, and remains poised, steadfast, serene."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s106",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "The calm man, having learned how to govern himself, knows how to adapt himself to others; and they, in turn, reverence his spiritual strength, and feel that they can learn of him and rely upon him. The more tranquil a man becomes, the greater is his success, his influence, his power for good. Even the ordinary trader will find his business prosperity increase as he develops a greater self-control and equanimity, for people will always prefer to deal with a man whose demeanour is strongly equable."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s107",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "The strong, calm man is always loved and revered. He is like a shade-giving tree in a thirsty land, or a sheltering rock in a storm. \"Who does not love a tranquil heart, a sweet-tempered, balanced life? It does not matter whether it rains or shines, or what changes come to those possessing these blessings, for they are always sweet, serene, and calm. That exquisite poise of character, which we call serenity is the last lesson of culture, the fruitage of the soul. It is precious as wisdom, more to be desired than gold--yea, than even fine gold. How insignificant mere money seeking looks in comparison with a serene life--a life that dwells in the ocean of Truth, beneath the waves, beyond the reach of tempests, in the Eternal Calm!"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s108",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "\"How many people we know who sour their lives, who ruin all that is sweet and beautiful by explosive tempers, who destroy their poise of character, and make bad blood! It is a question whether the great majority of people do not ruin their lives and mar their happiness by lack of self-control. How few people we meet in life who are well balanced, who have that exquisite poise which is characteristic of the finished character!"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s109",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "Yes, humanity surges with uncontrolled passion, is tumultuous with ungoverned grief, is blown about by anxiety and doubt only the wise man, only he whose thoughts are controlled and purified, makes the winds and the storms of the soul obey him."
+		},
+		{
+			"id": "as-a-man-thinketh-v1-s110",
+			"chapter": "Serenity",
+			"page": null,
+			"text": "Tempest-tossed souls, wherever ye may be, under whatsoever conditions ye may live, know this in the ocean of life the isles of Blessedness are smiling, and the sunny shore of your ideal awaits your coming. Keep your hand firmly upon the helm of thought. In the bark of your soul reclines the commanding Master; He does but sleep: wake Him. Self-control is strength; Right Thought is mastery; Calmness is power. Say unto your heart, \"Peace, be still!\""
+		}
+	],
+	"ideas": [
+		{
+			"id": "as-a-man-thinketh-v1-1",
+			"block": 8,
+			"quote": "As the plant springs from, and could not be without, the seed, so every act of a man springs from the hidden seeds of thought, and could not have appeared without them. This applies equally to those acts called \"spontaneous\" and \"unpremeditated\" as to those, which are deliberately executed.",
+			"hook": "How long has that impulse been growing?",
+			"hookHi": "बिना सोचे निकली बात का बीज कब पड़ा था?",
+			"reveal": "Even an unplanned act has a history in Allen’s garden. A thought can take root long before the moment we notice a choice.",
+			"topic": "Impulse",
+			"prompt": "What grows into an act in Allen’s analogy?",
+			"answer": "A seed of thought"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-2",
+			"block": 9,
+			"quote": "Act is the blossom of thought, and joy and suffering are its fruits; thus does a man garner in the sweet and bitter fruitage of his own husbandry.",
+			"hook": "What fruit is still to come?",
+			"hookHi": "कर्म अगर फूल है तो उसका फल क्या है?",
+			"reveal": "The blossom is an action. Only later does the person who grew it taste joy or suffering.",
+			"topic": "Consequences",
+			"prompt": "What does the blossom stand for?",
+			"answer": "An action"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-3",
+			"block": 13,
+			"quote": "Man is made or unmade by himself; in the armoury of thought he forges the weapons by which he destroys himself; he also fashions the tools with which he builds for himself heavenly mansions of joy and strength and peace.",
+			"hook": "Who works the forge?",
+			"hookHi": "अपने विनाश के हथियार और घर के औज़ार हम कहाँ गढ़ते हैं?",
+			"reveal": "Allen puts the forge inside each person. The same capacity to think can produce destructive habits or the means of building a peaceful life.",
+			"topic": "Character",
+			"prompt": "What is the armoury made of?",
+			"answer": "Thought"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-4",
+			"block": 16,
+			"quote": "Such is the conscious master, and man can only thus become by discovering within himself the laws of thought; which discovery is totally a matter of application, self analysis, and experience.",
+			"hook": "Why does Allen give the job to the person who lost control?",
+			"hookHi": "खुद पर काबू खोने वाला भी अपने घर का मालिक कैसे है?",
+			"reveal": "A foolish master still makes decisions. For Allen, the change begins when that person examines the rules by which they have been living.",
+			"topic": "Self-knowledge",
+			"prompt": "What turns foolish rule into conscious rule?",
+			"answer": "Self-examination"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-5",
+			"block": 17,
+			"quote": "watch, control, and alter his thoughts, tracing their effects upon himself, upon others, and upon his life and circumstances, linking cause and effect by patient practice and investigation",
+			"hook": "What counts as a find?",
+			"hookHi": "रोज़ की मामूली घटनाओं में एलन कौन सा खज़ाना खोजते हैं?",
+			"reveal": "Change a thought, then trace what happens to you and to the people nearby. The discovery is a connection you can check in daily life.",
+			"topic": "Observation",
+			"prompt": "Whose reactions matter alongside your own?",
+			"answer": "Other people’s"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-6",
+			"block": 18,
+			"quote": "MAN'S mind may be likened to a garden, which may be intelligently cultivated or allowed to run wild; but whether cultivated or neglected, it must, and will, bring forth. If no useful seeds are put into it, then an abundance of useless weed-seeds will fall therein, and will continue to produce their kind.",
+			"hook": "What grows when you leave your mind alone?",
+			"hookHi": "मन के बगीचे में कुछ न बोएँ तो क्या उगता है?",
+			"reveal": "Weed seeds fall in by themselves. Allen uses the untended plot to ask what fills our attention when we make no deliberate choice.",
+			"topic": "Attention",
+			"prompt": "What fills the neglected garden?",
+			"answer": "Weeds"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-7",
+			"block": 25,
+			"quote": "The soul attracts that which it secretly harbours; that which it loves, and also that which it fears; it reaches the height of its cherished aspirations; it falls to the level of its unchastened desires,--and circumstances are the means by which the soul receives its own.",
+			"hook": "Why does Allen put them on the same side?",
+			"hookHi": "सबसे बड़े डर और सबसे प्यारी इच्छा में एलन को क्या समानता दिखती है?",
+			"reveal": "Both can occupy the mind in secret. Allen turns that observation into a belief about what the soul attracts, a claim the passage never tests.",
+			"topic": "Fear",
+			"prompt": "Which feeling does Allen pair with love?",
+			"answer": "Fear"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-8",
+			"block": 31,
+			"quote": "In the light of this truth, what, then, is the meaning of \"fighting against circumstances?\" It means that a man is continually revolting against an effect without, while all the time he is nourishing and preserving its cause in his heart.",
+			"hook": "Which part of the problem escaped the fight?",
+			"hookHi": "जिस परेशानी से हम लड़ते हैं उसी को कैसे पालते हैं?",
+			"reveal": "The fight targets a visible effect. A habit underneath it can survive intact, especially when its owner has never noticed it.",
+			"topic": "Habits",
+			"prompt": "What does the fight leave untouched?",
+			"answer": "The underlying cause"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-9",
+			"block": 35,
+			"quote": "Such a man is altogether unfitted for prosperity, and when he finds himself bankrupt, both as regards reputation and riches, he blames circumstances, not knowing that he is the sole author of his condition.",
+			"hook": "What can he lose after the money’s gone?",
+			"hookHi": "मज़दूरी काटने वाले मालिक ने पैसे के अलावा क्या गँवाया?",
+			"reveal": "He loses his good name along with his money. Allen has him blame circumstances for a collapse that follows his own crooked dealings.",
+			"topic": "Incentives",
+			"prompt": "What cost does the boss try to cut?",
+			"answer": "Wages"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-10",
+			"block": 37,
+			"quote": "the one man fails because of his particular honesty, and that the other prospers because of his particular dishonesty, is the result of a superficial judgment, which assumes that the dishonest man is almost totally corrupt, and the honest man almost entirely virtuous.",
+			"hook": "Which conclusion does Allen refuse to draw?",
+			"hookHi": "ईमानदार गरीब है और बेईमान अमीर। इससे क्या साबित नहीं होता?",
+			"reveal": "The contrast alone cannot tell us that honesty caused poverty or cheating produced wealth. A single trait is too little evidence for either verdict.",
+			"topic": "Judgment",
+			"prompt": "What can outward circumstances alone fail to reveal?",
+			"answer": "A person’s whole character"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-11",
+			"block": 41,
+			"quote": "Blessedness and riches are only joined together when the riches are rightly and wisely used; and the poor man only descends into wretchedness when he regards his lot as a burden unjustly imposed.",
+			"hook": "What has his balance sheet left out?",
+			"hookHi": "अमीर दुखी और गरीब खुश हो तो हिसाब में क्या छूट गया?",
+			"reveal": "His measure is an inner sense of blessing. He asks what someone does with their wealth before counting it as a good in their life.",
+			"topic": "Wealth",
+			"prompt": "What matters about wealth in Allen’s example?",
+			"answer": "How it is used"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-12",
+			"block": 46,
+			"quote": "A particular train of thought persisted in, be it good or bad, cannot fail to produce its results on the character and circumstances. A man cannot directly choose his circumstances, but he can choose his thoughts, and so indirectly, yet surely, shape his circumstances.",
+			"hook": "Where does your control actually end?",
+			"hookHi": "एलन के अनुसार हम सीधे क्या नहीं चुन सकते?",
+			"reveal": "We can choose a thought, he argues, while circumstances change only indirectly. The certainty he promises goes further than the example can establish.",
+			"topic": "Agency",
+			"prompt": "What changes indirectly in this argument?",
+			"answer": "Circumstances"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-13",
+			"block": 60,
+			"quote": "I know a woman of ninety-six who has the bright, innocent face of a girl. I know a man well under middle age whose face is drawn into inharmonious contours. The one is the result of a sweet and sunny disposition; the other is the outcome of passion and discontent.",
+			"hook": "What does he think he can read in their faces?",
+			"hookHi": "छियानवे साल की महिला के चेहरे से एलन क्या अंदाज़ा लगाते हैं?",
+			"reveal": "He imagines a sunny temperament behind her expression and discontent behind his. These portraits tell us about Allen’s assumptions, not a reliable way to judge strangers.",
+			"topic": "Appearance",
+			"prompt": "How old is the woman in the portrait?",
+			"answer": "Ninety-six"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-14",
+			"block": 62,
+			"quote": "I have recently seen a philosopher on his deathbed. He was not old except in years.",
+			"hook": "Whose last moments come to mind?",
+			"hookHi": "झुर्रियों में दया पढ़ते हुए एलन को किसकी अंतिम घड़ी याद आती है?",
+			"reveal": "He remembers a philosopher who died as peacefully as he lived. The memory supplies his ideal of age mellowing like the evening sun.",
+			"topic": "Ageing",
+			"prompt": "What occupation did the dying man have?",
+			"answer": "Philosopher"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-15",
+			"block": 65,
+			"quote": "They who have no central purpose in their life fall an easy prey to petty worries, fears, troubles, and self-pityings, all of which are indications of weakness, which lead, just as surely as deliberately planned sins (though by a different route), to failure, unhappiness, and loss, for weakness cannot persist in a power evolving universe.",
+			"hook": "What vacancy do they fill for Allen?",
+			"hookHi": "छोटी चिंताएँ मन में किस कमी की जगह ले लेती हैं?",
+			"reveal": "Allen thinks petty worries gain ground when there is no central purpose to gather attention around.",
+			"topic": "Purpose",
+			"prompt": "What gives scattered attention a centre?",
+			"answer": "A purpose"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-16",
+			"block": 66,
+			"quote": "Even if he fails again and again to accomplish his purpose (as he necessarily must until weakness is overcome), the strength of character gained will be the measure of his true success, and this will form a new starting-point for future power and triumph.",
+			"hook": "What has already changed at the starting line?",
+			"hookHi": "बार-बार हारने के बाद अगली शुरुआत कैसे बदलती है?",
+			"reveal": "Allen counts the strength of character built in the attempts. The next effort starts with experience the first one lacked.",
+			"topic": "Failure",
+			"prompt": "What does Allen count as success even in failure?",
+			"answer": "Strength of character"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-17",
+			"block": 67,
+			"quote": "Those who are not prepared for the apprehension of a great purpose should fix the thoughts upon the faultless performance of their duty, no matter how insignificant their task may appear.",
+			"hook": "How would Allen put it to work?",
+			"hookHi": "बड़ा लक्ष्य न मिले तो छोटे काम से ध्यान कैसे साधें?",
+			"reveal": "Try doing that duty faultlessly. Its size matters less here than the practice of gathering all your attention in one place.",
+			"topic": "Practice",
+			"prompt": "What standard does Allen set for a small duty?",
+			"answer": "Faultless performance"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-18",
+			"block": 69,
+			"quote": "As the physically weak man can make himself strong by careful and patient training, so the man of weak thoughts can make them strong by exercising himself in right thinking.",
+			"hook": "What else does he want to strengthen?",
+			"hookHi": "शरीर की कसरत से एलन किस और अभ्यास को समझाते हैं?",
+			"reveal": "Patient repetition builds physical strength in the comparison. Allen imagines a similar discipline for directing thought.",
+			"topic": "Training",
+			"prompt": "What physical quality illustrates mental training?",
+			"answer": "Strength"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-19",
+			"block": 76,
+			"quote": "A strong man cannot help a weaker unless that weaker is willing to be helped, and even then the weak man must become strong of himself; he must, by his own efforts, develop the strength which he admires in another. None but himself can alter his condition.",
+			"hook": "What can’t change hands?",
+			"hookHi": "गुरु मदद को तैयार है और शिष्य राज़ी है। फिर भी क्या उधार नहीं मिल सकता?",
+			"reveal": "The strength the pupil admires has to grow through the pupil’s own effort. Consent opens the door but cannot supply the practice.",
+			"topic": "Help",
+			"prompt": "Who must put in the effort to grow stronger?",
+			"answer": "The pupil"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-20",
+			"block": 81,
+			"quote": "A man whose first thought is bestial indulgence could neither think clearly nor plan methodically; he could not find and develop his latent resources, and would fail in any undertaking.",
+			"hook": "Which two jobs compete for the same mind?",
+			"hookHi": "तुरंत सुख की चाह से योजना बनाने में क्या बाधा आती है?",
+			"reveal": "Allen thinks a mind occupied with indulgence has little room for clear thinking and methodical planning. Even worldly ambition demands some restraint.",
+			"topic": "Planning",
+			"prompt": "What must give way to make room for planning?",
+			"answer": "Some self-indulgence"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-21",
+			"block": 84,
+			"quote": "Such achievements may be sometimes connected with vanity and ambition, but they are not the outcome of those characteristics; they are the natural outgrowth of long and arduous effort, and of pure and unselfish thoughts.",
+			"hook": "How much credit should vanity get?",
+			"hookHi": "अहंकारी विद्वान की खोज में उसके अहं का कितना हाथ है?",
+			"reveal": "Allen allows ambition to accompany a discovery. He gives the credit to the long, difficult search for knowledge.",
+			"topic": "Ambition",
+			"prompt": "What produces intellectual achievement in Allen’s account?",
+			"answer": "Sustained effort"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-22",
+			"block": 88,
+			"quote": "Victories attained by right thought can only be maintained by watchfulness. Many give way when success is assured, and rapidly fall back into failure.",
+			"hook": "What gets dropped first?",
+			"hookHi": "जीत पक्की लगते ही कौन सी सावधानी छूट जाती है?",
+			"reveal": "A person who feels safe may stop watching the habits that brought success. Allen sees that lapse as the start of a reversal.",
+			"topic": "Success",
+			"prompt": "What protects a hard-won victory?",
+			"answer": "Watchfulness"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-23",
+			"block": 90,
+			"quote": "He who would accomplish little must sacrifice little; he who would achieve much must sacrifice much; he who would attain highly must sacrifice greatly.",
+			"hook": "What currency does he use?",
+			"hookHi": "बड़ी उपलब्धि की कीमत एलन किसमें गिनते हैं?",
+			"reveal": "He scales sacrifice with ambition. The demand grows from giving up a little to risking a great deal for a high aim.",
+			"topic": "Sacrifice",
+			"prompt": "What increases with the size of the goal?",
+			"answer": "Sacrifice"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-24",
+			"block": 93,
+			"quote": "Columbus cherished a vision of another world, and he discovered it; Copernicus fostered the vision of a multiplicity of worlds and a wider universe, and he revealed it; Buddha beheld the vision of a spiritual world of stainless beauty and perfect peace, and he entered into it.",
+			"hook": "What qualified them both?",
+			"hookHi": "कोपरनिकस और बुद्ध को एलन ने एक ही सूची में क्यों रखा?",
+			"reveal": "One imagines a wider universe, the other a world of peace. Allen chooses each as a figure who nurtures a vision before realising it.",
+			"topic": "Imagination",
+			"prompt": "What did Copernicus picture in Allen’s account?",
+			"answer": "A wider universe"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-25",
+			"block": 97,
+			"quote": "The greatest achievement was at first and for a time a dream. The oak sleeps in the acorn; the bird waits in the egg; and in the highest vision of the soul a waking angel stirs. Dreams are the seedlings of realities.",
+			"hook": "Where does he hide a whole tree and a bird?",
+			"hookHi": "एलन का सोता हुआ पेड़ और इंतज़ार करता पक्षी कहाँ छिपे हैं?",
+			"reveal": "The oak sleeps in an acorn and the bird waits in an egg. A dream is his third example of a beginning too small to show its final shape.",
+			"topic": "Possibility",
+			"prompt": "What holds the sleeping oak?",
+			"answer": "An acorn"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-26",
+			"block": 98,
+			"quote": "He conceives of, mentally builds up, an ideal condition of life; the vision of a wider liberty and a larger scope takes possession of him; unrest urges him to action, and he utilizes all his spare time and means, small though they are, to the development of his latent powers and resources.",
+			"hook": "What did he do after work?",
+			"hookHi": "लंबी पाली के बाद उस लड़के ने खाली समय कैसे लगाया?",
+			"reveal": "In Allen’s parable, the boy spends his scant time and money developing his abilities. Eventually he outgrows the workshop like a discarded coat.",
+			"topic": "Learning",
+			"prompt": "What does the boy leave behind like a garment?",
+			"answer": "The workshop"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-27",
+			"block": 100,
+			"quote": "trials and failures and struggles which these men have voluntarily encountered in order to gain their experience; have no knowledge of the sacrifices they have made, of the undaunted efforts they have put forth, of the faith they have exercised, that they might overcome the apparently insurmountable, and realize the Vision of their heart.",
+			"hook": "Which scenes did the stranger miss?",
+			"hookHi": "सफलता को किस्मत कहने वाले ने सफ़र का कौन सा हिस्सा नहीं देखा?",
+			"reveal": "Allen rewinds to failed attempts, private grief and sacrifices. An observer arriving at the finish has seen only the pleasant part of the trip.",
+			"topic": "Luck",
+			"prompt": "What do observers mistake for good fortune?",
+			"answer": "The result of unseen effort"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-28",
+			"block": 103,
+			"quote": "CALMNESS of mind is one of the beautiful jewels of wisdom. It is the result of long and patient effort in self-control. Its presence is an indication of ripened experience, and of a more than ordinary knowledge of the laws and operations of thought.",
+			"hook": "How long did that instant take to make?",
+			"hookHi": "पल भर में दिखने वाला धैर्य एलन के अनुसार कैसे बनता है?",
+			"reveal": "For Allen, composure is the visible trace of long, patient work at self-control. The apparent ease comes late.",
+			"topic": "Composure",
+			"prompt": "What practice produces calmness here?",
+			"answer": "Self-control"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-29",
+			"block": 105,
+			"quote": "Even the ordinary trader will find his business prosperity increase as he develops a greater self-control and equanimity, for people will always prefer to deal with a man whose demeanour is strongly equable.",
+			"hook": "Why would customers come back?",
+			"hookHi": "दुकानदार का शांत स्वभाव ग्राहकों को फिर क्यों खींच सकता है?",
+			"reveal": "Allen imagines customers preferring someone whose manner stays even. They can count on the same treatment the next time they walk in.",
+			"topic": "Trust",
+			"prompt": "What quality makes the trader dependable?",
+			"answer": "An even temper"
+		},
+		{
+			"id": "as-a-man-thinketh-v1-30",
+			"block": 109,
+			"quote": "Keep your hand firmly upon the helm of thought. In the bark of your soul reclines the commanding Master; He does but sleep: wake Him.",
+			"hook": "Who is supposed to wake him?",
+			"hookHi": "तूफ़ान में सोए कप्तान को जगाने की ज़िम्मेदारी किसकी है?",
+			"reveal": "The ship is the reader’s soul. Allen ends by asking readers to take the helm of thought and wake their own power of self-command.",
+			"topic": "Self-control",
+			"prompt": "What does the reader have to hold firmly?",
+			"answer": "The helm of thought"
+		}
+	],
+	"review": {
+		"by": "Riffle AI-assisted editorial pass and source verification",
+		"hash": "32df57f230dc4e97055098263685f75e4066d8598f768b9d043140a18ac651f7"
+	}
+}
