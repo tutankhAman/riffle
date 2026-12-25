@@ -2,7 +2,8 @@ import { useSyncExternalStore, type MouseEvent } from "react";
 import type { Story } from "./fixtures/catalog";
 
 type Route =
-	| { kind: "discover" | "book" | "read"; story: Story }
+	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
+	| { kind: "source"; story: Story; paragraph: number }
 	| { kind: "preferences" | "library" | "profile" | "missing" };
 
 export function parseRoute(
@@ -10,9 +11,23 @@ export function parseRoute(
 	feed: readonly Story[],
 	book: (id: string) => Story | undefined,
 ): Route {
-	const [, page, id, extra] = hash.split("/");
+	const [, page, id, extra, tail] = hash.split("/");
 	if (!hash)
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
+	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
+		const story = book(id);
+		const paragraph = Number(extra);
+		if (
+			story &&
+			story.credit === "Original" &&
+			Number.isInteger(paragraph) &&
+			String(paragraph) === extra &&
+			paragraph > 0 &&
+			paragraph <= story.passage.en.length
+		)
+			return { kind: "source", story, paragraph };
+		return { kind: "missing" };
+	}
 	if (!hash.startsWith("#/") || extra !== undefined) return { kind: "missing" };
 	switch (page) {
 		case "library":
@@ -20,11 +35,14 @@ export function parseRoute(
 		case "preferences":
 			return id === undefined ? { kind: page } : { kind: "missing" };
 		case "discover":
+		case "mode":
 		case "book":
 		case "read": {
 			const story =
 				id === undefined && page === "discover" ? feed[0] : book(id ?? "");
-			return story ? { kind: page, story } : { kind: "missing" };
+			return story && (page !== "discover" || feed.includes(story))
+				? { kind: page, story }
+				: { kind: "missing" };
 		}
 		default:
 			return { kind: "missing" };
@@ -61,15 +79,20 @@ export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 		{ ...history.state, focus: link.hash, scroll: window.scrollY },
 		"",
 	);
-	history.pushState({ riffle: true }, "", link.hash);
+	history.pushState(
+		{ riffle: true, mixed: history.state?.mixed },
+		"",
+		link.hash,
+	);
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 export function changeCard(story: Story | undefined) {
 	if (!story) return;
 	history.replaceState(
-		{ riffle: history.state?.riffle },
+		{ riffle: history.state?.riffle, mixed: history.state?.mixed },
 		"",
-		"#/discover/" + story.id,
+		(location.hash.startsWith("#/mode/") ? "#/mode/" : "#/discover/") +
+			story.id,
 	);
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
