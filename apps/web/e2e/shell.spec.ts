@@ -8,7 +8,9 @@ test("guest can listen, expand, translate and return", async ({
 	await page.getByRole("button", { name: "Listen" }).click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 	await page.getByText("Find out how").click();
-	await expect(page.locator("audio")).toHaveCount(0);
+	await expect(page.locator("audio")).toHaveCount(1);
+	await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+	await expect(page.locator("audio")).not.toHaveAttribute("src", "/crow.wav");
 	await expect(page.getByText(/He dropped/)).toBeVisible();
 	await page.getByText("हिन्दी").click();
 	await expect(page.locator("section")).toHaveAttribute("lang", "hi");
@@ -29,7 +31,7 @@ test("guest can listen, expand, translate and return", async ({
 		fullPage: true,
 	});
 	await page.keyboard.press("Escape");
-	await expect(page.getByText("Find out how")).toBeVisible();
+	await expect(page.getByText("तरकीब जानें")).toBeVisible();
 });
 test("save, library, book and narrow long title", async ({ page }) => {
 	await page.goto("/");

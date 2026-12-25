@@ -1,9 +1,14 @@
+import { update, useSession } from "../library/session";
+import { metrics, toggle } from "../library/model";
 import { useState, useEffect } from "react";
 import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
 import { openLink } from "../navigation";
 import { resume, resumeMode, type Position } from "./positions";
 
 export function BookDetail({ story }: { story: Story }) {
+	const { data } = useSession();
+	const progress = metrics(story, data.history[story.bookId]);
+	const liked = data.likes.includes(story.bookId);
 	const chapters = bookOrder(story);
 	const first = chapters[0] ?? story;
 	const [last, setLast] = useState<Position>();
@@ -43,7 +48,32 @@ export function BookDetail({ story }: { story: Story }) {
 					</p>
 				</div>
 			</div>
+			<div className="fine">
+				{progress.count} of {progress.ideas} ideas explored
+				{progress.sourcePercent !== null
+					? " · " + progress.sourcePercent + "% of book read"
+					: progress.available
+						? " · " +
+							progress.read +
+							" of " +
+							progress.available +
+							" available paragraphs read"
+						: ""}
+			</div>
 			<div className="actions">
+				<button
+					type="button"
+					className="pill"
+					aria-pressed={liked}
+					onClick={() =>
+						update((current) => ({
+							...current,
+							likes: toggle(current.likes, story.bookId),
+						}))
+					}
+				>
+					Like book
+				</button>
 				<a onClick={openLink} className="primary" href={"#/read/" + story.id}>
 					{action}
 				</a>

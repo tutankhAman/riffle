@@ -24,6 +24,7 @@ const tasteSchema = z.object({
 	genres: z.array(z.enum(genres)),
 	samples: z.array(z.string()),
 	hindi: z.boolean(),
+	narrateHindi: z.boolean().default(false),
 	large: z.boolean(),
 	introduced: z.boolean(),
 });
@@ -33,15 +34,22 @@ export function defaults(): Taste {
 		genres: [],
 		samples: [],
 		hindi: false,
+		narrateHindi: false,
 		large: false,
 		introduced: false,
 	};
 }
+const attempt = z.object({
+	outcome: z.enum(["skip", "uncertain", "partial", "success"]),
+	delay: z.number().nonnegative(),
+});
+export type Outcome = z.infer<typeof attempt>["outcome"];
 const historySchema = z.object({
 	last: z.string(),
 	at: z.number(),
 	skips: z.number(),
 	seen: z.array(z.string()),
+	attempts: z.record(z.string(), attempt).default({}),
 	finished: z.record(z.string(), z.number()),
 	days: z.record(z.string(), z.number()),
 	completed: z.number().nullable(),
@@ -132,6 +140,7 @@ export function record(
 		skips: 0,
 		seen: [],
 		finished: {},
+		attempts: {},
 		completed: null,
 		days: {},
 		...previous,

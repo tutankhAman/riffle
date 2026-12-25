@@ -124,7 +124,7 @@ main {
 	height: 100%;
 	object-fit: cover;
 }
-.listen {
+.clip {
 	position: absolute;
 	top: 1.5rem;
 	left: 1.5rem;
@@ -280,7 +280,7 @@ em {
 	.art img {
 		object-position: 50% 38%;
 	}
-	.listen {
+	.clip {
 		top: 0.65rem;
 		left: 0.65rem;
 		padding: 0.4rem 0.75rem;
@@ -488,6 +488,9 @@ mark {
 	font-weight: 600;
 }
 .reader-popover {
+	max-height: min(60dvh, 28rem);
+	overflow: auto;
+	overscroll-behavior: contain;
 	position: absolute;
 	top: 100%;
 	right: 0;
@@ -603,4 +606,101 @@ small {
 }
 .dna progress::-moz-progress-bar {
 	background: var(--rust);
+}
+.clip,
+.narration,
+.timeline {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.clip {
+	border-radius: 1.5rem;
+	padding-right: 0.9rem;
+	max-width: calc(100% - 7rem);
+}
+.clip > span {
+	font-size: 0.75rem;
+	font-weight: bold;
+}
+.switch-text {
+	position: absolute;
+	right: 1rem;
+	top: 1rem;
+	border-radius: 2rem;
+	background: #fffef9ef;
+	min-width: 44px;
+	padding: 0 0.7rem;
+}
+.clip .listen {
+	padding: 0.4rem 0.5rem 0.4rem 0.85rem;
+}
+.narration {
+	padding: 0.45rem 0.75rem;
+	background: #f4f3eb;
+	border-radius: 1rem;
+	margin-bottom: 1rem;
+}
+.narration .listen {
+	padding-inline: 0.5rem;
+}
+.timeline {
+	font-size: 0.82rem;
+	flex: 1;
+	flex-wrap: nowrap;
+	min-width: 10rem;
+}
+.clip .timeline {
+	flex-basis: 100%;
+	padding-left: 0.8rem;
+}
+.timeline input {
+	max-width: 100%;
+	width: 3rem;
+	flex: 1;
+	accent-color: var(--rust);
+	min-height: 44px;
+}
+select {
+	min-height: 44px;
+	cursor: pointer;
+}
+h1:lang(hi) {
+	line-height: 1.45;
+	letter-spacing: normal;
+	font-size: clamp(1.5rem, 3.1vw, 3rem);
+}
+h1:lang(hi) em {
+	font-style: normal;
+}
+@media (max-width: 760px) {
+	.clip {
+		padding: 0 0.6rem 0 0;
+	}
+	.switch-text {
+		right: 0.65rem;
+		top: 0.65rem;
+	}
+	.clip .listen {
+		font-size: 0.85rem;
+	}
+	.clip .timeline {
+		min-width: 8rem;
+	}
+}
+textarea {
+	display: block;
+	width: 100%;
+	resize: vertical;
+	border: 1px solid var(--muted);
+	border-radius: 1rem;
+	padding: 1rem;
+	font-size: 1.125rem;
+	margin-block: 0.6rem;
+	background: #fffef9;
+}
+/* Paragraph restoration already compensates for language and font reflow. */
+[data-page="source"] {
+	overflow-anchor: none;
 }

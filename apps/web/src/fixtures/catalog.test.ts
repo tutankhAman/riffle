@@ -1,3 +1,5 @@
+import { translations } from "./hindi";
+import { allStories } from "./catalog";
 import { expect, test } from "bun:test";
 import { createCatalog } from "./catalog";
 
@@ -18,7 +20,9 @@ test("last feed page still resolves deep links and marks excerpts", () => {
 	const catalog = createCatalog("last");
 	expect(catalog.feed()).toHaveLength(1);
 	expect(catalog.feed()[0]?.access).toBe("excerpt");
-	expect(catalog.book("crow")?.passage).toHaveProperty("hi");
+	expect(translations.crow.passage).toHaveLength(
+		catalog.book("crow")?.passage.en.length ?? 0,
+	);
 	expect(catalog.book("missing")).toBeUndefined();
 });
 test("preferences follow the book while saves follow individual ideas", () => {
@@ -43,4 +47,13 @@ test("every quote is a verbatim paragraph and the sample feed has unique IDs", (
 	for (const story of feed)
 		if (story.format === "Quote")
 			expect(story.passage.en).toContain(story.hook);
+});
+
+test("Hindi paragraphs map one to one to the source including every quote", () => {
+	for (const item of allStories) {
+		const text = translations[item.id];
+		expect(text.passage.length).toBe(item.passage.en.length);
+		if (item.format === "Quote")
+			expect(text.passage[item.quoteIndex]).toBe(text.hook);
+	}
 });

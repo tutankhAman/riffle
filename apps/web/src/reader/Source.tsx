@@ -1,3 +1,6 @@
+import { translations } from "../fixtures/hindi";
+import { switchText, Player } from "../narration/Player";
+import { useSession } from "../library/session";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
 import { bookOrder, sourceLabel, type Story } from "../fixtures/catalog";
 import { openLink } from "../navigation";
@@ -12,6 +15,7 @@ type SourceProps = {
 };
 
 function Report({ story, paragraph }: { story: Story; paragraph: number }) {
+	const [reason, setReason] = useState("Wrong paragraph");
 	const [state, setState] = useState<"idle" | "confirm" | "saved" | "failed">(
 		"idle",
 	);
@@ -21,11 +25,21 @@ function Report({ story, paragraph }: { story: Story; paragraph: number }) {
 		return (
 			<div className="actions">
 				<span>Flag paragraph {paragraph} for local review?</span>
+				<select
+					aria-label="Report reason"
+					value={reason}
+					onChange={(event) => setReason(event.target.value)}
+				>
+					<option>Wrong paragraph</option>
+					<option>Inaccurate translation</option>
+					<option>Audio mismatch</option>
+					<option>Incorrect attribution</option>
+				</select>
 				<button
 					type="button"
 					className="pill"
 					onClick={() =>
-						report(story, paragraph)
+						report(story, paragraph, reason)
 							.then(() => setState("saved"))
 							.catch(() => setState("failed"))
 					}
@@ -51,6 +65,7 @@ export function Source({
 	toggleSize,
 	mixed,
 }: SourceProps) {
+	const { hindi } = useSession().data.taste;
 	const chapters = useMemo(() => bookOrder(story), [story]);
 	const root = useRef<HTMLElement>(null);
 	const [failed, setFailed] = useState(false);
@@ -69,7 +84,7 @@ export function Source({
 		);
 		let frame = 0;
 		let lastTracked: Position | undefined;
-		let restoring = false;
+
 		function locate() {
 			const saved: unknown = history.state?.position;
 			const target = validPosition(story, saved)
@@ -100,21 +115,26 @@ export function Source({
 			remember(chapter, number).catch(() => setFailed(true));
 		}
 		function onScroll() {
-			if (restoring) return;
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(track);
 		}
 		function restore() {
-			restoring = true;
 			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				locate();
-				restoring = false;
-				track();
-			});
+			locate();
+			track();
 		}
 		restore();
-		const observer = new ResizeObserver(restore);
+		// ResizeObserver sends an initial notification even without a resize.
+		// A second restore there would undo a scroll made just after navigation.
+		let { width, height } = article.getBoundingClientRect();
+		const observer = new ResizeObserver(([entry]) => {
+			if (!entry) return;
+			const rect = entry.target.getBoundingClientRect();
+			if (rect.width === width && rect.height === height) return;
+			width = rect.width;
+			height = rect.height;
+			restore();
+		});
 		observer.observe(article);
 		window.addEventListener("resize", restore);
 		window.addEventListener("scroll", onScroll, { passive: true });
@@ -124,7 +144,7 @@ export function Source({
 			window.removeEventListener("resize", restore);
 			cancelAnimationFrame(frame);
 		};
-	}, [story, paragraph, chapters, large]);
+	}, [story, paragraph, chapters, large, hindi]);
 	return (
 		<>
 			<div className="reader-tools">
@@ -154,9 +174,12 @@ export function Source({
 				>
 					Aa
 				</button>
-				<details className="reader-menu" key={current.id + position.paragraph}>
+				<details className="reader-menu">
 					<summary>Options</summary>
 					<div className="reader-popover">
+						<button type="button" className="pill" onClick={switchText}>
+							{hindi ? "English" : "हिन्दी"}
+						</button>
 						<Report
 							key={current.id + position.paragraph}
 							story={current}
@@ -173,14 +196,21 @@ export function Source({
 			</div>
 			{failed && <p role="status">Position could not be saved.</p>}
 			<article ref={root}>
-				<span className="label">Original · {story.author}</span>
+				<span className="label">
+					{hindi ? "Hindi translation" : "Original"} · {story.author}
+				</span>
 				<h1>{story.title}</h1>
+				<Player story={current} layer="read" />
 				{chapters.map((chapter) => (
 					<section key={chapter.id}>
 						<h2>{sourceLabel(chapter)}</h2>
-						{chapter.passage.en.map((line, i) => (
+						{(hindi
+							? translations[chapter.id].passage
+							: chapter.passage.en
+						).map((line, i) => (
 							<p
-								key={line}
+								lang={hindi ? "hi" : "en"}
+								key={chapter.id + i}
 								data-chapter={chapter.id}
 								data-paragraph={i + 1}
 								id={chapter.id + "-" + (i + 1)}

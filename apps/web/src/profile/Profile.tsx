@@ -1,3 +1,5 @@
+import { statistics } from "../recall/model";
+import { ReviewLink } from "../recall/Recall";
 import { useState } from "react";
 import { type Story } from "../fixtures/catalog";
 import { openLink } from "../navigation";
@@ -67,6 +69,7 @@ function Account() {
 }
 export function Profile({ stories }: { stories: readonly Story[] }) {
 	const { data, owner } = useSession();
+	const recall = statistics(data);
 	const books = uniqueBooks(stories).filter(
 		(item) => data.history[item.bookId],
 	);
@@ -89,13 +92,27 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 					[data.saved.length, "Saved ideas"],
 					[Math.floor(ms / 1000) + "s", "Reading time"],
 					[streak, "Day streak"],
-					[0, "Recall attempts"],
+					[recall.assessed, "Assessed answers"],
 				].map(([value, label]) => (
 					<div key={label}>
 						<strong>{value}</strong>
 						{label}
 					</div>
 				))}
+			</div>
+			<h2>Delayed recall</h2>
+			<ReviewLink fallback={false} />
+			{recall.groups.map(
+				(row) =>
+					row.assessed > 0 && (
+						<p key={row.label}>
+							{row.label} · {row.success} of {row.assessed} assessed answers
+							successful
+						</p>
+					),
+			)}
+			<div className="fine">
+				{recall.uncertain} unassessed · {recall.skipped} skipped
 			</div>
 			<h2>Reading DNA</h2>
 			<small>Share of active source reading time over the last 30 days</small>

@@ -11,17 +11,12 @@ const crow = {
 	hook: "A thirsty crow found a pitcher. The water was too low to reach.",
 	question: "How did he get a drink?",
 	action: "Find out how",
-	audio: "/crow.wav",
+
 	passage: {
 		en: [
 			"He dropped pebbles into the pitcher, one by one.",
 			"The first pebble vanished with a plink. The next disappeared too. But each stone took up a little room, and slowly the water climbed the sides of the pitcher.",
 			"By the time the sun reached the top of the sky, the crow could dip his beak into the cool water and drink.",
-		],
-		hi: [
-			"उसने घड़े में एक-एक करके कंकड़ डालने शुरू किए।",
-			"पहला कंकड़ टप से पानी में गायब हो गया। दूसरा भी डूब गया। हर कंकड़ ने थोड़ी जगह घेर ली और धीरे-धीरे पानी ऊपर चढ़ने लगा।",
-			"दोपहर तक पानी इतना ऊपर आ गया कि कौआ अपनी चोंच डुबोकर ठंडा पानी पी सका।",
 		],
 	},
 	access: "complete",
@@ -38,7 +33,7 @@ const tide = {
 	hook: "Every morning, the tide left a single shoe on the beach.",
 	question: "Why were they all left feet?",
 	action: "Follow the tide",
-	audio: null,
+
 	passage: {
 		en: [
 			"The right shoes were still in the window of a shop three miles up the coast.",
@@ -64,7 +59,7 @@ const quote = {
 	hook: ledger[0].paragraphs[1],
 	question: "",
 	action: "Open the ledger",
-	audio: null,
+
 	passage: { en: ledger[0].paragraphs },
 } as const;
 const mini = {
@@ -80,7 +75,7 @@ const mini = {
 	hook: "For thirty years, Arun waved a green flag at the last train. On the night he retired, every window held a green handkerchief.",
 	question: "",
 	action: "Meet the passengers",
-	audio: null,
+
 	passage: {
 		en: [
 			"His daughter had spent three months tracking down the children he used to help aboard.",
@@ -96,7 +91,6 @@ const greene = {
 	format: "Curiosity",
 	credit: "Editorial retelling",
 	access: "retelling",
-	audio: null,
 } as const;
 const stories = [
 	crow,

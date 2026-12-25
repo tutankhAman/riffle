@@ -55,3 +55,11 @@ Choose interests from discovery or edit them under Preferences. Optional samples
 Visible paragraphs accrue dwell time while the page has focus, up to one minute without input. The sample threshold is 30 ms per normalized source code point with a 1.4 second minimum. Shared progress calculations merge overlapping source ranges and keep idea counts separate. These thresholds need validation with real reading sessions.
 
 Profile offers a clearly labeled local test account. The preview can keep local records separate or merge guest data after consent. It does not authenticate or synchronize across devices. Clearing history removes progress and resume points while retaining explicit likes and saves.
+
+## Languages and memory
+
+**Switch text language** changes the active card. The expanded reader and source options share this preference. Choose narration separately in Preferences or next to the expanded player. The MP3 samples were synthesized offline with eSpeak NG via espeakng-loader 0.2.4. They demonstrate playback and alignment. Voice quality and translation review remain release work.
+
+Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds choose **Recall an idea**. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
+
+See the [browser acceptance report](docs/web-acceptance.md) for reproduction steps, captures and limitations.

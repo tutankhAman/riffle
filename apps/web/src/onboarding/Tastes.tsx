@@ -57,7 +57,13 @@ export function Tastes({
 						type="button"
 						key={language}
 						aria-pressed={draft.hindi === (i === 1)}
-						onClick={() => edit({ ...draft, hindi: i === 1 })}
+						onClick={() =>
+							edit({
+								...draft,
+								hindi: i === 1,
+								narrateHindi: first ? i === 1 : draft.narrateHindi,
+							})
+						}
 					>
 						{language}
 					</button>

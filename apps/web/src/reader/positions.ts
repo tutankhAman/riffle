@@ -36,10 +36,16 @@ export async function resume(story: Story) {
 export function remember(story: Story, paragraph: number) {
 	return set(positionKey(story), { id: story.id, paragraph }, db);
 }
-export function report(story: Story, paragraph: number) {
+export function report(story: Story, paragraph: number, reason: string) {
 	return set(
 		scope("mismatch:v1:" + story.id + ":" + paragraph),
-		{ book: story.bookId, idea: story.id, paragraph, created: Date.now() },
+		{
+			book: story.bookId,
+			idea: story.id,
+			paragraph,
+			reason,
+			created: Date.now(),
+		},
 		db,
 	);
 }
