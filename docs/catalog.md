@@ -31,7 +31,7 @@ bun run catalog:report
 
 The fixture seed is independent. It creates the five sample books required by the existing interface. The prepared seed validates all files before the transaction. It inserts new editions in batches and skips identical versions, preserving reader activity and publication flags. Neither seed imports a model client. The integration test also attempts to publish a different book with duplicate idea IDs and checks that no book record survives. Use a disposable database as the tests create sample accounts.
 
-Apply migration 0002 after the account migrations. It adds manifests, source segments and supporting ranges and allows untranslated passages. For rollback, disable discovery for the affected edition by setting its published flag to false. Keep the source and reader history intact. Restore from a separate backup if reversing the schema. Reverting the paragraph constraint while untranslated books are present would fail.
+Apply migrations 0002 and 0003 after the account migrations. They add manifests, source segments and supporting ranges and allow untranslated passages. For rollback, disable discovery for the affected edition by setting its published flag to false. Keep the source and reader history intact. Restore from a separate backup if reversing the schema. Reverting the paragraph constraint while untranslated books are present would fail.
 
 ## Provider checks
 

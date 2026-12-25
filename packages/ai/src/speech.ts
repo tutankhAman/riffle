@@ -45,7 +45,7 @@ async function post(
 		body: JSON.stringify(body),
 		signal: AbortSignal.timeout(45000),
 	});
-	if (!res.ok || !res.body) {
+	if (res.status !== 200 || res.headers.has("content-range") || !res.body) {
 		await res.body?.cancel();
 		throw new Error("Speech HTTP " + res.status);
 	}
@@ -102,6 +102,13 @@ export async function flux(
 	key: string,
 	send: Send = fetch,
 ) {
+	if (
+		send === fetch &&
+		(process.env.RIFFLE_DEEPGRAM_ENABLED !== "true" ||
+			process.env.NODE_ENV === "production" ||
+			process.env.CI)
+	)
+		throw new Error("Development speech disabled");
 	if (!key || !text.trim() || text.length > 2000)
 		throw new Error("Invalid Flux input");
 	const url =
@@ -117,6 +124,7 @@ export async function bulbul(
 	key: string,
 	send: Send = fetch,
 ) {
+	if (send === fetch) throw new Error("Live Bulbul budget unavailable");
 	if (!key || !text.trim() || text.length > 2500)
 		throw new Error("Invalid Bulbul input");
 	const response = await post(

@@ -126,6 +126,7 @@ export const ideas = pgTable(
 	},
 	(t) => [
 		uniqueIndex().on(t.editionId, t.ordinal),
+		uniqueIndex().on(t.id, t.editionId),
 		check(
 			"aligned_blocks",
 			sql`jsonb_array_length(${t.paragraphs})>0 and jsonb_array_length(${t.paragraphsHi}) in (0,jsonb_array_length(${t.paragraphs}))`,
@@ -223,9 +224,7 @@ export const segments = pgTable(
 export const supports = pgTable(
 	"idea_support",
 	{
-		ideaId: text("idea_id")
-			.primaryKey()
-			.references(() => ideas.id),
+		ideaId: text("idea_id").primaryKey(),
 		editionId: text("edition_id").notNull(),
 		ordinal: integer().notNull(),
 		start: integer().notNull(),
@@ -236,6 +235,10 @@ export const supports = pgTable(
 		answer: text().notNull(),
 	},
 	(t) => [
+		foreignKey({
+			columns: [t.ideaId, t.editionId],
+			foreignColumns: [ideas.id, ideas.editionId],
+		}),
 		foreignKey({
 			columns: [t.editionId, t.ordinal],
 			foreignColumns: [segments.editionId, segments.ordinal],

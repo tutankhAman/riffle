@@ -1,3 +1,4 @@
+import type { Ledger } from "./budget";
 import { Buffer } from "node:buffer";
 import { z } from "zod";
 
@@ -36,6 +37,8 @@ const input = z.object({
 	maxTokens: z.int().min(1).max(16384),
 });
 type RequestOptions = z.input<typeof input> & {
+	ledger: Ledger;
+	bookId: string;
 	fetch?: (url: string, init: RequestInit) => Promise<Response>;
 };
 
@@ -109,6 +112,11 @@ Propose exactly ${count} distinct, source-grounded ideas. For each, give a zero-
 Write a concise curiosity hook in English and its faithful Hindi translation in Devanagari (hookHi). In English give a reveal that answers the hook as a retelling, a topic, a recall prompt and a reference answer supported by that quote. Do not invent attribution, events, or dialogue.
 Output only JSON with this shape {"ideas":[{"block":0,"quote":"...","hook":"...","hookHi":"...","reveal":"...","topic":"...","prompt":"...","answer":"..."}]}`;
 	const send = options.fetch ?? fetch;
+	const reservation = options.ledger.reserve(
+		options.bookId,
+		promptVersion,
+		maxTokens,
+	);
 	let data: unknown;
 	try {
 		const response = await send("https://api.sarvam.ai/v2/chat/completions", {
@@ -144,6 +152,14 @@ Output only JSON with this shape {"ideas":[{"block":0,"quote":"...","hook":"..."
 				? "Analysis timed out"
 				: "Analysis request failed",
 		);
+	}
+	const receipt = billed.safeParse(data);
+	if (receipt.success) {
+		const { prompt_tokens, completion_tokens } = receipt.data.usage;
+		options.ledger.settle(reservation, {
+			input: prompt_tokens,
+			output: completion_tokens,
+		});
 	}
 	return validate(data, blocks, count);
 }

@@ -1,3 +1,4 @@
+import { Ledger } from "./budget";
 import { expect, test } from "bun:test";
 import { analyze, AnalysisError } from "./analysis";
 
@@ -12,6 +13,8 @@ const idea = {
 	answer: "An empty room.",
 };
 const request = {
+	ledger: new Ledger(":memory:", 100),
+	bookId: "demo",
 	key: "mock-secret",
 	title: "Hidden",
 	blocks: ["She opened the door. She found an empty room."],
@@ -128,4 +131,32 @@ test("duplicate hooks cannot fill a requested batch", async () => {
 			fetch: async () => Response.json(reply([idea, idea])),
 		}),
 	).rejects.toMatchObject({ usage });
+});
+test("insufficient 105B budget makes no provider call", async () => {
+	const ledger = new Ledger(":memory:", 0.1);
+	let calls = 0;
+	await expect(
+		analyze({
+			...request,
+			ledger,
+			fetch: async () => {
+				calls++;
+				return Response.json(reply());
+			},
+		}),
+	).rejects.toThrow("budget");
+	expect(calls).toBe(0);
+	ledger.close();
+});
+test("a rejected proposal settles the reported token receipt", async () => {
+	const ledger = new Ledger(":memory:", 10);
+	await expect(
+		analyze({
+			...request,
+			ledger,
+			fetch: async () => Response.json(reply([])),
+		}),
+	).rejects.toThrow();
+	expect(ledger.total()).toBe(103 * 12 + 57 * 30);
+	ledger.close();
 });

@@ -47,3 +47,21 @@ test("an incomplete last frame is never accepted for storage", async () => {
 		flux(clip, "test", async () => new Response(audio.slice(0, -1))),
 	).rejects.toThrow("audio");
 });
+test("partial streams ending at frame boundaries are blocked", async () => {
+	const audio = new Uint8Array(144 * 6);
+	for (let i = 0; i < audio.length; i += 144)
+		audio.set([255, 243, 100, 196], i);
+	await expect(
+		flux(clip, "test", async () => new Response(audio, { status: 206 })),
+	).rejects.toThrow();
+	await expect(
+		flux(
+			clip,
+			"test",
+			async () =>
+				new Response(audio, {
+					headers: { "content-range": "bytes 0-863/900" },
+				}),
+		),
+	).rejects.toThrow();
+});

@@ -44,6 +44,13 @@ test("publication is atomic, immutable and safe to replay after withdrawal", asy
 			for (const idea of record.ideas)
 				expect(quotes.get(idea.id)).toBe(idea.quote);
 		const first = records[0]!;
+		const other = records[1]!;
+		await expect(
+			db
+				.update(supports)
+				.set({ editionId: other.id })
+				.where(eq(supports.ideaId, first.ideas[0]!.id)),
+		).rejects.toThrow();
 		const { review, ...body } = first;
 		const changed = { ...body, title: "Changed" };
 		await expect(
