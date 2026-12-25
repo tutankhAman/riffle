@@ -16,6 +16,8 @@ Open [Riffle on this computer](http://127.0.0.1:4176). The launcher creates a pr
 
 Discover narrates the settled hook automatically. Mute it with the speaker button. Open a book to listen from the current passage or the beginning, with highlighting as the narrator reads. Default local mode serves cached audio. To generate missing recordings, use the [limited Sarvam trial or Deepgram development setup](docs/narration.md). No bulk synthesis or worker is needed for playback.
 
+For EPUB, PDF and TXT uploads, see [Private books](docs/private-books.md). Open [Reading room](docs/reading-room.md) from Library to search the catalog or compare passages.
+
 [Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Recall privacy](docs/recall.md)
 
 ## Offline fixture development

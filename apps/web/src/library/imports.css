@@ -1,0 +1,52 @@
+.imports {
+	overflow-wrap: anywhere;
+}
+.imports small {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-top: 1rem;
+}
+.imports label,
+.imports summary {
+	display: block;
+	cursor: pointer;
+	padding: 0.8rem 0;
+}
+.imports summary {
+	font-weight: 650;
+	list-style: revert;
+	display: list-item;
+}
+.imports input[type="file"],
+.imports textarea {
+	display: block;
+	background: white;
+	border-radius: 0.6rem;
+	border: 1px solid var(--line);
+	width: 100%;
+	margin-top: 0.5rem;
+	padding: 0.75rem;
+}
+.imports input::file-selector-button {
+	font-weight: 700;
+	margin-right: 0.75rem;
+	color: var(--rust);
+	cursor: pointer;
+}
+.imports input[type="checkbox"] {
+	accent-color: var(--ink);
+	width: 1.1rem;
+	height: 1.1rem;
+	vertical-align: middle;
+	margin-right: 0.35rem;
+}
+.imports .shelf h2 {
+	margin-top: 0.45rem;
+}
+.imports details {
+	border-block: 1px solid var(--line);
+}
+.imports [role="alert"] {
+	color: var(--rust);
+}

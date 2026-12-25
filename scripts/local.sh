@@ -53,6 +53,10 @@ done
 if [[ "${1:-}" == "--health" ]]; then
   exec bun apps/worker/src/cli.ts health
 fi
+if [[ " $* " == *" --imports "* ]]; then
+  docker build --target parser -t riffle:parser .
+  export RIFFLE_IMPORTS=docker
+fi
 bun run db:migrate
 bun run db:catalog
 bun run build:site

@@ -3,6 +3,7 @@ export default defineConfig({
 	testDir: "catalog",
 	testMatch: [
 		"account.spec.ts",
+		"imports.spec.ts",
 		"release.spec.ts",
 		"performance.spec.ts",
 		"development.spec.ts",

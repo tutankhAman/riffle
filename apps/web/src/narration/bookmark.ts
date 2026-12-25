@@ -16,7 +16,10 @@ export type Bookmark = z.infer<typeof bookmark>;
 // arbitrary source offsets within this sign-in, invalidating on any erasure.
 const accounts = new WeakMap<AccountPort, Map<string, Bookmark | null>>();
 
-export function bookmarks(story: PreparedStory, owner?: AccountPort) {
+export function bookmarks(
+	story: Pick<PreparedStory, "editionId" | "bookId">,
+	owner?: AccountPort,
+) {
 	const key = "audio:v1:" + story.bookId;
 	const session = owner
 		? (accounts.get(owner) ?? new Map<string, Bookmark | null>())

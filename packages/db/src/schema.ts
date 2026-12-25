@@ -327,3 +327,30 @@ export const narrationAssets = pgTable(
 	},
 	(t) => [index().on(t.editionId)],
 );
+
+export const imports = pgTable(
+	"private_books",
+	{
+		id: text().primaryKey(),
+		userId: owner(),
+		title: text().notNull(),
+		format: text().notNull(),
+		digest: text().notNull(),
+		original: text().notNull(),
+		stage: text().notNull(),
+		blocks: jsonb("blocks"),
+		updated: date("updated").defaultNow().notNull(),
+	},
+	(t) => [uniqueIndex().on(t.userId, t.digest)],
+);
+export const recordings = pgTable(
+	"private_recordings",
+	{
+		key: text().primaryKey(),
+		book: text()
+			.notNull()
+			.references(() => imports.id, { onDelete: "cascade" }),
+		audio: text().notNull(),
+	},
+	(t) => [index().on(t.book)],
+);

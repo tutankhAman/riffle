@@ -34,10 +34,31 @@ services:
     command: ["sh", "-ec", "bun run db:migrate && bun run db:catalog"]
     depends_on:
       db: { condition: service_healthy }
+  parser:
+    image: riffle:parser
+    build:
+      context: .
+      target: parser
+    network_mode: none
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
+    volumes: [ipc:/ipc]
+    mem_limit: 768m
+    pids_limit: 64
+    cpus: 1
+    restart: unless-stopped
   api:
     <<: *app
+    volumes: [state:/app/.riffle, ipc:/ipc:ro]
+    depends_on:
+      init: { condition: service_completed_successfully }
+      parser: { condition: service_started }
     environment:
       <<: *environment
+      RIFFLE_IMPORTS: socket
       HOST: 0.0.0.0
       PORT: 3000
       PUBLIC_ORIGIN: http://127.0.0.1:4280
@@ -63,5 +84,6 @@ services:
       start_interval: 2s
       start_period: 10s
 volumes:
+  ipc:
   database:
   state:
