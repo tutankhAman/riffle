@@ -1,8 +1,26 @@
 # Riffle
 
-Discover a short story, open the passage and switch between English and Hindi. This web foundation uses a local sample catalog. Guest preferences, book likes, saves and reading history persist in IndexedDB. No credentials or remote content services are needed.
+Explore 720 ideas from 24 original short books. Switch the question between English and Hindi, follow the English source and revisit an idea later. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
 
-## Local development
+## Run the integrated reader
+
+Use Bun 1.5.0, Node 22.13+ and Docker with PostgreSQL 18 available. From the repository root run
+
+```sh
+bun install --frozen-lockfile
+bunx lefthook install
+bun run local
+```
+
+Open [Riffle on this computer](http://127.0.0.1:4176). The launcher creates a private local database and auth secret, applies migrations, publishes the reviewed catalog and builds the web app. No cloud credentials or provider calls are needed. Stop the site with Ctrl+C. Stop the database with `docker stop riffle-reader`. Running the launcher again reuses the volume.
+
+For explicitly authorized Deepgram playback, put server-only values in the ignored root .env as described in [narration](docs/narration.md), then use `bun run local --development-audio`. This starts the worker too. Bulbul, Prism and analysis remain disabled in the launcher. With no release manifest, listening in release mode leaves the text available and offers retry.
+
+[Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Typed recall privacy](docs/recall.md)
+
+## Offline fixture development
+
+The remaining setup and interaction examples describe the small fixture catalog used for deterministic UI tests.
 
 Install Bun 1.5.0 (pinned in .bun-version) and Node 22.13+ for Vite and Playwright. Run these commands at the repository root.
 

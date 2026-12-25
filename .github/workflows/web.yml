@@ -17,3 +17,11 @@ jobs:
       - run: bun run verify
       - name: Verify accounts and prepared publication on disposable PostgreSQL
         run: bash scripts/test-database.sh
+      - name: Check the integrated build excludes sample media
+        run: |
+          bun run build:site
+          test -f apps/web/dist/catalog-build
+          test -f apps/web/dist/index.html
+          test ! -e apps/web/dist/fixtures
+          test ! -e apps/web/dist/audio
+          test ! -e apps/web/dist/crow.wav
