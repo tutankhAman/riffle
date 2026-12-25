@@ -5,7 +5,8 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY --parents apps/api/package.json apps/worker/package.json apps/web/package.json packages/*/package.json ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts --network-concurrency 16
-COPY . .
+COPY --parents tsconfig.json apps/api/src apps/worker/src apps/web/src apps/web/*.ts apps/web/index.html apps/web/tsconfig.json ./
+COPY --parents packages/*/src packages/db/migrations catalog ./
 RUN bun run build:site && install -d -m 700 -o node /app/.riffle
 USER node
 ENV NODE_ENV=production RIFFLE_SERVE_SITE=true RIFFLE_AUDIO_MODE=release
