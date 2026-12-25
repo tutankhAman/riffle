@@ -200,3 +200,55 @@ test("overlapping active intervals count only their union", async () => {
 		1050,
 	);
 });
+test("authenticated reads propagate renewal cookies", async () => {
+	const { cookie } = await register();
+	const { userId } = await (await call("/v1/me/library", cookie)).json();
+	await db.$client`update sessions set expires_at=now()+interval '1 hour' where user_id=${userId}`;
+	const renewed = await call("/v1/me/profile", cookie);
+	expect(renewed.status).toBe(200);
+	expect(renewed.headers.getSetCookie().length).toBeGreaterThan(0);
+});
+
+test("equivalent local days deduplicate across batches and invalid dates are rejected", async () => {
+	const { cookie } = await register();
+	const { userId: owner } = await (await call("/v1/me/library", cookie)).json();
+	const at = Date.UTC(2024, 0, 2, 12);
+	function exposure(day: string, end: number) {
+		return {
+			at: end,
+			visit: crypto.randomUUID(),
+			version: 1,
+			idea: "bell",
+			edition: "ledger-v1",
+			id: crypto.randomUUID(),
+			kind: "exposure",
+			day,
+			blocks: [1],
+			context: false,
+			ms: 750,
+		};
+	}
+	const first = await call("/v1/me/events", cookie, {
+		owner,
+		epoch: 0,
+		revision: 0,
+		events: [exposure("2024-1-2", at)],
+	});
+	expect(first.status).toBe(200);
+	const replay = exposure("2024-01-02", at + 300);
+	const second = await call("/v1/me/events", cookie, {
+		owner,
+		epoch: 0,
+		revision: 1,
+		events: [
+			replay,
+			replay,
+			exposure("2024-1-2", at + 500),
+			exposure("2024-2-30", at),
+		],
+	});
+	const state = await second.json();
+	expect(state.data.history.ledger.days).toEqual({ "2024-1-2": 1250 });
+	expect(state.invalid).toEqual([3]);
+	expect(state.duplicates).toEqual([replay.id]);
+});

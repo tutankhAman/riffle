@@ -20,7 +20,26 @@ type Command = Envelope &
 		| { kind: "merge"; id: string; guest: unknown; choice: "guest" | "account" }
 		| { kind: "erase"; book?: string | undefined }
 	);
-export async function loadReader(db: Database | Tx, userId: string) {
+export async function loadReader(
+	db: Database,
+	userId: string,
+): Promise<typeof readers.$inferSelect> {
+	const [row] = await db
+		.select()
+		.from(readers)
+		.where(eq(readers.userId, userId));
+	return (
+		row ?? {
+			userId,
+			data: empty(),
+			revision: 0,
+			epoch: 0,
+			positions: {},
+			modes: {},
+		}
+	);
+}
+export async function lockReader(db: Tx, userId: string) {
 	await db
 		.insert(readers)
 		.values({ userId, data: empty() })
@@ -36,6 +55,18 @@ export async function loadReader(db: Database | Tx, userId: string) {
 const stories = new Map<string, (typeof allStories)[number]>(
 	allStories.map((s) => [s.id, s]),
 );
+// Use UTC for calendar validation only. The supplied day is local to the reader.
+function normalizeDay(day: string) {
+	const [year = 0, month = 0, date = 0] = day.split("-").map(Number);
+	const value = new Date(Date.UTC(year, month - 1, date));
+	if (
+		value.getUTCFullYear() !== year ||
+		value.getUTCMonth() !== month - 1 ||
+		value.getUTCDate() !== date
+	)
+		return;
+	return [year, month, date].join("-");
+}
 async function validate(tx: Tx, batch: unknown[]) {
 	const rows = await tx
 		.select({ id: ideas.id })
@@ -72,45 +103,49 @@ async function validate(tx: Tx, batch: unknown[]) {
 			invalid.push(index);
 			return;
 		}
+		if (event.kind === "exposure") {
+			const day = normalizeDay(event.day);
+			if (!day) {
+				invalid.push(index);
+				return;
+			}
+			event.day = day;
+		}
 		valid.push(event);
 	});
 	return { invalid, valid };
 }
-// The owner row is locked for this transaction. Credit just the part of
-// this interval outside the existing multirange, including offline replays.
-async function credit(
-	tx: Tx,
-	userId: string,
-	bookId: string,
-	event: Extract<ReaderEvent, { kind: "exposure" }>,
-) {
-	const end = event.at * 1000;
-	const start = end - Math.round(event.ms * 1000);
-	const span = sql`int8multirange(int8range(${start}::bigint,${end}::bigint,'[)'))`;
-	const [previous] = await tx
-		.select({
-			overlap: sql<number>`(select coalesce(sum(upper(r)-lower(r)),0)::float8 from unnest(${activityWindows.spans} * ${span}) r)`,
-		})
-		.from(activityWindows)
-		.where(
-			and(
-				eq(activityWindows.userId, userId),
-				eq(activityWindows.bookId, bookId),
-				eq(activityWindows.day, event.day),
-			),
-		);
-	await tx
-		.insert(activityWindows)
-		.values({ userId, bookId, day: event.day, spans: span })
-		.onConflictDoUpdate({
-			target: [
-				activityWindows.userId,
-				activityWindows.bookId,
-				activityWindows.day,
-			],
-			set: { spans: sql`${activityWindows.spans} + excluded.spans` },
-		});
-	return Math.max(0, event.ms - (previous?.overlap ?? 0) / 1000);
+type Exposure = Extract<ReaderEvent, { kind: "exposure" }>;
+type Interval = { bookId: string; event: Exposure };
+
+// The reader lock serializes batches for this owner. PostgreSQL evaluates
+// both CTEs against one snapshot, so prior spans exclude the current write.
+// Unioning before subtraction handles overlaps inside the batch too.
+async function credit(tx: Tx, userId: string, intervals: Interval[]) {
+	if (!intervals.length) return [];
+	const spans = intervals.map(({ bookId, event }) => {
+		const end = event.at * 1000;
+		const start = end - Math.round(event.ms * 1000);
+		return sql`(${bookId}::text,${event.day}::text,int8range(${start}::bigint,${end}::bigint,'[)'))`;
+	});
+	return tx.execute<{ book: string; day: string; ms: number }>(sql`
+ with incoming as (
+   select book, day, range_agg(span) as spans
+   from (values ${sql.join(spans, sql`,`)}) as batch(book,day,span)
+   group by book, day
+ ), persisted as (
+   insert into activity_windows (user_id, book_id, day, spans)
+   select ${userId}, book, day, spans from incoming
+   on conflict (user_id,book_id,day)
+   do update set spans=activity_windows.spans + excluded.spans
+ )
+ select i.book,i.day,
+   (select coalesce(sum(upper(r)-lower(r)),0)::float8/1000
+    from unnest(i.spans - coalesce(w.spans,'{}'::int8multirange)) r) as ms
+ from incoming i
+ left join activity_windows w
+ on w.user_id=${userId} and w.book_id=i.book and w.day=i.day
+ `);
 }
 async function applyBatch(
 	tx: Tx,
@@ -121,19 +156,25 @@ async function applyBatch(
 	const accepted: string[] = [],
 		duplicates: string[] = [];
 	let next = state;
-	for (const event of events) {
-		const bookId = "idea" in event ? stories.get(event.idea)?.bookId : null;
-		const inserted = await tx
-			.insert(receipts)
-			.values({
+	if (!events.length) return { next, accepted, duplicates };
+	const inserted = await tx
+		.insert(receipts)
+		.values(
+			events.map((event) => ({
 				id: event.id,
 				userId,
 				kind: event.kind,
-				bookId: bookId ?? null,
-			})
-			.onConflictDoNothing()
-			.returning({ id: receipts.id });
-		if (!inserted.length) {
+				bookId:
+					"idea" in event ? (stories.get(event.idea)?.bookId ?? null) : null,
+			})),
+		)
+		.onConflictDoNothing()
+		.returning({ id: receipts.id });
+	const intervals: Interval[] = [];
+	const fresh = new Set(inserted.map((row) => row.id));
+	for (const event of events) {
+		const bookId = "idea" in event ? stories.get(event.idea)?.bookId : null;
+		if (!fresh.delete(event.id)) {
 			duplicates.push(event.id);
 			continue;
 		}
@@ -143,11 +184,15 @@ async function applyBatch(
 			bookId &&
 			stories.get(event.idea)?.credit === "Original"
 		) {
-			next = applyEvent(next, {
-				...event,
-				ms: await credit(tx, userId, bookId, event),
-			});
+			intervals.push({ bookId, event });
+			next = applyEvent(next, { ...event, ms: 0 });
 		} else next = applyEvent(next, event);
+	}
+	for (const { book, day, ms } of await credit(tx, userId, intervals)) {
+		// applyEvent clones each touched entry and its day counters.
+		const entry = next.data.history[book];
+		if (!entry) throw new Error("Missing exposure entry");
+		entry.days[day] = (entry.days[day] ?? 0) + ms;
 	}
 	return { next, accepted, duplicates };
 }
@@ -158,7 +203,7 @@ export async function synchronize(
 ) {
 	if (command.owner !== userId) return { error: "owner" } as const;
 	return db.transaction(async (tx) => {
-		const current = await loadReader(tx, userId);
+		const current = await lockReader(tx, userId);
 		if (command.epoch !== current.epoch) return { error: "epoch" } as const;
 		let next: Snapshot;
 		let accepted: string[] = [],

@@ -2,41 +2,52 @@ import { allStories, bookOrder } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import type { Database } from "./index";
 import { books, editions, ideas } from "./schema";
+
 export async function seed(db: Database) {
+	const titles = [
+		...new Map(allStories.map((item) => [item.bookId, item])).values(),
+	];
+	const works = titles.map(({ bookId, title, author, genre, cover }) => ({
+		id: bookId,
+		title,
+		author,
+		genre,
+		cover,
+	}));
+	const versions = titles.map(({ bookId, access, credit }) => ({
+		id: bookId + "-v1",
+		bookId,
+		version: 1,
+		depth: access,
+		original: credit === "Original",
+		published: true,
+	}));
+	const cards = allStories.map((item) => {
+		const hi = translations[item.id];
+		return {
+			id: item.id,
+			editionId: item.bookId + "-v1",
+			ordinal: bookOrder(item).indexOf(item) + 1,
+			chapter: "chapter" in item ? item.chapter : null,
+			hook: item.hook,
+			hookHi: hi.hook,
+			paragraphs: [...item.passage.en],
+			paragraphsHi: [...hi.passage],
+			published: true,
+		};
+	});
 	await db.transaction(async (tx) => {
-		for (const item of allStories) {
-			const { id, title, bookId, author, genre, cover, hook, access } = item;
-			const editionId = bookId + "-v1";
-			const hi = translations[id];
-			await tx
-				.insert(books)
-				.values({ id: bookId, title, author, genre, cover })
-				.onConflictDoNothing();
-			await tx
-				.insert(editions)
-				.values({
-					id: editionId,
-					bookId,
-					version: 1,
-					depth: access,
-					original: item.credit === "Original",
-					published: true,
-				})
-				.onConflictDoNothing();
-			await tx
-				.insert(ideas)
-				.values({
-					id,
-					editionId,
-					ordinal: bookOrder(item).indexOf(item) + 1,
-					chapter: "chapter" in item ? item.chapter : null,
-					hook,
-					hookHi: hi.hook,
-					paragraphs: [...item.passage.en],
-					paragraphsHi: [...hi.passage],
-					published: true,
-				})
-				.onConflictDoNothing();
-		}
+		await tx
+			.insert(books)
+			.values(works)
+			.onConflictDoNothing({ target: books.id });
+		await tx
+			.insert(editions)
+			.values(versions)
+			.onConflictDoNothing({ target: editions.id });
+		await tx
+			.insert(ideas)
+			.values(cards)
+			.onConflictDoNothing({ target: ideas.id });
 	});
 }

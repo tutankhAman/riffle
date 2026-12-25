@@ -4,7 +4,7 @@ import { tables, type Database } from "@riffle/db";
 import type { createAuth } from "@riffle/auth/server";
 import { summary } from "@riffle/core/library";
 import { allStories } from "@riffle/core/catalog";
-import { loadReader, synchronize } from "./sync";
+import { loadReader, lockReader, synchronize } from "./sync";
 const envelope = {
 	owner: t.String({ maxLength: 128 }),
 	revision: t.Integer({ minimum: 0 }),
@@ -87,7 +87,7 @@ export function privateRoutes(
 			async ({ body, userId, status }) => {
 				if (body.owner !== userId) return status(403, { error: "owner" });
 				return db.transaction(async (tx) => {
-					await loadReader(tx, userId);
+					await lockReader(tx, userId);
 					const [usage] = await tx
 						.select({ n: count() })
 						.from(reports)
