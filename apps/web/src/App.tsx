@@ -8,10 +8,15 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog, bookOrder } from "./fixtures/catalog";
+import { createCatalog, bookOrder, allStories } from "./fixtures/catalog";
 import { Feed } from "./feed/Feed";
 import { useFeed } from "./fixtures/useFeed";
-import { BookLink } from "./feed/Card";
+import { LibraryView } from "./library/Library";
+import { Profile } from "./profile/Profile";
+import { Tastes } from "./onboarding/Tastes";
+import { useActivity } from "./library/useActivity";
+import { useSession, update } from "./library/session";
+import { toggle, rank, defaults, type Taste } from "./library/model";
 import { BookDetail } from "./reader/BookDetail";
 import { Source } from "./reader/Source";
 import { rememberMode } from "./reader/positions";
@@ -19,22 +24,55 @@ import { Reader } from "./reader/Reader";
 
 import { back, changeCard, openLink, parseRoute, useHash } from "./navigation";
 const catalog = createCatalog();
-const stories = catalog.feed();
+const editorial = catalog.feed();
 const tabs = [
 	{ label: "Discover", icon: Compass, path: "discover" },
 	{ label: "Library", icon: Library, path: "library" },
 	{ label: "Profile", icon: UserRound, path: "profile" },
 ];
 export function App() {
+	const { owner, error } = useSession();
+	return (
+		<>
+			{error && (
+				<div role="alert">Changes may not persist. Check browser storage.</div>
+			)}
+			<Shell key={owner} />
+		</>
+	);
+}
+function Shell() {
 	const hash = useHash();
-	const [saved, setSaved] = useState(catalog.library);
-	const [likes, setLikes] = useState(catalog.liked);
-	const [large, setLarge] = useState(false);
-	const [hindi, setHindi] = useState(false);
+	const { data } = useSession();
+	const { likes, taste } = data;
+	const { large, hindi } = taste;
+	const saved = allStories.filter((item) => data.saved.includes(item.id));
+	const [stories, setStories] = useState(() => rank(editorial, taste, likes));
+	function setTaste(next: Taste) {
+		update((value) => ({ ...value, taste: next }));
+	}
+	function setLarge(value: boolean) {
+		setTaste({ ...taste, large: value });
+	}
+	function setHindi(value: boolean) {
+		setTaste({ ...taste, hindi: value });
+	}
+	function apply(next: Taste) {
+		setTaste(next);
+		const order = rank(editorial, next, likes);
+		setStories(order);
+		const anchor = history.state?.mixed;
+		const id =
+			taste.introduced && order.some((item) => item.id === anchor)
+				? anchor
+				: order[0]?.id;
+		location.replace("#/discover/" + id);
+	}
 	const main = useRef<HTMLElement>(null);
 	const route = parseRoute(hash, stories, catalog.book);
 	const page = route.kind;
 	const story = "story" in route ? route.story : undefined;
+	useActivity(page, story);
 	const mixedIndex = stories.findIndex((item) => item === story);
 	const mixedFeed = useFeed(stories, page === "discover" ? mixedIndex : -1);
 	const mode = page === "mode" && story;
@@ -57,8 +95,11 @@ export function App() {
 			(detail || (page === "mode" && story)
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
-					(page === "preferences" ? "Preferences" : "Page unavailable"))) +
-			" · Riffle";
+					(page === "preferences"
+						? "Preferences"
+						: page === "onboarding"
+							? "Interests"
+							: "Page unavailable"))) + " · Riffle";
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
@@ -78,7 +119,11 @@ export function App() {
 				event.shiftKey
 			)
 				return;
-			if ((detail || page === "preferences") && event.key === "Escape") back();
+			if (
+				(detail || page === "preferences" || page === "onboarding") &&
+				event.key === "Escape"
+			)
+				back();
 			if (!discover || window.getSelection()?.toString()) return;
 			if (
 				event.target instanceof HTMLElement &&
@@ -121,30 +166,36 @@ export function App() {
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
 		if (page === "library")
+			return <LibraryView data={data} stories={allStories} />;
+		if (page === "profile") return <Profile stories={allStories} />;
+		if (page === "onboarding")
 			return (
-				<>
-					<h1>Library</h1>
-					{saved.length ? (
-						saved.map((item) => <BookLink key={item.id} story={item} />)
-					) : (
-						<p>Save an idea in Discover to find it here during this visit.</p>
-					)}
-				</>
-			);
-		if (page === "profile")
-			return (
-				<>
-					<h1>Guest reader</h1>
-					<p>{saved.length} saved this visit</p>
-					<a onClick={openLink} className="pill" href="#/preferences">
-						Preferences
-					</a>
-				</>
+				<Tastes
+					taste={taste}
+					stories={editorial}
+					apply={apply}
+					first={!taste.introduced}
+				/>
 			);
 		if (page === "preferences")
 			return (
 				<>
 					<h1>Preferences</h1>
+					<div className="actions">
+						<a className="primary" href="#/onboarding" onClick={openLink}>
+							Edit interests
+						</a>
+						<button
+							type="button"
+							className="pill"
+							onClick={() => {
+								setTaste(defaults());
+								setStories([...editorial]);
+							}}
+						>
+							Reset preferences
+						</button>
+					</div>
 					<div className="flex flex-wrap gap-3">
 						<button
 							className="pill"
@@ -199,14 +250,21 @@ export function App() {
 						</a>
 					))}
 				</nav>
-				<a
-					onClick={openLink}
-					aria-label="Preferences"
-					className="circle"
-					href="#/preferences"
-				>
-					<Settings2 />
-				</a>
+				<div className="flex items-center gap-2">
+					{!taste.introduced && page === "discover" && (
+						<a className="taste-link" href="#/onboarding" onClick={openLink}>
+							Choose interests
+						</a>
+					)}
+					<a
+						onClick={openLink}
+						aria-label="Preferences"
+						className="circle"
+						href="#/preferences"
+					>
+						<Settings2 />
+					</a>
+				</div>
 			</header>
 			<main tabIndex={-1} ref={main}>
 				{discover ? (
@@ -229,19 +287,23 @@ export function App() {
 							index={index}
 							likes={likes}
 							saved={saved}
-							onLike={(item) => {
-								catalog.like(item, !likes.includes(item.bookId));
-								setLikes(catalog.liked());
-							}}
-							onSave={(item) => {
-								catalog.save(item, !saved.includes(item));
-								setSaved(catalog.library());
-							}}
+							onLike={(item) =>
+								update((value) => ({
+									...value,
+									likes: toggle(value.likes, item.bookId),
+								}))
+							}
+							onSave={(item) =>
+								update((value) => ({
+									...value,
+									saved: toggle(value.saved, item.id),
+								}))
+							}
 						/>
 					</>
 				) : (
 					<div className="sheet">
-						{(detail || page === "preferences") && (
+						{(detail || page === "preferences" || page === "onboarding") && (
 							<button type="button" className="back" onClick={back}>
 								<ArrowLeft />
 								Back

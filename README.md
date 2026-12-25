@@ -1,6 +1,6 @@
 # Riffle
 
-Discover a short story, open the passage and switch between English and Hindi. This web foundation uses a local sample catalog. Saves and preferences reset on reload. No credentials or remote content services are needed.
+Discover a short story, open the passage and switch between English and Hindi. This web foundation uses a local sample catalog. Guest preferences, book likes, saves and reading history persist in IndexedDB. No credentials or remote content services are needed.
 
 ## Local development
 
@@ -47,3 +47,11 @@ Set `RIFFLE_RECORD=1` when running `bun run e2e` to capture silent browser video
 From the lighthouse quote, open the ledger and choose **Read the passage** for the continuous three-chapter edition. Source links such as `#/source/mirror/3` address one-based paragraphs. The sticky toolbar shows the active chapter and paragraph. **Options** can flag a mismatch locally, switch to Book Mode or return to discovery.
 
 Open book details to read cards from the beginning or resume. Guest positions in continuous reading and Book Mode are stored separately in IndexedDB. The mixed feed keeps its own browser history anchor. A partial edition ends at its available excerpt. Editorial retellings do not provide source text.
+
+## Guest library
+
+Choose interests from discovery or edit them under Preferences. Optional samples refine the next feed without liking a book. The Library separates active and finished source reading from discovery. Reading DNA covers the last 30 days of active source reading. The fixture catalog has no page numbers.
+
+Visible paragraphs accrue dwell time while the page has focus, up to one minute without input. The sample threshold is 30 ms per normalized source code point with a 1.4 second minimum. Shared progress calculations merge overlapping source ranges and keep idea counts separate. These thresholds need validation with real reading sessions.
+
+Profile offers a clearly labeled local test account. The preview can keep local records separate or merge guest data after consent. It does not authenticate or synchronize across devices. Clearing history removes progress and resume points while retaining explicit likes and saves.

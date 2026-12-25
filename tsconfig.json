@@ -13,5 +13,5 @@
 		"skipLibCheck": true,
 		"types": ["bun"]
 	},
-	"include": ["apps/web/**/*.ts", "apps/web/**/*.tsx"]
+	"include": ["apps/web/**/*.ts", "apps/web/**/*.tsx", "packages/**/*.ts"]
 }

@@ -1,0 +1,211 @@
+import { explored, paragraphRanges, progress } from "@riffle/core/progress";
+import { z } from "zod";
+import { bookOrder, type Story } from "../fixtures/catalog";
+
+export const genres = [
+	"Psychology",
+	"Philosophy",
+	"Self-improvement",
+	"Money and business",
+	"Fiction",
+	"Mystery and thriller",
+	"Romance",
+	"Science and curiosity",
+] as const;
+export type Genre = (typeof genres)[number];
+const topics: Record<Story["bookId"], readonly Genre[]> = {
+	crow: ["Philosophy", "Self-improvement", "Science and curiosity"],
+	tide: ["Fiction", "Mystery and thriller"],
+	ledger: ["Mystery and thriller", "Fiction"],
+	station: ["Fiction"],
+	power: ["Psychology", "Money and business"],
+};
+const tasteSchema = z.object({
+	genres: z.array(z.enum(genres)),
+	samples: z.array(z.string()),
+	hindi: z.boolean(),
+	large: z.boolean(),
+	introduced: z.boolean(),
+});
+export type Taste = z.infer<typeof tasteSchema>;
+export function defaults(): Taste {
+	return {
+		genres: [],
+		samples: [],
+		hindi: false,
+		large: false,
+		introduced: false,
+	};
+}
+const historySchema = z.object({
+	last: z.string(),
+	at: z.number(),
+	skips: z.number(),
+	seen: z.array(z.string()),
+	finished: z.record(z.string(), z.number()),
+	days: z.record(z.string(), z.number()),
+	completed: z.number().nullable(),
+});
+export type Entry = z.infer<typeof historySchema>;
+export const schema = z.object({
+	taste: tasteSchema,
+	likes: z.array(z.string()),
+	saved: z.array(z.string()),
+	history: z.record(z.string(), historySchema),
+});
+export type ReaderData = z.infer<typeof schema>;
+export function empty(): ReaderData {
+	return { taste: defaults(), likes: [], saved: [], history: {} };
+}
+export function toggle(values: string[], id: string) {
+	return values.includes(id)
+		? values.filter((item) => item !== id)
+		: [...values, id];
+}
+export function rank(
+	stories: readonly Story[],
+	taste: Taste,
+	likes: readonly string[],
+) {
+	const sampleTopics = stories
+		.filter((item) => taste.samples.includes(item.id))
+		.flatMap((item) => topics[item.bookId]);
+	function score(item: Story) {
+		return (
+			(likes.includes(item.bookId) ? 6 : 0) +
+			(taste.samples.includes(item.id) ? 3 : 0) +
+			topics[item.bookId].reduce(
+				(sum, g) =>
+					sum +
+					(taste.genres.includes(g) ? 2 : 0) +
+					(sampleTopics.includes(g) ? 1 : 0),
+				0,
+			)
+		);
+	}
+	return [...stories].sort((a, b) => score(b) - score(a));
+}
+
+export function metrics(story: Story, entry: Entry | undefined) {
+	const chapters = bookOrder(story);
+	const ids = chapters.map((item) => item.id);
+	const paragraphs = chapters.flatMap((item) =>
+		Array.from<string>(item.passage.en),
+	);
+	const keys = chapters.flatMap((item) =>
+		item.passage.en.map((_, i) => item.id + ":" + (i + 1)),
+	);
+	const ranges = paragraphRanges(paragraphs);
+	const source = story.credit === "Original";
+	const spans = source
+		? ranges.filter((_, i) => entry?.seen.includes(keys[i] ?? ""))
+		: [];
+	const total =
+		source && story.access === "complete" ? (ranges.at(-1)?.end ?? null) : null;
+	return {
+		...progress({
+			ideas: ids,
+			finished: new Set(Object.keys(entry?.finished ?? {})),
+			spans,
+			total,
+		}),
+		ideas: ids.length,
+		available: source ? keys.length : 0,
+		read: spans.length,
+	};
+}
+export function dayKey(date: Date) {
+	return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
+}
+
+export type Activity =
+	| { kind: "visit" | "skip" }
+	| { kind: "exposure"; blocks: number[]; ms: number; context: boolean };
+export function record(
+	data: ReaderData,
+	story: Story,
+	event: Activity,
+	now: number,
+): ReaderData {
+	const previous = data.history[story.bookId];
+	const entry: Entry = {
+		skips: 0,
+		seen: [],
+		finished: {},
+		completed: null,
+		days: {},
+		...previous,
+		last: story.id,
+		at: now,
+	};
+	if (event.kind === "skip") entry.skips++;
+	if (event.kind === "exposure") {
+		const keys = story.passage.en.map((_, i) => story.id + ":" + (i + 1));
+		const seen = new Set(entry.seen);
+		for (const index of event.blocks) {
+			const key = keys[index];
+			if (key) seen.add(key);
+		}
+		entry.seen = [...seen];
+		if (event.context && explored(keys, seen) && !entry.finished[story.id])
+			entry.finished = { ...entry.finished, [story.id]: now };
+		if (story.credit === "Original") {
+			const day = dayKey(new Date(now));
+			entry.days = { ...entry.days, [day]: (entry.days[day] ?? 0) + event.ms };
+			if (!entry.completed && metrics(story, entry).sourcePercent === 100)
+				entry.completed = now;
+		}
+	}
+	return { ...data, history: { ...data.history, [story.bookId]: entry } };
+}
+export function clearHistory(data: ReaderData, bookId?: string): ReaderData {
+	const history = { ...data.history };
+	if (bookId) delete history[bookId];
+	return { ...data, history: bookId ? history : {} };
+}
+
+export function summary(
+	data: ReaderData,
+	books: readonly Story[],
+	today: Date,
+) {
+	const dayTotals = new Map<string, number>();
+	const byGenre = new Map<string, number>();
+	const recent = new Set<string>();
+	const date = new Date(today);
+	for (let i = 0; i < 30; i++) {
+		recent.add(dayKey(date));
+		date.setDate(date.getDate() - 1);
+	}
+	let total = 0;
+	for (const story of books) {
+		const entry = data.history[story.bookId];
+		if (!entry) continue;
+		const labels = topics[story.bookId];
+		for (const [day, ms] of Object.entries(entry.days)) {
+			dayTotals.set(day, (dayTotals.get(day) ?? 0) + ms);
+			if (!recent.has(day)) continue;
+			total += ms;
+			for (const g of labels)
+				byGenre.set(g, (byGenre.get(g) ?? 0) + ms / labels.length);
+		}
+	}
+	let streak = 0;
+	const cursor = new Date(today);
+	if (!dayTotals.get(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+	while (dayTotals.get(dayKey(cursor))) {
+		streak++;
+		cursor.setDate(cursor.getDate() - 1);
+	}
+	const dna = [...byGenre]
+		.map(([name, ms]) => ({
+			name,
+			percent: total ? Math.round((ms / total) * 100) : 0,
+		}))
+		.sort((a, b) => b.percent - a.percent);
+	return {
+		streak,
+		ms: [...dayTotals.values()].reduce((a, b) => a + b, 0),
+		dna,
+	};
+}

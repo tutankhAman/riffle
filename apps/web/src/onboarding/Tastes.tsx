@@ -1,0 +1,116 @@
+import { useState } from "react";
+import type { Story } from "../fixtures/catalog";
+import { defaults, genres, type Taste } from "../library/model";
+import { openLink } from "../navigation";
+
+export function Tastes({
+	taste,
+	stories,
+	apply,
+	first,
+}: {
+	taste: Taste;
+	stories: readonly Story[];
+	apply: (taste: Taste) => void;
+	first: boolean;
+}) {
+	const [draft, edit] = useState(taste);
+	const [sample, next] = useState(-1);
+	const examples = stories.slice(0, 3);
+	const current = examples[sample];
+	function rate(liked: boolean) {
+		if (!current) return;
+		const samples = draft.samples.filter((id) => id !== current.id);
+		if (liked) samples.push(current.id);
+		edit({ ...draft, samples });
+		next(sample + 1);
+	}
+	return (
+		<>
+			<h1>{first ? "What draws you in?" : "Reading interests"}</h1>
+			<p>Pick any number of interests. These shape the next feed.</p>
+			<div className="actions">
+				{genres.map((genre) => (
+					<button
+						type="button"
+						className="pill"
+						key={genre}
+						aria-pressed={draft.genres.includes(genre)}
+						onClick={() =>
+							edit({
+								...draft,
+								genres: draft.genres.includes(genre)
+									? draft.genres.filter((item) => item !== genre)
+									: [...draft.genres, genre],
+							})
+						}
+					>
+						{genre}
+					</button>
+				))}
+			</div>
+			<h2>Reading language</h2>
+			<div className="actions">
+				{["English", "Hindi"].map((language, i) => (
+					<button
+						className="pill"
+						type="button"
+						key={language}
+						aria-pressed={draft.hindi === (i === 1)}
+						onClick={() => edit({ ...draft, hindi: i === 1 })}
+					>
+						{language}
+					</button>
+				))}
+			</div>
+			<h2>Try a sample</h2>
+			<small>Optional. These choices tune topics without liking a book.</small>
+			{sample < 0 && (
+				<div className="actions">
+					<button className="pill" type="button" onClick={() => next(0)}>
+						Show samples
+					</button>
+				</div>
+			)}
+			{current && (
+				<div className="sample">
+					<span className="label">
+						Sample {sample + 1} of {examples.length}
+					</span>
+					<p>{current.passage.en[0]}</p>
+					<div className="actions">
+						<button type="button" className="pill" onClick={() => rate(true)}>
+							More like this
+						</button>
+						<button type="button" className="pill" onClick={() => rate(false)}>
+							Pass
+						</button>
+					</div>
+				</div>
+			)}
+			{sample === examples.length && <p role="status">Samples complete</p>}
+			<div className="actions">
+				<button
+					type="button"
+					className="primary"
+					onClick={() => apply({ ...draft, introduced: true })}
+				>
+					{first ? "Show my feed" : "Save interests"}
+				</button>
+				{first ? (
+					<button
+						className="pill"
+						type="button"
+						onClick={() => apply({ ...defaults(), introduced: true })}
+					>
+						Skip
+					</button>
+				) : (
+					<a href="#/preferences" onClick={openLink}>
+						Cancel
+					</a>
+				)}
+			</div>
+		</>
+	);
+}

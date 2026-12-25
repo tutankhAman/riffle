@@ -1,0 +1,13 @@
+{
+	"name": "@riffle/core",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./progress": "./src/progress.ts"
+	},
+	"scripts": {
+		"test": "bun test src",
+		"lint": "bun lint --max-warnings=0 src",
+		"check": "bun check src"
+	}
+}
