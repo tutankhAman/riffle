@@ -1,3 +1,4 @@
+import { openLink } from "../navigation";
 import {
 	ArrowRight,
 	Bookmark,
@@ -55,7 +56,11 @@ function Listen({ src }: { src: string }) {
 
 export function BookLink({ story }: { story: Story }) {
 	return (
-		<a className="book flex items-center gap-3" href={`#/book/${story.id}`}>
+		<a
+			onClick={openLink}
+			className="book flex items-center gap-3"
+			href={`#/book/${story.id}`}
+		>
 			<img alt="" src={story.cover} width="38" height="50" />
 			<div>
 				<strong>{story.title}</strong>
@@ -101,7 +106,7 @@ export function Card({
 					{story.hook} <em>{story.question}</em>
 				</h1>
 				<div className="flex flex-wrap items-center gap-4">
-					<a className="primary" href={`#/read/${story.id}`}>
+					<a onClick={openLink} className="primary" href={`#/read/${story.id}`}>
 						{story.action}
 						<ArrowRight />
 					</a>

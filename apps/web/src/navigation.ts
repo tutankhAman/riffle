@@ -44,7 +44,7 @@ function subscribe(update: () => void) {
 export function useHash() {
 	return useSyncExternalStore(subscribe, () => location.hash);
 }
-export function openLink(event: MouseEvent) {
+export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 	if (
 		event.defaultPrevented ||
 		event.ctrlKey ||
@@ -54,11 +54,7 @@ export function openLink(event: MouseEvent) {
 		event.button !== 0
 	)
 		return;
-	const link =
-		event.target instanceof Element
-			? event.target.closest('a[href^="#/"]')
-			: null;
-	if (!(link instanceof HTMLAnchorElement)) return;
+	const link = event.currentTarget;
 	event.preventDefault();
 	if (location.hash === link.hash) return;
 	history.replaceState(

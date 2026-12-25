@@ -92,7 +92,7 @@ export function App() {
 							? "Complete retelling"
 							: "Excerpt only"}
 					</p>
-					<a className="primary" href={"#/read/" + story.id}>
+					<a onClick={openLink} className="primary" href={"#/read/" + story.id}>
 						Read {story.access === "complete" ? "fable" : "excerpt"}
 					</a>
 				</>
@@ -113,7 +113,7 @@ export function App() {
 				<>
 					<h1>Guest reader</h1>
 					<p>{saved.length} saved this visit</p>
-					<a className="pill" href="#/preferences">
+					<a onClick={openLink} className="pill" href="#/preferences">
 						Preferences
 					</a>
 				</>
@@ -145,7 +145,7 @@ export function App() {
 		return (
 			<>
 				<h1>Page unavailable</h1>
-				<a className="primary" href="#/discover">
+				<a onClick={openLink} className="primary" href="#/discover">
 					Discover
 				</a>
 			</>
@@ -153,15 +153,16 @@ export function App() {
 	}
 
 	return (
-		<div className={large ? "large" : ""} data-page={page} onClick={openLink}>
+		<div className={large ? "large" : ""} data-page={page}>
 			<header>
-				<a className="logo" href="#/discover">
+				<a onClick={openLink} className="logo" href="#/discover">
 					<BookOpen />
 					Riffle
 				</a>
 				<nav>
 					{tabs.map(({ path, label, icon: Icon }) => (
 						<a
+							onClick={openLink}
 							key={path}
 							href={"#/" + path}
 							aria-current={page === path ? "page" : undefined}
@@ -171,7 +172,12 @@ export function App() {
 						</a>
 					))}
 				</nav>
-				<a aria-label="Preferences" className="circle" href="#/preferences">
+				<a
+					onClick={openLink}
+					aria-label="Preferences"
+					className="circle"
+					href="#/preferences"
+				>
 					<Settings2 />
 				</a>
 			</header>
