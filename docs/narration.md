@@ -32,13 +32,13 @@ To check real recordings on the local site, use `RIFFLE_TEST_AUDIO=true bun run 
 
 ### Local verification record
 
-| Check | Result |
-| --- | --- |
-| Bun workspace verification | 32 tasks passed, including 153 unit tests. Two large catalog JSON files exceed Biome's normal size limit. |
-| Disposable PostgreSQL 18 | 33 integration tests passed, including competing misses, cache replay, migration and withdrawal. |
-| Chromium desktop and phone layouts | 78 integrated catalog tests and 64 fixture tests passed. |
-| WebKit phone layout | 12 narration checks passed, including interruption, replay, mute and highlighting. |
-| Firefox | Launch failed before tests ran. The installed Playwright browser could not open its profile. |
-| Integrated preview | Six desktop and phone checks passed against real cached Sarvam recordings and the production-style site build. |
+| Check                              | Result                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Bun workspace verification         | 32 tasks passed, including 153 unit tests. Two large catalog JSON files exceed Biome's normal size limit.      |
+| Disposable PostgreSQL 18           | 33 integration tests passed, including competing misses, cache replay, migration and withdrawal.               |
+| Chromium desktop and phone layouts | 78 integrated catalog tests and 64 fixture tests passed.                                                       |
+| WebKit phone layout                | 12 narration checks passed, including interruption, replay, mute and highlighting.                             |
+| Firefox                            | Launch failed before tests ran. The installed Playwright browser could not open its profile.                   |
+| Integrated preview                 | Six desktop and phone checks passed against real cached Sarvam recordings and the production-style site build. |
 
 The pstack regression checks first exposed a redundant GET after a streamed POST and acceptance of a truncated response. Both paths are covered by tests. Screenshots show the hook, inline source highlight and fallback caption. Physical devices, distributed budgets and hosted R2 delivery remain outside these local results.
