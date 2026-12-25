@@ -103,7 +103,11 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 	const completed = started.filter(
 		(item) => data.history[item.bookId]?.completed,
 	);
-	const current = started.filter((item) => !completed.includes(item));
+	const current = books.filter(
+		(item) =>
+			(started.includes(item) || data.history[item.bookId]?.volume) &&
+			!completed.includes(item),
+	);
 	return (
 		<>
 			<h1>
@@ -113,6 +117,24 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 						? "Your reading"
 						: "Local test account"}
 			</h1>
+			{live && (
+				<div className="actions">
+					<button
+						type="button"
+						className="pill"
+						onClick={() => {
+							const el = document.getElementById("account-heading");
+							el?.focus();
+							el?.scrollIntoView({ block: "start" });
+						}}
+					>
+						{owner === "guest" ? "Account access" : "Manage account"}
+					</button>
+					<a className="pill" href="#/preferences" onClick={openLink}>
+						Preferences
+					</a>
+				</div>
+			)}
 			<div className="stats">
 				{[
 					[books.length, "Discovered"],
@@ -215,11 +237,15 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				<a className="pill" href="#/library" onClick={openLink}>
 					View library
 				</a>
-				<a className="pill" href="#/preferences" onClick={openLink}>
-					Preferences
-				</a>
+				{!live && (
+					<a className="pill" href="#/preferences" onClick={openLink}>
+						Preferences
+					</a>
+				)}
 			</div>
-			<h2>Account and history</h2>
+			<h2 id="account-heading" tabIndex={-1}>
+				Account and history
+			</h2>
 			<div className="actions">
 				{live ? (
 					<Suspense fallback={<span role="status">Loading account…</span>}>

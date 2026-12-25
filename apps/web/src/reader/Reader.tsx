@@ -145,6 +145,17 @@ export function Reader({
 									Read the passage
 								</a>
 							)}
+							{isPrepared(story) && story.access === "complete" && (
+								<a
+									className="pill"
+									onClick={openLink}
+									href={
+										"#/volume/" + story.id + "/" + (story.sourceOrdinal ?? 0)
+									}
+								>
+									Open full book here
+								</a>
+							)}
 							<a
 								className="pill"
 								href={"#/book/" + story.id}

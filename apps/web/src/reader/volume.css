@@ -1,0 +1,40 @@
+.volume {
+	overflow-wrap: anywhere;
+}
+.volume-tools {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+.volume-tools select {
+	min-width: 0;
+	flex: 1;
+	padding: 0.75rem;
+	background: #f4f3eb;
+	border-radius: 0.75rem;
+	font-weight: 600;
+}
+.volume .actions {
+	justify-content: space-between;
+}
+.volume .actions button {
+	text-decoration: underline;
+	text-underline-offset: 0.3rem;
+}
+.volume .book-audio {
+	position: sticky;
+	top: 0.3rem;
+	z-index: 2;
+	box-shadow: 0 2px 8px #17372e12;
+}
+.volume p {
+	margin: 1.3rem 0;
+}
+@media (max-height: 650px) {
+	.volume .book-audio {
+		position: static;
+	}
+}
+.volume:has([data-volume] mark.spoken) .spoken-caption {
+	display: none;
+}

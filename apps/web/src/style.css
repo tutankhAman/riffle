@@ -265,10 +265,22 @@ em {
 	}
 }
 @media (max-width: 760px) {
-	:is([data-page="read"], [data-page="book"], [data-page="source"]) nav {
+	:is(
+			[data-page="read"],
+			[data-page="book"],
+			[data-page="source"],
+			[data-page="volume"]
+		)
+		nav {
 		display: none;
 	}
-	:is([data-page="read"], [data-page="book"], [data-page="source"]) main {
+	:is(
+			[data-page="read"],
+			[data-page="book"],
+			[data-page="source"],
+			[data-page="volume"]
+		)
+		main {
 		padding-bottom: 1rem;
 	}
 }
@@ -405,7 +417,7 @@ mark {
 }
 .stats {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.9rem), 1fr));
 	gap: 0.65rem;
 }
 .stats > div {
@@ -603,4 +615,19 @@ textarea {
 }
 .account:disabled button {
 	opacity: 0.55;
+}
+
+.stats > div {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+	html:has(
+		[data-page="profile"],
+		[data-page="imports"],
+		[data-page="library"],
+		[data-page="room"],
+		[data-page="preferences"]
+	) {
+		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
 }

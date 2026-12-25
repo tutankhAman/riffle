@@ -315,7 +315,7 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 		);
 	const start = page * size;
 	return (
-		<FollowNarration>
+		<FollowNarration follow>
 			<h1>{book.title}</h1>
 			<details
 				onToggle={(e) => {
