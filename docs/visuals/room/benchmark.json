@@ -1,0 +1,190 @@
+[
+	{
+		"project": "desktop",
+		"viewport": {
+			"width": 1440,
+			"height": 900
+		},
+		"chromium": "161.0.8219.4",
+		"editions": 24,
+		"ideas": 720,
+		"browserCache": "disabled",
+		"dbWarmth": "unknown",
+		"profile": {
+			"latencyMs": 60,
+			"downMbps": 9,
+			"upMbps": 1.5
+		},
+		"usableMs": [1056.4, 1029, 1027.6, 1043.1, 1045.3],
+		"initialFeedMs": [
+			{
+				"app": 27.6,
+				"total": 82
+			},
+			{
+				"app": 12.6,
+				"total": 78.6
+			},
+			{
+				"app": 29.3,
+				"total": 79.4
+			},
+			{
+				"app": 19.3,
+				"total": 89.5
+			},
+			{
+				"app": 24.4,
+				"total": 85.4
+			}
+		],
+		"localContinuationMs": {
+			"app": {
+				"n": 10,
+				"min": 14.6,
+				"p50": 20.3,
+				"p75": 22.7,
+				"p95": 25.2,
+				"max": 25.2
+			},
+			"total": {
+				"n": 10,
+				"min": 17.4,
+				"p50": 23.4,
+				"p75": 27.4,
+				"p95": 31.7,
+				"max": 31.7
+			}
+		},
+		"preloadedPlayMs": null,
+		"offlineDragReleaseMs": 31.5,
+		"localClickMs": {
+			"n": 150,
+			"min": 24.2,
+			"p50": 33.3,
+			"p75": 33.9,
+			"p95": 35.1,
+			"max": 50.2
+		},
+		"unique": 151,
+		"waits": 0,
+		"slides": 3,
+		"frameMs": {
+			"n": 300,
+			"min": 16.5,
+			"p50": 16.7,
+			"p75": 16.7,
+			"p95": 16.7,
+			"max": 33.4
+		},
+		"over60HzBudget": 84,
+		"missed60HzFrames": 1,
+		"postGC": {
+			"before": {
+				"heapMiB": 3.9,
+				"nodes": 272,
+				"jsEventListeners": 214
+			},
+			"after": {
+				"heapMiB": 4.8,
+				"nodes": 409,
+				"jsEventListeners": 248
+			}
+		},
+		"errors": 0
+	},
+	{
+		"project": "phone",
+		"viewport": {
+			"width": 390,
+			"height": 844
+		},
+		"chromium": "161.0.8219.4",
+		"editions": 24,
+		"ideas": 720,
+		"browserCache": "disabled",
+		"dbWarmth": "unknown",
+		"profile": {
+			"latencyMs": 60,
+			"downMbps": 9,
+			"upMbps": 1.5
+		},
+		"usableMs": [1092.5, 1056.9, 1007.7, 1060.4, 1026.9],
+		"initialFeedMs": [
+			{
+				"app": 27.2,
+				"total": 84.4
+			},
+			{
+				"app": 24.9,
+				"total": 87.8
+			},
+			{
+				"app": 21.6,
+				"total": 79.6
+			},
+			{
+				"app": 17.3,
+				"total": 84.6
+			},
+			{
+				"app": 13,
+				"total": 74.7
+			}
+		],
+		"localContinuationMs": {
+			"app": {
+				"n": 10,
+				"min": 7.2,
+				"p50": 10.9,
+				"p75": 19,
+				"p95": 24,
+				"max": 24
+			},
+			"total": {
+				"n": 10,
+				"min": 9.6,
+				"p50": 13.5,
+				"p75": 21.8,
+				"p95": 27.3,
+				"max": 27.3
+			}
+		},
+		"preloadedPlayMs": null,
+		"offlineDragReleaseMs": 32.7,
+		"localClickMs": {
+			"n": 150,
+			"min": 29.4,
+			"p50": 33.4,
+			"p75": 34.2,
+			"p95": 35.2,
+			"max": 37.5
+		},
+		"unique": 151,
+		"waits": 0,
+		"slides": 3,
+		"frameMs": {
+			"n": 300,
+			"min": 16.5,
+			"p50": 16.7,
+			"p75": 16.7,
+			"p95": 16.8,
+			"max": 16.8
+		},
+		"over60HzBudget": 84,
+		"missed60HzFrames": 0,
+		"postGC": {
+			"before": {
+				"heapMiB": 3.9,
+				"nodes": 272,
+				"jsEventListeners": 214
+			},
+			"after": {
+				"heapMiB": 4.8,
+				"nodes": 379,
+				"jsEventListeners": 240
+			}
+		},
+		"errors": 0
+	}
+]

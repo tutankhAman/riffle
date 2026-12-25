@@ -10,6 +10,7 @@ import {
 	schema,
 	tasteSchema,
 	attempt,
+	reviewAt,
 	record,
 	toggle,
 	type ReaderData,
@@ -145,7 +146,9 @@ export function applyEvent(
 		return { ...state, [key]: { ...state[key], [book]: position } };
 	}
 	if (event.kind === "recall") {
-		if (!entry?.finished[story.id] || entry.attempts[story.id]) return state;
+		if (!entry?.finished[story.id]) return state;
+		const prior = entry.attempts[story.id];
+		if (prior && event.attempt.delay < reviewAt(0, prior)) return state;
 		const attempts = { ...entry.attempts, [story.id]: event.attempt };
 		return withData({
 			...data,

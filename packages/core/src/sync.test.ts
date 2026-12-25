@@ -243,3 +243,33 @@ test("private engagement validates timestamps and prohibits foreign references o
 		}
 	}
 });
+
+test("sync accepts a scheduled review once and rejects delayed replays", () => {
+	const blocks = allStories
+		.find((s) => s.id === meta.idea)
+		?.passage.en.map((_, i) => i);
+	const read = applyEvent(
+		state,
+		eventSchema.parse({
+			...meta,
+			kind: "exposure",
+			context: true,
+			blocks,
+			ms: 1000,
+			day: "2026-12-25",
+		}),
+	);
+	const review = (delay: number) =>
+		eventSchema.parse({
+			...meta,
+			kind: "recall",
+			at: meta.at + delay,
+			attempt: { outcome: "success", delay },
+		});
+	const once = applyEvent(read, review(30000));
+	expect(once).not.toBe(read);
+	expect(applyEvent(once, review(60000))).toBe(once);
+	const again = applyEvent(once, review(7 * 86400000 + 30000));
+	expect(again).not.toBe(once);
+	expect(applyEvent(again, review(30000))).toBe(again);
+});

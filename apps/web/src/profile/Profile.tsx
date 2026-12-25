@@ -75,7 +75,28 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 	const books = uniqueBooks(stories).filter(
 		(item) => data.history[item.bookId],
 	);
-	const { ms, dna, streak } = summary(data, books, new Date());
+	const [monthly, setMonthly] = useState(false);
+	const today = new Date();
+	const { ms, dna, streak } = summary(
+		data,
+		books,
+		today,
+		monthly ? today.getDate() : 30,
+	);
+	const month = today.toLocaleDateString("en", { month: "long" });
+	const days = new Set(
+		books.flatMap((book) =>
+			Object.entries(data.history[book.bookId]?.days ?? {})
+				.filter(
+					([key, value]) =>
+						value > 0 &&
+						key.startsWith(
+							today.getFullYear() + "-" + (today.getMonth() + 1) + "-",
+						),
+				)
+				.map(([key]) => key),
+		),
+	);
 	const started = books.filter(
 		(item) => metrics(item, data.history[item.bookId]).units > 0,
 	);
@@ -112,6 +133,11 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				))}
 			</div>
 			<h2>Delayed recall</h2>
+			<small>
+				Latest result per idea. A missed answer returns in 10 minutes, a partial
+				or uncertain answer in a day and a correct one in a week. Skip retires
+				the question.
+			</small>
 			{recall.groups.map(
 				(row) =>
 					row.assessed > 0 && (
@@ -125,7 +151,46 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				{recall.uncertain} unassessed · {recall.skipped} skipped
 			</div>
 			<h2>Reading DNA</h2>
-			<small>Share of active source reading time over the last 30 days</small>
+			<div className="actions">
+				<button
+					type="button"
+					className="pill"
+					aria-pressed={!monthly}
+					onClick={() => setMonthly(false)}
+				>
+					Last 30 days
+				</button>
+				<button
+					type="button"
+					className="pill"
+					aria-pressed={monthly}
+					onClick={() => setMonthly(true)}
+				>
+					This month
+				</button>
+			</div>
+			<small>
+				{monthly
+					? "Share of active source reading time from " +
+						month +
+						" 1 through today"
+					: "Share of active source reading time over the last 30 days"}
+			</small>
+			{monthly && (
+				<p role="status">
+					{days.size < 3 || !dna[0]
+						? "Read on three days this month to see your portrait."
+						: "You read on " +
+							days.size +
+							" days in " +
+							month +
+							". You spent the most time with " +
+							dna[0].name +
+							" (" +
+							dna[0].percent +
+							"%)."}
+				</p>
+			)}
 			{dna.length ? (
 				dna.map((row) => (
 					<div className="dna" key={row.name}>

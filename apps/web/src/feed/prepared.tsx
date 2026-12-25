@@ -9,7 +9,7 @@ import {
 	type Story,
 } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
-import { displayGenre } from "@riffle/core/library";
+import { displayGenre, reviewAt } from "@riffle/core/library";
 import { account } from "../account/port";
 import { interest } from "@riffle/core/ranking";
 import { currentData } from "../library/session";
@@ -309,7 +309,7 @@ export function PreparedFeed({
 				return (
 					s.id === pinned ||
 					!finished ||
-					(!entry?.attempts[s.id] && Date.now() - finished >= 30000)
+					Date.now() >= reviewAt(finished, entry?.attempts[s.id])
 				);
 			});
 			const append = unread.length ? unread : fresh;

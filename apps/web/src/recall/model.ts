@@ -1,5 +1,10 @@
 import { allStories, type Story } from "@riffle/core/catalog";
-import { attempt, type ReaderData, type Outcome } from "@riffle/core/library";
+import {
+	attempt,
+	reviewAt,
+	type ReaderData,
+	type Outcome,
+} from "@riffle/core/library";
 
 type Prompt = {
 	en: string;
@@ -98,13 +103,11 @@ export function assess(story: Story, text: string) {
 	if (!p || !p.idea.test(text)) return "uncertain";
 	return p.detail.test(text) ? "success" : "partial";
 }
-const delay = 30000;
+
 function scheduled(data: ReaderData, story: Story) {
 	const entry = data.history[story.bookId];
 	const read = entry?.finished[story.id];
-	return read === undefined || entry?.attempts[story.id]
-		? Infinity
-		: read + delay;
+	return reviewAt(read, entry?.attempts[story.id]);
 }
 export function nextReview(data: ReaderData, deferred?: ReadonlySet<string>) {
 	return Math.min(
@@ -133,10 +136,11 @@ export function complete(
 ): ReaderData {
 	const entry = data.history[story.bookId];
 	const at = scheduled(data, story);
-	if (!entry || at > now) return data;
+	const read = entry?.finished[story.id];
+	if (!entry || read === undefined || at > now) return data;
 	const attempts = {
 		...entry.attempts,
-		[story.id]: attempt.parse({ outcome, delay: now - at + delay }),
+		[story.id]: attempt.parse({ outcome, delay: now - read }),
 	};
 	return {
 		...data,

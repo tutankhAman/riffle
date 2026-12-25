@@ -2,6 +2,8 @@
 
 After you finish a passage, the next question becomes eligible after 30 seconds. Scroll to the next card to answer. Scrolling past the question defers it until another visit. Choose Skip to dismiss it. Each question uses the published book cover and links back to its source after feedback.
 
+A correct response returns after a week. A partial or uncertain response returns in a day. A contradiction returns in ten minutes. Skip retires the question. The profile counts the latest result for each idea. Sync rejects older replays.
+
 Dictate starts speech recognition only on request in supported browsers. The browser may send audio to its speech service. Riffle receives no microphone audio. You can edit the transcript before submitting or type with microphone access blocked.
 
 The web reader sends a reflection only when the reader submits it. Skip and cancel make no assessment request. The client determines which ideas are due and uses the reviewed answer for self-review.
