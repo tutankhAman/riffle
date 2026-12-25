@@ -44,3 +44,5 @@ The application allows ten attempts per direct network peer per minute. Peers be
 ## Verification
 
 Run `bun test packages/ai/src/prism.test.ts` for simulated provider responses and competing SQLite connections. Run `bun test apps/api/catalog/recall.test.ts` against a migrated, seeded `_test` database for privacy, source resolution and withdrawal checks. Both suites use fixtures.
+
+A separate opt-in smoke test sent a public Austen excerpt and two synthetic correct answers to Prism in English and Hindi. Both returned success. Together the ledger recorded 2,290 micro-INR including margin. This checks integration only. The local trial allocates up to ₹4 to Prism, ₹45 to narration and ₹1 to previous 105B usage. All three reservations count against the ₹50 Sarvam test allowance.
