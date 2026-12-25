@@ -121,7 +121,7 @@ export function Card({
 					</span>
 					<button
 						className="circle"
-						aria-label="Like book"
+						aria-label={active ? "Like book" : undefined}
 						aria-pressed={liked}
 						type="button"
 						onClick={onLike}
@@ -130,7 +130,7 @@ export function Card({
 					</button>
 					<button
 						className="circle"
-						aria-label="Save idea"
+						aria-label={active ? "Save idea" : undefined}
 						aria-pressed={saved}
 						type="button"
 						onClick={onSave}

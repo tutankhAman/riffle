@@ -1,7 +1,5 @@
 import {
 	ArrowLeft,
-	ChevronLeft,
-	ChevronRight,
 	Compass,
 	Library,
 	UserRound,
@@ -11,12 +9,14 @@ import {
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
 import { createCatalog, sourceLabel } from "./fixtures/catalog";
-import { BookLink, Card } from "./feed/Card";
+import { Feed } from "./feed/Feed";
+import { useFeed } from "./fixtures/useFeed";
+import { BookLink } from "./feed/Card";
 import { Reader } from "./reader/Reader";
 
 import { back, changeCard, openLink, parseRoute, useHash } from "./navigation";
 const catalog = createCatalog();
-const feed = catalog.feed();
+const stories = catalog.feed();
 const tabs = [
 	{ label: "Discover", icon: Compass, path: "discover" },
 	{ label: "Library", icon: Library, path: "library" },
@@ -29,10 +29,11 @@ export function App() {
 	const [large, setLarge] = useState(false);
 	const [hindi, setHindi] = useState(false);
 	const main = useRef<HTMLElement>(null);
-	const route = parseRoute(hash, feed, catalog.book);
+	const route = parseRoute(hash, stories, catalog.book);
 	const page = route.kind;
 	const story = "story" in route ? route.story : undefined;
-	const index = feed.findIndex((item) => item === story);
+	const index = stories.findIndex((item) => item === story);
+	const { feed, state, retry } = useFeed(stories, index);
 	const discover = page === "discover" && story;
 	const detail = story && (page === "read" || page === "book");
 	useLayoutEffect(() => {
@@ -42,9 +43,10 @@ export function App() {
 				: (tabs.find((tab) => tab.path === page)?.label ??
 					(page === "preferences" ? "Preferences" : "Page unavailable"))) +
 			" · Riffle";
-		const target = Array.from(main.current?.querySelectorAll("a") ?? []).find(
-			(link) => link.hash === history.state?.focus,
-		);
+		const target = Array.from(
+			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
+				[],
+		).find((link) => link.hash === history.state?.focus);
 		window.scrollTo(0, history.state?.scroll ?? 0);
 		if (target) target.focus();
 		else main.current?.focus({ preventScroll: true });
@@ -70,7 +72,9 @@ export function App() {
 				return;
 			if (event.key === "ArrowRight")
 				main.current
-					?.querySelector<HTMLAnchorElement>('a[href^="#/read/"]')
+					?.querySelector<HTMLAnchorElement>(
+						'[data-active="true"] a[href^="#/read/"]',
+					)
 					?.click();
 			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 				const next = feed[index + (event.key === "ArrowDown" ? 1 : -1)];
@@ -192,45 +196,22 @@ export function App() {
 			</header>
 			<main tabIndex={-1} ref={main}>
 				{discover ? (
-					<>
-						<Card
-							key={story.id}
-							story={story}
-							liked={likes.includes(story.bookId)}
-							onLike={() => {
-								catalog.like(story, !likes.includes(story.bookId));
-								setLikes(catalog.liked());
-							}}
-							saved={saved.includes(story)}
-							onSave={() => {
-								catalog.save(story, !saved.includes(story));
-								setSaved(catalog.library());
-							}}
-						/>
-						<div className="pager flex justify-center items-center gap-5">
-							<button
-								className="circle"
-								type="button"
-								aria-label="Previous story"
-								disabled={!feed[index - 1]}
-								onClick={() => changeCard(feed[index - 1])}
-							>
-								<ChevronLeft />
-							</button>
-							<span aria-live="polite">
-								{index + 1} / {feed.length}
-							</span>
-							<button
-								className="circle"
-								type="button"
-								aria-label="Next story"
-								disabled={!feed[index + 1]}
-								onClick={() => changeCard(feed[index + 1])}
-							>
-								<ChevronRight />
-							</button>
-						</div>
-					</>
+					<Feed
+						feed={feed}
+						state={state}
+						retry={retry}
+						index={index}
+						likes={likes}
+						saved={saved}
+						onLike={(item) => {
+							catalog.like(item, !likes.includes(item.bookId));
+							setLikes(catalog.liked());
+						}}
+						onSave={(item) => {
+							catalog.save(item, !saved.includes(item));
+							setSaved(catalog.library());
+						}}
+					/>
 				) : (
 					<div className="sheet">
 						{(detail || page === "preferences") && (

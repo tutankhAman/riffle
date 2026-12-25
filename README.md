@@ -33,3 +33,11 @@ The first command runs Biome formatting checks, Bun lint, Bun type checks, Bun T
 - [Requirements](context/PRD.md), [architecture](context/ARCHITECTURE.md) and [delivery plan](context/IMPLEMENTATION_PLAN.md) describe the intended release and remaining work.
 
 The crow story is a new English retelling of the traditional Aesop fable with a Hindi translation. The tide story is original fiction available as an excerpt. Both SVG illustrations were made for this sample. The English hook is an offline synthetic fixture rendered with meSpeak 2.0.2, US English at speed 145. No provider is called during playback. Fontsource packages supply DM Sans, Newsreader and Noto Serif Devanagari under the SIL Open Font License. Lucide supplies the interface icons.
+
+## Discovery
+
+Swipe vertically or use the wheel to page. Swipe right away from the screen edge to open a story. The heart applies to a whole book, and the bookmark saves just that idea. The feed renders the current card and up to two neighbors. Four stories ship on the first fixture page. A local JSON request selects the remaining three as you browse. A failed request leaves the prepared cards usable.
+
+The three Greene hooks and payoffs use the [PRD’s editorial examples](context/PRD.md). They are labeled retellings without access to the underlying edition. The train story and _The Lightkeeper’s Ledger_ are original samples. The quote is drawn directly from the [first chapter](apps/web/src/fixtures/ledger.ts). The additional illustrations are original SVGs.
+
+Set `RIFFLE_RECORD=1` when running `bun run e2e` to capture silent browser videos. The [discovery recordings](docs/visuals/discovery) show rapid paging, control states and offline opening. Playwright checks the old audio element’s paused state when switching cards.

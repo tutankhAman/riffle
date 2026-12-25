@@ -339,3 +339,65 @@ mark {
 	background: #f9e6ab;
 	color: inherit;
 }
+[data-page="discover"] {
+	height: 100dvh;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+}
+[data-page="discover"] main {
+	padding: 0;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+}
+.rail {
+	position: relative;
+	scroll-snap-type: y mandatory;
+	overflow-y: auto;
+	overflow-anchor: none;
+	scrollbar-width: none;
+	touch-action: pan-y pinch-zoom;
+	overscroll-behavior-y: contain;
+}
+.slide {
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+	min-height: 100%;
+	padding: 1rem 4vw;
+	display: flex;
+}
+.slide .card {
+	width: 100%;
+}
+.pager {
+	margin: 0;
+	padding: 0 0 1rem;
+}
+@media (max-width: 760px) {
+	[data-page="discover"] main {
+		padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+	}
+	.pager {
+		padding-bottom: 0.45rem;
+	}
+	.slide {
+		padding-block: 0.65rem;
+	}
+	.art {
+		height: clamp(8rem, 25dvh, 16rem);
+	}
+}
+@media (max-height: 780px) {
+	.card {
+		min-height: 0;
+	}
+	.copy {
+		gap: 0.8rem;
+		padding-block: 1rem;
+	}
+	.book {
+		padding-top: 0.75rem;
+	}
+	.art {
+		min-height: 8rem;
+	}
+}

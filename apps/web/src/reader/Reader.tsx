@@ -1,5 +1,14 @@
+import { animate } from "motion/mini";
+import { useLayoutEffect, useRef } from "react";
 import { type Story, sourceLabel } from "../fixtures/catalog";
 import { BookLink } from "../feed/Card";
+
+function credit(story: Story) {
+	if (story.access === "excerpt") return "Original excerpt";
+	if (story.access === "retelling") return sourceLabel(story);
+	if (story.format === "Quote") return "Original · " + sourceLabel(story);
+	return "English " + story.credit.toLowerCase();
+}
 
 export function Reader({
 	story,
@@ -10,21 +19,27 @@ export function Reader({
 	hindi: boolean;
 	toggle: () => void;
 }) {
+	const article = useRef<HTMLElement>(null);
+	useLayoutEffect(() => {
+		if (
+			!article.current ||
+			matchMedia("(prefers-reduced-motion: reduce)").matches
+		)
+			return;
+		const animation = animate(
+			article.current,
+			{ transform: ["translateX(-24px)", "translateX(0)"], opacity: [0.7, 1] },
+			{ duration: 0.18 },
+		);
+		return () => animation.stop();
+	}, []);
 	const translated = hindi && "hi" in story.passage;
 	const paragraphs = translated ? story.passage.hi : story.passage.en;
 	return (
-		<article>
+		<article ref={article}>
 			<div className="flex flex-wrap justify-between items-center gap-3">
 				<span className="label">
-					{translated
-						? "Hindi translation"
-						: story.access === "excerpt"
-							? "Original excerpt"
-							: story.access === "retelling"
-								? sourceLabel(story)
-								: story.format === "Quote"
-									? "Original · " + sourceLabel(story)
-									: "English " + story.credit.toLowerCase()}
+					{translated ? "Hindi translation" : credit(story)}
 				</span>
 				{"hi" in story.passage && (
 					<button className="pill" type="button" onClick={toggle}>
