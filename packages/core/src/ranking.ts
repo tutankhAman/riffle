@@ -32,6 +32,18 @@ export const weights = {
 	recall: 10,
 };
 
+function weightedSignals(
+	times: Record<string, number> | undefined,
+	weight: number,
+	now: number,
+) {
+	if (!times) return 0;
+	return Object.values(times).reduce(
+		(sum, at) => sum + weight * decay(at, now),
+		0,
+	);
+}
+
 export function interest(
 	entry: Entry | undefined,
 	liked: boolean,
@@ -40,14 +52,12 @@ export function interest(
 	const explicit = liked ? weights.like : 0;
 	if (!entry) return explicit;
 	const recent = decay(entry.at, now);
-	const finished = Object.values(entry.finished).reduce(
-		(sum, at) => sum + weights.finish * decay(at, now),
-		0,
-	);
 	const returns = Math.max(0, Object.keys(entry.days).length - 1);
 	return (
 		explicit +
-		finished +
+		weightedSignals(entry.finished, weights.finish, now) +
+		weightedSignals(entry.listened, weights.listen, now) +
+		weightedSignals(entry.previews, weights.complete, now) +
 		recent *
 			(entry.skips * weights.skip +
 				returns * weights.return +
@@ -86,7 +96,10 @@ export function rankPage(
 	for (const entry of Object.values(data?.history ?? {})) {
 		seen.add(entry.last);
 		for (const key of entry.seen) seen.add(key.split(":")[0]!);
-		for (const id of Object.keys(entry.finished)) seen.add(id);
+		for (const events of [entry.finished, entry.listened, entry.previews]) {
+			if (!events) continue;
+			for (const id of Object.keys(events)) seen.add(id);
+		}
 		const last = byId.get(entry.last);
 		if (last && entry.skips)
 			topics.set(

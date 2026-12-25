@@ -67,10 +67,13 @@ export const attempt = z.object({
 	delay: z.number().nonnegative(),
 });
 export type Outcome = z.infer<typeof attempt>["outcome"];
+const firstByIdea = z.record(z.string(), z.int().nonnegative()).optional();
 const historySchema = z.object({
 	last: z.string(),
 	at: z.number(),
 	skips: z.number(),
+	listened: firstByIdea,
+	previews: firstByIdea,
 	seen: z.array(z.string()),
 	attempts: z.record(z.string(), attempt).default({}),
 	finished: z.record(z.string(), z.number()),
@@ -190,7 +193,7 @@ export function dayKey(date: Date) {
 }
 
 export type Activity =
-	| { kind: "visit" | "skip" }
+	| { kind: "visit" | "skip" | "listen" | "complete" }
 	| {
 			kind: "exposure";
 			blocks: number[];
@@ -217,6 +220,16 @@ export function record(
 		last: story.id,
 		at: now,
 	};
+	if (event.kind === "listen" || event.kind === "complete") {
+		const key = event.kind === "listen" ? "listened" : "previews";
+		const first = entry[key]?.[story.id];
+		if (first !== undefined && first <= now) return data;
+		entry[key] = { ...entry[key], [story.id]: now };
+		if (previous && previous.at > now) {
+			entry.at = previous.at;
+			entry.last = previous.last;
+		}
+	}
 	if (event.kind === "skip") entry.skips++;
 	if (event.kind === "exposure") {
 		const keys = story.passage.en.map((_, i) => story.id + ":" + (i + 1));

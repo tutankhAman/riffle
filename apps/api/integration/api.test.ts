@@ -252,3 +252,67 @@ test("equivalent local days deduplicate across batches and invalid dates are rej
 	expect(state.invalid).toEqual([3]);
 	expect(state.duplicates).toEqual([replay.id]);
 });
+
+test("listen and preview signals stay private, deduplicate and erase without reading credit", async () => {
+	const { cookie, password } = await register();
+	try {
+		const library = async () => (await call("/v1/me/library", cookie)).json();
+		const { userId } = await library();
+		const envelope = { owner: userId, epoch: 0, revision: 0 };
+		const at = Date.now() - 100;
+		const signal = (kind: "listen" | "complete", time = at) => ({
+			at: time,
+			kind,
+			idea: "bell",
+			edition: "ledger-v1",
+			version: 1,
+			id: crypto.randomUUID(),
+			visit: crypto.randomUUID(),
+		});
+		const batch = await call("/v1/me/events", cookie, {
+			...envelope,
+			events: [
+				signal("listen"),
+				signal("complete"),
+				signal("listen", at + 20),
+				signal("complete", at - 20),
+				{ ...signal("listen"), audio: "private" },
+				{ ...signal("complete"), edition: "power-v1" },
+			],
+		});
+		expect(batch.status).toBe(200);
+		expect((await batch.json()).invalid).toEqual([4, 5]);
+		const saved = await library();
+		expect(saved.data.history.ledger).toMatchObject({
+			listened: { bell: at },
+			previews: { bell: at - 20 },
+			finished: {},
+			seen: [],
+			days: {},
+			completed: null,
+		});
+		const profile = await (await call("/v1/me/profile", cookie)).json();
+		expect(profile).toMatchObject({ ms: 0, streak: 0, dna: [] });
+		expect(profile).not.toHaveProperty("history");
+		saved.data.history.ledger.listened.tide = at;
+		const merge = await call("/v1/me/merge", cookie, {
+			...envelope,
+			revision: saved.revision,
+			id: crypto.randomUUID(),
+			consent: true,
+			choice: "guest",
+			guest: saved,
+		});
+		expect(merge.status).toBe(400);
+		const remove = await call(
+			"/v1/me/history",
+			cookie,
+			{ ...envelope, revision: saved.revision, book: "ledger" },
+			"DELETE",
+		);
+		expect(remove.status).toBe(200);
+		expect((await library()).data.history).toEqual({});
+	} finally {
+		await call("/api/auth/delete-user", cookie, { password });
+	}
+});
