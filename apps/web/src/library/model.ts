@@ -39,11 +39,17 @@ export function defaults(): Taste {
 		introduced: false,
 	};
 }
+const attempt = z.object({
+	outcome: z.enum(["skip", "uncertain", "partial", "success"]),
+	delay: z.number().nonnegative(),
+});
+export type Outcome = z.infer<typeof attempt>["outcome"];
 const historySchema = z.object({
 	last: z.string(),
 	at: z.number(),
 	skips: z.number(),
 	seen: z.array(z.string()),
+	attempts: z.record(z.string(), attempt).default({}),
 	finished: z.record(z.string(), z.number()),
 	days: z.record(z.string(), z.number()),
 	completed: z.number().nullable(),
@@ -134,6 +140,7 @@ export function record(
 		skips: 0,
 		seen: [],
 		finished: {},
+		attempts: {},
 		completed: null,
 		days: {},
 		...previous,

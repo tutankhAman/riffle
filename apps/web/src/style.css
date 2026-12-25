@@ -488,6 +488,9 @@ mark {
 	font-weight: 600;
 }
 .reader-popover {
+	max-height: min(60dvh, 28rem);
+	overflow: auto;
+	overscroll-behavior: contain;
 	position: absolute;
 	top: 100%;
 	right: 0;
@@ -685,4 +688,19 @@ h1:lang(hi) em {
 	.clip .timeline {
 		min-width: 8rem;
 	}
+}
+textarea {
+	display: block;
+	width: 100%;
+	resize: vertical;
+	border: 1px solid var(--muted);
+	border-radius: 1rem;
+	padding: 1rem;
+	font-size: 1.125rem;
+	margin-block: 0.6rem;
+	background: #fffef9;
+}
+/* Paragraph restoration already compensates for language and font reflow. */
+[data-page="source"] {
+	overflow-anchor: none;
 }

@@ -113,9 +113,10 @@ function Controls({
 						step={0.1}
 						max={duration}
 						value={Math.min(elapsed, duration)}
-						onChange={(event) => {
-							if (ref.current)
-								ref.current.currentTime = event.target.valueAsNumber;
+						onInput={(event) => {
+							const time = event.currentTarget.valueAsNumber;
+							setElapsed(time);
+							if (ref.current) ref.current.currentTime = time;
 						}}
 					/>
 					<span>{Math.floor(elapsed)}s</span>

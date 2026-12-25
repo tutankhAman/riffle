@@ -88,6 +88,9 @@ export async function switchReader(
 					...(guestWins ? left : right),
 					days,
 					seen: [...new Set([...left.seen, ...right.seen])],
+					attempts: guestWins
+						? { ...right.attempts, ...left.attempts }
+						: { ...left.attempts, ...right.attempts },
 					finished: { ...left.finished, ...right.finished },
 					completed: left.completed ?? right.completed,
 				};

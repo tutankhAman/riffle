@@ -1,3 +1,4 @@
+import { Recall, ReviewLink } from "./recall/Recall";
 import {
 	ArrowLeft,
 	Compass,
@@ -81,6 +82,11 @@ function Shell() {
 	const discover = (page === "discover" || page === "mode") && story;
 	const detail =
 		story && (page === "read" || page === "book" || page === "source");
+	const canGoBack =
+		detail ||
+		page === "preferences" ||
+		page === "onboarding" ||
+		page === "recall";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
 	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
@@ -99,13 +105,15 @@ function Shell() {
 						? "Preferences"
 						: page === "onboarding"
 							? "Interests"
-							: "Page unavailable"))) + " · Riffle";
+							: page === "recall"
+								? "Recall"
+								: "Page unavailable"))) + " · Riffle";
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
 		).find((link) => link.hash === history.state?.focus);
 		if (page !== "source") window.scrollTo(0, history.state?.scroll ?? 0);
-		if (target) target.focus();
+		if (target) target.focus({ preventScroll: page === "source" });
 		else main.current?.focus({ preventScroll: true });
 	}, [hash, detail, page, story]);
 	useEffect(() => {
@@ -119,11 +127,7 @@ function Shell() {
 				event.shiftKey
 			)
 				return;
-			if (
-				(detail || page === "preferences" || page === "onboarding") &&
-				event.key === "Escape"
-			)
-				back();
+			if (canGoBack && event.key === "Escape") back();
 			if (!discover || window.getSelection()?.toString()) return;
 			if (
 				event.target instanceof HTMLElement &&
@@ -165,6 +169,7 @@ function Shell() {
 				<Reader story={story} hindi={hindi} toggle={() => setHindi(!hindi)} />
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
+		if (page === "recall") return <Recall feed={mixedLink} />;
 		if (page === "library")
 			return <LibraryView data={data} stories={allStories} />;
 		if (page === "profile") return <Profile stories={allStories} />;
@@ -261,11 +266,7 @@ function Shell() {
 					))}
 				</nav>
 				<div className="flex items-center gap-2">
-					{!taste.introduced && page === "discover" && (
-						<a className="taste-link" href="#/onboarding" onClick={openLink}>
-							Choose interests
-						</a>
-					)}
+					{page === "discover" && <ReviewLink fallback={!taste.introduced} />}
 					<a
 						onClick={openLink}
 						aria-label="Preferences"
@@ -313,7 +314,7 @@ function Shell() {
 					</>
 				) : (
 					<div className="sheet">
-						{(detail || page === "preferences" || page === "onboarding") && (
+						{canGoBack && (
 							<button type="button" className="back" onClick={back}>
 								<ArrowLeft />
 								Back

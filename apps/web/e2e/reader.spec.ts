@@ -71,6 +71,7 @@ test("partial access, local reports and direct entry", async ({ page }) => {
 	await expect(page.getByText("End of available excerpt")).toBeVisible();
 	await page.getByText("Options").click();
 	await page.getByText("Report mismatch").click();
+	await page.getByLabel("Report reason").selectOption("Audio mismatch");
 	await page.getByText("Save report").click();
 	await expect(page.getByText(/Mismatch saved/)).toBeVisible();
 	await page.keyboard.press("Escape");
@@ -92,4 +93,18 @@ test("returning to Book Mode leaves the continuous reading anchor intact", async
 	).toHaveAttribute("href", "#/source/bell/4");
 	await page.getByRole("link", { name: "Resume Book Mode" }).click();
 	await expect(page).toHaveURL(/mode\/mirror$/);
+});
+
+test("book detail exposes progress and shares likes with the feed", async ({
+	page,
+}) => {
+	await page.goto("/#/discover/bell");
+	await page.getByRole("link", { name: /Lightkeeper/ }).click();
+	await expect(page.getByText(/0 of 3 ideas explored/)).toBeVisible();
+	await page.getByRole("button", { name: "Like book" }).click();
+	await page.keyboard.press("Escape");
+	await expect(page.getByLabel("Like book")).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
 });

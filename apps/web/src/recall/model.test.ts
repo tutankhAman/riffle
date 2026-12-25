@@ -1,0 +1,39 @@
+import { expect, test } from "bun:test";
+import { empty, record, clearHistory, schema } from "../library/model";
+import { allStories } from "../fixtures/catalog";
+import { assess, complete, due, statistics } from "./model";
+const [crow] = allStories;
+if (!crow) throw new Error("Missing fixture");
+const read = record(
+	empty(),
+	crow,
+	{ kind: "exposure", context: true, blocks: [0, 1, 2], ms: 5000 },
+	1000,
+);
+test("only explored ideas become due, once, and erasure removes attempts", () => {
+	expect(
+		due(record(empty(), crow, { kind: "visit" }, 1), 50000),
+	).toBeUndefined();
+	expect(due(read, 30999)).toBeUndefined();
+	expect(due(read, 31000)).toBe(crow);
+	const done = complete(read, crow, "success", 32000);
+	expect(due(done, 99000)).toBeUndefined();
+	expect(complete(done, crow, "skip", 99000)).toBe(done);
+	expect(statistics(schema.parse(done)).assessed).toBe(1);
+	expect(clearHistory(done)).toEqual(empty());
+});
+test("uncertain answers and skips are separate from assessed attempts", () => {
+	for (const outcome of ["skip", "uncertain", "partial", "success"] as const) {
+		const result = statistics(complete(read, crow, outcome, 86402000));
+		expect(result.assessed).toBe(
+			["partial", "success"].includes(outcome) ? 1 : 0,
+		);
+		expect(result.groups[1]?.success).toBe(outcome === "success" ? 1 : 0);
+	}
+});
+test("fixture recognizes bilingual answers and abstains on unfamiliar wording", () => {
+	expect(assess(crow, "stones raised the water")).toBe("success");
+	expect(assess(crow, "कंकड़ डालने से पानी ऊपर आया")).toBe("success");
+	expect(assess(crow, "pebbles")).toBe("partial");
+	expect(assess(crow, "no idea")).toBe("uncertain");
+});
