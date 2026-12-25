@@ -2,17 +2,18 @@ import { openLink } from "../navigation";
 import {
 	ArrowRight,
 	Bookmark,
+	Heart,
 	Clock3,
 	Headphones,
 	Pause,
 	ChevronRight,
 } from "lucide-react";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import type { Story } from "../fixtures/catalog";
 
 function Listen({ src }: { src: string }) {
 	const audio = useRef<HTMLAudioElement>(null);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const player = audio.current;
 		return () => player?.pause();
 	}, []);
@@ -72,27 +73,61 @@ export function BookLink({ story }: { story: Story }) {
 	);
 }
 
+function Artwork({ story }: { story: Story }) {
+	const [failed, setFailed] = useState(false);
+	return failed ? (
+		<button
+			type="button"
+			className="pill retry-art"
+			onClick={() => setFailed(false)}
+		>
+			Retry artwork
+		</button>
+	) : (
+		<img
+			alt=""
+			draggable={false}
+			src={story.cover}
+			onError={() => setFailed(true)}
+		/>
+	);
+}
+
 export function Card({
+	active = true,
+	liked,
+	onLike,
 	story,
 	saved,
 	onSave,
 }: {
 	story: Story;
+	active?: boolean;
+	liked: boolean;
+	onLike: () => void;
 	saved: boolean;
 	onSave: () => void;
 }) {
 	return (
 		<article className="card">
 			<div className="art">
-				<img alt="" src={story.cover} />
-				{story.audio && <Listen src={story.audio} />}
+				<Artwork story={story} />
+				{active && story.audio && <Listen src={story.audio} />}
 			</div>
 			<div className="copy">
 				<div className="flex items-center justify-between gap-3">
 					<span className="label">
-						{story.genre} <span>·</span>{" "}
-						{story.access === "complete" ? "Retelling" : "Original"}
+						{story.format} <span>·</span> {story.credit}
 					</span>
+					<button
+						className="circle"
+						aria-label="Like book"
+						aria-pressed={liked}
+						type="button"
+						onClick={onLike}
+					>
+						<Heart fill={liked ? "currentColor" : "none"} />
+					</button>
 					<button
 						className="circle"
 						aria-label="Save idea"
@@ -104,7 +139,8 @@ export function Card({
 					</button>
 				</div>
 				<h1>
-					{story.hook} <em>{story.question}</em>
+					{story.format === "Quote" ? <q>{story.hook}</q> : story.hook}{" "}
+					{story.question && <em>{story.question}</em>}
 				</h1>
 				<div className="flex flex-wrap items-center gap-4">
 					<a onClick={openLink} className="primary" href={`#/read/${story.id}`}>

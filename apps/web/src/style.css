@@ -322,3 +322,20 @@ em {
 		padding-bottom: 1rem;
 	}
 }
+.copy .label {
+	margin-right: auto;
+}
+.copy .circle {
+	flex-shrink: 0;
+}
+.art {
+	display: grid;
+	place-items: center;
+}
+.retry-art {
+	background: var(--paper);
+}
+mark {
+	background: #f9e6ab;
+	color: inherit;
+}

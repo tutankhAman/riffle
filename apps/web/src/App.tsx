@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog } from "./fixtures/catalog";
+import { createCatalog, sourceLabel } from "./fixtures/catalog";
 import { BookLink, Card } from "./feed/Card";
 import { Reader } from "./reader/Reader";
 
@@ -25,6 +25,7 @@ const tabs = [
 export function App() {
 	const hash = useHash();
 	const [saved, setSaved] = useState(catalog.library);
+	const [likes, setLikes] = useState(catalog.liked);
 	const [large, setLarge] = useState(false);
 	const [hindi, setHindi] = useState(false);
 	const main = useRef<HTMLElement>(null);
@@ -93,13 +94,15 @@ export function App() {
 					<img className="cover" alt="" src={story.cover} />
 					<h1>{story.title}</h1>
 					<p>
-						{story.author} ·{" "}
-						{story.access === "complete"
-							? "Complete retelling"
-							: "Excerpt only"}
+						{story.author} · {sourceLabel(story)}
 					</p>
 					<a onClick={openLink} className="primary" href={"#/read/" + story.id}>
-						Read {story.access === "complete" ? "fable" : "excerpt"}
+						Read{" "}
+						{story.access === "retelling"
+							? "retelling"
+							: story.access === "excerpt"
+								? "excerpt"
+								: "story"}
 					</a>
 				</>
 			);
@@ -193,6 +196,11 @@ export function App() {
 						<Card
 							key={story.id}
 							story={story}
+							liked={likes.includes(story.bookId)}
+							onLike={() => {
+								catalog.like(story, !likes.includes(story.bookId));
+								setLikes(catalog.liked());
+							}}
 							saved={saved.includes(story)}
 							onSave={() => {
 								catalog.save(story, !saved.includes(story));

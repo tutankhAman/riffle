@@ -1,5 +1,9 @@
+import { ledger } from "./ledger";
 const crow = {
 	id: "crow",
+	bookId: "crow",
+	format: "Curiosity",
+	credit: "Retelling",
 	title: "The Crow and the Pitcher",
 	author: "Aesop",
 	cover: "/crow.svg",
@@ -24,6 +28,9 @@ const crow = {
 } as const;
 const tide = {
 	id: "tide",
+	bookId: "tide",
+	format: "Curiosity",
+	credit: "Original",
 	title: "A Field Guide to the Things the Sea Leaves Behind",
 	author: "Riffle",
 	cover: "/tide.svg",
@@ -41,15 +48,123 @@ const tide = {
 	access: "excerpt",
 } as const;
 
-export type Story = typeof crow | typeof tide;
-const stories: readonly Story[] = [crow, tide];
+const quote = {
+	id: "bell",
+	bookId: "ledger",
+	title: "The Lightkeeper’s Ledger",
+	author: "Riffle",
+	cover: "/bell.svg",
+	genre: "Mystery",
+	format: "Quote",
+	credit: "Original",
+	access: "complete",
+	hook: ledger[0].paragraphs[1],
+	question: "",
+	action: "Open the ledger",
+	audio: null,
+	passage: { en: ledger[0].paragraphs },
+} as const;
+const mini = {
+	id: "station",
+	bookId: "station",
+	title: "The Last Train to Matheran",
+	author: "Riffle",
+	cover: "/station.svg",
+	genre: "Short fiction",
+	format: "Mini story",
+	credit: "Original",
+	access: "complete",
+	hook: "For thirty years, Arun waved a green flag at the last train. On the night he retired, every window held a green handkerchief.",
+	question: "",
+	action: "Meet the passengers",
+	audio: null,
+	passage: {
+		en: [
+			"His daughter had spent three months tracking down the children he used to help aboard.",
+			"Now they were teachers, shopkeepers, parents. One had travelled two days to be on that train. As the last carriage passed, Arun reached for his flag and found he was still holding it to his heart.",
+		],
+	},
+} as const;
+const greene = {
+	bookId: "power",
+	title: "The 48 Laws of Power",
+	author: "Robert Greene",
+	genre: "Psychology",
+	format: "Curiosity",
+	credit: "Editorial retelling",
+	access: "retelling",
+	audio: null,
+} as const;
+const stories = [
+	crow,
+	tide,
+	quote,
+	{
+		...greene,
+		id: "capone",
+		chapter: "Law 12",
+		cover: "/money.svg",
+		hook: "A con man borrowed $50,000 from Al Capone. He gave it all back.",
+		question: "So how did he profit?",
+		action: "Follow the money",
+		passage: {
+			en: [
+				"Capone gave him $5,000.",
+				"Victor Lustig had promised to double the money. Returning the principal made his supposed failure look remarkably honest.",
+			],
+		},
+	},
+	mini,
+	{
+		...greene,
+		id: "david",
+		chapter: "Law 9",
+		cover: "/marble.svg",
+		hook: "Michelangelo was asked to fix David’s nose. He never touched it.",
+		question: "Why did his critic think it looked better?",
+		action: "Watch the trick",
+		passage: {
+			en: [
+				"The critic moved.",
+				"Michelangelo let marble dust fall while pretending to work. The new angle did the rest.",
+			],
+		},
+	},
+	{
+		...greene,
+		id: "party",
+		chapter: "Law 1",
+		cover: "/crown.svg",
+		hook: "He threw a party fit for a king. Then the king had him arrested.",
+		question: "What did Louis XIV see?",
+		action: "Step inside the party",
+		passage: {
+			en: [
+				"In Greene’s account, Nicolas Fouquet meant to honor Louis. Instead, the king saw how easily his minister could command the room.",
+			],
+		},
+	},
+] as const;
+export type Story = (typeof stories)[number];
+export function sourceLabel(story: Story) {
+	if (story.access === "retelling") return story.chapter + " · Retelling only";
+	if (story.access === "excerpt") return "Excerpt only";
+	if (story.format === "Quote") return "Chapter 1 · " + ledger[0].title;
+	return story.credit === "Original" ? "Complete story" : "Complete retelling";
+}
 export function createCatalog(
 	scenario: "guest" | "returning" | "last" = "guest",
 ) {
 	const initial = scenario === "guest" ? [] : [crow.id];
+	const likes = new Set<string>();
 	const saved = new Set<string>(initial);
 	return {
-		feed: () => (scenario === "last" ? [tide] : stories),
+		feed: (): readonly Story[] => (scenario === "last" ? [tide] : stories),
+		liked: () => Array.from(likes),
+		like: (story: Story, value: boolean) => {
+			if (value) likes.add(story.bookId);
+			else likes.delete(story.bookId);
+		},
 		book: (id: string) => stories.find((story) => story.id === id),
 		library: () => stories.filter((story) => saved.has(story.id)),
 		save: (story: Story, value: boolean) => {
@@ -58,6 +173,7 @@ export function createCatalog(
 		},
 		reset: () => {
 			saved.clear();
+			likes.clear();
 			for (const id of initial) saved.add(id);
 		},
 	};
