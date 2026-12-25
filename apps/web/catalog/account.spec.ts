@@ -120,7 +120,7 @@ test("prepared reading and preferences sync across devices until account deletio
 				data: { email, password },
 			});
 			if (session.ok())
-				expect(
+				await expect(
 					await request.post("/api/auth/delete-user", {
 						headers,
 						data: { password },

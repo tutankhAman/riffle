@@ -23,7 +23,7 @@ while IFS='=' read -r key value; do
 done < "$credentials"
 : "${POSTGRES_PASSWORD:?Missing local database password}" "${BETTER_AUTH_SECRET:?Missing local auth secret}"
 if docker container inspect "$name" >/dev/null 2>&1; then
-  test "$(docker inspect -f '{{index .Config.Labels "riffle.local"}}' "$name")" = reader
+  [[ "$(docker inspect -f '{{index .Config.Labels "riffle.local"}}' "$name")" == reader ]]
   docker start "$name" >/dev/null
 else
   docker run -d --name "$name" --label riffle.local=reader \
