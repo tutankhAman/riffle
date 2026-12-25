@@ -239,7 +239,16 @@ export function privateShelf(db: Database) {
 			.where(match);
 		if (!item || !Array.isArray(item.blocks)) return invalid(404);
 		const blocks = item.blocks as Block[];
-		if (method === "GET" && !action) return Response.json({ ...item, blocks });
+		if (method === "GET" && !action)
+			return Response.json({
+				...item,
+				blocks,
+				canGenerate:
+					!!process.env.SARVAM_API_KEY &&
+					!process.env.CI &&
+					process.env.RIFFLE_AUDIO_MODE === "release" &&
+					Number(process.env.RIFFLE_BULBUL_LIMIT_INR) > 0,
+			});
 		if (method === "POST" && action === "approve" && item.stage === "review") {
 			const edits: unknown = await request.json();
 			if (

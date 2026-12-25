@@ -127,9 +127,14 @@ export function LibraryView({
 		<>
 			<h1>Library</h1>
 			{prepared && (
-				<a href="#/room" className="primary" onClick={openLink}>
-					Reading room · Browse all books
-				</a>
+				<div className="actions">
+					<a href="#/room" className="primary" onClick={openLink}>
+						Reading room · All books
+					</a>
+					<a className="pill" href="#/imports" onClick={openLink}>
+						Private books
+					</a>
+				</div>
 			)}
 			<div className="actions">
 				{filters.map((item) => (

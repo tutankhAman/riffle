@@ -37,8 +37,10 @@ export function createApp(db: Database, origin: string, secret: string) {
 			set.headers["x-request-id"] = crypto.randomUUID();
 			set.headers["cache-control"] = "no-store";
 			if (
-				request.method === "POST" &&
-				new URL(request.url).pathname !== "/v1/me/imports/shelf" &&
+				!["GET", "HEAD"].includes(request.method) &&
+				!/^\/v1\/me\/imports\/(shelf|[a-f0-9-]{36}\/approve)$/.test(
+					new URL(request.url).pathname,
+				) &&
 				(request.headers.has("transfer-encoding") ||
 					Number(request.headers.get("content-length")) > 256 * 1024)
 			)

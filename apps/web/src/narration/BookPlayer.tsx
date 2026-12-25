@@ -11,7 +11,17 @@ type Clip = ReturnType<typeof prepare>;
 type State = "idle" | "loading" | "playing" | "paused" | "failed" | "ended";
 const speeds = [0.75, 1, 1.25, 1.5, 2];
 
-export function BookPlayer({ story }: { story: PreparedStory }) {
+export function BookPlayer({
+	story,
+	privateReader,
+	firstBlock,
+	onBlock,
+}: {
+	story: Pick<PreparedStory, "editionId" | "bookId" | "id">;
+	privateReader?: string;
+	firstBlock?: number;
+	onBlock?: (block: number) => void;
+}) {
 	const highlight = useContext(SpokenDispatch);
 	const [passage, setPassage] = useState<Passage | null>(null);
 	const [marks] = useState(() => bookmarks(story, account));
@@ -65,8 +75,9 @@ export function BookPlayer({ story }: { story: PreparedStory }) {
 	useLayoutEffect(() => {
 		if (!cursor || (state !== "playing" && state !== "paused")) return;
 		highlight(passage?.text ? passage : null);
+		onBlock?.(cursor.block);
 		return () => highlight(null);
-	}, [state, cursor, highlight, passage]);
+	}, [state, cursor, highlight, passage, onBlock]);
 
 	function stop() {
 		const player = current.current?.player;
@@ -106,7 +117,7 @@ export function BookPlayer({ story }: { story: PreparedStory }) {
 		setElapsed(0);
 		setDuration(0);
 		setState("loading");
-		const clip = prepared ?? prepare(story.id, point);
+		const clip = prepared ?? prepare(story.id, point, privateReader);
 		current.current = clip;
 		const { player, signal } = clip;
 		const result = await clip.ready;
@@ -132,7 +143,7 @@ export function BookPlayer({ story }: { story: PreparedStory }) {
 			const remaining =
 				(player.duration - player.currentTime) / player.playbackRate;
 			if (next && !ahead.current && remaining > 0 && remaining <= 5)
-				ahead.current = prepare(story.id, next);
+				ahead.current = prepare(story.id, next, privateReader);
 			if (Math.abs(player.currentTime - (last.current?.seconds ?? 0)) >= 2)
 				remember();
 		}
@@ -283,7 +294,17 @@ export function BookPlayer({ story }: { story: PreparedStory }) {
 							Resume ¶ {saved.block + 1}
 						</button>
 					)}
-					<button className="pill" type="button" onClick={() => void start()}>
+					<button
+						className="pill"
+						type="button"
+						onClick={() =>
+							void start(
+								firstBlock === undefined
+									? undefined
+									: { block: firstBlock, segment: 0 },
+							)
+						}
+					>
 						<Headphones />
 						Listen from here
 					</button>

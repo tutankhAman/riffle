@@ -2,6 +2,7 @@ import { useSyncExternalStore, type MouseEvent } from "react";
 import type { Story } from "@riffle/core/catalog";
 
 type Route =
+	| { kind: "imports"; id: string | undefined }
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
 	| {
@@ -38,6 +39,10 @@ export function parseRoute(
 	}
 	if (!hash.startsWith("#/") || extra !== undefined) return { kind: "missing" };
 	switch (page) {
+		case "imports":
+			return id === undefined || /^[a-f0-9-]{36}$/.test(id)
+				? { kind: page, id }
+				: { kind: "missing" };
 		case "room":
 		case "library":
 		case "profile":

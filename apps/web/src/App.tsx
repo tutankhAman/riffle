@@ -30,6 +30,7 @@ import type { Selection } from "./feed/prepared";
 const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
 );
+const Imports = lazy(() => import("./library/Imports"));
 const Room = lazy(() => import("./library/Room"));
 const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
@@ -121,6 +122,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			: story,
 	);
 	const canGoBack =
+		page === "imports" ||
 		page === "room" ||
 		detail ||
 		page === "preferences" ||
@@ -139,13 +141,13 @@ function Shell({ selection }: { selection?: Selection }) {
 			(detail || (page === "mode" && story)
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
-					(page === "room"
-						? "Reading room"
-						: page === "preferences"
-							? "Preferences"
-							: page === "onboarding"
-								? "Interests"
-								: "Page unavailable"))) + " · Riffle";
+					new Map([
+						["imports", "Private books"],
+						["room", "Reading room"],
+						["preferences", "Preferences"],
+						["onboarding", "Interests"],
+					]).get(page) ??
+					"Page unavailable")) + " · Riffle";
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
@@ -217,6 +219,12 @@ function Shell({ selection }: { selection?: Selection }) {
 			);
 		if (detail) return <BookDetail key={story.id} story={story} />;
 
+		if (route.kind === "imports" && prepared)
+			return (
+				<Suspense fallback={<p role="status">Opening private books…</p>}>
+					<Imports key={hash} id={route.id} />
+				</Suspense>
+			);
 		if (page === "room" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening reading room…</p>}>

@@ -32,7 +32,7 @@ export function parsePosition(headers: Headers, expected?: Cursor) {
 	return { position, next };
 }
 
-export function prepare(idea: string, start?: Cursor) {
+export function prepare(idea: string, start?: Cursor, privateReader?: string) {
 	const player = new Audio();
 	player.preload = "auto";
 	const controller = new AbortController();
@@ -47,9 +47,19 @@ export function prepare(idea: string, start?: Cursor) {
 	}
 	async function load() {
 		const response = await fetch(
-			"/v1/audio/" + encodeURIComponent(idea) + "/en?" + query,
+			privateReader
+				? "/v1/me/imports/" + encodeURIComponent(idea) + "/audio?" + query
+				: "/v1/audio/" + encodeURIComponent(idea) + "/en?" + query,
 			{
 				method: "POST",
+				...(privateReader
+					? {
+							headers: {
+								"x-reader": privateReader,
+								"x-narration-consent": "sarvam",
+							},
+						}
+					: {}),
 				signal,
 				cache: "no-store",
 				redirect: "error",
