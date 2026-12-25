@@ -1,3 +1,4 @@
+import { privateRoutes } from "./private";
 import { Elysia, t } from "elysia";
 import { and, eq, asc } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -76,6 +77,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 					paragraph: t.Integer({ minimum: 1 }),
 				}),
 			},
-		);
+		)
+		.use(privateRoutes(db, auth, origin));
 }
 export type App = ReturnType<typeof createApp>;

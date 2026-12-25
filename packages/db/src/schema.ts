@@ -178,3 +178,19 @@ export const reports = pgTable(
 		index().on(t.userId, t.createdAt),
 	],
 );
+
+const multirange = customType<{ data: string }>({
+	dataType: () => "int8multirange",
+});
+export const activityWindows = pgTable(
+	"activity_windows",
+	{
+		userId: owner(),
+		bookId: text("book_id")
+			.notNull()
+			.references(() => books.id),
+		day: text().notNull(),
+		spans: multirange().notNull(),
+	},
+	(t) => [primaryKey({ columns: [t.userId, t.bookId, t.day] })],
+);

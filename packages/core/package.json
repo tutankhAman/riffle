@@ -6,7 +6,8 @@
 		"./progress": "./src/progress.ts",
 		"./catalog": "./src/fixtures/catalog.ts",
 		"./hindi": "./src/fixtures/hindi.ts",
-		"./library": "./src/library.ts"
+		"./library": "./src/library.ts",
+		"./sync": "./src/sync.ts"
 	},
 	"scripts": {
 		"test": "bun test src",

@@ -61,3 +61,142 @@ test("a revoked session is unusable", async () => {
 	expect((await call("/api/auth/sign-out", cookie, {})).status).toBe(200);
 	expect(await (await call("/api/auth/get-session", cookie)).json()).toBeNull();
 });
+test("concurrent events deduplicate, reject stale revisions and respect deletion", async () => {
+	const { cookie } = await register();
+	const other = await register();
+	const path = "/v1/me/library";
+	const initial = await (await call(path, cookie)).json();
+	expect(initial.revision).toBe(0);
+	const envelope = { owner: initial.userId, epoch: 0, revision: 0 };
+	const at = Date.now();
+	const event = {
+		at,
+		visit: crypto.randomUUID(),
+		version: 1,
+		idea: "bell",
+		edition: "ledger-v1",
+		id: crypto.randomUUID(),
+		kind: "exposure",
+		day: "2026-12-25",
+		blocks: [1],
+		context: false,
+		ms: 750,
+	};
+	const batch = {
+		...envelope,
+		events: [
+			event,
+			{
+				...event,
+				id: crypto.randomUUID(),
+				kind: "position",
+				paragraph: 2,
+				blocks: undefined,
+				context: undefined,
+				ms: undefined,
+				day: undefined,
+			},
+			{ kind: "fake" },
+		],
+	};
+	const send = (token: string) => call("/v1/me/events", token, batch);
+	expect((await send("")).status).toBe(401);
+	expect((await send(other.cookie)).status).toBe(403);
+	const responses = await Promise.all([send(cookie), send(cookie)]);
+	const results = await Promise.all(responses.map((r) => r.json()));
+	expect(results.map((r) => r.accepted.length).sort()).toEqual([0, 2]);
+	expect(results[0].invalid).toEqual([2]);
+	const state = await (await call(path, cookie)).json();
+	expect(state.data.history.ledger.days[event.day]).toBe(750);
+	expect(state.positions.ledger.paragraph).toBe(2);
+	expect(
+		(
+			await call("/v1/me/events", cookie, {
+				...envelope,
+				events: [{ ...event, id: crypto.randomUUID() }],
+			})
+		).status,
+	).toBe(409);
+	expect(
+		(
+			await call(
+				"/v1/me/history",
+				cookie,
+				{ ...envelope, revision: state.revision },
+				"DELETE",
+			)
+		).status,
+	).toBe(200);
+	expect((await send(cookie)).status).toBe(409);
+	expect((await (await call(path, cookie)).json()).data.history).toEqual({});
+	expect((await (await call(path, other.cookie)).json()).positions).toEqual({});
+});
+test("consented merges replay safely and account deletion revokes access", async () => {
+	const { cookie, password } = await register();
+	const original = await (await call("/v1/me/library", cookie)).json();
+	const owner = original.userId;
+	const id = crypto.randomUUID();
+	const input = {
+		owner,
+		id,
+		revision: 0,
+		epoch: 0,
+		choice: "guest",
+		consent: true,
+		guest: {
+			...original,
+			data: { ...original.data, saved: ["bell"] },
+			positions: { ledger: { id: "bell", at: Date.now(), paragraph: 2 } },
+		},
+	};
+	expect(
+		(await call("/v1/me/merge", cookie, { ...input, consent: false })).status,
+	).toBe(400);
+	const first = await call("/v1/me/merge", cookie, input);
+	expect(first.status).toBe(200);
+	const again = await (await call("/v1/me/merge", cookie, input)).json();
+	expect(again.duplicates).toEqual([id]);
+	expect(again.revision).toBe(1);
+	expect(again.data.saved).toEqual(["bell"]);
+	const receipt = await call("/v1/reports", cookie, {
+		owner,
+		idea: "bell",
+		paragraph: 2,
+		reason: "Audio mismatch",
+	});
+	expect(receipt.status).toBe(200);
+	expect(
+		(await call("/api/auth/delete-user", cookie, { password })).status,
+	).toBe(200);
+	expect((await call("/v1/me/library", cookie)).status).toBe(401);
+	const rows =
+		await db.$client`select 1 from readers where user_id=${owner} union all select 1 from reports where user_id=${owner}`;
+	expect(rows.length).toBe(0);
+});
+test("overlapping active intervals count only their union", async () => {
+	const { cookie } = await register();
+	const { userId: owner } = await (await call("/v1/me/library", cookie)).json();
+	const at = Date.now();
+	const events = [at - 300, at].map((end) => ({
+		at: end,
+		visit: crypto.randomUUID(),
+		version: 1,
+		idea: "bell",
+		edition: "ledger-v1",
+		id: crypto.randomUUID(),
+		kind: "exposure",
+		day: "2026-12-25",
+		blocks: [1],
+		context: false,
+		ms: 750,
+	}));
+	const response = await call("/v1/me/events", cookie, {
+		owner,
+		epoch: 0,
+		revision: 0,
+		events,
+	});
+	expect((await response.json()).data.history.ledger.days["2026-12-25"]).toBe(
+		1050,
+	);
+});
