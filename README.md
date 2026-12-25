@@ -1,6 +1,6 @@
 # Riffle
 
-Explore 720 ideas from 24 original short books. Switch the question between English and Hindi, follow the English source and revisit an idea later. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
+Explore 930 ideas from 24 original short books and seven public-domain classics. Switch the question between English and Hindi, follow the English source and revisit an idea later. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
 
 ## Run the integrated reader
 
