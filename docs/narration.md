@@ -25,7 +25,13 @@ bun run operator release generate "$HASH" "$COUNT"
 bun run operator release preview
 ```
 
-Inspect language, voice and audible playback before running `bun run operator release activate "$HASH"`. Activation rechecks the catalog, verifies MP3 structure and atomically replaces the manifest only when both languages are complete. Keep a backup of the last verified store for recovery. Release delivery requires manifest membership, an exact audio digest and current rights. Withdrawing the edition removes both languages. Leave RIFFLE_AUDIO_MODE=release in production. No production request can start a synthesis job.
+Run a fresh preview once generation finishes. Check that `missing` is zero and retain the resulting `hash` and `reviewHash` as `HASH` and `REVIEW_HASH`. An incomplete preview returns a null `reviewHash`. The catalog hash identifies the expected variants. The review hash binds each variant to its exact recording bytes. Inspect the language, voice and audible playback of those recordings before activating them.
+
+```sh
+bun run operator release activate "$HASH" "$REVIEW_HASH"
+```
+
+Activation rechecks the catalog, MP3 structure, bilingual coverage and reviewed digests before atomically replacing the local manifest. If any recording changes, inspect the change and repeat the preview and review. The previous pointer stays in place on failure. Version 1 manifests require a new preview, review and activation before the version 2 reader will serve them. Keep a backup of the last verified store for recovery. Release delivery requires manifest membership, an exact audio digest and current rights. Withdrawing the edition removes both languages. Leave RIFFLE_AUDIO_MODE=release in production. No production request can start a synthesis job.
 
 ## Verification matrix
 

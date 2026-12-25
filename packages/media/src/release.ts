@@ -11,7 +11,7 @@ import type { Store } from "@riffle/infrastructure";
 type Catalog = () => Promise<readonly Clip[]>;
 type Action =
 	| { kind: "preview" }
-	| { kind: "activate"; hash: string }
+	| { kind: "activate"; hash: string; reviewHash: string }
 	| {
 			kind: "generate";
 			hash: string;
@@ -25,6 +25,12 @@ const validKey = /^bulbul\/[a-f0-9]{64}\.mp3$/;
 type Asset = { key: string; digest: string };
 function digest(input: Uint8Array | string) {
 	return new Bun.CryptoHasher("sha256").update(input).digest("hex");
+}
+
+// The catalog hash identifies the requested variants. Review also binds
+// each variant to its exact bytes, in the same deterministic key order.
+function audioReview(assets: readonly Asset[]) {
+	return digest(JSON.stringify(assets.map(({ key, digest }) => [key, digest])));
 }
 
 async function plan(catalog: Catalog) {
@@ -64,7 +70,7 @@ async function activeManifest(store: Store) {
 	try {
 		const parsed = JSON.parse(new TextDecoder().decode(bytes));
 		if (
-			parsed?.version !== 1 ||
+			parsed?.version !== 2 ||
 			!Array.isArray(parsed.assets) ||
 			!parsed.assets.length
 		)
@@ -81,7 +87,11 @@ async function activeManifest(store: Store) {
 				return;
 			assets.set(item.key, item.digest);
 		}
-		if (digest(JSON.stringify([...assets.keys()])) !== parsed.hash) return;
+		if (
+			digest(JSON.stringify([...assets.keys()])) !== parsed.hash ||
+			audioReview(parsed.assets) !== parsed.reviewHash
+		)
+			return;
 		return { hash: parsed.hash as string, assets };
 	} catch {
 		return;
@@ -178,12 +188,14 @@ async function run(store: Store, catalog: Catalog, action: Action) {
 			missingCharacters += Array.from(clip.text).length;
 		}
 	}
+	const reviewHash = missingKeys.length === 0 ? audioReview(assets) : null;
 	let active =
 		previous?.hash === hash &&
 		missingKeys.length === 0 &&
 		assets.every((a) => previous.assets.get(a.key) === a.digest);
 	if (action.kind === "activate") {
-		if (missingKeys.length) throw Error("Incomplete release");
+		if (!reviewHash) throw Error("Incomplete release");
+		if (action.reviewHash !== reviewHash) throw Error("Release audio changed");
 		if ((await plan(catalog)).hash !== hash)
 			throw Error("Release catalog changed");
 		// LocalStore.put syncs a temporary file before one atomic rename. No
@@ -191,7 +203,9 @@ async function run(store: Store, catalog: Catalog, action: Action) {
 		if (!active)
 			await store.put(
 				pointer,
-				new TextEncoder().encode(JSON.stringify({ version: 1, hash, assets })),
+				new TextEncoder().encode(
+					JSON.stringify({ version: 2, hash, reviewHash, assets }),
+				),
 				"application/json",
 			);
 		active = true;
@@ -199,6 +213,7 @@ async function run(store: Store, catalog: Catalog, action: Action) {
 	const { estimateINR, reserveINR } = bulbulCost(missingCharacters);
 	return {
 		hash,
+		reviewHash: action.kind === "preview" ? reviewHash : null,
 		variants: variants.size,
 		generated,
 		active,

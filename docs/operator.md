@@ -60,3 +60,14 @@ Use `bun run operator withdraw paper-stars-v1` to halt publication and remove ma
 The story's input was parsed once. Two invalid analysis attempts stayed unpublished. Prompt revision riffle-ideas-v3 returned a verified supporting quote using 260 input and 176 output tokens. Review corrected the Hindi name to रीना and shortened both questions. The publication digest was 638fb400b979b549aab8e4281c588ceadf4ab501e1f305bcfa39b73ee29d3363. Card paper-stars-v1-1 references block paper-stars-v1-s1. Its analysis job was fde459fbd3c31081b912510de6d80f921d97be34f47e81942c2b41151d25c1e2.
 
 First publication inserted one edition and replay inserted zero. Two requests per language created one job each. The worker recorded 42 English and 44 Hindi characters, and an empty third poll. Both clips decoded fully and were checked by listening. The combined 105B ledger across experiments and this trial recorded 107,328 micro-rupees including the tax allowance. This is a local estimate. No Bulbul, OCR or hosting charges were authorized.
+
+## Local health and budget alerts
+
+Run `bun run local --health` with the reader database running. This reads the local launcher's configuration, which disables paid Sarvam calls. To inspect separate operator caps, set DATABASE_URL to the intended loopback database and run `bun run operator health` from the same project root as the operator. Neither command sends a provider request. The report contains aggregate counts and ledger totals only.
+
+Exit code 0 means no alerts, 2 means inspect the JSON alerts, and 1 means the check failed. A running worker checks approximately once a minute between jobs and logs alert codes on changes and recovery. A stopped or stalled worker cannot report its own failure. Run the command independently when checking a backlog.
+
+- Investigate dead jobs, expired leases, queued retries and queued work more than five minutes past due. Counts can overlap. Check the worker before resuming a job.
+- A finite cap warns at 80% and reports exhaustion at 100%. These are local reservations including uncertain outcomes. A large request may be refused before the cap. Check provider receipts before changing any limit.
+- Sarvam amounts use millionths of a rupee. Deepgram uses characters, with null for an unlimited character cap. Zero means disabled by budget. Provider enable flags, credentials and service availability are separate checks.
+- Missing ledgers count as unused on first run. Restore all ledgers before resuming a recovered installation. An unreadable ledger or malformed limit raises an alert.

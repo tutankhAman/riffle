@@ -113,3 +113,28 @@ export async function resume(db: Database, id: string) {
 		await tx.insert(outbox).values({ id });
 	});
 }
+
+// Counts overlap: expired leases are still running and a retry may be overdue.
+export async function jobHealth(db: Pick<Database, "select">) {
+	const { status, available, attempts } = jobs;
+	const [counts] = await db
+		.select({
+			dead: sql`count(*) filter (where ${status}='dead')`.mapWith(Number),
+			expiredLeases:
+				sql`count(*) filter (where ${status}='running' and ${available}<=now())`.mapWith(
+					Number,
+				),
+			overdueQueued:
+				sql`count(*) filter (where ${status}='queued' and ${available}<now()-interval '5 minutes')`.mapWith(
+					Number,
+				),
+			retriedQueued:
+				sql`count(*) filter (where ${status}='queued' and ${attempts}>0)`.mapWith(
+					Number,
+				),
+			running: sql`count(*) filter (where ${status}='running')`.mapWith(Number),
+		})
+		.from(jobs)
+		.where(inArray(status, ["dead", "running", "queued"]));
+	return counts!;
+}

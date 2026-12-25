@@ -4,7 +4,8 @@ import { bulbul, speechKey } from "@riffle/ai/speech";
 import { mkdir, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { connect } from "@riffle/db";
-import { resume } from "@riffle/db/jobs";
+import { report } from "./health";
+import { jobHealth, resume } from "@riffle/db/jobs";
 import { publish } from "@riffle/db/prepared";
 import { validateEdition } from "@riffle/core/edition";
 import { CloudflareQueue, LocalStore, R2Store } from "@riffle/infrastructure";
@@ -80,6 +81,11 @@ async function operate(
 				await Bun.file(value).json(),
 			);
 		}
+		case "health": {
+			const result = report(await jobHealth(db));
+			if (result.alerts.length) process.exitCode = 2;
+			return JSON.stringify(result);
+		}
 		case "status": {
 			const { status, attempts, error, kind, editionId } = await getJob(db, id);
 			return { status, attempts, error, kind, editionId };
@@ -119,7 +125,7 @@ async function operate(
 				id === "preview"
 					? { kind: "preview" }
 					: id === "activate"
-						? { kind: "activate", hash: value }
+						? { kind: "activate", hash: value, reviewHash: rest[0] ?? "" }
 						: {
 								kind: "generate",
 								hash: value,
@@ -173,7 +179,22 @@ async function operate(
 				stop = true;
 			});
 			let wait = 250;
+			let nextCheck = 0;
+			let previous = "";
 			while (!stop) {
+				if (performance.now() >= nextCheck) {
+					nextCheck = performance.now() + 60000;
+					let warnings: string[];
+					try {
+						warnings = report(await jobHealth(db)).alerts;
+					} catch {
+						warnings = ["health_unavailable"];
+					}
+					const state = warnings.join(",");
+					if (state !== previous)
+						console.error("Worker health", state || "recovered");
+					previous = state;
+				}
 				try {
 					if (await tick(db, (job) => run(s, job), queue)) {
 						wait = 250;
