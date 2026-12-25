@@ -12,7 +12,7 @@ const bytes = await Bun.stdin.bytes();
 const book = new Book();
 const scans: { page: number; pdf?: string }[] = [];
 const heading =
-	/^(?:(?:chapter|part|book|अध्याय|भाग|खंड)\s+(?:\p{Nd}+|[IVXLCDM]+)|(?:chapter|part|book)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten))(?:\s*[:.—–-]\s*.*)?$/iu;
+	/^(?:(?:chapter|part|book|अध्याय|भाग|खंड)\s+(?:\p{Nd}+|[IVXLCDM]+)|(?:chapter|part|book)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten))$/iu;
 
 function plainText() {
 	const source = new TextDecoder("utf8", { fatal: true }).decode(bytes);
@@ -25,7 +25,10 @@ function plainText() {
 	}
 	for (const raw of source.split(/\r\n?|\n/)) {
 		const line = normalize(raw);
-		if (!line || heading.test(line)) {
+		// Normalize already collapsed whitespace. Match only the heading prefix.
+		const prefix =
+			line.length <= 500 ? line.split(/[:.—–-]/, 1)[0]?.trimEnd() : undefined;
+		if (!line || (prefix && heading.test(prefix))) {
 			flush();
 			if (line) chapter = line;
 		} else lines.push(line);

@@ -210,3 +210,9 @@ test("Document AI requests page one in each extracted payload and rejects mismat
 	);
 	await expect(invalid(pdf(scan), 9)).rejects.toThrow("Unverified OCR page");
 });
+test("long heading-like prose stays readable and titled headings are recognized", async () => {
+	const prose = "Chapter 12: " + "paper ".repeat(1000).trim();
+	expect(await parse("txt", strToU8("Part IV — Water\n" + prose))).toEqual([
+		{ chapter: "Part IV — Water", page: null, text: prose },
+	]);
+});
