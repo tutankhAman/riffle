@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-balcony-laboratory-v1",
+	"bookId": "the-balcony-laboratory",
+	"version": 1,
+	"title": "The Balcony Laboratory",
+	"author": "Riffle",
+	"genre": "science",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "507bf21aae9d4f7c01456dc8d9eae459e4c78c4af814767065fe8ebbd9b9bf41",
+	"blocks": [
+		{
+			"id": "the-balcony-laboratory-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Nilu opened a forgotten envelope of beans. One had split inside the damp paper, and a white tip curled out like a tiny question mark."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "She drew the bean on a postcard. By dinner the white tip reached beyond the penciled curve, though the brown coat still fitted her drawing."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "Her brother called the tip a shoot. Two days later it carried a fringe of fine hairs and a separate green hook emerged above it."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Nilu tucked another bean against the glass of a jar with damp paper. The bean faced sideways. Its first root bent toward the table."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "She turned the jar on its side and traced the root through the glass. Overnight the old bend stayed put while the growing tip curved down again."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "Another jar slept in a dark cupboard. Its root also turned downward. The bright window across the room could hardly account for both bends."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "Four beans sat on a dry saucer beside four on damp cloth. Three damp beans split by Friday. The dry beans still rattled like beads."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "The fourth damp bean looked perfectly ordinary. Nilu gave it a red dot on her chart. On Sunday a root finally nudged its coat open."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "She weighed six dry beans together and soaked them overnight. After blotting their skins she weighed them again. The same six beans had gained four grams."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "The swollen coats slipped away between her fingers. Inside one bean two thick halves cradled a tiny folded shape with unmistakable miniature leaves."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "She planted three seedlings in cups labeled with ink. A splash turned every name into a blue cloud. Only her sketch of the cup positions survived."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "One cup had a hole near its base. Nilu watched a dark band spread down through the soil before the first drop landed in its saucer."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "The cup without a hole kept a small lake on top. Nilu tilted it toward the sink and watched a muddy ribbon carry away loose grains."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "She put equal spoonfuls of gravel and fine soil into separate strainers. Water shot through the gravel. The soil released a slow string of brown pearls."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "The tallest seedling lived behind a carton. Its stem was pale and thin. A shorter neighbor in daylight carried two broad green leaves."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "Nilu moved the carton aside. Two days later the new leaves opened green, while the long bare stretch of stem remained as long as ever."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "A narrow gap between two shutters admitted a blade of sunlight. By Saturday three shoots leaned into that strip like passengers peering through a train window."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "Nilu rotated one cup halfway around. Its stem soon resembled an elbow. The older section still leaned away while the fresh growth reached toward the shutters."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "The bean halves that once bulged above the soil now hung like wrinkled purses. A new pair of leaves had opened between them."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "Nilu measured height from the table every morning. One plant gained two centimeters overnight because her brother had slipped a comic under its cup."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "She switched to measuring from a mark on the cup. A leaning shoot still seemed shorter on windy days, although string laid along its stem showed no loss."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "She outlined the largest leaf on squared paper. Seven squares lay entirely inside it. Along the ragged margin nearly a dozen others held scraps of green."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "A crescent vanished from that leaf overnight. The next morning Nilu found a green caterpillar tucked along a vein, almost the same color as its bed."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "Nilu accused the caterpillar in her diary. Then she crossed out guilty. She had seen it sleeping on the damaged leaf and nothing more."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "At dusk she watched the jaws close around a fresh edge. A tiny notch widened with each bite. She drew that notch separately from yesterday's crescent."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "The next morning a fine thread linked two stems. Beneath it a spider repaired a torn corner, drawing the loose ends together with its hind legs."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "Mist from the watering can turned invisible threads into a necklace. Nilu counted twelve bright beads on a strand she had almost brushed away."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "Weeks later a small white flower appeared below a leaf. Nilu tied a loose colored thread around its stalk so she could follow that particular blossom."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "The white petals dropped onto the sill. Above the colored thread a slender green pod lengthened, its sides slowly swelling into a row of bumps."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "When the pod turned papery Nilu opened it over the old postcard. Five dry beans rolled across the drawing of the first white root."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-balcony-laboratory-v1-1",
+			"block": 0,
+			"quote": "Nilu opened a forgotten envelope of beans. One had split inside the damp paper, and a white tip curled out like a tiny question mark.",
+			"hook": "What grew inside a forgotten envelope?",
+			"hookHi": "भूले हुए लिफ़ाफ़े में क्या उग आया?",
+			"reveal": "A white tip curled from a split bean inside the damp envelope.",
+			"topic": "Germination",
+			"prompt": "What first caught Nilu's eye?",
+			"answer": "A white tip curled from a split bean inside the damp envelope."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-2",
+			"block": 1,
+			"quote": "She drew the bean on a postcard. By dinner the white tip reached beyond the penciled curve, though the brown coat still fitted her drawing.",
+			"hook": "How did a bean outgrow its portrait?",
+			"hookHi": "सेम का बीज अपनी तस्वीर से बड़ा कैसे हो गया?",
+			"reveal": "The white tip lengthened while the brown seed coat still matched the outline.",
+			"topic": "Growth",
+			"prompt": "Which part extended beyond the drawing?",
+			"answer": "The white tip lengthened while the brown seed coat still matched the outline."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-3",
+			"block": 2,
+			"quote": "Her brother called the tip a shoot. Two days later it carried a fringe of fine hairs and a separate green hook emerged above it.",
+			"hook": "What settled the argument over the white tip?",
+			"hookHi": "सफ़ेद नोक को लेकर बहस कैसे सुलझी?",
+			"reveal": "A green shoot emerged separately above the first white root.",
+			"topic": "Root identification",
+			"prompt": "Which part appeared separately above the hairy tip?",
+			"answer": "A green shoot emerged separately above the first white root."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-4",
+			"block": 3,
+			"quote": "Nilu tucked another bean against the glass of a jar with damp paper. The bean faced sideways. Its first root bent toward the table.",
+			"hook": "Where did a sideways bean send its root?",
+			"hookHi": "आड़े रखे बीज की जड़ किधर गई?",
+			"reveal": "The root curved downward toward the table despite the seed's sideways position.",
+			"topic": "Orientation",
+			"prompt": "Which way did the new root curve?",
+			"answer": "The root curved downward toward the table despite the seed's sideways position."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-5",
+			"block": 4,
+			"quote": "She turned the jar on its side and traced the root through the glass. Overnight the old bend stayed put while the growing tip curved down again.",
+			"hook": "Which part of a root changed course?",
+			"hookHi": "जड़ के किस हिस्से ने दिशा बदली?",
+			"reveal": "The growing tip curved downward again while the old bend remained in place.",
+			"topic": "Root response",
+			"prompt": "What moved away from the traced line?",
+			"answer": "The growing tip curved downward again while the old bend remained in place."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-6",
+			"block": 5,
+			"quote": "Another jar slept in a dark cupboard. Its root also turned downward. The bright window across the room could hardly account for both bends.",
+			"hook": "What happened to the root in darkness?",
+			"hookHi": "अँधेरे में जड़ ने क्या किया?",
+			"reveal": "The cupboard root curved downward even in darkness.",
+			"topic": "Light comparison",
+			"prompt": "What challenged the idea that the window directed the roots?",
+			"answer": "The cupboard root curved downward even in darkness."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-7",
+			"block": 6,
+			"quote": "Four beans sat on a dry saucer beside four on damp cloth. Three damp beans split by Friday. The dry beans still rattled like beads.",
+			"hook": "Which beans still rattled on Friday?",
+			"hookHi": "शुक्रवार तक कौन से बीज खनखना रहे थे?",
+			"reveal": "Three beans on damp cloth split while all four dry beans still rattled.",
+			"topic": "Moisture",
+			"prompt": "How did the two groups differ by Friday?",
+			"answer": "Three beans on damp cloth split while all four dry beans still rattled."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-8",
+			"block": 7,
+			"quote": "The fourth damp bean looked perfectly ordinary. Nilu gave it a red dot on her chart. On Sunday a root finally nudged its coat open.",
+			"hook": "Why did a red dot need revising?",
+			"hookHi": "लाल बिंदु वाला निशान क्यों बदलना पड़ा?",
+			"reveal": "The bean marked with a red dot sprouted on Sunday, two days later than the first three.",
+			"topic": "Timing variation",
+			"prompt": "What became of the fourth damp bean?",
+			"answer": "The bean marked with a red dot sprouted on Sunday, two days later than the first three."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-9",
+			"block": 8,
+			"quote": "She weighed six dry beans together and soaked them overnight. After blotting their skins she weighed them again. The same six beans had gained four grams.",
+			"hook": "Where did four extra grams come from?",
+			"hookHi": "चार ग्राम अतिरिक्त वज़न कहाँ से आया?",
+			"reveal": "The beans absorbed water during the overnight soak.",
+			"topic": "Water uptake",
+			"prompt": "What explained the heavier beans after blotting?",
+			"answer": "The beans absorbed water during the overnight soak."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-10",
+			"block": 9,
+			"quote": "The swollen coats slipped away between her fingers. Inside one bean two thick halves cradled a tiny folded shape with unmistakable miniature leaves.",
+			"hook": "What lay folded between the bean halves?",
+			"hookHi": "बीज के दोनों हिस्सों के बीच क्या मुड़ा हुआ था?",
+			"reveal": "She found a tiny embryo with folded leaves between two thick seed halves.",
+			"topic": "Seed anatomy",
+			"prompt": "What did Nilu uncover inside the soaked bean?",
+			"answer": "She found a tiny embryo with folded leaves between two thick seed halves."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-11",
+			"block": 10,
+			"quote": "She planted three seedlings in cups labeled with ink. A splash turned every name into a blue cloud. Only her sketch of the cup positions survived.",
+			"hook": "How did Nilu rescue three vanished names?",
+			"hookHi": "नीलू ने मिटे हुए तीन नाम कैसे पहचाने?",
+			"reveal": "Her sketch recorded which seedling occupied each cup position.",
+			"topic": "Labels",
+			"prompt": "What preserved the seedlings' identities after the spill?",
+			"answer": "Her sketch recorded which seedling occupied each cup position."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-12",
+			"block": 11,
+			"quote": "One cup had a hole near its base. Nilu watched a dark band spread down through the soil before the first drop landed in its saucer.",
+			"hook": "What arrived before the first drip?",
+			"hookHi": "पहली बूँद टपकने से पहले क्या दिखा?",
+			"reveal": "A dark band of wet soil traveled downward before water drained out.",
+			"topic": "Infiltration",
+			"prompt": "What marked the path of water through the cup?",
+			"answer": "A dark band of wet soil traveled downward before water drained out."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-13",
+			"block": 12,
+			"quote": "The cup without a hole kept a small lake on top. Nilu tilted it toward the sink and watched a muddy ribbon carry away loose grains.",
+			"hook": "Which cup grew a lake?",
+			"hookHi": "किस प्याले में झील बन गई?",
+			"reveal": "The cup lacked a drainage hole and held excess water above the soil.",
+			"topic": "Drainage",
+			"prompt": "Why did water linger on one cup's surface?",
+			"answer": "The cup lacked a drainage hole and held excess water above the soil."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-14",
+			"block": 13,
+			"quote": "She put equal spoonfuls of gravel and fine soil into separate strainers. Water shot through the gravel. The soil released a slow string of brown pearls.",
+			"hook": "Which strainer made brown pearls?",
+			"hookHi": "किस छलनी से भूरे मोती निकले?",
+			"reveal": "Water rushed through gravel but formed slow brown droplets beneath the fine soil.",
+			"topic": "Percolation",
+			"prompt": "How did water pass through the two materials?",
+			"answer": "Water rushed through gravel but formed slow brown droplets beneath the fine soil."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-15",
+			"block": 14,
+			"quote": "The tallest seedling lived behind a carton. Its stem was pale and thin. A shorter neighbor in daylight carried two broad green leaves.",
+			"hook": "Why was the tallest seedling a surprise?",
+			"hookHi": "सबसे लंबे पौधे ने क्यों चौंकाया?",
+			"reveal": "The shaded seedling was taller yet paler and thinner than its leafy neighbor.",
+			"topic": "Growth form",
+			"prompt": "What distinguished the sheltered seedling from its shorter neighbor?",
+			"answer": "The shaded seedling was taller yet paler and thinner than its leafy neighbor."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-16",
+			"block": 15,
+			"quote": "Nilu moved the carton aside. Two days later the new leaves opened green, while the long bare stretch of stem remained as long as ever.",
+			"hook": "What changed when the carton disappeared?",
+			"hookHi": "डिब्बा हटने पर पौधे में क्या बदला?",
+			"reveal": "New leaves opened green, while the existing long stem stayed long.",
+			"topic": "New growth",
+			"prompt": "Which part showed the clearest change in daylight?",
+			"answer": "New leaves opened green, while the existing long stem stayed long."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-17",
+			"block": 16,
+			"quote": "A narrow gap between two shutters admitted a blade of sunlight. By Saturday three shoots leaned into that strip like passengers peering through a train window.",
+			"hook": "Where did all three shoots lean?",
+			"hookHi": "तीनों अंकुर किस ओर झुके?",
+			"reveal": "The shoots leaned toward the narrow strip of light between the shutters.",
+			"topic": "Phototropism",
+			"prompt": "What attracted the new growth toward the shutters?",
+			"answer": "The shoots leaned toward the narrow strip of light between the shutters."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-18",
+			"block": 17,
+			"quote": "Nilu rotated one cup halfway around. Its stem soon resembled an elbow. The older section still leaned away while the fresh growth reached toward the shutters.",
+			"hook": "How did a straight stem grow an elbow?",
+			"hookHi": "सीधे तने में कोहनी जैसा मोड़ कैसे आया?",
+			"reveal": "After rotation the new growth turned toward the light above the older slanting stem.",
+			"topic": "Directional growth",
+			"prompt": "Why did the rotated plant develop a bend?",
+			"answer": "After rotation the new growth turned toward the light above the older slanting stem."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-19",
+			"block": 18,
+			"quote": "The bean halves that once bulged above the soil now hung like wrinkled purses. A new pair of leaves had opened between them.",
+			"hook": "Which purses shrank as the plant grew?",
+			"hookHi": "पौधा बढ़ा तो कौन सी थैलियाँ सिकुड़ गईं?",
+			"reveal": "The two thick seed halves shriveled beneath the expanding leaves.",
+			"topic": "Seed reserves",
+			"prompt": "What shriveled beneath the fresh leaves?",
+			"answer": "The two thick seed halves shriveled beneath the expanding leaves."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-20",
+			"block": 19,
+			"quote": "Nilu measured height from the table every morning. One plant gained two centimeters overnight because her brother had slipped a comic under its cup.",
+			"hook": "How did a comic grow a bean overnight?",
+			"hookHi": "कॉमिक्स ने रात भर में पौधा कैसे बढ़ा दिया?",
+			"reveal": "The comic lifted the whole cup two centimeters above the table.",
+			"topic": "Baseline",
+			"prompt": "What caused the sudden jump in measured height?",
+			"answer": "The comic lifted the whole cup two centimeters above the table."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-21",
+			"block": 20,
+			"quote": "She switched to measuring from a mark on the cup. A leaning shoot still seemed shorter on windy days, although string laid along its stem showed no loss.",
+			"hook": "How could a stem shrink without getting shorter?",
+			"hookHi": "तना छोटा हुए बिना उसकी ऊँचाई कैसे घट गई?",
+			"reveal": "The shoot leaned farther over, reducing height while its curved length stayed unchanged.",
+			"topic": "Length and height",
+			"prompt": "Why did the vertical reading change in the wind?",
+			"answer": "The shoot leaned farther over, reducing height while its curved length stayed unchanged."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-22",
+			"block": 21,
+			"quote": "She outlined the largest leaf on squared paper. Seven squares lay entirely inside it. Along the ragged margin nearly a dozen others held scraps of green.",
+			"hook": "Why couldn't seven squares describe the leaf?",
+			"hookHi": "सात खाने पूरी पत्ती क्यों नहीं माप पाए?",
+			"reveal": "Counting only the seven full squares missed the partial squares along the leaf's irregular edge.",
+			"topic": "Area estimate",
+			"prompt": "What did counting only full squares leave out?",
+			"answer": "Counting only the seven full squares missed the partial squares along the leaf's irregular edge."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-23",
+			"block": 22,
+			"quote": "A crescent vanished from that leaf overnight. The next morning Nilu found a green caterpillar tucked along a vein, almost the same color as its bed.",
+			"hook": "Who hid beside the missing crescent?",
+			"hookHi": "गायब अर्धचंद्र के पास कौन छिपा था?",
+			"reveal": "A caterpillar's green body blended with the leaf vein where it rested.",
+			"topic": "Camouflage",
+			"prompt": "What made the caterpillar hard to spot?",
+			"answer": "A caterpillar's green body blended with the leaf vein where it rested."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-24",
+			"block": 23,
+			"quote": "Nilu accused the caterpillar in her diary. Then she crossed out guilty. She had seen it sleeping on the damaged leaf and nothing more.",
+			"hook": "Why did the caterpillar get a reprieve?",
+			"hookHi": "इल्ली को आरोप से राहत क्यों मिली?",
+			"reveal": "She had seen the caterpillar resting there but had never watched it eat.",
+			"topic": "Evidence",
+			"prompt": "What was missing from Nilu's accusation?",
+			"answer": "She had seen the caterpillar resting there but had never watched it eat."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-25",
+			"block": 24,
+			"quote": "At dusk she watched the jaws close around a fresh edge. A tiny notch widened with each bite. She drew that notch separately from yesterday's crescent.",
+			"hook": "Which bite could Nilu finally prove?",
+			"hookHi": "नीलू किस कुतरन का सबूत दे सकी?",
+			"reveal": "She watched the caterpillar chew a fresh notch along the leaf edge.",
+			"topic": "Direct observation",
+			"prompt": "What damage did she actually witness?",
+			"answer": "She watched the caterpillar chew a fresh notch along the leaf edge."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-26",
+			"block": 25,
+			"quote": "The next morning a fine thread linked two stems. Beneath it a spider repaired a torn corner, drawing the loose ends together with its hind legs.",
+			"hook": "Who stitched the balcony before breakfast?",
+			"hookHi": "नाश्ते से पहले बालकनी में सिलाई किसने की?",
+			"reveal": "The spider pulled loose strands together with its hind legs to repair a torn web.",
+			"topic": "Web repair",
+			"prompt": "What was the spider doing between the stems?",
+			"answer": "The spider pulled loose strands together with its hind legs to repair a torn web."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-27",
+			"block": 26,
+			"quote": "Mist from the watering can turned invisible threads into a necklace. Nilu counted twelve bright beads on a strand she had almost brushed away.",
+			"hook": "How did a hidden thread become a necklace?",
+			"hookHi": "छिपा धागा हार कैसे बन गया?",
+			"reveal": "Mist left twelve bright droplets along the almost invisible strand.",
+			"topic": "Visibility",
+			"prompt": "What made the fine web strand visible?",
+			"answer": "Mist left twelve bright droplets along the almost invisible strand."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-28",
+			"block": 27,
+			"quote": "Weeks later a small white flower appeared below a leaf. Nilu tied a loose colored thread around its stalk so she could follow that particular blossom.",
+			"hook": "Why give one flower a bracelet?",
+			"hookHi": "एक फूल को कंगन क्यों पहनाया गया?",
+			"reveal": "The colored thread marked one flower so Nilu could follow its changes over time.",
+			"topic": "Tracking",
+			"prompt": "What did the colored thread let Nilu track?",
+			"answer": "The colored thread marked one flower so Nilu could follow its changes over time."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-29",
+			"block": 28,
+			"quote": "The white petals dropped onto the sill. Above the colored thread a slender green pod lengthened, its sides slowly swelling into a row of bumps.",
+			"hook": "What remained when the white petals fell?",
+			"hookHi": "सफ़ेद पंखुड़ियाँ झड़ने पर क्या बचा?",
+			"reveal": "A slender green pod developed and swelled around a row of seeds.",
+			"topic": "Fruit development",
+			"prompt": "What grew on the marked stalk?",
+			"answer": "A slender green pod developed and swelled around a row of seeds."
+		},
+		{
+			"id": "the-balcony-laboratory-v1-30",
+			"block": 29,
+			"quote": "When the pod turned papery Nilu opened it over the old postcard. Five dry beans rolled across the drawing of the first white root.",
+			"hook": "What rolled across the drawing of the first root?",
+			"hookHi": "पहली जड़ के चित्र पर क्या लुढ़क आया?",
+			"reveal": "The mature pod released five beans onto the drawing of the original sprout.",
+			"topic": "Life cycle",
+			"prompt": "What brought the balcony experiment full circle?",
+			"answer": "The mature pod released five beans onto the drawing of the original sprout."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "8f437d5feded15ef5f128308d922ead0651cb7c7ec854444235f05b74a9074e5"
+	}
+}

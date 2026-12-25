@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "type-by-hand-v1",
+	"bookId": "type-by-hand",
+	"version": 1,
+	"title": "Type by Hand",
+	"author": "Riffle",
+	"genre": "business",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "e6468b976bb7756a2819d82d3ba06902863f5b9793d35142fc0f6dbf14b02114",
+	"blocks": [
+		{
+			"id": "type-by-hand-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Farid inherited a printing press, thirty drawers of metal letters and a bell that rang whenever a visitor pushed the door. For three days the bell remained silent."
+		},
+		{
+			"id": "type-by-hand-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "Across the lane a florist wrapped bouquets in yesterday's news. A bride frowned at a headline about a missing goat peeking through her wedding roses."
+		},
+		{
+			"id": "type-by-hand-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "Farid printed a single cream sheet scattered with tiny green leaves. He wrapped it around a bundle of pencils and carried his wooden bouquet across the lane."
+		},
+		{
+			"id": "type-by-hand-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "The florist liked the leaves but dipped one corner in a bucket. Green ink crept onto his thumb. Every bouquet went out with damp stems."
+		},
+		{
+			"id": "type-by-hand-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "Farid left a blank band along the bottom of the next sheet. The florist folded that band around the wet ends and kept the leaves above it."
+		},
+		{
+			"id": "type-by-hand-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "The florist ordered forty sheets for Saturday. Farid counted fifty cream sheets in stock. Ten bore a faint crease where a drawer had caught their corners."
+		},
+		{
+			"id": "type-by-hand-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "He ran the creased sheets through first. The earliest impression looked like a green fog. By the fourth sheet every leaf showed a delicate central vein."
+		},
+		{
+			"id": "type-by-hand-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "The first forty wrappers took two hours. Setting the leaf pattern occupied ninety minutes. Printing the whole stack took the remaining half hour."
+		},
+		{
+			"id": "type-by-hand-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "Before Farid dismantled the pattern a second florist called for twenty identical sheets. Fresh paper had arrived. The new stack rolled through in fifteen minutes."
+		},
+		{
+			"id": "type-by-hand-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "A third caller wanted blue leaves. The press still wore green from roller to plate. Cleaning those parts would occupy the sink until the afternoon tea cart arrived."
+		},
+		{
+			"id": "type-by-hand-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "He penciled blue jobs into Thursday's calendar square. A stationery seller added blue envelopes that afternoon. Both orders could follow the same cleaning of the rollers."
+		},
+		{
+			"id": "type-by-hand-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "The stationery seller supplied a drawing of a heron. Farid set it facing left on the printing plate. The first envelope showed the bird looking right."
+		},
+		{
+			"id": "type-by-hand-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "Farid showed the first envelope to the seller. She wanted the bird looking toward the address. On the finished envelope its beak pointed straight off the edge."
+		},
+		{
+			"id": "type-by-hand-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "The seller drew an arrow on the approved sample and signed beneath it. Farid clipped that envelope above the press where he could compare each stack."
+		},
+		{
+			"id": "type-by-hand-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "Halfway through the run a pale stripe appeared across three wings. Farid stopped counting finished envelopes and laid those three in a separate red tray."
+		},
+		{
+			"id": "type-by-hand-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "A sliver of paper clung to the plate. Once it came away, the next heron had an unbroken wing. Farid taped the culprit beside the sample."
+		},
+		{
+			"id": "type-by-hand-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "Farid had promised a hundred envelopes. Three had gone into the red tray. He fed another three through before tying the bundle with cotton string."
+		},
+		{
+			"id": "type-by-hand-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "The bill listed a hundred envelopes at four rupees each. The seller counted out two hundred rupees and drew a neat circle around next Friday on the calendar."
+		},
+		{
+			"id": "type-by-hand-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "On Wednesday the paper merchant wanted three hundred rupees in cash. Farid held the half-paid bill up to the light. Its lovely lettering bought him nothing."
+		},
+		{
+			"id": "type-by-hand-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "The merchant split the parcel in two. Farid took half for a hundred fifty rupees and left the other half on a high shelf bearing his name."
+		},
+		{
+			"id": "type-by-hand-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "Friday arrived with the remaining two hundred rupees and a request for wedding invitations. The couple wanted their names in gold above a row of tiny lamps."
+		},
+		{
+			"id": "type-by-hand-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "Farid opened his oldest drawer. It held six metal letters A. The two names together required seven, all in the same size and style."
+		},
+		{
+			"id": "type-by-hand-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "His aunt suggested printing each name separately. That would free the letters between passes but require feeding every invitation through the press twice."
+		},
+		{
+			"id": "type-by-hand-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "A neighboring printer lent Farid a matching A in exchange for a spare ornamental lamp. The two names now nestled together on a single plate."
+		},
+		{
+			"id": "type-by-hand-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "The couple requested a hundred invitations and twenty blank cards for late guests. Farid nearly printed names across all twelve bundles of ten."
+		},
+		{
+			"id": "type-by-hand-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "He wrapped the blank cards in yellow paper before opening the gold ink. At packing time a helper reached for the bright bundle and remembered to leave it sealed."
+		},
+		{
+			"id": "type-by-hand-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "One invitation carried the wrong street number on the approved draft. The bride spotted it while checking directions with her grandmother before the full run began."
+		},
+		{
+			"id": "type-by-hand-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "The corrected invitations dried on racks across the shop. A walk-in customer wanted posters immediately. Every available shelf glittered with gold names still wet to the touch."
+		},
+		{
+			"id": "type-by-hand-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "Farid borrowed folding racks from the printer next door. In return he offered Saturday morning on his press while the neighbor's machine underwent repairs."
+		},
+		{
+			"id": "type-by-hand-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "At closing the bell rang again. A stranger held a cream wrapper covered in green leaves. On its blank lower edge the florist had penciled Farid's address."
+		}
+	],
+	"ideas": [
+		{
+			"id": "type-by-hand-v1-1",
+			"block": 0,
+			"quote": "Farid inherited a printing press, thirty drawers of metal letters and a bell that rang whenever a visitor pushed the door. For three days the bell remained silent.",
+			"hook": "What stayed silent after Farid inherited a press?",
+			"hookHi": "फ़रीद को छापाखाना मिला तो क्या ख़ामोश रहा?",
+			"reveal": "The doorbell stayed silent for three days after Farid took over.",
+			"topic": "Foot traffic",
+			"prompt": "What showed that nobody had entered the shop?",
+			"answer": "The doorbell stayed silent for three days after Farid took over."
+		},
+		{
+			"id": "type-by-hand-v1-2",
+			"block": 1,
+			"quote": "Across the lane a florist wrapped bouquets in yesterday's news. A bride frowned at a headline about a missing goat peeking through her wedding roses.",
+			"hook": "How did a missing goat suggest a printing job?",
+			"hookHi": "गुम बकरी से छपाई का काम कैसे सूझा?",
+			"reveal": "A missing-goat headline spoiled a bride's bouquet, suggesting a market for decorative wrappers.",
+			"topic": "Customer problem",
+			"prompt": "What bothered the bride about the bouquet?",
+			"answer": "A missing-goat headline spoiled a bride's bouquet, suggesting a market for decorative wrappers."
+		},
+		{
+			"id": "type-by-hand-v1-3",
+			"block": 2,
+			"quote": "Farid printed a single cream sheet scattered with tiny green leaves. He wrapped it around a bundle of pencils and carried his wooden bouquet across the lane.",
+			"hook": "Why did Farid take pencils to a florist?",
+			"hookHi": "फ़रीद फूलों की दुकान पर पेंसिलें क्यों ले गया?",
+			"reveal": "He wrapped pencils like a bouquet in his leaf-printed cream paper.",
+			"topic": "Prototype",
+			"prompt": "How did he demonstrate his proposed flower wrapper?",
+			"answer": "He wrapped pencils like a bouquet in his leaf-printed cream paper."
+		},
+		{
+			"id": "type-by-hand-v1-4",
+			"block": 3,
+			"quote": "The florist liked the leaves but dipped one corner in a bucket. Green ink crept onto his thumb. Every bouquet went out with damp stems.",
+			"hook": "What did a wet thumb reveal about the wrapper?",
+			"hookHi": "गीले अँगूठे से कागज़ की क्या कमी पता चली?",
+			"reveal": "Water made the ink transfer to his thumb, a problem around damp stems.",
+			"topic": "Use conditions",
+			"prompt": "Why did the florist worry about the green ink?",
+			"answer": "Water made the ink transfer to his thumb, a problem around damp stems."
+		},
+		{
+			"id": "type-by-hand-v1-5",
+			"block": 4,
+			"quote": "Farid left a blank band along the bottom of the next sheet. The florist folded that band around the wet ends and kept the leaves above it.",
+			"hook": "Where did the leaves go to stay dry?",
+			"hookHi": "पत्तियों को सूखा रखने के लिए कहाँ छापा गया?",
+			"reveal": "He left the bottom blank so the printed leaves sat above the damp stems.",
+			"topic": "Design revision",
+			"prompt": "How did Farid change the placement of the print?",
+			"answer": "He left the bottom blank so the printed leaves sat above the damp stems."
+		},
+		{
+			"id": "type-by-hand-v1-6",
+			"block": 5,
+			"quote": "The florist ordered forty sheets for Saturday. Farid counted fifty cream sheets in stock. Ten bore a faint crease where a drawer had caught their corners.",
+			"hook": "How much spare paper did Farid really have?",
+			"hookHi": "फ़रीद के पास असल में कितना अतिरिक्त कागज़ था?",
+			"reveal": "Ten creased sheets left exactly forty flawless ones and no spare.",
+			"topic": "Usable stock",
+			"prompt": "How many flawless sheets remained beyond the order?",
+			"answer": "Ten creased sheets left exactly forty flawless ones and no spare."
+		},
+		{
+			"id": "type-by-hand-v1-7",
+			"block": 6,
+			"quote": "He ran the creased sheets through first. The earliest impression looked like a green fog. By the fourth sheet every leaf showed a delicate central vein.",
+			"hook": "How did ruined paper save a clean order?",
+			"hookHi": "ख़राब कागज़ ने अच्छा ऑर्डर कैसे बचाया?",
+			"reveal": "Farid used the creased sheets to adjust the press until the leaf veins printed clearly.",
+			"topic": "Setup waste",
+			"prompt": "What use did Farid find for the creased sheets?",
+			"answer": "Farid used the creased sheets to adjust the press until the leaf veins printed clearly."
+		},
+		{
+			"id": "type-by-hand-v1-8",
+			"block": 7,
+			"quote": "The first forty wrappers took two hours. Setting the leaf pattern occupied ninety minutes. Printing the whole stack took the remaining half hour.",
+			"hook": "Which part of forty wrappers took longest?",
+			"hookHi": "चालीस कागज़ छापने में सबसे लंबा काम कौन सा था?",
+			"reveal": "Arranging the leaf pattern took ninety minutes before the half hour of printing.",
+			"topic": "Setup time",
+			"prompt": "Where did most of the two hours go?",
+			"answer": "Arranging the leaf pattern took ninety minutes before the half hour of printing."
+		},
+		{
+			"id": "type-by-hand-v1-9",
+			"block": 8,
+			"quote": "Before Farid dismantled the pattern a second florist called for twenty identical sheets. Fresh paper had arrived. The new stack rolled through in fifteen minutes.",
+			"hook": "Why were twenty more sheets so quick?",
+			"hookHi": "बीस और कागज़ इतनी जल्दी कैसे छप गए?",
+			"reveal": "The original leaf pattern was still assembled and ready to print.",
+			"topic": "Batching",
+			"prompt": "What saved preparation time on the second order?",
+			"answer": "The original leaf pattern was still assembled and ready to print."
+		},
+		{
+			"id": "type-by-hand-v1-10",
+			"block": 9,
+			"quote": "A third caller wanted blue leaves. The press still wore green from roller to plate. Cleaning those parts would occupy the sink until the afternoon tea cart arrived.",
+			"hook": "What made one new color expensive?",
+			"hookHi": "एक नया रंग इतना महँगा क्यों पड़ा?",
+			"reveal": "Farid had to clean green ink from the rollers and plate before switching colors.",
+			"topic": "Changeover",
+			"prompt": "What extra work did blue leaves require?",
+			"answer": "Farid had to clean green ink from the rollers and plate before switching colors."
+		},
+		{
+			"id": "type-by-hand-v1-11",
+			"block": 10,
+			"quote": "He penciled blue jobs into Thursday's calendar square. A stationery seller added blue envelopes that afternoon. Both orders could follow the same cleaning of the rollers.",
+			"hook": "What linked envelopes and flower wrappers on Thursday?",
+			"hookHi": "गुरुवार को लिफ़ाफ़ों और फूलों के कागज़ में क्या रिश्ता था?",
+			"reveal": "Both orders used blue ink and could run after a single color change.",
+			"topic": "Scheduling",
+			"prompt": "Why could the two jobs share one cleanup?",
+			"answer": "Both orders used blue ink and could run after a single color change."
+		},
+		{
+			"id": "type-by-hand-v1-12",
+			"block": 11,
+			"quote": "The stationery seller supplied a drawing of a heron. Farid set it facing left on the printing plate. The first envelope showed the bird looking right.",
+			"hook": "Why did the heron turn its head?",
+			"hookHi": "बगुले ने अपना मुँह क्यों फेर लिया?",
+			"reveal": "The plate transferred a mirror image, turning the left-facing heron to the right.",
+			"topic": "Print reversal",
+			"prompt": "What reversed the direction of the printed bird?",
+			"answer": "The plate transferred a mirror image, turning the left-facing heron to the right."
+		},
+		{
+			"id": "type-by-hand-v1-13",
+			"block": 12,
+			"quote": "Farid showed the first envelope to the seller. She wanted the bird looking toward the address. On the finished envelope its beak pointed straight off the edge.",
+			"hook": "What was wrong with a perfectly sharp bird?",
+			"hookHi": "बिल्कुल साफ़ छपे बगुले में क्या कमी थी?",
+			"reveal": "The bird faced away from the address and pointed off the envelope.",
+			"topic": "Proof approval",
+			"prompt": "Which design detail did the seller reject?",
+			"answer": "The bird faced away from the address and pointed off the envelope."
+		},
+		{
+			"id": "type-by-hand-v1-14",
+			"block": 13,
+			"quote": "The seller drew an arrow on the approved sample and signed beneath it. Farid clipped that envelope above the press where he could compare each stack.",
+			"hook": "Why hang a signed envelope above a machine?",
+			"hookHi": "मशीन के ऊपर दस्तख़त वाला लिफ़ाफ़ा क्यों टाँगा गया?",
+			"reveal": "It gave Farid a visible reference for checking the direction of each printed bird.",
+			"topic": "Quality reference",
+			"prompt": "What purpose did the approved sample serve?",
+			"answer": "It gave Farid a visible reference for checking the direction of each printed bird."
+		},
+		{
+			"id": "type-by-hand-v1-15",
+			"block": 14,
+			"quote": "Halfway through the run a pale stripe appeared across three wings. Farid stopped counting finished envelopes and laid those three in a separate red tray.",
+			"hook": "Which stripe interrupted the day's count?",
+			"hookHi": "किस धारी ने दिन की गिनती रोक दी?",
+			"reveal": "A pale stripe crossed the printed wings, so Farid separated the defective envelopes.",
+			"topic": "Defect sorting",
+			"prompt": "Why did three envelopes go into the red tray?",
+			"answer": "A pale stripe crossed the printed wings, so Farid separated the defective envelopes."
+		},
+		{
+			"id": "type-by-hand-v1-16",
+			"block": 15,
+			"quote": "A sliver of paper clung to the plate. Once it came away, the next heron had an unbroken wing. Farid taped the culprit beside the sample.",
+			"hook": "How did a scrap injure three birds?",
+			"hookHi": "कागज़ के टुकड़े ने तीन पक्षियों को कैसे घायल किया?",
+			"reveal": "A sliver of paper stuck to the plate and interrupted the ink transfer.",
+			"topic": "Fault diagnosis",
+			"prompt": "What caused the stripe across the wings?",
+			"answer": "A sliver of paper stuck to the plate and interrupted the ink transfer."
+		},
+		{
+			"id": "type-by-hand-v1-17",
+			"block": 16,
+			"quote": "Farid had promised a hundred envelopes. Three had gone into the red tray. He fed another three through before tying the bundle with cotton string.",
+			"hook": "Why print a hundred and three for a hundred?",
+			"hookHi": "सौ के ऑर्डर पर एक सौ तीन क्यों छापे गए?",
+			"reveal": "Three defective envelopes needed replacements to deliver a hundred good ones.",
+			"topic": "Replacement cost",
+			"prompt": "What justified the three additional impressions?",
+			"answer": "Three defective envelopes needed replacements to deliver a hundred good ones."
+		},
+		{
+			"id": "type-by-hand-v1-18",
+			"block": 17,
+			"quote": "The bill listed a hundred envelopes at four rupees each. The seller counted out two hundred rupees and drew a neat circle around next Friday on the calendar.",
+			"hook": "How much of a four-hundred-rupee bill was missing?",
+			"hookHi": "चार सौ के बिल में कितनी रकम बाकी थी?",
+			"reveal": "She paid two hundred rupees, leaving another two hundred due next Friday.",
+			"topic": "Receivables",
+			"prompt": "What balance remained after the seller's payment?",
+			"answer": "She paid two hundred rupees, leaving another two hundred due next Friday."
+		},
+		{
+			"id": "type-by-hand-v1-19",
+			"block": 18,
+			"quote": "On Wednesday the paper merchant wanted three hundred rupees in cash. Farid held the half-paid bill up to the light. Its lovely lettering bought him nothing.",
+			"hook": "Why couldn't a profitable-looking order buy paper?",
+			"hookHi": "कमाई वाला दिखता ऑर्डर कागज़ क्यों नहीं खरीद सका?",
+			"reveal": "Only two hundred rupees had arrived before the merchant's three-hundred-rupee payment fell due.",
+			"topic": "Cash timing",
+			"prompt": "What caused the immediate cash shortage?",
+			"answer": "Only two hundred rupees had arrived before the merchant's three-hundred-rupee payment fell due."
+		},
+		{
+			"id": "type-by-hand-v1-20",
+			"block": 19,
+			"quote": "The merchant split the parcel in two. Farid took half for a hundred fifty rupees and left the other half on a high shelf bearing his name.",
+			"hook": "How did half a parcel keep the press running?",
+			"hookHi": "आधे पार्सल से छपाई कैसे चालू रही?",
+			"reveal": "The merchant sold him half the paper for a hundred fifty rupees and held the rest.",
+			"topic": "Partial purchase",
+			"prompt": "What arrangement fit Farid's available cash?",
+			"answer": "The merchant sold him half the paper for a hundred fifty rupees and held the rest."
+		},
+		{
+			"id": "type-by-hand-v1-21",
+			"block": 20,
+			"quote": "Friday arrived with the remaining two hundred rupees and a request for wedding invitations. The couple wanted their names in gold above a row of tiny lamps.",
+			"hook": "What arrived alongside Friday's balance payment?",
+			"hookHi": "शुक्रवार की बाकी रकम के साथ क्या आया?",
+			"reveal": "A couple requested wedding invitations with gold names above tiny lamps.",
+			"topic": "New business",
+			"prompt": "What new job accompanied the balance payment?",
+			"answer": "A couple requested wedding invitations with gold names above tiny lamps."
+		},
+		{
+			"id": "type-by-hand-v1-22",
+			"block": 21,
+			"quote": "Farid opened his oldest drawer. It held six metal letters A. The two names together required seven, all in the same size and style.",
+			"hook": "Which single letter threatened a wedding order?",
+			"hookHi": "किस एक अक्षर ने शादी के ऑर्डर को मुश्किल में डाला?",
+			"reveal": "He had six matching A pieces for names requiring seven.",
+			"topic": "Scarce materials",
+			"prompt": "What shortage did Farid find in the type drawer?",
+			"answer": "He had six matching A pieces for names requiring seven."
+		},
+		{
+			"id": "type-by-hand-v1-23",
+			"block": 22,
+			"quote": "His aunt suggested printing each name separately. That would free the letters between passes but require feeding every invitation through the press twice.",
+			"hook": "What price came with reusing a letter?",
+			"hookHi": "एक अक्षर दोबारा इस्तेमाल करने की क्या कीमत थी?",
+			"reveal": "Printing the names separately freed the type but required two passes per invitation.",
+			"topic": "Process tradeoff",
+			"prompt": "What extra work did the aunt's proposal create?",
+			"answer": "Printing the names separately freed the type but required two passes per invitation."
+		},
+		{
+			"id": "type-by-hand-v1-24",
+			"block": 23,
+			"quote": "A neighboring printer lent Farid a matching A in exchange for a spare ornamental lamp. The two names now nestled together on a single plate.",
+			"hook": "What did one letter cost at the next shop?",
+			"hookHi": "पड़ोस की दुकान में एक अक्षर की क्या कीमत लगी?",
+			"reveal": "He traded a spare decorative lamp for the loan of a matching A.",
+			"topic": "Barter",
+			"prompt": "What did Farid exchange for the missing A?",
+			"answer": "He traded a spare decorative lamp for the loan of a matching A."
+		},
+		{
+			"id": "type-by-hand-v1-25",
+			"block": 24,
+			"quote": "The couple requested a hundred invitations and twenty blank cards for late guests. Farid nearly printed names across all twelve bundles of ten.",
+			"hook": "Which twenty cards needed no names?",
+			"hookHi": "किन बीस कार्डों पर नाम नहीं चाहिए थे?",
+			"reveal": "They reserved twenty blank cards for guests added after the main printing.",
+			"topic": "Order specification",
+			"prompt": "Why did the couple order blank cards?",
+			"answer": "They reserved twenty blank cards for guests added after the main printing."
+		},
+		{
+			"id": "type-by-hand-v1-26",
+			"block": 25,
+			"quote": "He wrapped the blank cards in yellow paper before opening the gold ink. At packing time a helper reached for the bright bundle and remembered to leave it sealed.",
+			"hook": "How did yellow paper prevent a golden mistake?",
+			"hookHi": "पीले कागज़ ने सुनहरी भूल कैसे रोकी?",
+			"reveal": "Yellow wrapping reminded the helper to keep the blank cards sealed and unprinted.",
+			"topic": "Error prevention",
+			"prompt": "What protected the twenty blank cards from printing?",
+			"answer": "Yellow wrapping reminded the helper to keep the blank cards sealed and unprinted."
+		},
+		{
+			"id": "type-by-hand-v1-27",
+			"block": 26,
+			"quote": "One invitation carried the wrong street number on the approved draft. The bride spotted it while checking directions with her grandmother before the full run began.",
+			"hook": "Who caught an error after approval?",
+			"hookHi": "मंज़ूरी के बाद भी ग़लती किसने पकड़ी?",
+			"reveal": "The bride checked directions with her grandmother and caught the wrong number before printing.",
+			"topic": "Final review",
+			"prompt": "How was the incorrect street number discovered?",
+			"answer": "The bride checked directions with her grandmother and caught the wrong number before printing."
+		},
+		{
+			"id": "type-by-hand-v1-28",
+			"block": 27,
+			"quote": "The corrected invitations dried on racks across the shop. A walk-in customer wanted posters immediately. Every available shelf glittered with gold names still wet to the touch.",
+			"hook": "Why did an idle press turn away a poster job?",
+			"hookHi": "खाली पड़ी मशीन के बावजूद पोस्टर क्यों नहीं छपे?",
+			"reveal": "Wet invitations occupied every drying rack, leaving no room for fresh posters.",
+			"topic": "Bottleneck",
+			"prompt": "What limited production while the press stood idle?",
+			"answer": "Wet invitations occupied every drying rack, leaving no room for fresh posters."
+		},
+		{
+			"id": "type-by-hand-v1-29",
+			"block": 28,
+			"quote": "Farid borrowed folding racks from the printer next door. In return he offered Saturday morning on his press while the neighbor's machine underwent repairs.",
+			"hook": "How did a broken press free up drying space?",
+			"hookHi": "ख़राब मशीन से सूखने की जगह कैसे मिली?",
+			"reveal": "He offered the neighbor Saturday press time during repairs in return for the racks.",
+			"topic": "Shared equipment",
+			"prompt": "What did Farid offer in exchange for folding racks?",
+			"answer": "He offered the neighbor Saturday press time during repairs in return for the racks."
+		},
+		{
+			"id": "type-by-hand-v1-30",
+			"block": 29,
+			"quote": "At closing the bell rang again. A stranger held a cream wrapper covered in green leaves. On its blank lower edge the florist had penciled Farid's address.",
+			"hook": "How did a blank strip bring a stranger to the shop?",
+			"hookHi": "खाली पट्टी एक अजनबी को दुकान तक कैसे लाई?",
+			"reveal": "The florist had written Farid's address on the blank edge of a wrapper.",
+			"topic": "Referral",
+			"prompt": "How did the visitor learn where to find Farid?",
+			"answer": "The florist had written Farid's address on the blank edge of a wrapper."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "e2a1f43b7882cbacee33879c700d7d3a3e424d76bdb8a41fbf5cc0a18cc9874c"
+	}
+}
