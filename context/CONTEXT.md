@@ -65,7 +65,7 @@ The event requires at least one Sarvam product. A public repository, setup instr
 
 ## Engineering decisions to preserve
 
-Use a TypeScript monorepo managed by Bun Workspaces and Turborepo. React and Vite power the web app. Expo, React Native, Reanimated, and Gesture Handler are reserved for the optional native client. Share business rules, API types, queries, and design tokens. Keep rendering, input, and playback platform-specific.
+Use a TypeScript monorepo managed by Bun 1.5 Workspaces and Turborepo. Bun provides linting and type checks. Biome handles formatting. Lefthook runs pre-commit checks, and Playwright runs locally. React and Vite power the web app. Expo, React Native, Reanimated, and Gesture Handler are reserved for the optional native client. Share business rules, API types, queries, and design tokens. Keep rendering, input, and playback platform-specific.
 
 Elysia runs on Bun. Eden Treaty connects the clients. Better Auth manages identity. Drizzle owns migrations for Neon PostgreSQL. Cloudflare Queues distributes background jobs to a Bun worker. Cloudflare R2 stores assets. Sarvam handles content assistance, translation, speech, and recall. The API and worker deploy independently.
 
