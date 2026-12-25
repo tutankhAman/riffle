@@ -1,7 +1,6 @@
 import { empty, schema } from "@riffle/core/library";
 import type { Snapshot } from "@riffle/core/sync";
-import { promisifyRequest } from "idb-keyval";
-import { db } from "../library/storage";
+import { writeGuest } from "../library/storage";
 
 export function guestUnchanged(copy: Snapshot, key: string, value: unknown) {
 	if (key === "reader:v1") {
@@ -42,9 +41,8 @@ export async function clearMergedGuest(
 			"mode:v1:" + book,
 		]),
 	];
-	return db("readwrite", (store) => {
-		const done = promisifyRequest(store.transaction);
-		let unchanged = true;
+	let unchanged = true;
+	await writeGuest((store, reset) => {
 		for (const key of records) {
 			const request = store.get(key);
 			request.onsuccess = () => {
@@ -60,7 +58,8 @@ export async function clearMergedGuest(
 			}
 			for (const key of records) store.delete(key);
 			store.delete(mergeKey);
+			reset();
 		};
-		return done.then(() => unchanged);
 	});
+	return unchanged;
 }

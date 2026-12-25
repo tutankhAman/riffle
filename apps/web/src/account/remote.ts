@@ -11,7 +11,7 @@ import {
 import { allStories, type Story } from "@riffle/core/catalog";
 import type { Activity, ReaderData } from "@riffle/core/library";
 import { getMany, keys, set, delMany, get } from "idb-keyval";
-import { db } from "../library/storage";
+import { db, writeGuest } from "../library/storage";
 import { currentData, showAccount, showGuest } from "../library/session";
 import { changes, fromActivity, reference } from "./events";
 import { clearMergedGuest } from "./guest";
@@ -288,7 +288,9 @@ export class Remote implements AccountPort {
 		).join("-");
 		const previous = await get<{ id: string; digest: string }>(mergeKey, db);
 		const id = previous?.digest === digest ? previous.id : crypto.randomUUID();
-		await set(mergeKey, { id, digest }, db);
+		await writeGuest((store) => store.put({ id, digest }, mergeKey));
+		if (account || currentData() !== guest.data)
+			throw new Error("Guest history changed before sync");
 		const result = await api.me.merge.post({
 			...this.envelope(),
 			guest,
@@ -311,6 +313,8 @@ export class Remote implements AccountPort {
 			!(await clearMergedGuest(guest, mergeKey, id))
 		)
 			throw new Error("Guest history changed during sync");
+		// Drop the old snapshot even if activating the account subsequently fails.
+		await showGuest();
 	}
 }
 export async function readGuest() {

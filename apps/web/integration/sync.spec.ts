@@ -26,6 +26,10 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	}
 	await page.goto("/#/source/mirror/3");
 	await expect(page.getByText("¶ 3")).toBeVisible();
+	const guestTab = await page.context().newPage();
+	await guestTab.goto("/#/profile");
+	const guestBooks = guestTab.locator(".stats").getByText("Discovered");
+	await expect(guestBooks).toContainText("1");
 	await login(page, true);
 	await expect(page.getByText(/Guest · ledger · mirror/)).toBeVisible();
 	await page.screenshot({
@@ -35,6 +39,11 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	});
 	await page.getByText("Merge · Keep guest positions").click();
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+	await expect(guestBooks).toContainText("0");
+	await expect(
+		guestTab.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
+	await guestTab.close();
 	const second = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
