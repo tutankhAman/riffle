@@ -1,3 +1,5 @@
+import type { Story } from "@riffle/core/catalog";
+import { useListen, usePlayback } from "./usePlayback";
 import { Headphones, Pause, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
@@ -13,8 +15,15 @@ const labels = {
 	failed: "Retry audio",
 };
 
-export function HookPlayer({ idea, locale }: { idea: string; locale: Locale }) {
-	const url = "/v1/audio/" + encodeURIComponent(idea) + "/" + locale;
+export function HookPlayer({
+	story,
+	locale,
+}: {
+	story: Story;
+	locale: Locale;
+}) {
+	const onListen = useListen(story);
+	const url = "/v1/audio/" + encodeURIComponent(story.id) + "/" + locale;
 	return (
 		<div className="hook-player" role="group" aria-label="Hook narration">
 			<select
@@ -25,13 +34,14 @@ export function HookPlayer({ idea, locale }: { idea: string; locale: Locale }) {
 				<option value="en">English</option>
 				<option value="hi">Hindi</option>
 			</select>
-			<Recording key={url} url={url} />
+			<Recording key={url} url={url} onListen={onListen} />
 		</div>
 	);
 }
 
-function Recording({ url }: { url: string }) {
+function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 	const audio = useRef<HTMLAudioElement>(null);
+	const playback = usePlayback(audio, onListen);
 	const pending = useRef<AbortController | null>(null);
 	const preview = useRef<Promise<Blob | null | undefined> | null>(null);
 	const [state, setState] = useState<State>("idle");
@@ -60,6 +70,7 @@ function Recording({ url }: { url: string }) {
 		const player = audio.current;
 		if (!player) return;
 		if (state === "waiting") {
+			playback.current?.cancel();
 			pending.current?.abort();
 			preview.current = null;
 			player.pause();
@@ -67,6 +78,7 @@ function Recording({ url }: { url: string }) {
 			return;
 		}
 		if (!player.paused) {
+			playback.current?.cancel();
 			player.pause();
 			return;
 		}
@@ -83,6 +95,7 @@ function Recording({ url }: { url: string }) {
 		pending.current = controller;
 		const { signal } = controller;
 		setState("waiting");
+		playback.current?.start();
 		try {
 			if (!player.src) {
 				const cached = preview.current ? await preview.current : undefined;
@@ -98,6 +111,7 @@ function Recording({ url }: { url: string }) {
 			await player.play();
 		} catch (error) {
 			if (signal.aborted) return;
+			playback.current?.cancel();
 			setState(
 				error instanceof DOMException && error.name === "NotAllowedError"
 					? "paused"

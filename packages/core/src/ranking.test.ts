@@ -212,3 +212,47 @@ test("one active book wins its first unread slot and related alternatives dilute
 		.picks[0];
 	expect(first?.id).toBe("favorite-0");
 });
+
+test("each listen and completed preview decays from its own timestamp", () => {
+	const fortnight = 14 * 86400000;
+	const base = { ...history(now), seen: [], finished: {}, days: {} };
+	const listened = {
+		...base,
+		listened: { "favorite-1": now, "favorite-2": now - fortnight },
+	};
+	const previews = {
+		...base,
+		previews: { "favorite-1": now - 2 * fortnight, "favorite-3": now },
+	};
+	expect(interest(base, false, now)).toBe(0);
+	expect(interest(listened, false, now)).toBe(3 + 1.5);
+	expect(interest(previews, false, now)).toBe(0.5 + 2);
+	const both = { ...listened, previews: previews.previews };
+	expect(interest(both, false, now)).toBe(7);
+	expect(
+		interest({ ...both, at: now + fortnight }, true, now + fortnight),
+	).toBe(13.5);
+});
+
+test("listens and previews surface unopened siblings without granting source coverage or recall", () => {
+	const data = empty();
+	const entry = {
+		...history(now),
+		seen: [],
+		finished: {},
+		days: {},
+		listened: { "favorite-1": now },
+		previews: { "favorite-2": now },
+	};
+	data.history.favorite = entry;
+	const before = structuredClone(entry);
+	const { picks } = rankPage(catalog, { ...inactive, data }, now + 60000);
+	expect(picks[0]).toEqual({ id: "favorite-3", pool: "active" });
+	expect(
+		picks.some((p) =>
+			["favorite-0", "favorite-1", "favorite-2"].includes(p.id),
+		),
+	).toBe(false);
+	expect(picks.some((p) => p.pool === "recall")).toBe(false);
+	expect(entry).toEqual(before);
+});

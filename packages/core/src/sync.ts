@@ -42,7 +42,10 @@ const ref = { ...meta, idea: catalogId, edition: catalogId };
 // Parse persisted events independently of today’s visible catalog. Only the server
 // can decide whether an offline event is still authorized.
 export const eventInput = z.discriminatedUnion("kind", [
-	z.strictObject({ ...ref, kind: z.enum(["visit", "skip"]) }),
+	z.strictObject({
+		...ref,
+		kind: z.enum(["visit", "skip", "listen", "complete"]),
+	}),
 	z.strictObject({ ...ref, kind: z.literal("mode") }),
 	z.strictObject({
 		...ref,
@@ -146,6 +149,7 @@ export function applyEvent(
 		event.at,
 		isPrepared(story) ? catalog?.editions.get(event.edition) : undefined,
 	);
+	if (next === data) return state;
 	const changed = next.history[book];
 	if (changed && entry && entry.at > event.at) {
 		changed.at = entry.at;
@@ -175,7 +179,13 @@ export function allowsGuest(
 		![...data.saved, ...data.taste.samples].every((key) => byIdea.has(key))
 	)
 		return false;
+	const latest = Date.now() + 60000;
 	for (const [book, entry] of Object.entries(data.history)) {
+		for (const times of [entry.listened, entry.previews]) {
+			if (!times) continue;
+			for (const [idea, at] of Object.entries(times))
+				if (at > latest || byIdea.get(idea)?.bookId !== book) return false;
+		}
 		if (byIdea.get(entry.last)?.bookId !== book) return false;
 		if (
 			!entry.seen.every((key) => {
@@ -235,7 +245,7 @@ export function mergeGuest(
 		const days = { ...right.days };
 		for (const [day, ms] of Object.entries(left.days))
 			days[day] = Math.max(days[day] ?? 0, ms);
-		history[book] = {
+		const merged = {
 			...(left.at > right.at ? left : right),
 			seen: [...new Set([...left.seen, ...right.seen])],
 			skips: Math.max(left.skips, right.skips),
@@ -244,6 +254,14 @@ export function mergeGuest(
 			completed: right.completed ?? left.completed,
 			days,
 		};
+		for (const key of ["listened", "previews"] as const) {
+			if (!left[key] && !right[key]) continue;
+			const times = { ...right[key] };
+			for (const [id, at] of Object.entries(left[key] ?? {}))
+				times[id] = Math.min(times[id] ?? at, at);
+			merged[key] = times;
+		}
+		history[book] = merged;
 	}
 	const first = choice === "guest" ? guest : account;
 	const second = choice === "guest" ? account : guest;

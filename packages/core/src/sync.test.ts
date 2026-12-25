@@ -9,6 +9,7 @@ import {
 	applyEvent,
 	eventSchema,
 	mergeGuest,
+	guestSchema,
 	type Snapshot,
 } from "./sync";
 const state: Snapshot = {
@@ -180,4 +181,65 @@ test("catalog identifiers reject invalid storage characters before DB lookup", (
 		expect(eventInput.safeParse({ ...meta, idea, kind: "visit" }).success).toBe(
 			false,
 		);
+});
+
+test("listen and complete events dedupe by idea across reordered sync and guest merge", () => {
+	for (const [kind, key] of [
+		["listen", "listened"],
+		["complete", "previews"],
+	] as const) {
+		const event = eventSchema.parse({ ...meta, kind, at: 200 });
+		const current = applyEvent(state, event);
+		const early = applyEvent(current, {
+			...event,
+			at: 100,
+			id: crypto.randomUUID(),
+		});
+		expect(early.data.history.ledger?.[key]).toEqual({ bell: 100 });
+		expect(early.data.history.ledger?.at).toBe(200);
+		expect(current.data.history.ledger?.[key]).toEqual({ bell: 200 });
+		const guest = applyEvent(
+			early,
+			eventSchema.parse({ ...meta, kind, idea: "mirror", at: 300 }),
+		);
+		for (const [a, b] of [
+			[current, guest],
+			[guest, current],
+		] as const) {
+			const merged = mergeGuest(a, b, "account");
+			expect(merged.data.history.ledger?.[key]).toEqual({
+				bell: 100,
+				mirror: 300,
+			});
+			expect(merged.data.history.ledger?.at).toBe(300);
+			expect(merged.data.history.ledger?.finished).toEqual({});
+		}
+	}
+});
+
+test("private engagement validates timestamps and prohibits foreign references or payloads", () => {
+	for (const [kind, key] of [
+		["listen", "listened"],
+		["complete", "previews"],
+	] as const) {
+		const event = eventSchema.parse({ ...meta, kind });
+		expect(eventInput.safeParse({ ...event, audio: "unwanted" }).success).toBe(
+			false,
+		);
+		expect(
+			eventSchema.safeParse({ ...event, edition: "power-v1" }).success,
+		).toBe(false);
+		const guest = applyEvent(state, event);
+		expect(guestSchema.safeParse(guest).success).toBe(true);
+		for (const value of [
+			{ tide: 100 },
+			{ bell: -1 },
+			{ bell: Date.now() + 120000 },
+			{ bell: "text" },
+		]) {
+			const forged = structuredClone(guest);
+			Object.assign(forged.data.history.ledger!, { [key]: value });
+			expect(guestSchema.safeParse(forged).success).toBe(false);
+		}
+	}
 });

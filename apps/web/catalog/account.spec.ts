@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 test("prepared reading and preferences sync across devices until account deletion", async ({
 	page,
@@ -38,6 +38,21 @@ test("prepared reading and preferences sync across devices until account deletio
 		const read = active.locator('[href^="#/read/"]');
 		await expect(read).toBeVisible();
 		const idea = (await read.getAttribute("href"))!.slice("#/read/".length);
+		await expect
+			.poll(
+				async () => {
+					const response = await page.request.get("/v1/me/library");
+					expect(response.ok()).toBe(true);
+					const { data } = await response.json();
+					const preview = Object.values<{
+						previews?: Record<string, number>;
+						seen: string[];
+					}>(data.history).find((book) => book.previews?.[idea]);
+					return preview?.seen;
+				},
+				{ timeout: 10000 },
+			)
+			.toEqual([]);
 		await active.getByRole("button", { name: "Save idea" }).click();
 		await active.getByRole("button", { name: "Like book" }).click();
 		await active.getByRole("button", { name: "Switch text language" }).click();
