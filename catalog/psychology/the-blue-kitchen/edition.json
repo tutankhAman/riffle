@@ -15,7 +15,7 @@
 		"narrate": true,
 		"distribute": true
 	},
-	"sourceHash": "3361ce58f78369463c93fe4613f4d8a77a1c698b9fdb0681f8ead0d82a7a740a",
+	"sourceHash": "49179ce0d05563fdf0a4303158c11a813dad1da182e506a78b13b911012eea82",
 	"blocks": [
 		{
 			"id": "the-blue-kitchen-v1-s1",
@@ -75,7 +75,7 @@
 			"id": "the-blue-kitchen-v1-s10",
 			"chapter": "Chapter 10",
 			"page": null,
-			"text": "Our aunt sent a picture of the tiles in a paper envelope. The green squares belonged to a tablecloth hanging behind the birthday cake."
+			"text": "Our aunt sent a picture of the birthday party in a paper envelope. The green squares belonged to a tablecloth hanging behind the cake."
 		},
 		{
 			"id": "the-blue-kitchen-v1-s11",
@@ -117,7 +117,7 @@
 			"id": "the-blue-kitchen-v1-s17",
 			"chapter": "Chapter 17",
 			"page": null,
-			"text": "The handwriting on the postcard was mine. I had sent it home from camp with a request for a basin exactly like that one."
+			"text": "The handwriting on the postcard was mine. I had sent it home from camp asking for a basin just like the one I thought we already owned."
 		},
 		{
 			"id": "the-blue-kitchen-v1-s18",
@@ -189,7 +189,7 @@
 			"id": "the-blue-kitchen-v1-s29",
 			"chapter": "Chapter 29",
 			"page": null,
-			"text": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help."
+			"text": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help while watching the garden."
 		},
 		{
 			"id": "the-blue-kitchen-v1-s30",
@@ -203,8 +203,8 @@
 			"id": "the-blue-kitchen-v1-1",
 			"block": 0,
 			"quote": "My brother and I drew our childhood kitchen on separate napkins. His sink faced the street. Mine faced a birdbath that never appeared in his drawing.",
-			"hook": "How could one sink have two views?",
-			"hookHi": "एक ही खिड़की से दो नज़ारे कैसे दिखे?",
+			"hook": "How could two drawings disagree about a sink?",
+			"hookHi": "रसोई के दो चित्रों में सिंक को लेकर क्या फ़र्क था?",
 			"reveal": "I pictured a birdbath where my brother pictured a street.",
 			"topic": "Memory",
 			"prompt": "What did I remember outside the sink window?",
@@ -214,8 +214,8 @@
 			"id": "the-blue-kitchen-v1-2",
 			"block": 1,
 			"quote": "We spread the old photographs across a diner table. The only picture of the sink showed a yellow curtain drawn tight against the afternoon sun.",
-			"hook": "What did the photograph settle?",
-			"hookHi": "तस्वीर से क्या तय हुआ?",
+			"hook": "What hid the answer in the photograph?",
+			"hookHi": "तस्वीर में जवाब किस चीज़ ने छिपा लिया?",
 			"reveal": "A closed yellow curtain hid the view.",
 			"topic": "Evidence",
 			"prompt": "Why couldn't we see outside in the photograph?",
@@ -226,7 +226,7 @@
 			"block": 2,
 			"quote": "Our waitress set down two glasses of milk. I suddenly saw the chipped blue jug, right down to the tooth missing from its painted smile.",
 			"hook": "What brought the jug back?",
-			"hookHi": "सुराही की याद कैसे लौटी?",
+			"hookHi": "नीले जग की याद कैसे लौटी?",
 			"reveal": "Two glasses of milk brought back the blue jug.",
 			"topic": "Association",
 			"prompt": "What arrived just before I pictured the jug?",
@@ -271,10 +271,10 @@
 			"quote": "We tried again with our aunt. Asked to describe the walls, she pictured green squares and a brown burn in the shape of a pear.",
 			"hook": "What color did our aunt volunteer?",
 			"hookHi": "मौसी ने खुद कौन सा रंग बताया?",
-			"reveal": "She remembered green squares around a pear-shaped burn.",
+			"reveal": "Our aunt remembered green squares and a pear-shaped burn.",
 			"topic": "Description",
 			"prompt": "What pattern did our aunt recall on the walls?",
-			"answer": "She remembered green squares around a pear-shaped burn."
+			"answer": "Our aunt remembered green squares and a pear-shaped burn."
 		},
 		{
 			"id": "the-blue-kitchen-v1-8",
@@ -301,7 +301,7 @@
 		{
 			"id": "the-blue-kitchen-v1-10",
 			"block": 9,
-			"quote": "Our aunt sent a picture of the tiles in a paper envelope. The green squares belonged to a tablecloth hanging behind the birthday cake.",
+			"quote": "Our aunt sent a picture of the birthday party in a paper envelope. The green squares belonged to a tablecloth hanging behind the cake.",
 			"hook": "Where had the green squares gone?",
 			"hookHi": "हरे चौखाने कहाँ निकले?",
 			"reveal": "The squares were on a hanging tablecloth behind the cake.",
@@ -346,12 +346,12 @@
 			"id": "the-blue-kitchen-v1-14",
 			"block": 13,
 			"quote": "The folded ear appeared beside a woman washing carrots. In the puddle at her feet floated the upside-down reflection of a passing bus.",
-			"hook": "What passed our first kitchen?",
-			"hookHi": "हमारी पहली रसोई के बाहर से क्या गुज़रा?",
-			"reveal": "A reflected bus put a road outside the first kitchen.",
+			"hook": "What vehicle appeared upside down?",
+			"hookHi": "कौन सी गाड़ी उलटी दिखाई दी?",
+			"reveal": "A passing bus appeared upside down in the puddle.",
 			"topic": "Inference",
 			"prompt": "Which vehicle appeared in the puddle?",
-			"answer": "A reflected bus put a road outside the first kitchen."
+			"answer": "A passing bus appeared upside down in the puddle."
 		},
 		{
 			"id": "the-blue-kitchen-v1-15",
@@ -370,15 +370,15 @@
 			"quote": "Our sister arrived carrying a biscuit tin. Inside lay three rent receipts and a postcard of a garden with a stone basin.",
 			"hook": "Where did a garden turn up?",
 			"hookHi": "बाग़ की तस्वीर कहाँ मिली?",
-			"reveal": "A garden postcard showed a stone basin.",
+			"reveal": "A garden postcard in the biscuit tin showed a stone basin.",
 			"topic": "Discovery",
 			"prompt": "What did our sister find beside the receipts?",
-			"answer": "A garden postcard showed a stone basin."
+			"answer": "A garden postcard in the biscuit tin showed a stone basin."
 		},
 		{
 			"id": "the-blue-kitchen-v1-17",
 			"block": 16,
-			"quote": "The handwriting on the postcard was mine. I had sent it home from camp with a request for a basin exactly like that one.",
+			"quote": "The handwriting on the postcard was mine. I had sent it home from camp asking for a basin just like the one I thought we already owned.",
 			"hook": "What did my old request complicate?",
 			"hookHi": "मेरी पुरानी फ़रमाइश ने क्या उलझा दिया?",
 			"reveal": "I asked for the very birdbath I thought we already owned.",
@@ -412,8 +412,8 @@
 			"id": "the-blue-kitchen-v1-20",
 			"block": 19,
 			"quote": "We drove past the first address. A bakery occupied the ground floor, and the baker let us stand where he kept his cooling racks.",
-			"hook": "Who held the key to our first home?",
-			"hookHi": "हमारे पहले घर की चाबी किसके पास थी?",
+			"hook": "Who let us into our first home?",
+			"hookHi": "हमारे पहले घर में हमें किसने जाने दिया?",
 			"reveal": "A baker now kept his cooling racks in our first home.",
 			"topic": "Place",
 			"prompt": "What business now occupied the old kitchen?",
@@ -436,10 +436,10 @@
 			"quote": "Ravi stepped down and ducked at the same time. The baker looked up at the empty space where a copper pan once hung.",
 			"hook": "Why duck under an empty ceiling?",
 			"hookHi": "खाली छत के नीचे रवि ने सिर क्यों झुकाया?",
-			"reveal": "Ravi ducked out of habit beneath a long-gone copper pan.",
+			"reveal": "Ravi still ducked where a copper pan once hung.",
 			"topic": "Habit",
 			"prompt": "What used to hang over the step?",
-			"answer": "Ravi ducked out of habit beneath a long-gone copper pan."
+			"answer": "Ravi still ducked where a copper pan once hung."
 		},
 		{
 			"id": "the-blue-kitchen-v1-23",
@@ -491,10 +491,10 @@
 			"quote": "The grandfather produced a wedding photograph. Behind the bride stood the wall, already shoulder high, three summers before our family arrived.",
 			"hook": "Could the wall have come later?",
 			"hookHi": "क्या दीवार बाद में बनी होगी?",
-			"reveal": "A wedding photograph placed the wall there at least three years earlier.",
+			"reveal": "The photograph showed the wall already standing three summers before we arrived.",
 			"topic": "Verification",
 			"prompt": "How old was the wall when we arrived?",
-			"answer": "A wedding photograph placed the wall there at least three years earlier."
+			"answer": "The photograph showed the wall already standing three summers before we arrived."
 		},
 		{
 			"id": "the-blue-kitchen-v1-28",
@@ -510,7 +510,7 @@
 		{
 			"id": "the-blue-kitchen-v1-29",
 			"block": 28,
-			"quote": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help.",
+			"quote": "Our sister found a picture of me on that bench with wet hands. Mother had put a washing bowl there so I could help while watching the garden.",
 			"hook": "Which sink had been mine?",
 			"hookHi": "मेरे हिस्से का सिंक कौन सा था?",
 			"reveal": "My washing place was a bowl on the bench facing the garden.",
@@ -532,6 +532,6 @@
 	],
 	"review": {
 		"by": "Riffle AI editorial pass",
-		"hash": "41940f638a28e73c262a370c10b212dca73171e25474d0b223433ae1351bcb3c"
+		"hash": "0c7ab0bfa089dd786692d8f07d8644f6dbc1ad8fdf579ac8dc881f7ffb204474"
 	}
 }

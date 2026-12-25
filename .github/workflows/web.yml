@@ -5,6 +5,17 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: riffle_test
+          POSTGRES_PASSWORD: local-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d riffle_test"
+          --health-interval 2s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -15,3 +26,11 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run verify
+      - name: Verify accounts and prepared publication on disposable PostgreSQL
+        env:
+          DATABASE_URL: postgres://postgres:local-ci@127.0.0.1:5432/riffle_test
+        run: |
+          bun run db:migrate
+          bun run db:seed
+          bun test apps/api/integration --timeout=45000
+          bun test packages/db/integration --timeout=45000

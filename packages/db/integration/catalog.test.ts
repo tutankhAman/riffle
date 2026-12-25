@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { digest } from "@riffle/core/edition";
 import { connect, tables } from "../src/index";
 import { loadCatalog, publish } from "../src/prepared";
@@ -20,14 +20,29 @@ test("publication is atomic, immutable and safe to replay after withdrawal", asy
 			start,
 		);
 		const cardIds = records.flatMap((r) => r.ideas.map((i) => i.id));
-		expect(
-			(
-				await db
-					.select({ id: supports.ideaId })
-					.from(supports)
-					.where(inArray(supports.ideaId, cardIds))
-			).length,
-		).toBe(cardIds.length);
+		const spans = await db
+			.select({
+				id: supports.ideaId,
+				content: segments.content,
+				start: supports.start,
+				end: supports.end,
+			})
+			.from(supports)
+			.innerJoin(
+				segments,
+				and(
+					eq(segments.editionId, supports.editionId),
+					eq(segments.ordinal, supports.ordinal),
+				),
+			)
+			.where(inArray(supports.ideaId, cardIds));
+		const quotes = new Map(
+			spans.map((row) => [row.id, row.content.slice(row.start, row.end)]),
+		);
+		expect(quotes.size).toBe(cardIds.length);
+		for (const record of records)
+			for (const idea of record.ideas)
+				expect(quotes.get(idea.id)).toBe(idea.quote);
 		const first = records[0]!;
 		const { review, ...body } = first;
 		const changed = { ...body, title: "Changed" };

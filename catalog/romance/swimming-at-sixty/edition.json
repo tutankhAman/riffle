@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "swimming-at-sixty-v1",
+	"bookId": "swimming-at-sixty",
+	"version": 1,
+	"title": "Swimming at Sixty",
+	"author": "Riffle",
+	"genre": "romance",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "1779d1d1df3cec009fb7942c4f64654f7d1a159fb502c5ffc504c6794a5a4c09",
+	"blocks": [
+		{
+			"id": "swimming-at-sixty-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "On my sixtieth birthday I bought myself twelve swimming lessons. At the shallow end I discovered that my first husband had bought himself the same present."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "Dev recognised me by the scar on my elbow. We had acquired matching scars in a scooter accident during the second week of our marriage."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "“Good morning, Ila,” he said with absurd politeness. I swallowed a mouthful of pool water trying to answer with equal dignity."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Our instructor paired us by height. In twenty years apart Dev had shrunk just enough to become my exact match."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "The first exercise required me to lie backwards across his arms. I asked whether the municipal pool provided any alternative to trusting a former husband."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "The instructor handed me a foam board. Dev looked so relieved that I began to suspect he remembered the price of my last dental repair."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "After class we discovered that our daughter had recommended the same pool to both of us. We rang her together from the juice counter."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "Our daughter laughed for nearly a minute before reminding us that there was only one heated pool in town and she lived abroad."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "On lesson two Dev arrived with a pair of pink goggles. He handed them to me because he remembered how chlorine stung my eyes."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "I thanked him and explained that the goggles belonged to a child. He tried them on himself and acquired a bright red line across his forehead."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "At the sports shop we exchanged them for two adult pairs. The salesman offered a family discount and we accepted without discussing the technicalities."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "By the fourth lesson I could cross half the pool. Dev could cross the entire width provided somebody walked beside him reciting multiplication tables."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "He had always counted when he was frightened. During our daughter's delivery he had calculated the total number of tiles on the hospital ceiling."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "I asked which table he preferred for the deep end. He chose seventeen because I would have to concentrate too hard to laugh at him."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "At seventeen times eight my arithmetic deserted me. Dev lifted his head to supply the answer and realised he was treading water without help."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "We celebrated with two glasses of sugarcane juice. Dev ordered mine without ice and I finally told him I had always liked extra ice."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "He asked why I had never said so. I asked why he had always ordered for me and watched him consider the question seriously."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "That habit had followed us into bigger decisions. One afternoon he had accepted a transfer to a hill town before asking about my teaching job."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "I had stayed behind to finish the school year. By the time examinations ended we had arranged our lives around two separate kitchens."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "For once Dev let the silence run its course. Then he said he was sorry for treating my classroom as something that could be packed in a suitcase."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "On the eighth morning Dev waited beside the juice counter until I ordered first. He looked genuinely astonished when I chose hot ginger tea."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "The pool closed for repairs after a storm. Dev rang to ask whether I wanted company on my morning walk, then waited for an answer."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "I said yes to the walk and no to the route around the lake. He followed me through the flower market carrying a bunch of purple asters."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "Outside my gate he asked permission to kiss me. I was so pleased by the asking that I kissed him before he could finish the sentence."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "Our daughter greeted the news with a long suspicious pause. Her first question was whether this meant she would have to organise another wedding."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "Dev and I discussed marriage over breakfast. We agreed that either of us could propose after we had managed a whole year of choosing breakfast together."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "When the pool reopened our instructor handed back the foam boards. This time I asked Dev to stand behind me and offer his arms."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "I floated with my ears below the surface. Through the water I could hear Dev quietly working his way through the table of seventeen."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "“Let go,” I said at seventeen times eight. His hands dropped away immediately and I stayed afloat long enough to give him the answer, one hundred and thirty-six."
+		},
+		{
+			"id": "swimming-at-sixty-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "On our twelfth morning we signed up for another dozen lessons. This time we stood together at the desk and chose a starting date that suited us both."
+		}
+	],
+	"ideas": [
+		{
+			"id": "swimming-at-sixty-v1-1",
+			"block": 0,
+			"quote": "On my sixtieth birthday I bought myself twelve swimming lessons. At the shallow end I discovered that my first husband had bought himself the same present.",
+			"hook": "Who was waiting in the shallow end after a divorce?",
+			"hookHi": "तलाक़ के बाद पूल के उथले हिस्से में कौन मिला?",
+			"reveal": "Her first husband had signed up for the same lessons.",
+			"topic": "reunion",
+			"prompt": "Who had booked the same swimming lessons as the narrator?",
+			"answer": "Her first husband had signed up for the same lessons."
+		},
+		{
+			"id": "swimming-at-sixty-v1-2",
+			"block": 1,
+			"quote": "Dev recognised me by the scar on my elbow. We had acquired matching scars in a scooter accident during the second week of our marriage.",
+			"hook": "What old mishap helped Dev recognise his former wife?",
+			"hookHi": "किस पुराने हादसे ने देव को अपनी पूर्व पत्नी पहचानने में मदद की?",
+			"reveal": "A scooter accident in their second week of marriage left them matching scars.",
+			"topic": "memory",
+			"prompt": "How did the couple acquire matching elbow scars?",
+			"answer": "A scooter accident in their second week of marriage left them matching scars."
+		},
+		{
+			"id": "swimming-at-sixty-v1-3",
+			"block": 2,
+			"quote": "“Good morning, Ila,” he said with absurd politeness. I swallowed a mouthful of pool water trying to answer with equal dignity.",
+			"hook": "What spoiled Ila's dignified greeting?",
+			"hookHi": "इला का गरिमापूर्ण अभिवादन कैसे बिगड़ गया?",
+			"reveal": "She swallowed a mouthful of pool water trying to answer him.",
+			"topic": "embarrassment",
+			"prompt": "What happened when Ila tried to greet Dev?",
+			"answer": "She swallowed a mouthful of pool water trying to answer him."
+		},
+		{
+			"id": "swimming-at-sixty-v1-4",
+			"block": 3,
+			"quote": "Our instructor paired us by height. In twenty years apart Dev had shrunk just enough to become my exact match.",
+			"hook": "What change made two former spouses ideal training partners?",
+			"hookHi": "किस बदलाव ने पूर्व पति-पत्नी को अभ्यास की सही जोड़ी बना दिया?",
+			"reveal": "Dev had grown shorter until they matched in height, the instructor's pairing rule.",
+			"topic": "pairing",
+			"prompt": "Why did the instructor pair Ila with Dev?",
+			"answer": "Dev had grown shorter until they matched in height, the instructor's pairing rule."
+		},
+		{
+			"id": "swimming-at-sixty-v1-5",
+			"block": 4,
+			"quote": "The first exercise required me to lie backwards across his arms. I asked whether the municipal pool provided any alternative to trusting a former husband.",
+			"hook": "Which exercise put an old marriage to the test?",
+			"hookHi": "किस अभ्यास ने पुराने रिश्ते की परीक्षा ली?",
+			"reveal": "Ila had to float on her back across Dev's arms.",
+			"topic": "trust",
+			"prompt": "How was Dev supposed to support Ila in the first exercise?",
+			"answer": "Ila had to float on her back across Dev's arms."
+		},
+		{
+			"id": "swimming-at-sixty-v1-6",
+			"block": 5,
+			"quote": "The instructor handed me a foam board. Dev looked so relieved that I began to suspect he remembered the price of my last dental repair.",
+			"hook": "What spared Dev the responsibility of keeping Ila afloat?",
+			"hookHi": "देव को इला को तैराए रखने से किस चीज़ ने राहत दी?",
+			"reveal": "The instructor gave Ila a foam board for support.",
+			"topic": "relief",
+			"prompt": "What substitute did the instructor hand Ila?",
+			"answer": "The instructor gave Ila a foam board for support."
+		},
+		{
+			"id": "swimming-at-sixty-v1-7",
+			"block": 6,
+			"quote": "After class we discovered that our daughter had recommended the same pool to both of us. We rang her together from the juice counter.",
+			"hook": "Who had steered both parents into the same pool?",
+			"hookHi": "माता-पिता को एक ही पूल का रास्ता किसने दिखाया?",
+			"reveal": "Their daughter had recommended it to each of them.",
+			"topic": "connection",
+			"prompt": "Who recommended the pool to both former spouses?",
+			"answer": "Their daughter had recommended it to each of them."
+		},
+		{
+			"id": "swimming-at-sixty-v1-8",
+			"block": 7,
+			"quote": "Our daughter laughed for nearly a minute before reminding us that there was only one heated pool in town and she lived abroad.",
+			"hook": "Why might the reunion have been sheer coincidence?",
+			"hookHi": "दोनों का मिलना महज़ संयोग क्यों हो सकता था?",
+			"reveal": "The town had only one heated pool for their daughter to recommend.",
+			"topic": "coincidence",
+			"prompt": "How many heated pools did the town have?",
+			"answer": "The town had only one heated pool for their daughter to recommend."
+		},
+		{
+			"id": "swimming-at-sixty-v1-9",
+			"block": 8,
+			"quote": "On lesson two Dev arrived with a pair of pink goggles. He handed them to me because he remembered how chlorine stung my eyes.",
+			"hook": "Which small kindness survived twenty years apart?",
+			"hookHi": "बीस साल बाद भी देव को इला की कौन सी तकलीफ़ याद थी?",
+			"reveal": "He remembered that chlorine stung her eyes and brought goggles to protect them.",
+			"topic": "care",
+			"prompt": "Why did Dev bring pink goggles for Ila?",
+			"answer": "He remembered that chlorine stung her eyes and brought goggles to protect them."
+		},
+		{
+			"id": "swimming-at-sixty-v1-10",
+			"block": 9,
+			"quote": "I thanked him and explained that the goggles belonged to a child. He tried them on himself and acquired a bright red line across his forehead.",
+			"hook": "What proved Dev had bought the wrong size?",
+			"hookHi": "कैसे साबित हुआ कि देव ग़लत नाप का चश्मा लाया था?",
+			"reveal": "The tight goggles left a bright red line across his forehead.",
+			"topic": "mistake",
+			"prompt": "What mark did the children's goggles leave on Dev?",
+			"answer": "The tight goggles left a bright red line across his forehead."
+		},
+		{
+			"id": "swimming-at-sixty-v1-11",
+			"block": 10,
+			"quote": "At the sports shop we exchanged them for two adult pairs. The salesman offered a family discount and we accepted without discussing the technicalities.",
+			"hook": "Which discount did the divorced couple quietly accept?",
+			"hookHi": "तलाक़शुदा जोड़ी ने चुपचाप कौन सी छूट ले ली?",
+			"reveal": "The salesman gave them a family discount.",
+			"topic": "family",
+			"prompt": "What offer accompanied the two adult pairs of goggles?",
+			"answer": "The salesman gave them a family discount."
+		},
+		{
+			"id": "swimming-at-sixty-v1-12",
+			"block": 11,
+			"quote": "By the fourth lesson I could cross half the pool. Dev could cross the entire width provided somebody walked beside him reciting multiplication tables.",
+			"hook": "What unlikely soundtrack kept Dev swimming?",
+			"hookHi": "देव को तैरते रहने के लिए कौन सी अनोखी आवाज़ चाहिए थी?",
+			"reveal": "He needed someone nearby reciting multiplication tables.",
+			"topic": "concentration",
+			"prompt": "What did Dev need someone beside him to recite?",
+			"answer": "He needed someone nearby reciting multiplication tables."
+		},
+		{
+			"id": "swimming-at-sixty-v1-13",
+			"block": 12,
+			"quote": "He had always counted when he was frightened. During our daughter's delivery he had calculated the total number of tiles on the hospital ceiling.",
+			"hook": "How had Dev coped with nerves at the hospital?",
+			"hookHi": "अस्पताल में देव ने घबराहट कैसे सँभाली थी?",
+			"reveal": "He counted the tiles on the hospital ceiling.",
+			"topic": "anxiety",
+			"prompt": "What had Dev counted during his daughter's birth?",
+			"answer": "He counted the tiles on the hospital ceiling."
+		},
+		{
+			"id": "swimming-at-sixty-v1-14",
+			"block": 13,
+			"quote": "I asked which table he preferred for the deep end. He chose seventeen because I would have to concentrate too hard to laugh at him.",
+			"hook": "Why would a nervous swimmer insist on seventeens?",
+			"hookHi": "घबराया तैराक सत्रह के पहाड़े पर क्यों अड़ा था?",
+			"reveal": "Dev hoped concentrating on seventeen would keep Ila from laughing at him.",
+			"topic": "humour",
+			"prompt": "What did Dev hope the difficult table would prevent?",
+			"answer": "Dev hoped concentrating on seventeen would keep Ila from laughing at him."
+		},
+		{
+			"id": "swimming-at-sixty-v1-15",
+			"block": 14,
+			"quote": "At seventeen times eight my arithmetic deserted me. Dev lifted his head to supply the answer and realised he was treading water without help.",
+			"hook": "What did a forgotten answer reveal about Dev's swimming?",
+			"hookHi": "भूले हुए जवाब से देव की तैराकी का क्या पता चला?",
+			"reveal": "Dev found he could tread water on his own.",
+			"topic": "breakthrough",
+			"prompt": "What skill did Dev discover while correcting Ila?",
+			"answer": "Dev found he could tread water on his own."
+		},
+		{
+			"id": "swimming-at-sixty-v1-16",
+			"block": 15,
+			"quote": "We celebrated with two glasses of sugarcane juice. Dev ordered mine without ice and I finally told him I had always liked extra ice.",
+			"hook": "Which old assumption dissolved at the juice counter?",
+			"hookHi": "रस की दुकान पर कौन सी पुरानी धारणा टूटी?",
+			"reveal": "Ila preferred extra ice despite Dev always ordering her juice without it.",
+			"topic": "preference",
+			"prompt": "How did Ila actually like her sugarcane juice?",
+			"answer": "Ila preferred extra ice despite Dev always ordering her juice without it."
+		},
+		{
+			"id": "swimming-at-sixty-v1-17",
+			"block": 16,
+			"quote": "He asked why I had never said so. I asked why he had always ordered for me and watched him consider the question seriously.",
+			"hook": "Which everyday habit did Ila finally challenge?",
+			"hookHi": "इला ने रोज़मर्रा की किस आदत पर आख़िर सवाल उठाया?",
+			"reveal": "She asked why he always ordered on her behalf.",
+			"topic": "agency",
+			"prompt": "What did Ila ask Dev about ordering drinks?",
+			"answer": "She asked why he always ordered on her behalf."
+		},
+		{
+			"id": "swimming-at-sixty-v1-18",
+			"block": 17,
+			"quote": "That habit had followed us into bigger decisions. One afternoon he had accepted a transfer to a hill town before asking about my teaching job.",
+			"hook": "Which career decision had left Ila out completely?",
+			"hookHi": "नौकरी के किस फ़ैसले में इला की राय नहीं ली गई थी?",
+			"reveal": "He accepted a transfer to a hill town without consulting her.",
+			"topic": "conflict",
+			"prompt": "What had Dev accepted without discussing Ila's teaching work?",
+			"answer": "He accepted a transfer to a hill town without consulting her."
+		},
+		{
+			"id": "swimming-at-sixty-v1-19",
+			"block": 18,
+			"quote": "I had stayed behind to finish the school year. By the time examinations ended we had arranged our lives around two separate kitchens.",
+			"hook": "How did one school year turn into separate lives?",
+			"hookHi": "एक स्कूल सत्र के दौरान ज़िंदगियाँ कैसे अलग हो गईं?",
+			"reveal": "Ila stayed to finish the school year, and they grew used to separate households.",
+			"topic": "separation",
+			"prompt": "Why did Ila stay behind when Dev moved?",
+			"answer": "Ila stayed to finish the school year, and they grew used to separate households."
+		},
+		{
+			"id": "swimming-at-sixty-v1-20",
+			"block": 19,
+			"quote": "For once Dev let the silence run its course. Then he said he was sorry for treating my classroom as something that could be packed in a suitcase.",
+			"hook": "What did Dev finally understand about Ila's classroom?",
+			"hookHi": "देव को आख़िर इला की कक्षा के बारे में क्या समझ आया?",
+			"reveal": "He apologised for assuming Ila could simply pack up her teaching life and move.",
+			"topic": "apology",
+			"prompt": "What assumption did Dev apologise for making?",
+			"answer": "He apologised for assuming Ila could simply pack up her teaching life and move."
+		},
+		{
+			"id": "swimming-at-sixty-v1-21",
+			"block": 20,
+			"quote": "On the eighth morning Dev waited beside the juice counter until I ordered first. He looked genuinely astonished when I chose hot ginger tea.",
+			"hook": "How did Ila surprise Dev once she could order freely?",
+			"hookHi": "ख़ुद ऑर्डर करते ही इला ने देव को कैसे चौंकाया?",
+			"reveal": "She chose hot ginger tea at the juice counter.",
+			"topic": "choice",
+			"prompt": "What drink did Ila choose on the eighth morning?",
+			"answer": "She chose hot ginger tea at the juice counter."
+		},
+		{
+			"id": "swimming-at-sixty-v1-22",
+			"block": 21,
+			"quote": "The pool closed for repairs after a storm. Dev rang to ask whether I wanted company on my morning walk, then waited for an answer.",
+			"hook": "What invitation replaced a cancelled swim?",
+			"hookHi": "तैराकी रद्द होने पर कौन सा न्योता मिला?",
+			"reveal": "He asked to join her morning walk.",
+			"topic": "invitation",
+			"prompt": "What did Dev offer to join Ila for during repairs?",
+			"answer": "He asked to join her morning walk."
+		},
+		{
+			"id": "swimming-at-sixty-v1-23",
+			"block": 22,
+			"quote": "I said yes to the walk and no to the route around the lake. He followed me through the flower market carrying a bunch of purple asters.",
+			"hook": "Which route did Ila choose over the lakeside path?",
+			"hookHi": "झील का रास्ता छोड़ इला ने कौन सा रास्ता चुना?",
+			"reveal": "She led him through the flower market.",
+			"topic": "walk",
+			"prompt": "Where did Ila take Dev on their morning walk?",
+			"answer": "She led him through the flower market."
+		},
+		{
+			"id": "swimming-at-sixty-v1-24",
+			"block": 23,
+			"quote": "Outside my gate he asked permission to kiss me. I was so pleased by the asking that I kissed him before he could finish the sentence.",
+			"hook": "Why did Ila interrupt a question with a kiss?",
+			"hookHi": "इला ने सवाल के बीच ही देव को क्यों चूम लिया?",
+			"reveal": "She loved that he asked her permission before kissing her.",
+			"topic": "consent",
+			"prompt": "What pleased Ila about Dev's approach at the gate?",
+			"answer": "She loved that he asked her permission before kissing her."
+		},
+		{
+			"id": "swimming-at-sixty-v1-25",
+			"block": 24,
+			"quote": "Our daughter greeted the news with a long suspicious pause. Her first question was whether this meant she would have to organise another wedding.",
+			"hook": "What practical worry greeted her parents' romance?",
+			"hookHi": "माता-पिता के प्यार की ख़बर पर बेटी को किस काम की चिंता हुई?",
+			"reveal": "She worried she would have to organise another wedding.",
+			"topic": "reaction",
+			"prompt": "What event did their daughter fear she would have to arrange?",
+			"answer": "She worried she would have to organise another wedding."
+		},
+		{
+			"id": "swimming-at-sixty-v1-26",
+			"block": 25,
+			"quote": "Dev and I discussed marriage over breakfast. We agreed that either of us could propose after we had managed a whole year of choosing breakfast together.",
+			"hook": "What test came before another marriage proposal?",
+			"hookHi": "शादी का दोबारा प्रस्ताव रखने से पहले क्या शर्त थी?",
+			"reveal": "They agreed to spend a year choosing breakfast together before either proposed.",
+			"topic": "patience",
+			"prompt": "How long would they practise choosing breakfast together?",
+			"answer": "They agreed to spend a year choosing breakfast together before either proposed."
+		},
+		{
+			"id": "swimming-at-sixty-v1-27",
+			"block": 26,
+			"quote": "When the pool reopened our instructor handed back the foam boards. This time I asked Dev to stand behind me and offer his arms.",
+			"hook": "What support did Ila finally choose for herself?",
+			"hookHi": "इस बार इला ने अपने लिए कौन सा सहारा चुना?",
+			"reveal": "She asked Dev to support her in his arms.",
+			"topic": "trust",
+			"prompt": "Whose arms did Ila request instead of the foam board?",
+			"answer": "She asked Dev to support her in his arms."
+		},
+		{
+			"id": "swimming-at-sixty-v1-28",
+			"block": 27,
+			"quote": "I floated with my ears below the surface. Through the water I could hear Dev quietly working his way through the table of seventeen.",
+			"hook": "What could Ila hear beneath the surface?",
+			"hookHi": "पानी के नीचे इला को क्या सुनाई दिया?",
+			"reveal": "Dev was quietly reciting the seventeen times table.",
+			"topic": "reassurance",
+			"prompt": "Which table was Dev reciting as Ila floated?",
+			"answer": "Dev was quietly reciting the seventeen times table."
+		},
+		{
+			"id": "swimming-at-sixty-v1-29",
+			"block": 28,
+			"quote": "“Let go,” I said at seventeen times eight. His hands dropped away immediately and I stayed afloat long enough to give him the answer, one hundred and thirty-six.",
+			"hook": "Which answer marked Ila's first unsupported float?",
+			"hookHi": "इला के पहली बार बिना सहारे तैरने पर कौन सा जवाब आया?",
+			"reveal": "She stayed afloat alone and answered one hundred and thirty-six.",
+			"topic": "independence",
+			"prompt": "What answer could Ila finally give for seventeen times eight?",
+			"answer": "She stayed afloat alone and answered one hundred and thirty-six."
+		},
+		{
+			"id": "swimming-at-sixty-v1-30",
+			"block": 29,
+			"quote": "On our twelfth morning we signed up for another dozen lessons. This time we stood together at the desk and chose a starting date that suited us both.",
+			"hook": "What changed when the pair booked swimming lessons again?",
+			"hookHi": "दोबारा तैराकी सीखने का समय लेते हुए क्या बदला?",
+			"reveal": "They chose a date together that suited both of them.",
+			"topic": "partnership",
+			"prompt": "How did Ila and Dev choose their next starting date?",
+			"answer": "They chose a date together that suited both of them."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "a28a99f498eb2869d273bec99a81cf90f23d1294990215bc281f8644f4ea0e2f"
+	}
+}

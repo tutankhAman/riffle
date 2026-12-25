@@ -14,6 +14,7 @@
 		"db:migrate": "bun packages/db/src/manage.ts migrate",
 		"db:seed": "bun packages/db/src/manage.ts seed",
 		"db:catalog": "bun packages/db/src/manage.ts catalog",
+		"catalog:report": "bun packages/db/src/report.ts",
 		"api": "bun apps/api/src/index.ts",
 		"integration": "bun test apps/api/integration --timeout=45000 && bun run e2e -c live.config.ts",
 		"check:types": "tsc --noEmit"

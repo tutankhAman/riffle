@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"test": "bun test src",
 		"lint": "bun lint --max-warnings=0 src",
 		"check": "bun check src"
 	},

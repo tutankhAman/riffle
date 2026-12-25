@@ -1,0 +1,537 @@
+{
+	"schema": 1,
+	"id": "the-last-hour-shop-v1",
+	"bookId": "the-last-hour-shop",
+	"version": 1,
+	"title": "The Last Hour Shop",
+	"author": "Riffle",
+	"genre": "philosophy",
+	"depth": "complete",
+	"provenance": "Original AI-assisted English microbook and Hindi hooks created for Riffle. Complete first edition.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "64d56c1134172e2aa0c80dfd8e68d0ccbab5ccb66a9eae703f62650e09614a81",
+	"blocks": [
+		{
+			"id": "the-last-hour-shop-v1-s1",
+			"chapter": "Chapter 1",
+			"page": null,
+			"text": "Our town clock stopped at eleven on market day. Inside the repair shop, thirty smaller clocks continued to disagree about the minute."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s2",
+			"chapter": "Chapter 2",
+			"page": null,
+			"text": "A baker declared noon when his first loaf turned brown. The second loaf emerged pale and left his apprentice wondering which noon to trust."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s3",
+			"chapter": "Chapter 3",
+			"page": null,
+			"text": "The apprentice moved the pale loaf to the back of the oven. He discovered a hot brick that had been keeping its own peculiar schedule."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s4",
+			"chapter": "Chapter 4",
+			"page": null,
+			"text": "Outside, a schoolteacher drew a chalk ring around the tip of a shadow. By the end of her explanation the tip had escaped."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s5",
+			"chapter": "Chapter 5",
+			"page": null,
+			"text": "Her students demanded their usual lunch break. She offered them the time it took to walk around the square singing a long marching song."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s6",
+			"chapter": "Chapter 6",
+			"page": null,
+			"text": "The children walked so slowly that a snail crossing a paving stone acquired twelve cheering spectators before the first chorus ended."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s7",
+			"chapter": "Chapter 7",
+			"page": null,
+			"text": "The headmaster complained that they were wasting time. A child asked him where all the minutes went when nobody wanted them back."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s8",
+			"chapter": "Chapter 8",
+			"page": null,
+			"text": "A woman waiting for a train offered to buy the children's spare minutes. Her daughter was leaving before she could reach the station."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s9",
+			"chapter": "Chapter 9",
+			"page": null,
+			"text": "The children lent her a bicycle instead. She reached the platform while a porter was still tying a trunk to the luggage cart."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s10",
+			"chapter": "Chapter 10",
+			"page": null,
+			"text": "The train stood idle for another hour. Mother and daughter used the delay to finish a game of chess begun the previous winter."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s11",
+			"chapter": "Chapter 11",
+			"page": null,
+			"text": "A passenger beside them counted every minute aloud. His basket held melting ice wrapped in a sack already dark with water."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s12",
+			"chapter": "Chapter 12",
+			"page": null,
+			"text": "He sold half the ice to the lemonade stall at a discount. The stallkeeper charged extra for cold drinks that afternoon."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s13",
+			"chapter": "Chapter 13",
+			"page": null,
+			"text": "The passenger objected until he saw the stallkeeper paying two children to carry cold water to workers repairing the railway bridge."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s14",
+			"chapter": "Chapter 14",
+			"page": null,
+			"text": "A worker returned an untouched cup because his hands were occupied supporting a beam. His partner held the cup to his lips."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s15",
+			"chapter": "Chapter 15",
+			"page": null,
+			"text": "They could finish quickly by laying a narrow temporary crossing. The engineer walked its length carrying a sack as heavy as a child."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s16",
+			"chapter": "Chapter 16",
+			"page": null,
+			"text": "The crossing held him but swayed beneath two adults. He stationed a guard at either end with a single wooden token between them."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s17",
+			"chapter": "Chapter 17",
+			"page": null,
+			"text": "Each traveler carried the token across and handed it to the opposite guard. Soon a queue formed entirely on the west bank."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s18",
+			"chapter": "Chapter 18",
+			"page": null,
+			"text": "A child tied the token to a length of fishing line. The western guard could now pull it back over the empty bridge."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s19",
+			"chapter": "Chapter 19",
+			"page": null,
+			"text": "A doctor requested the first crossing. At the head of the queue a musician asked whether the doctor's patient could wait until after his wedding."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s20",
+			"chapter": "Chapter 20",
+			"page": null,
+			"text": "The doctor opened his bag to reveal a clean shirt and a bunch of flowers. He was the musician's intended father-in-law."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s21",
+			"chapter": "Chapter 21",
+			"page": null,
+			"text": "They crossed in order and found the bride sitting comfortably under a fig tree. She had brought enough embroidery to outlast them both."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s22",
+			"chapter": "Chapter 22",
+			"page": null,
+			"text": "The officiant insisted that the ceremony begin at exactly three. Six guests offered watches showing six different times, and the bride asked him to pick one."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s23",
+			"chapter": "Chapter 23",
+			"page": null,
+			"text": "They agreed to begin when the next fig fell. A young cousin climbed the tree and shook a fig loose before anyone could object."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s24",
+			"chapter": "Chapter 24",
+			"page": null,
+			"text": "The bride asked for a second fig to fall freely. Everyone held still until a green parrot landed heavily on the highest branch."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s25",
+			"chapter": "Chapter 25",
+			"page": null,
+			"text": "They accepted the parrot's intervention because nobody had invited it. The musician played a brief march while the bride folded her embroidery."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s26",
+			"chapter": "Chapter 26",
+			"page": null,
+			"text": "Back in my shop I found the town clock's missing tooth in a nest of yellow straw behind the iron wheel."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s27",
+			"chapter": "Chapter 27",
+			"page": null,
+			"text": "I cut a new tooth from brass. The wheel turned beautifully, but the hands still waited for somebody to tell them where to begin."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s28",
+			"chapter": "Chapter 28",
+			"page": null,
+			"text": "The stationmaster brought a telegram stamped at the junction. We counted the minutes since its arrival using the telegraph operator's pocket watch."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s29",
+			"chapter": "Chapter 29",
+			"page": null,
+			"text": "When the bell struck four, traders packed their awnings together. The children kept walking until the snail reached the far edge of its stone."
+		},
+		{
+			"id": "the-last-hour-shop-v1-s30",
+			"chapter": "Chapter 30",
+			"page": null,
+			"text": "I hung the broken tooth above my counter beside a brass offcut. Whenever anyone asked how long a repair would take, I showed them the patient file marks on the brass."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-last-hour-shop-v1-1",
+			"block": 0,
+			"quote": "Our town clock stopped at eleven on market day. Inside the repair shop, thirty smaller clocks continued to disagree about the minute.",
+			"hook": "How many versions of eleven survived?",
+			"hookHi": "ग्यारह बजे के कितने अलग हिसाब थे?",
+			"reveal": "Thirty smaller clocks showed different minutes.",
+			"topic": "Measurement",
+			"prompt": "What disagreed inside the repair shop?",
+			"answer": "Thirty smaller clocks showed different minutes."
+		},
+		{
+			"id": "the-last-hour-shop-v1-2",
+			"block": 1,
+			"quote": "A baker declared noon when his first loaf turned brown. The second loaf emerged pale and left his apprentice wondering which noon to trust.",
+			"hook": "How did two loaves disagree about noon?",
+			"hookHi": "दो रोटियों ने दोपहर का अलग-अलग वक़्त कैसे बताया?",
+			"reveal": "One loaf had browned while the other remained pale.",
+			"topic": "Standards",
+			"prompt": "What differed between the baker's two loaves?",
+			"answer": "One loaf had browned while the other remained pale."
+		},
+		{
+			"id": "the-last-hour-shop-v1-3",
+			"block": 2,
+			"quote": "The apprentice moved the pale loaf to the back of the oven. He discovered a hot brick that had been keeping its own peculiar schedule.",
+			"hook": "What made one loaf hurry?",
+			"hookHi": "एक रोटी जल्दी क्यों पक गई?",
+			"reveal": "A particularly hot brick had browned one loaf faster.",
+			"topic": "Conditions",
+			"prompt": "What did the apprentice find at the back?",
+			"answer": "A particularly hot brick had browned one loaf faster."
+		},
+		{
+			"id": "the-last-hour-shop-v1-4",
+			"block": 3,
+			"quote": "Outside, a schoolteacher drew a chalk ring around the tip of a shadow. By the end of her explanation the tip had escaped.",
+			"hook": "What slipped out of a chalk circle?",
+			"hookHi": "खड़िया के घेरे से क्या निकल गया?",
+			"reveal": "The shadow's tip moved beyond her circle.",
+			"topic": "Change",
+			"prompt": "What moved while the teacher spoke?",
+			"answer": "The shadow's tip moved beyond her circle."
+		},
+		{
+			"id": "the-last-hour-shop-v1-5",
+			"block": 4,
+			"quote": "Her students demanded their usual lunch break. She offered them the time it took to walk around the square singing a long marching song.",
+			"hook": "How long was lunch without a clock?",
+			"hookHi": "घड़ी के बिना भोजन की छुट्टी कितनी लंबी थी?",
+			"reveal": "A singing walk around the square set its length.",
+			"topic": "Convention",
+			"prompt": "What did the teacher use to measure lunch?",
+			"answer": "A singing walk around the square set its length."
+		},
+		{
+			"id": "the-last-hour-shop-v1-6",
+			"block": 5,
+			"quote": "The children walked so slowly that a snail crossing a paving stone acquired twelve cheering spectators before the first chorus ended.",
+			"hook": "Who won a cheering crowd during lunch?",
+			"hookHi": "भोजन की छुट्टी में किसे अपने समर्थक मिले?",
+			"reveal": "They stopped to cheer a snail crossing a paving stone.",
+			"topic": "Incentives",
+			"prompt": "What attracted the children's cheers?",
+			"answer": "They stopped to cheer a snail crossing a paving stone."
+		},
+		{
+			"id": "the-last-hour-shop-v1-7",
+			"block": 6,
+			"quote": "The headmaster complained that they were wasting time. A child asked him where all the minutes went when nobody wanted them back.",
+			"hook": "Which accusation puzzled a child?",
+			"hookHi": "किस आरोप ने एक बच्चे को उलझाया?",
+			"reveal": "He called their slow walk a waste of time.",
+			"topic": "Value",
+			"prompt": "What did the headmaster accuse the children of wasting?",
+			"answer": "He called their slow walk a waste of time."
+		},
+		{
+			"id": "the-last-hour-shop-v1-8",
+			"block": 7,
+			"quote": "A woman waiting for a train offered to buy the children's spare minutes. Her daughter was leaving before she could reach the station.",
+			"hook": "Who wanted somebody else's minutes?",
+			"hookHi": "दूसरों के मिनट किसे चाहिए थे?",
+			"reveal": "A mother wanted extra minutes to see her daughter before the train left.",
+			"topic": "Urgency",
+			"prompt": "Why was the woman in a hurry?",
+			"answer": "A mother wanted extra minutes to see her daughter before the train left."
+		},
+		{
+			"id": "the-last-hour-shop-v1-9",
+			"block": 8,
+			"quote": "The children lent her a bicycle instead. She reached the platform while a porter was still tying a trunk to the luggage cart.",
+			"hook": "How could the children give her time?",
+			"hookHi": "बच्चों ने उसे वक़्त कैसे दिया?",
+			"reveal": "Their bicycle shortened her journey to the station.",
+			"topic": "Generosity",
+			"prompt": "What helped the woman reach the platform sooner?",
+			"answer": "Their bicycle shortened her journey to the station."
+		},
+		{
+			"id": "the-last-hour-shop-v1-10",
+			"block": 9,
+			"quote": "The train stood idle for another hour. Mother and daughter used the delay to finish a game of chess begun the previous winter.",
+			"hook": "Which delay finished an old contest?",
+			"hookHi": "किस देरी से पुरानी बाज़ी पूरी हुई?",
+			"reveal": "An hour's train delay let mother and daughter finish their winter chess game.",
+			"topic": "Opportunity",
+			"prompt": "What did the two women finish on the platform?",
+			"answer": "An hour's train delay let mother and daughter finish their winter chess game."
+		},
+		{
+			"id": "the-last-hour-shop-v1-11",
+			"block": 10,
+			"quote": "A passenger beside them counted every minute aloud. His basket held melting ice wrapped in a sack already dark with water.",
+			"hook": "Whose hour was slipping away in drops?",
+			"hookHi": "किसका घंटा बूँदों में बह रहा था?",
+			"reveal": "A passenger's basket of ice was melting during the delay.",
+			"topic": "Loss",
+			"prompt": "What was disappearing from the counting passenger's basket?",
+			"answer": "A passenger's basket of ice was melting during the delay."
+		},
+		{
+			"id": "the-last-hour-shop-v1-12",
+			"block": 11,
+			"quote": "He sold half the ice to the lemonade stall at a discount. The stallkeeper charged extra for cold drinks that afternoon.",
+			"hook": "Who earned money from the delay?",
+			"hookHi": "देरी से किसकी कमाई हुई?",
+			"reveal": "Cheap ice let the stallkeeper sell cold drinks at a premium.",
+			"topic": "Exchange",
+			"prompt": "How did the stallkeeper benefit from melting ice?",
+			"answer": "Cheap ice let the stallkeeper sell cold drinks at a premium."
+		},
+		{
+			"id": "the-last-hour-shop-v1-13",
+			"block": 12,
+			"quote": "The passenger objected until he saw the stallkeeper paying two children to carry cold water to workers repairing the railway bridge.",
+			"hook": "Where did the extra coins go?",
+			"hookHi": "अतिरिक्त सिक्के कहाँ गए?",
+			"reveal": "Two children earned coins carrying water to the bridge crew.",
+			"topic": "Distribution",
+			"prompt": "Whom did the stallkeeper pay to deliver water?",
+			"answer": "Two children earned coins carrying water to the bridge crew."
+		},
+		{
+			"id": "the-last-hour-shop-v1-14",
+			"block": 13,
+			"quote": "A worker returned an untouched cup because his hands were occupied supporting a beam. His partner held the cup to his lips.",
+			"hook": "What kept a thirsty man from drinking?",
+			"hookHi": "प्यासा आदमी पानी क्यों नहीं पी पा रहा था?",
+			"reveal": "Both hands were supporting a beam.",
+			"topic": "Dependence",
+			"prompt": "Why did the worker need help with his cup?",
+			"answer": "Both hands were supporting a beam."
+		},
+		{
+			"id": "the-last-hour-shop-v1-15",
+			"block": 14,
+			"quote": "They could finish quickly by laying a narrow temporary crossing. The engineer walked its length carrying a sack as heavy as a child.",
+			"hook": "Why test a bridge with a sack?",
+			"hookHi": "पुल की जाँच बोरे से क्यों हुई?",
+			"reveal": "The sack represented the weight of a child.",
+			"topic": "Precaution",
+			"prompt": "What weight did the engineer choose for the test?",
+			"answer": "The sack represented the weight of a child."
+		},
+		{
+			"id": "the-last-hour-shop-v1-16",
+			"block": 15,
+			"quote": "The crossing held him but swayed beneath two adults. He stationed a guard at either end with a single wooden token between them.",
+			"hook": "Why did two guards share one token?",
+			"hookHi": "दो पहरेदारों के बीच एक ही निशानी क्यों थी?",
+			"reveal": "The bridge swayed beneath two adults, so a shared token would limit crossings.",
+			"topic": "Safety",
+			"prompt": "What danger appeared with two adults on the bridge?",
+			"answer": "The bridge swayed beneath two adults, so a shared token would limit crossings."
+		},
+		{
+			"id": "the-last-hour-shop-v1-17",
+			"block": 16,
+			"quote": "Each traveler carried the token across and handed it to the opposite guard. Soon a queue formed entirely on the west bank.",
+			"hook": "Where did the token get stranded?",
+			"hookHi": "निशानी किस तरफ़ अटक गई?",
+			"reveal": "The token was on the east bank with no traveler waiting to carry it west.",
+			"topic": "Coordination",
+			"prompt": "Why couldn't the next western traveler start?",
+			"answer": "The token was on the east bank with no traveler waiting to carry it west."
+		},
+		{
+			"id": "the-last-hour-shop-v1-18",
+			"block": 17,
+			"quote": "A child tied the token to a length of fishing line. The western guard could now pull it back over the empty bridge.",
+			"hook": "What fixed a rule without breaking it?",
+			"hookHi": "नियम तोड़े बिना मुश्किल कैसे सुलझी?",
+			"reveal": "A fishing line let him retrieve it across the empty bridge.",
+			"topic": "Ingenuity",
+			"prompt": "How did the guard recover the token?",
+			"answer": "A fishing line let him retrieve it across the empty bridge."
+		},
+		{
+			"id": "the-last-hour-shop-v1-19",
+			"block": 18,
+			"quote": "A doctor requested the first crossing. At the head of the queue a musician asked whether the doctor's patient could wait until after his wedding.",
+			"hook": "What was the musician afraid of missing?",
+			"hookHi": "संगीतकार को किस मौके पर देर होने का डर था?",
+			"reveal": "The musician feared being late for his wedding.",
+			"topic": "Priority",
+			"prompt": "Which event did the musician fear missing?",
+			"answer": "The musician feared being late for his wedding."
+		},
+		{
+			"id": "the-last-hour-shop-v1-20",
+			"block": 19,
+			"quote": "The doctor opened his bag to reveal a clean shirt and a bunch of flowers. He was the musician's intended father-in-law.",
+			"hook": "Which emergency required flowers?",
+			"hookHi": "किस आपात स्थिति में फूल चाहिए थे?",
+			"reveal": "The doctor was hurrying to his future son-in-law's wedding.",
+			"topic": "Assumptions",
+			"prompt": "Why was the doctor hurrying across the bridge?",
+			"answer": "The doctor was hurrying to his future son-in-law's wedding."
+		},
+		{
+			"id": "the-last-hour-shop-v1-21",
+			"block": 20,
+			"quote": "They crossed in order and found the bride sitting comfortably under a fig tree. She had brought enough embroidery to outlast them both.",
+			"hook": "Who had prepared for a long wait?",
+			"hookHi": "लंबे इंतज़ार की तैयारी किसने की थी?",
+			"reveal": "The bride brought embroidery to fill the wait.",
+			"topic": "Patience",
+			"prompt": "What occupied the bride beneath the tree?",
+			"answer": "The bride brought embroidery to fill the wait."
+		},
+		{
+			"id": "the-last-hour-shop-v1-22",
+			"block": 21,
+			"quote": "The officiant insisted that the ceremony begin at exactly three. Six guests offered watches showing six different times, and the bride asked him to pick one.",
+			"hook": "Why was three difficult to find?",
+			"hookHi": "तीन बजना तय करना मुश्किल क्यों था?",
+			"reveal": "Six guests offered watches showing different times.",
+			"topic": "Agreement",
+			"prompt": "What competing timepieces did the guests supply?",
+			"answer": "Six guests offered watches showing different times."
+		},
+		{
+			"id": "the-last-hour-shop-v1-23",
+			"block": 22,
+			"quote": "They agreed to begin when the next fig fell. A young cousin climbed the tree and shook a fig loose before anyone could object.",
+			"hook": "Who brought the wedding forward?",
+			"hookHi": "शादी का वक़्त किसने आगे खिसका दिया?",
+			"reveal": "A young cousin shook the branch to make a fig fall early.",
+			"topic": "Agency",
+			"prompt": "How did the cousin trigger the ceremony?",
+			"answer": "A young cousin shook the branch to make a fig fall early."
+		},
+		{
+			"id": "the-last-hour-shop-v1-24",
+			"block": 23,
+			"quote": "The bride asked for a second fig to fall freely. Everyone held still until a green parrot landed heavily on the highest branch.",
+			"hook": "What complicated the idea of a free fall?",
+			"hookHi": "अपने आप फल गिरने की बात फिर क्यों उलझी?",
+			"reveal": "A parrot landed on the branch and disturbed it.",
+			"topic": "Chance",
+			"prompt": "Which creature disturbed the branch this time?",
+			"answer": "A parrot landed on the branch and disturbed it."
+		},
+		{
+			"id": "the-last-hour-shop-v1-25",
+			"block": 24,
+			"quote": "They accepted the parrot's intervention because nobody had invited it. The musician played a brief march while the bride folded her embroidery.",
+			"hook": "Why did the parrot's vote count?",
+			"hookHi": "तोते का फ़ैसला क्यों मान लिया गया?",
+			"reveal": "The parrot had arrived uninvited and independently.",
+			"topic": "Independence",
+			"prompt": "What distinguished the parrot from the wedding guests?",
+			"answer": "The parrot had arrived uninvited and independently."
+		},
+		{
+			"id": "the-last-hour-shop-v1-26",
+			"block": 25,
+			"quote": "Back in my shop I found the town clock's missing tooth in a nest of yellow straw behind the iron wheel.",
+			"hook": "What had stolen the town's hour?",
+			"hookHi": "कस्बे का वक़्त किसने रोका था?",
+			"reveal": "A missing gear tooth had stopped the clock.",
+			"topic": "Mechanism",
+			"prompt": "Which broken part lay among the straw?",
+			"answer": "A missing gear tooth had stopped the clock."
+		},
+		{
+			"id": "the-last-hour-shop-v1-27",
+			"block": 26,
+			"quote": "I cut a new tooth from brass. The wheel turned beautifully, but the hands still waited for somebody to tell them where to begin.",
+			"hook": "What couldn't brass repair?",
+			"hookHi": "पीतल किस कमी को पूरा नहीं कर सका?",
+			"reveal": "Someone still had to choose the starting time.",
+			"topic": "Choice",
+			"prompt": "What decision remained once the wheel turned?",
+			"answer": "Someone still had to choose the starting time."
+		},
+		{
+			"id": "the-last-hour-shop-v1-28",
+			"block": 27,
+			"quote": "The stationmaster brought a telegram stamped at the junction. We counted the minutes since its arrival using the telegraph operator's pocket watch.",
+			"hook": "Which message restarted the afternoon?",
+			"hookHi": "किस संदेश से दोपहर की घड़ी फिर चली?",
+			"reveal": "A time-stamped telegram from the junction supplied a reference.",
+			"topic": "Calibration",
+			"prompt": "What external reference helped us set the clock?",
+			"answer": "A time-stamped telegram from the junction supplied a reference."
+		},
+		{
+			"id": "the-last-hour-shop-v1-29",
+			"block": 28,
+			"quote": "When the bell struck four, traders packed their awnings together. The children kept walking until the snail reached the far edge of its stone.",
+			"hook": "What ended the children's afternoon?",
+			"hookHi": "बच्चों की दोपहर कब पूरी हुई?",
+			"reveal": "The children waited for the snail to reach the edge of its stone.",
+			"topic": "Commitment",
+			"prompt": "Which small event mattered more than the bell to them?",
+			"answer": "The children waited for the snail to reach the edge of its stone."
+		},
+		{
+			"id": "the-last-hour-shop-v1-30",
+			"block": 29,
+			"quote": "I hung the broken tooth above my counter beside a brass offcut. Whenever anyone asked how long a repair would take, I showed them the patient file marks on the brass.",
+			"hook": "What showed customers the work behind a repair?",
+			"hookHi": "मरम्मत की मेहनत ग्राहकों को किस चीज़ से दिखी?",
+			"reveal": "Fine file marks on the brass showed the patient work behind the repair.",
+			"topic": "Craft",
+			"prompt": "What physical trace did I show people asking about repair time?",
+			"answer": "Fine file marks on the brass showed the patient work behind the repair."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "b909ebcab0a2c21926c2aa09c3cb1b2dc8befb9c3e09ad7e08718f9215b144a7"
+	}
+}
