@@ -64,10 +64,12 @@ export async function directory(
 		.from(segments)
 		.where(selected)
 		.as("weighted");
-	const rows = await db
+	// Filter to cited blocks before joining weighted source text. Keep the query
+	// boundary so PostgreSQL cannot pair every card with every block in its book.
+	const cited = db
 		.select({
 			id: ideas.id,
-			bookId: books.id,
+			bookId: editions.bookId,
 			title: books.title,
 			author: books.author,
 			genre: books.genre,
@@ -75,30 +77,55 @@ export async function directory(
 			access: editions.depth,
 			chapter: ideas.chapter,
 			number: ideas.ordinal,
-			editionId: editions.id,
-			blockCount: sql<number>`jsonb_array_length(${ideas.paragraphs})`,
-			weight: weighted.weight,
-			sourceOrdinal: weighted.ordinal,
-			totalWeight: weighted.totalWeight,
-			bookSize:
-				sql<number>`count(*) over (partition by ${editions.id})`.mapWith(
-					Number,
-				),
+			editionId: ideas.editionId,
+			blockCount: sql<number>`jsonb_array_length(${ideas.paragraphs})`.as(
+				"block_count",
+			),
+			sourceOrdinal: sql<number>`${supports.ordinal}`.as("source_ordinal"),
+			sourceStart: supports.start,
+			bookSize: sql<number>`count(*) over (partition by ${editions.id})`
+				.mapWith(Number)
+				.as("book_size"),
 		})
 		.from(books)
 		.innerJoin(editions, eq(books.id, editions.bookId))
 		.innerJoin(manifests, eq(manifests.editionId, editions.id))
 		.innerJoin(ideas, eq(ideas.editionId, editions.id))
 		.innerJoin(supports, eq(ideas.id, supports.ideaId))
+		.where(eligible)
+		.as("cited");
+	const rows = await db
+		.select({
+			id: cited.id,
+			bookId: cited.bookId,
+			title: cited.title,
+			author: cited.author,
+			genre: cited.genre,
+			cover: cited.cover,
+			access: cited.access,
+			chapter: cited.chapter,
+			number: cited.number,
+			editionId: cited.editionId,
+			blockCount: cited.blockCount,
+			sourceOrdinal: cited.sourceOrdinal,
+			bookSize: cited.bookSize,
+			weight: weighted.weight,
+			totalWeight: weighted.totalWeight,
+		})
+		.from(cited)
 		.innerJoin(
 			weighted,
 			and(
-				eq(weighted.editionId, editions.id),
-				eq(weighted.ordinal, supports.ordinal),
+				eq(weighted.editionId, cited.editionId),
+				eq(weighted.ordinal, cited.sourceOrdinal),
 			),
 		)
-		.where(eligible)
-		.orderBy(asc(editions.id), ...sourceOrder);
+		.orderBy(
+			asc(cited.editionId),
+			asc(cited.sourceOrdinal),
+			asc(cited.sourceStart),
+			asc(cited.number),
+		);
 	return rows.flatMap((r) =>
 		r.access === "retelling"
 			? []
