@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
-		"lint": "bun lint src *.ts",
+		"lint": "bun lint --max-warnings=0 src e2e *.ts",
 		"check": "bun check",
 		"test": "bun test src",
 		"e2e": "playwright test"
