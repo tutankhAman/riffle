@@ -1,3 +1,4 @@
+import retired from "../../../catalog/retired.json" with { type: "json" };
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { empty, clearHistory } from "@riffle/core/library";
@@ -17,6 +18,7 @@ import {
 	applyEvent,
 	snapshotSchema,
 	mergeGuest,
+	type GuestIdea,
 	type ReaderEvent,
 	type Snapshot,
 } from "@riffle/core/sync";
@@ -102,6 +104,22 @@ export async function readerCatalog(
 		...entries.map((entry) => makePrepared(entry)),
 	]);
 }
+
+// The retired launch editions each had 30 single-paragraph ideas. Only the
+// guest importer can use these anchors, never the reader or new activity.
+const archivedIdeas = new Map(
+	retired.flatMap((edition) => {
+		const bookId = edition.replace(/-v\d+$/, "");
+		const anchor = { bookId, credit: "Original", blockCount: 1 } as const;
+		return Array.from(
+			{ length: 30 },
+			(_, i) => [edition + "-" + (i + 1), anchor] as const,
+		);
+	}),
+);
+const archivedBooks = new Set(
+	Array.from(archivedIdeas.values(), (idea) => idea.bookId),
+);
 
 // Use UTC for calendar validation only. The supplied day is local to the reader.
 function normalizeDay(day: string) {
@@ -302,7 +320,15 @@ export async function synchronize(
 					...Object.keys(modes),
 				],
 			});
-			if (!allowsGuest(guest.data, catalog))
+			if (
+				!allowsGuest(guest.data, {
+					byIdea: new Map<string, GuestIdea>([
+						...archivedIdeas,
+						...catalog.byIdea,
+					]),
+					books: new Set([...archivedBooks, ...catalog.books.keys()]),
+				})
+			)
 				return { error: "invalid" } as const;
 			await tx
 				.insert(receipts)

@@ -7,7 +7,7 @@ export type RecallSlot = { id: string; recallStory: Story };
 
 // Pin the question until the reader moves on, even when submitting removes it
 // from the due queue. Passing a question defers it for this visit to Discover.
-export function useRecallSlot(anchor: Story | undefined) {
+export function useRecallSlot(anchor: Story | undefined, moving: boolean) {
 	const { data } = useSession();
 	const [deferred, setDeferred] = useState<ReadonlySet<string>>(
 		() => new Set(),
@@ -21,7 +21,7 @@ export function useRecallSlot(anchor: Story | undefined) {
 		setCurrent(undefined);
 	}, []);
 	useEffect(() => {
-		if (!anchor || slot) return;
+		if (!anchor || slot || moving) return;
 		const at = nextReview(data, deferred);
 		if (!Number.isFinite(at)) return;
 		const controller = new AbortController();
@@ -49,7 +49,7 @@ export function useRecallSlot(anchor: Story | undefined) {
 			controller.abort();
 			window.clearTimeout(timer);
 		};
-	}, [data, slot, deferred, anchor, defer]);
+	}, [data, slot, deferred, anchor, defer, moving]);
 	return {
 		slot,
 		active,

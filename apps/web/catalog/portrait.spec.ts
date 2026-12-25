@@ -245,3 +245,17 @@ test("a premature scrollend does not activate the card passed during momentum", 
 		"true",
 	);
 });
+
+test("PageDown from a focused link keeps the visible story interactive", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const rail = page.locator(".rail");
+	const active = rail.locator('[data-active="true"]');
+	const next = await rail
+		.locator('[data-active="true"] + .slide a.primary')
+		.getAttribute("href");
+	await active.locator("a.primary").press("PageDown");
+	await expect(active.locator("a.primary")).toHaveAttribute("href", next!);
+	await expect(active.locator("a.primary")).toBeInViewport();
+});

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { expect, test } from "bun:test";
 import { createCatalog, makePrepared } from "./fixtures/catalog";
 import {
@@ -10,9 +11,19 @@ import {
 	summary,
 } from "./library";
 
-test("an incorrect recall attempt stores the result and delay only", () => {
-	const result = { outcome: "incorrect", delay: 35000 } as const;
-	expect(attempt.parse({ ...result, answer: "private" })).toEqual(result);
+test("an incorrect recall attempt stays readable on older clients", () => {
+	const stored = attempt.parse({
+		outcome: "incorrect",
+		delay: 35000,
+		answer: "private",
+	});
+	expect(stored).toEqual({ outcome: "partial", incorrect: true, delay: 35000 });
+	expect(attempt.parse(stored)).toEqual(stored);
+	const legacy = z.object({
+		outcome: z.enum(["skip", "uncertain", "partial", "success"]),
+		delay: z.number().nonnegative(),
+	});
+	expect(legacy.parse(stored)).toEqual({ outcome: "partial", delay: 35000 });
 });
 
 const catalog = createCatalog();

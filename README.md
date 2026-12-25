@@ -78,7 +78,7 @@ Profile offers a clearly labeled local test account. The preview can keep local 
 
 **Switch text language** changes the active card. The expanded reader and source options share this preference. Choose narration separately in Preferences or next to the expanded player. The MP3 samples were synthesized offline with eSpeak NG via espeakng-loader 0.2.4. They demonstrate playback and alignment. Voice quality and translation review remain release work.
 
-Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds choose **Recall an idea**. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
+Finish reading all paragraphs in a reveal, then return to Discover. After 30 seconds, scroll to the next card to answer the recall question. The preview matches bilingual keywords locally and offers self-review when uncertain. A question appears once per explored idea. The profile groups assessed outcomes by delay and counts skips and unassessed answers separately. The typed draft is discarded when leaving the page. Clear history to remove saved outcomes.
 
 See the [browser acceptance report](docs/web-acceptance.md) for reproduction steps, captures and limitations.
 

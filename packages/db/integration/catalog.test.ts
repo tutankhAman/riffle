@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { and, eq, inArray } from "drizzle-orm";
 import { digest } from "@riffle/core/edition";
 import { connect, tables } from "../src/index";
-import { loadCatalog, publish } from "../src/prepared";
+import { loadCatalog, publish, publishCatalog } from "../src/prepared";
 
 test("publication is atomic, immutable and safe to replay after withdrawal", async () => {
 	const url = process.env.DATABASE_URL;
@@ -99,7 +99,7 @@ test("publication is atomic, immutable and safe to replay after withdrawal", asy
 	}
 });
 
-test("catalog replay withdraws superseded titles without deleting their editions", async () => {
+test("only catalog replay withdraws superseded titles and retains their editions", async () => {
 	const url = process.env.DATABASE_URL;
 	if (!url || !new URL(url).pathname.endsWith("_test"))
 		throw new Error("Use an isolated _test database");
@@ -108,7 +108,19 @@ test("catalog replay withdraws superseded titles without deleting their editions
 	const bookId = "the-rain-yard";
 	const id = bookId + "-v1";
 	const where = eq(editions.id, id);
-	const records = await loadCatalog();
+	const [current] = await loadCatalog();
+	if (!current) throw Error("Missing catalog");
+	const { review, ...body } = current;
+	const legacy = { ...body, id, bookId };
+	const retired = { ...legacy, review: { ...review, hash: digest(legacy) } };
+	const published = async () =>
+		(
+			await db
+				.select({ published: editions.published })
+				.from(editions)
+				.where(where)
+		)[0]?.published;
+	const original = await published();
 	const created = await db
 		.insert(books)
 		.values({
@@ -121,7 +133,7 @@ test("catalog replay withdraws superseded titles without deleting their editions
 		.onConflictDoNothing()
 		.returning({ id: books.id });
 	try {
-		if (created.length)
+		if (original === undefined)
 			await db.insert(editions).values({
 				id,
 				bookId,
@@ -130,19 +142,22 @@ test("catalog replay withdraws superseded titles without deleting their editions
 				original: true,
 				published: true,
 			});
-		await publish(db, records);
-		expect(await publish(db, records)).toBe(0);
-		expect(
-			await db
-				.select({ published: editions.published })
-				.from(editions)
-				.where(where),
-		).toEqual([{ published: false }]);
+		else if (!original)
+			await db.update(editions).set({ published: true }).where(where);
+		await publish(db, [current]);
+		expect(await published()).toBe(true);
+		await expect(publish(db, [retired])).rejects.toThrow("Retired edition");
+		await expect(publish(db, [current, retired])).rejects.toThrow(
+			"Retired edition",
+		);
+		expect(await published()).toBe(true);
+		await publishCatalog(db);
+		expect(await publishCatalog(db)).toBe(0);
+		expect(await published()).toBe(false);
 	} finally {
-		if (created.length) {
-			await db.delete(editions).where(where);
-			await db.delete(books).where(eq(books.id, bookId));
-		}
+		if (original === undefined) await db.delete(editions).where(where);
+		else await db.update(editions).set({ published: original }).where(where);
+		if (created.length) await db.delete(books).where(eq(books.id, bookId));
 		await db.$client.close();
 	}
 });

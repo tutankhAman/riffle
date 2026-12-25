@@ -43,7 +43,10 @@ export function Feed({
 	const lastSlide = useRef<HTMLDivElement | null>(null);
 	const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
 	const anchor = stories[anchorIndex];
-	const review = useRecallSlot(discovery ? anchor : undefined);
+	const review = useRecallSlot(
+		discovery ? anchor : undefined,
+		coasting !== undefined,
+	);
 	useActivity(
 		discovery ? "discover" : "mode",
 		review.active ? undefined : anchor,
@@ -130,18 +133,35 @@ export function Feed({
 		function settle() {
 			window.clearTimeout(timer);
 			timer = window.setTimeout(() => {
-				if (rail && userScroll.current) onScrollStep(landingIndex(rail));
+				if (!rail) return;
+				if (userScroll.current) onScrollStep(landingIndex(rail));
+				else {
+					// Focus restoration and layout shifts must never register a visit.
+					const slide = current.current;
+					if (slide && rail.children[landingIndex(rail)] !== slide)
+						rail.scrollTop = slide.offsetTop;
+				}
 			}, 120);
 		}
 		function track() {
-			if (!rail || !userScroll.current) return;
+			if (!rail) return;
 			window.clearTimeout(timer);
-			setCoasting(landingIndex(rail));
+			if (userScroll.current) setCoasting(landingIndex(rail));
 			if (!supportsEnd) settle();
 		}
+		function keyboard(event: KeyboardEvent) {
+			if (
+				!event.defaultPrevented &&
+				["PageUp", "PageDown", " ", "Home", "End"].includes(event.key) &&
+				!(event.target instanceof HTMLTextAreaElement)
+			)
+				userScroll.current = true;
+		}
+		rail.addEventListener("keydown", keyboard);
 		rail.addEventListener("scroll", track, { passive: true });
 		rail.addEventListener("scrollend", settle);
 		return () => {
+			rail.removeEventListener("keydown", keyboard);
 			rail.removeEventListener("scroll", track);
 			rail.removeEventListener("scrollend", settle);
 			window.clearTimeout(timer);

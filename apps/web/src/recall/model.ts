@@ -1,5 +1,5 @@
 import { allStories, type Story } from "@riffle/core/catalog";
-import type { ReaderData, Outcome } from "@riffle/core/library";
+import { attempt, type ReaderData, type Outcome } from "@riffle/core/library";
 
 type Prompt = {
 	en: string;
@@ -136,7 +136,7 @@ export function complete(
 	if (!entry || at > now) return data;
 	const attempts = {
 		...entry.attempts,
-		[story.id]: { outcome, delay: now - at + delay },
+		[story.id]: attempt.parse({ outcome, delay: now - at + delay }),
 	};
 	return {
 		...data,

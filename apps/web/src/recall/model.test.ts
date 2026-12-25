@@ -22,6 +22,15 @@ test("only explored ideas become due, once, and erasure removes attempts", () =>
 	expect(statistics(schema.parse(done)).assessed).toBe(1);
 	expect(clearHistory(done)).toEqual(empty());
 });
+test("incorrect feedback is persisted as an unsuccessful assessed attempt", () => {
+	const data = complete(read, crow, "incorrect", 32000);
+	expect(data.history[crow.bookId]?.attempts[crow.id]).toEqual({
+		outcome: "partial",
+		incorrect: true,
+		delay: 31000,
+	});
+});
+
 test("uncertain answers and skips are separate from assessed attempts", () => {
 	for (const outcome of [
 		"skip",

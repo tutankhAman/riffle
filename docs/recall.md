@@ -21,6 +21,8 @@ The API resolves the prompt, reference answer and supporting segment from the pu
 
 HTTP 200 contains just `{"outcome":"success"}`, `{"outcome":"partial"}`, `{"outcome":"incorrect"}` or `{"outcome":"uncertain"}`. A confident contradiction can yield an incorrect result. On an uncertain response the reader checks for an exact reference match, ignoring case, spaces and terminal punctuation. Otherwise it offers self-review. Self-ratings and skips stay outside assessed statistics. Provider downtime, exhausted budgets, low confidence and disabled assessment all use this path. No additional explanation call is made.
 
+For compatibility with older clients, stored attempts and sync events represent an incorrect answer as `partial` with an extra `incorrect: true` flag. Both outcomes count as assessed and unsuccessful. Older clients may drop the flag when saving, but can still read the library.
+
 ## Deployment
 
 Live assessment is off by default. Set these values only in a private API process authorized for external assessment.
