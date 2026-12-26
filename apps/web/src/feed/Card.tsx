@@ -1,3 +1,4 @@
+import { account as signedIn } from "../account/port";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
@@ -129,7 +130,9 @@ export function Card({
 			</button>
 		</div>
 	);
-	const speakerSlot = import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+	const speakerSlot = (import.meta.env?.VITE_RIFFLE_CLOUD !== "true" ||
+		signedIn) &&
+		import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
 		active &&
 		isPrepared(story) && <div className="speaker-slot" ref={setSpeaker} />;
 	return (

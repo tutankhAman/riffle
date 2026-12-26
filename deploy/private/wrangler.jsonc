@@ -1,0 +1,23 @@
+{
+	"name": "riffle-private",
+	"main": "index.js",
+	"compatibility_date": "2026-01-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"r2_buckets": [
+		{ "binding": "BUCKET", "bucket_name": "riffle-production-private" }
+	],
+	"queues": {
+		"producers": [{ "binding": "IMPORTS", "queue": "riffle-production" }],
+		"consumers": [
+			{
+				"queue": "riffle-production",
+				"max_batch_size": 1,
+				"max_batch_timeout": 1,
+				"max_retries": 5,
+				"retry_delay": 15,
+				"max_concurrency": 2
+			}
+		]
+	}
+}

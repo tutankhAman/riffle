@@ -1,3 +1,6 @@
+import { cloud, scoped, usage } from "./cloud";
+import { Prism } from "@riffle/ai/prism";
+import { streamBulbul, type Clip } from "@riffle/ai/speech";
 import { audioRoutes } from "./audio";
 import { recallRoutes } from "./recall";
 import { allStories, isPrepared, storyEdition } from "@riffle/core/catalog";
@@ -10,6 +13,12 @@ import { tables, type Database } from "@riffle/db";
 import { createAuth } from "@riffle/auth/server";
 
 export function createApp(db: Database, origin: string, secret: string) {
+	const speak = cloud
+		? async (clip: Clip) => {
+				await usage(db, "bulbul", Array.from(clip.text).length);
+				return streamBulbul(clip, process.env.SARVAM_API_KEY!, true);
+			}
+		: undefined;
 	const auth = createAuth(db, origin, secret);
 	const { books, editions, ideas, manifests, supports } = tables;
 	// Only the built-in fixture pairs can be read without a catalog manifest.
@@ -33,12 +42,23 @@ export function createApp(db: Database, origin: string, secret: string) {
 		),
 	);
 	return new Elysia({ serve: { maxRequestBodySize: 16 * 1024 * 1024 } })
-		.onRequest(({ set, request, status }) => {
+		.onRequest(async ({ set, request, status }) => {
 			set.headers["x-request-id"] = crypto.randomUUID();
 			set.headers["cache-control"] = "no-store";
+			const path = new URL(request.url).pathname;
+			if (
+				cloud &&
+				request.method === "POST" &&
+				(path.startsWith("/v1/audio/") || path === "/v1/recall")
+			) {
+				if (request.headers.get("origin") !== origin)
+					return status(403, { error: "origin" });
+				if (!(await auth.api.getSession({ headers: request.headers })))
+					return status(401, { error: "sign_in" });
+			}
 			if (
 				!["GET", "HEAD"].includes(request.method) &&
-				!/^\/v1\/me\/imports\/(shelf|[a-f0-9-]{36}\/approve)$/.test(
+				!/^\/v1\/me\/imports\/(shelf|chunk|[a-f0-9-]{36}\/approve)$/.test(
 					new URL(request.url).pathname,
 				) &&
 				(request.headers.has("transfer-encoding") ||
@@ -115,8 +135,26 @@ export function createApp(db: Database, origin: string, secret: string) {
 				}),
 			},
 		)
-		.use(audioRoutes(db, origin))
-		.use(recallRoutes(db, origin))
+		.use(
+			audioRoutes(
+				db,
+				origin,
+				cloud ? scoped("narration/") : undefined,
+				undefined,
+				speak,
+			),
+		)
+		.use(
+			recallRoutes(
+				db,
+				origin,
+				cloud
+					? Prism.hosted(process.env.SARVAM_API_KEY!, (tokens) =>
+							usage(db, "prism", tokens),
+						)
+					: undefined,
+			),
+		)
 		.use(directoryRoutes(db))
 		.use(feedRoutes(db, auth))
 		.use(privateRoutes(db, auth, origin));

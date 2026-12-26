@@ -15,7 +15,7 @@ type Item = {
 	format: string;
 	stage: "processing" | "failed" | "review" | "ready";
 };
-type Shelf = { enabled: boolean; items: Item[] };
+type Shelf = { cloud?: boolean; enabled: boolean; items: Item[] };
 type Book = Item & {
 	canGenerate: boolean;
 	blocks: {
@@ -62,6 +62,7 @@ export default function Imports({ id }: { id: string | undefined }) {
 }
 
 function Collection({ owner }: { owner: string }) {
+	const [pdf, setPdf] = useState(false);
 	const [shelf, setShelf] = useState<Shelf>();
 	const [revision, refresh] = useState(0);
 	const [error, setError] = useState("");
@@ -91,9 +92,28 @@ function Collection({ owner }: { owner: string }) {
 		setError("");
 		setBusy(true);
 		try {
+			const size = 3 * 1024 * 1024;
+			if (shelf?.cloud && init.body instanceof File && init.body.size > size) {
+				const file = init.body,
+					id = crypto.randomUUID();
+				for (let offset = 0; offset < file.size; offset += size)
+					await request(owner, "chunk?id=" + id + "&n=" + offset / size, {
+						method: "POST",
+						body: file.slice(offset, offset + size),
+					});
+				init = {
+					method: "POST",
+					headers: {
+						...init.headers,
+						"x-upload-id": id,
+						"x-upload-size": String(file.size),
+					},
+				};
+			}
 			await request(owner, path, init);
 			if (init.method === "DELETE") storePrivate(owner, path);
 			form?.reset();
+			if (form) setPdf(false);
 			setRemove("");
 			refresh((n) => n + 1);
 		} catch (e) {
@@ -136,6 +156,12 @@ function Collection({ owner }: { owner: string }) {
 										Array.from(title).slice(0, 80).join(""),
 									),
 									"x-rights": "confirmed",
+									...(data.has("consent")
+										? {
+												"x-document-consent": "sarvam",
+												"x-language": String(data.get("language")),
+											}
+										: {}),
 								},
 								body: file,
 							},
@@ -145,16 +171,39 @@ function Collection({ owner }: { owner: string }) {
 				>
 					<label>
 						Choose a book
-						<input type="file" name="file" required accept=".epub,.pdf,.txt" />
+						<input
+							onChange={(e) =>
+								setPdf(/\.pdf$/i.test(e.target.files?.[0]?.name ?? ""))
+							}
+							type="file"
+							name="file"
+							required
+							accept=".epub,.pdf,.txt"
+						/>
 					</label>
 					<div className="fine">
-						EPUB, PDF or TXT · Up to 16 MB. Files and extracted text stay in
-						your account, outside Discover. Review scanned pages before reading.
+						EPUB, PDF or TXT · Up to 16 MB. Your book stays out of Discover.
+						Review recognized pages before reading.
 					</div>
 					<label>
 						<input type="checkbox" required /> I have permission to import this
 						book.
 					</label>
+					{pdf && shelf.cloud && (
+						<>
+							<label>
+								PDF language{" "}
+								<select name="language">
+									<option value="en-IN">English</option>
+									<option value="hi-IN">Hindi</option>
+								</select>
+							</label>
+							<label>
+								<input type="checkbox" required name="consent" /> I agree to
+								send this PDF to Sarvam Document AI for text extraction and OCR.
+							</label>
+						</>
+					)}
 					<button type="submit" className="primary" disabled={busy}>
 						<FileUp />
 						{busy ? "Working…" : "Import book"}

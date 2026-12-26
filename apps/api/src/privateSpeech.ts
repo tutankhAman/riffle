@@ -1,3 +1,4 @@
+import { cloud, scoped, usage } from "./cloud";
 import { Buffer } from "node:buffer";
 import { and, eq, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -11,25 +12,33 @@ export function privateSpeech(
 	db: Database,
 	synthesize?: (clip: Clip) => Promise<Response>,
 ) {
-	const deliver = narrationCache({
-		async get(key) {
-			const [row] = await db
-				.select({ audio: recordings.audio })
-				.from(recordings)
-				.where(eq(recordings.key, key));
-			return row ? Buffer.from(row.audio, "base64") : null;
-		},
-		async put(key, bytes) {
-			const book = key.slice(0, 36);
-			await db
-				.insert(recordings)
-				.values({ key, book, audio: Buffer.from(bytes).toString("base64") })
-				.onConflictDoNothing();
-		},
-		async remove(key) {
-			await db.delete(recordings).where(eq(recordings.key, key));
-		},
-	});
+	const deliver = narrationCache(
+		cloud
+			? scoped("private/")
+			: {
+					async get(key) {
+						const [row] = await db
+							.select({ audio: recordings.audio })
+							.from(recordings)
+							.where(eq(recordings.key, key));
+						return row ? Buffer.from(row.audio, "base64") : null;
+					},
+					async put(key, bytes) {
+						const book = key.slice(0, 36);
+						await db
+							.insert(recordings)
+							.values({
+								key,
+								book,
+								audio: Buffer.from(bytes).toString("base64"),
+							})
+							.onConflictDoNothing();
+					},
+					async remove(key) {
+						await db.delete(recordings).where(eq(recordings.key, key));
+					},
+				},
+	);
 	return async (
 		userId: string,
 		id: string,
@@ -77,6 +86,10 @@ export function privateSpeech(
 				async () => {
 					request.signal.throwIfAborted();
 					if (synthesize) return synthesize(clip);
+					if (cloud) {
+						await usage(db, "bulbul", Array.from(clip.text).length);
+						return streamBulbul(clip, process.env.SARVAM_API_KEY!, true);
+					}
 					if (process.env.RIFFLE_AUDIO_MODE !== "release") throw Error();
 					return streamBulbul(clip, process.env.SARVAM_API_KEY ?? "");
 				},

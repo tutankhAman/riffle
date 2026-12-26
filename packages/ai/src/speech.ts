@@ -187,18 +187,24 @@ export function reserveBulbul(
 export async function bulbul(clip: Clip, key: string) {
 	return decodeSpeech("bulbul", await requestBulbul(clip, key, false));
 }
-export function streamBulbul(clip: Clip, key: string) {
-	return requestBulbul(clip, key, true);
+export function streamBulbul(clip: Clip, key: string, recorded = false) {
+	return requestBulbul(clip, key, true, recorded);
 }
-function requestBulbul(clip: Clip, key: string, stream: boolean) {
+function requestBulbul(
+	clip: Clip,
+	key: string,
+	stream: boolean,
+	recorded = false,
+) {
 	if (process.env.CI || !key || !/^[!-~]+$/.test(key))
 		throw Error("Bulbul disabled");
 	const payload = bulbulPayload(clip);
-	reserveBulbul(
-		".riffle/bulbul.sqlite",
-		process.env.RIFFLE_BULBUL_LIMIT_INR,
-		clip,
-	);
+	if (!recorded)
+		reserveBulbul(
+			".riffle/bulbul.sqlite",
+			process.env.RIFFLE_BULBUL_LIMIT_INR,
+			clip,
+		);
 	return post(
 		"https://api.sarvam.ai/text-to-speech" + (stream ? "/stream" : ""),
 		{ "api-subscription-key": key },
