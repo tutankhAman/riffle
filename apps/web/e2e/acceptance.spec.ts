@@ -1,3 +1,4 @@
+import { nextStory, preferences } from "./navigation";
 import { expect, test } from "@playwright/test";
 test("all routes fit and preserve keyboard access", async ({ page }, info) => {
 	const errors: string[] = [];
@@ -52,9 +53,10 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 		});
 	});
 	await page.goto("/");
-	await page.getByText("Choose interests").click();
+	await preferences(page);
+	await page.getByText("Edit interests").click();
 	await page.getByText("Skip", { exact: true }).click();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByLabel("Save idea").click();
 	await page.getByRole("link", { name: "Follow the tide" }).click();
 	await page.getByRole("button", { name: "Listen" }).click();
@@ -76,7 +78,7 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 	await page.locator("details").getByText("Return to discovery").click();
 	await expect(page.getByText("Recall an idea")).toHaveCount(0);
 	await page.clock.fastForward(32000);
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page
 		.getByLabel("Your answer")
 		.fill("The sea took only the boxes marked left.");

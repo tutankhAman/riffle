@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { expect, test } from "@playwright/test";
 
 test.skip(
@@ -75,7 +76,7 @@ test("From a ride in the rain to a remembered detail", async ({
 	await page.clock.fastForward(31000);
 	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
 	await hold("06-due", 1500);
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect(
 		active.getByRole("heading", {
 			name: "Why does Mrs. Bennet send Jane on horseback?",

@@ -38,6 +38,7 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 		fullPage: true,
 	});
 	await page.getByText("Merge · Keep guest positions").click();
+	await page.getByRole("button", { name: "Skip", exact: true }).click();
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 	await expect(guestBooks).toContainText("0");
 	await expect(
@@ -109,6 +110,7 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 	await page.getByLabel("Password").fill(password);
 	await page.getByRole("button", { name: "Create account" }).click();
 	await page.getByText("Keep separate").click();
+	await page.getByRole("button", { name: "Skip", exact: true }).click();
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 	const origin = new URL(page.url()).origin;
 	const headers = { origin };

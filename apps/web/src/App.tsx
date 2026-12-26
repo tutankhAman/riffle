@@ -1,14 +1,7 @@
 import { lazy, Suspense } from "react";
 import { live, prepared } from "./account/port";
 
-import {
-	ArrowLeft,
-	Compass,
-	Library,
-	UserRound,
-	Settings2,
-	BookOpen,
-} from "lucide-react";
+import { ArrowLeft, Compass, Library, UserRound } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
 import {
@@ -17,6 +10,8 @@ import {
 	bookOrder,
 	allStories,
 } from "@riffle/core/catalog";
+import { MobileSidebar, Sidebar } from "./Sidebar";
+import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
@@ -70,7 +65,7 @@ export function App() {
 	useEffect(() => {
 		function leavePassage(event: KeyboardEvent) {
 			if (
-				document.querySelector(".volume") ||
+				document.querySelector(".volume, .welcome") ||
 				!/^#\/(read|idea)\//.test(location.hash) ||
 				!isPlainKey(event)
 			)
@@ -88,7 +83,30 @@ export function App() {
 		window.addEventListener("keydown", leavePassage);
 		return () => window.removeEventListener("keydown", leavePassage);
 	}, []);
-	const { owner, error } = useSession();
+	const { owner, error, data } = useSession();
+	const welcome = owner !== "guest" && !data.taste.introduced;
+	useLayoutEffect(() => {
+		if (welcome) {
+			document.title = "Choose your interests · Riffle";
+			window.scrollTo(0, 0);
+			document.querySelector<HTMLElement>(".welcome")?.focus();
+		}
+	}, [welcome]);
+	if (welcome) {
+		return (
+			<main className="welcome" tabIndex={-1}>
+				<div className="sheet">
+					<Tastes
+						first
+						welcome
+						taste={data.taste}
+						stories={prepared ? [] : editorial}
+						apply={(taste) => update((current) => ({ ...current, taste }))}
+					/>
+				</div>
+			</main>
+		);
+	}
 	return (
 		<>
 			{error && (
@@ -108,6 +126,7 @@ export function App() {
 }
 function Shell({ selection }: { selection?: Selection }) {
 	const hash = useHash();
+	const desktop = useMedia("(min-width: 960px)");
 	const { data } = useSession();
 	const { likes, taste } = data;
 	const { large, hindi } = taste;
@@ -197,7 +216,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
 					new Map([
-						["imports", "Private books"],
+						["imports", "Add your own book"],
 						["room", "Reading room"],
 						["preferences", "Preferences"],
 						["onboarding", "Interests"],
@@ -349,7 +368,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (page === "preferences")
 			return (
 				<>
-					<h1>Preferences</h1>
+					<h1>Account settings</h1>
 					<div className="actions">
 						<a className="primary" href="#/onboarding" onClick={openLink}>
 							Edit interests
@@ -358,7 +377,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							type="button"
 							className="pill"
 							onClick={() => {
-								setTaste(defaults());
+								setTaste({ ...defaults(), introduced: taste.introduced });
 								if (selection) selection.restart();
 								else setStories([...editorial]);
 							}}
@@ -416,12 +435,11 @@ function Shell({ selection }: { selection?: Selection }) {
 		);
 	return (
 		<div className={large ? "large" : ""} data-page={page}>
-			<header>
-				<a onClick={openLink} className="logo" href="#/discover">
-					<BookOpen />
-					Riffle
-				</a>
-				<nav>
+			{desktop ? (
+				<Sidebar page={page} mixedLink={mixedLink} />
+			) : (
+				<nav className="mobile-pill" aria-label="Main">
+					<MobileSidebar page={page} mixedLink={mixedLink} />
 					{tabs.map(({ path, label, icon: Icon }) => (
 						<a
 							onClick={openLink}
@@ -438,22 +456,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						</a>
 					))}
 				</nav>
-				<div className="flex items-center gap-2">
-					{page === "discover" && !taste.introduced && (
-						<a className="taste-link" href="#/onboarding" onClick={openLink}>
-							Choose interests
-						</a>
-					)}
-					<a
-						onClick={openLink}
-						aria-label="Preferences"
-						className="circle"
-						href="#/preferences"
-					>
-						<Settings2 />
-					</a>
-				</div>
-			</header>
+			)}
 			<main tabIndex={-1} ref={main}>
 				{discover ? (
 					<>

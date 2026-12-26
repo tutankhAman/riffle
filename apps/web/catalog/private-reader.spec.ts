@@ -37,6 +37,7 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 	await create.click();
 	try {
 		await page.getByText("Keep separate").click();
+		await page.getByRole("button", { name: "Skip", exact: true }).click();
 		await page.goto("/#/imports/" + id);
 		await expect(
 			page.getByLabel("Reading preferences", { exact: true }).first(),

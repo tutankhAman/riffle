@@ -1,3 +1,4 @@
+import { nextStory } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 
 async function atParagraph(page: Page, id: string) {
@@ -52,7 +53,7 @@ test("Book Mode isolates chapters and returns to the selected mixed idea", async
 	await page.getByText("Start at the beginning").click();
 	await expect(page.getByText("Book Mode")).toBeVisible();
 	for (const id of ["mirror", "window"]) {
-		await page.getByLabel("Next story").click();
+		await nextStory(page);
 		await expect(page).toHaveURL(new RegExp("mode/" + id + "$"));
 		await expect(
 			page.getByRole("link", { name: /The Lightkeeper/ }),
@@ -62,7 +63,7 @@ test("Book Mode isolates chapters and returns to the selected mixed idea", async
 	await page.reload();
 	await page.getByText("Return to discovery").click();
 	await expect(page).toHaveURL(/discover\/bell$/);
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(page).toHaveURL(/discover\/capone$/);
 });
 
@@ -86,7 +87,7 @@ test("returning to Book Mode leaves the continuous reading anchor intact", async
 	await atParagraph(page, "bell-4");
 	await page.getByText("Options").click();
 	await page.locator("details").getByText("Book Mode").click();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByRole("link", { name: /The Lightkeeper/ }).click();
 	await expect(
 		page.getByRole("link", { name: "Resume", exact: true }),

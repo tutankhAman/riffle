@@ -1,3 +1,4 @@
+import { nextStory, preferences } from "../e2e/navigation";
 import { expect, test } from "@playwright/test";
 
 test("prepared swipes, language, passage and Back retain the same idea", async ({
@@ -22,8 +23,8 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 		requests.filter((path) => !path.startsWith("/v1/audio/")).length;
 	const before = blocking();
 	const first = await current.locator("h1").textContent();
-	const next = page.getByRole("button", { name: "Next story" });
-	await next.click();
+
+	await nextStory(page);
 	await expect(current.locator("h1")).not.toHaveText(first!);
 	expect(blocking()).toBe(before);
 
@@ -85,7 +86,7 @@ test("page continuation prefetches once, retries safely and keeps swipes usable"
 			await expect.poll(() => batches.length).toBe(3);
 			expect(batches[2]).toBe(batches[1]);
 		}
-		await page.getByRole("button", { name: "Next story" }).click();
+		await nextStory(page);
 		await expect(current).not.toHaveText(title!);
 	}
 	expect(titles.size).toBe(17);
@@ -102,7 +103,7 @@ test("later pages follow their cursors and preserve the active card across cache
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
 	const read = active.locator('a[href^="#/read/"]');
-	const next = page.getByRole("button", { name: "Next story" });
+
 	await expect(read).toBeVisible();
 	await active.getByRole("button", { name: "Like book" }).click();
 	const ids: string[] = [];
@@ -132,9 +133,9 @@ test("later pages follow their cursors and preserve the active card across cache
 			expect(new Set(ids).size).toBe(ids.length);
 		}
 		await expect(read).toHaveAttribute("href", "#/read/" + ids[index]);
-		if (index < 75) await next.click();
+		if (index < 75) await nextStory(page);
 	}
-	await page.getByRole("button", { name: "Previous story" }).click();
+	await nextStory(page, true);
 	await expect(read).toHaveAttribute("href", "#/read/" + ids[74]);
 	expect(deliveries).toHaveLength(6);
 });
@@ -146,7 +147,7 @@ test("editing interests starts a fresh selection in the chosen language at the c
 	const active = page.locator('[data-active="true"]');
 	const read = active.locator('a[href^="#/read/"]');
 	async function interests() {
-		await page.getByRole("link", { name: "Preferences" }).click();
+		await preferences(page);
 		await page.getByRole("link", { name: "Edit interests" }).click();
 	}
 	await interests();
@@ -161,7 +162,7 @@ test("editing interests starts a fresh selection in the chosen language at the c
 		locale: "hi",
 	});
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	const anchor = await read.getAttribute("href");
 	await interests();
 	await expect(genre).toHaveAttribute("aria-pressed", "true");
@@ -188,8 +189,8 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
 	const read = active.locator('a[href^="#/read/"]');
-	const next = page.getByRole("button", { name: "Next story" });
-	await next.click();
+	const next = page.getByLabel("Next story");
+	await nextStory(page);
 	const mixed = await read.getAttribute("href");
 	await active.locator('a[href^="#/book/"]').click();
 	const chapters = page.locator(".chapters a");
@@ -201,7 +202,7 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	page.on("request", (r) => {
 		if (r.url().endsWith("/text")) loads.push(r.url());
 	});
-	await next.click();
+	await nextStory(page);
 	await expect(page.locator(".pager")).toContainText("30 / 30 · End");
 	await expect(next).toBeDisabled();
 	expect(loads).toEqual([]);

@@ -1,3 +1,4 @@
+import { nextStory } from "./navigation";
 import { test, expect } from "@playwright/test";
 
 test("book likes are shared across Greene stories without sharing bookmarks", async ({
@@ -12,11 +13,11 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 	await expect(page.getByText("Capone gave him $5,000.")).toBeVisible();
 	await expect(page.getByText(/Source text unavailable/)).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(
 		page.getByRole("link", { name: "Meet the passengers" }),
 	).toBeVisible();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(like).toHaveAttribute("aria-pressed", "true");
 	await expect(save).toHaveAttribute("aria-pressed", "false");
 	await like.click();
@@ -24,7 +25,7 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 	await page.getByRole("link", { name: "Watch the trick" }).click();
 	await expect(page.getByText("The critic moved.")).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByRole("link", { name: "Step inside the party" }).click();
 	await expect(page.getByText(/Fouquet meant/)).toBeVisible();
 });
@@ -78,11 +79,11 @@ test("prepared stories survive a failed page and an unavailable illustration", a
 	await expect(page.getByRole("button", { name: "Retry artwork" })).toHaveCount(
 		0,
 	);
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(page.getByLabel("Next story")).toBeDisabled();
 	await page.getByRole("button", { name: "Retry feed" }).click();
 	await expect(page.getByLabel("Next story")).toBeEnabled();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(
 		page.getByRole("link", { name: "Meet the passengers" }),
 	).toBeVisible();
@@ -153,7 +154,7 @@ test("discovery walkthrough", async ({ page }, info) => {
 	await page.getByRole("link", { name: "Open the ledger" }).click();
 	await expect(page.locator("mark")).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByRole("link", { name: "Follow the money" }).click();
 	await expect(page.getByText("Capone gave him $5,000.")).toBeVisible();
 });

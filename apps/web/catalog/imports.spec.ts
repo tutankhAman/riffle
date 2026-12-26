@@ -9,8 +9,10 @@ test("import private books, review scans, recover and delete", async ({
 }, info) => {
 	const password = crypto.randomUUID();
 	const email = crypto.randomUUID() + "@example.com";
-	const shelf = "/#/imports";
-	await page.goto(shelf);
+	await page.goto("/");
+	if (info.project.name === "phone")
+		await page.getByRole("button", { name: "Open sidebar" }).click();
+	await page.getByRole("link", { name: "Add your own book" }).click();
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	await button("Create account").click();
@@ -19,6 +21,7 @@ test("import private books, review scans, recover and delete", async ({
 	await button("Create account").click();
 	try {
 		await page.getByText("Keep separate").click();
+		await page.getByRole("button", { name: "Skip", exact: true }).click();
 		const file = page.getByLabel("Choose a book");
 		const add = async (name: string) => {
 			if (name === "bad.pdf")
@@ -61,10 +64,15 @@ test("import private books, review scans, recover and delete", async ({
 				).toBeVisible();
 			}
 			if (name.endsWith(".txt")) {
+				const listen = button(
+					info.project.name === "phone"
+						? "Start listening"
+						: "Listen from here",
+				);
 				await page.locator("summary").click();
-				await expect(button("Listen from here")).toHaveCount(0);
+				await expect(listen).toHaveCount(0);
 				await page.getByRole("checkbox").check();
-				await expect(button("Listen from here")).toBeVisible();
+				await expect(listen).toBeVisible();
 				await page.screenshot({ path: info.outputPath("private-reader.png") });
 			}
 			await page.goBack();

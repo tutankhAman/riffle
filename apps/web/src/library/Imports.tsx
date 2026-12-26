@@ -39,7 +39,7 @@ export default function Imports({ id }: { id: string | undefined }) {
 	if (!(account instanceof Remote))
 		return (
 			<>
-				<h1>Private books</h1>
+				<h1>Add your own book</h1>
 				<p>
 					Sign in to import your own books. Only your account can open them.
 				</p>
@@ -107,7 +107,7 @@ function Collection({ owner }: { owner: string }) {
 	}
 	return (
 		<>
-			<h1>Private books</h1>
+			<h1>Add your own book</h1>
 			{shelf?.enabled ? (
 				<form
 					className="sample"
@@ -265,7 +265,7 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 			<p role="alert">
 				This book is unavailable.{" "}
 				<a href="#/imports" onClick={openLink}>
-					Private books
+					Add your own book
 				</a>
 			</p>
 		);

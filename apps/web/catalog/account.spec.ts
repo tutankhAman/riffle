@@ -28,6 +28,8 @@ test("prepared reading and preferences sync across devices until account deletio
 			})
 			.click();
 		await client.getByText("Keep separate").click();
+		if (create)
+			await client.getByRole("button", { name: "Skip", exact: true }).click();
 		await expect(client.getByText("Synced", { exact: true })).toBeVisible();
 	}
 

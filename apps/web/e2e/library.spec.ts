@@ -1,10 +1,12 @@
+import { nextStory, preferences } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 test("onboarding tunes discovery without liking samples", async ({
 	page,
 }, info) => {
 	await page.goto("/");
-	await page.getByText("Choose interests").click();
+	await preferences(page);
+	await page.getByText("Edit interests").click();
 	await page.getByText("Psychology").click();
 	await page.getByText("Money and business").click();
 	await page.getByText("Hindi").click();
@@ -21,7 +23,7 @@ test("onboarding tunes discovery without liking samples", async ({
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.getByText("Liked", { exact: true }).click();
 	await expect(page.getByText(/No books here/)).toBeVisible();
-	await page.getByLabel("Preferences").click();
+	await preferences(page);
 	await expect(page.getByText("Prefer Hindi")).toHaveAttribute(
 		"aria-pressed",
 		"true",
@@ -36,9 +38,10 @@ test("only active books persist, and removing history preserves explicit signals
 	page,
 }, info) => {
 	await page.goto("/");
-	await page.getByText("Choose interests").click();
+	await preferences(page);
+	await page.getByText("Edit interests").click();
 	await page.getByText("Skip", { exact: true }).click();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByLabel("Save idea").click();
 	await page.getByLabel("Like book").click();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
@@ -87,6 +90,11 @@ test("test account preview requires consent and isolates guest data", async ({
 	await page.getByText("Preview a test account").click();
 	await page.getByText("Keep separate").click();
 	await expect(
+		page.getByRole("heading", { name: "Choose your interests" }),
+	).toBeVisible();
+	await page.getByText("Fiction", { exact: true }).click();
+	await page.getByText("Continue", { exact: true }).click();
+	await expect(
 		page.getByRole("heading", { name: "Local test account" }),
 	).toBeVisible();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
@@ -95,6 +103,7 @@ test("test account preview requires consent and isolates guest data", async ({
 	await page.getByText("Sign out of test account").click();
 	await page.getByText("Preview a test account").click();
 	await page.getByText(/Keep guest choices/).click();
+	await page.getByText("Skip", { exact: true }).click();
 	await expect(
 		page.getByRole("heading", { name: "Local test account" }),
 	).toBeVisible();
@@ -147,7 +156,9 @@ test("active original reading creates a current read and genre breakdown", async
 	});
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.getByText("Current", { exact: true }).click();
-	await expect(page.getByText(/The Lightkeeper/)).toBeVisible();
+	await expect(
+		page.getByRole("main").getByText(/The Lightkeeper/),
+	).toBeVisible();
 	await expect(page.getByText(/0 \/ 3 ideas/)).toBeVisible();
 });
 
@@ -213,6 +224,7 @@ test("a guest merge clears the other tab's active reader and resume point", asyn
 	);
 	await other.getByText("Preview a test account").click();
 	await other.getByText(/Keep guest choices/).click();
+	await other.getByText("Skip", { exact: true }).click();
 	await expect(
 		other.getByRole("heading", { name: "Local test account" }),
 	).toBeVisible();

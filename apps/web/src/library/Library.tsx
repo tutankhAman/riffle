@@ -1,4 +1,4 @@
-import { LibraryBig, FolderLock } from "lucide-react";
+import { LibraryBig, BookPlus } from "lucide-react";
 import { CurrentBook } from "./ContinueShelf";
 import { prepared } from "../account/port";
 import { useEffect, useState } from "react";
@@ -7,12 +7,25 @@ import { BookLink } from "../feed/Card";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { erase, update, useSession } from "./session";
-import { metrics, toggle, type ReaderData } from "@riffle/core/library";
+import {
+	metrics,
+	toggle,
+	type Entry,
+	type ReaderData,
+} from "@riffle/core/library";
 
-export function ResumeLink({ story }: { story: Story }) {
-	const volume = useSession().data.history[story.bookId]?.volume;
+export function useResumeTarget(story: Story, entry: Entry | undefined) {
+	const volume = entry?.volume;
+	const savedVolume =
+		isPrepared(story) &&
+		story.access === "complete" &&
+		volume?.edition === story.editionId
+			? volume
+			: undefined;
+	const lookup = !!entry && !savedVolume && story.credit === "Original";
 	const [position, setPosition] = useState<Position>();
 	useEffect(() => {
+		if (!lookup) return;
 		let active = true;
 		resume(story)
 			.then((value) => {
@@ -24,29 +37,28 @@ export function ResumeLink({ story }: { story: Story }) {
 		return () => {
 			active = false;
 		};
-	}, [story]);
+	}, [story, lookup]);
+
+	if (savedVolume)
+		return {
+			href: "#/volume/" + story.id + "/" + savedVolume.position + "?resume",
+			label: "Resume book · ¶ " + (savedVolume.position + 1),
+		};
+	if (lookup && position)
+		return {
+			href: "#/source/" + position.id + "/" + position.paragraph,
+			label: "Resume · ¶ " + position.paragraph,
+		};
+	return { href: "#/read/" + story.id, label: "Read again" };
+}
+
+export function ResumeLink({ story }: { story: Story }) {
+	const entry = useSession().data.history[story.bookId];
+	const target = useResumeTarget(story, entry);
 	if (story.credit !== "Original") return null;
-	if (isPrepared(story) && volume?.edition === story.editionId)
-		return (
-			<a
-				className="pill"
-				onClick={openLink}
-				href={"#/volume/" + story.id + "/" + volume.position + "?resume"}
-			>
-				Resume book · ¶ {volume.position + 1}
-			</a>
-		);
 	return (
-		<a
-			className="pill"
-			onClick={openLink}
-			href={
-				position
-					? "#/source/" + position.id + "/" + position.paragraph
-					: "#/read/" + story.id
-			}
-		>
-			{position ? "Resume · ¶ " + position.paragraph : "Read again"}
+		<a className="pill" onClick={openLink} href={target.href}>
+			{target.label}
 		</a>
 	);
 }
@@ -198,8 +210,8 @@ export function LibraryView({
 							Reading room
 						</a>
 						<a href="#/imports" onClick={openLink}>
-							<FolderLock aria-hidden="true" />
-							Private books
+							<BookPlus aria-hidden="true" />
+							Add your own book
 						</a>
 					</div>
 				)}

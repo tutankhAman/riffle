@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Route } from "@playwright/test";
 
@@ -65,7 +66,7 @@ test("card text and narration switch together and speed carries across cards", a
 		await original.evaluate((node) => (node as HTMLAudioElement).paused),
 	).toBe(true);
 	await expect(audio).toHaveAttribute("data-speaking", "true");
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect.poll(() => requests.length).toBe(3);
 	expect(requests[2]).toMatch(/^GET \/v1\/audio\/[^/]+\/hi$/);
 	expect(requests[2]).not.toBe(prefix + "/hi");
@@ -125,7 +126,7 @@ test("leaving a card cancels pending playback before a queued clip can arrive", 
 	await expect.poll(() => requests.length).toBe(2);
 	await page.getByRole("button", { name: "Card settings" }).click();
 	await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect.poll(() => requests.length).toBe(3);
 	await page.getByRole("button", { name: "Card settings" }).click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
@@ -159,8 +160,8 @@ test("automatic misses stream once and mute stops the clip across rapid swipes a
 	expect(await old.evaluate((node) => (node as HTMLAudioElement).paused)).toBe(
 		true,
 	);
-	const next = page.getByRole("button", { name: "Next story" });
-	for (let step = 0; step < 4; step++) await next.click();
+
+	for (let step = 0; step < 4; step++) await nextStory(page);
 	await page.clock.runFor(900);
 	await page.reload();
 	const unmute = page.getByRole("button", { name: "Unmute hooks" });
@@ -256,7 +257,7 @@ test("hooks stay silent while hidden, then request only the card that settles", 
 		});
 	});
 	await page.goto("/");
-	const next = page.getByRole("button", { name: "Next story" });
+	const next = page.getByLabel("Next story");
 	const active = page.locator('[data-active="true"]');
 	await expect(active.locator(".hook-player")).toBeVisible();
 	await page.clock.runFor(600);
