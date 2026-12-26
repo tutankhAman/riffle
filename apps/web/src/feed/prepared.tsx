@@ -360,7 +360,7 @@ export function PreparedFeed({
 	const content = children(selection);
 
 	const entry = directory.get(id ?? "");
-	if (entry && ["source", "read", "book", "mode"].includes(page ?? ""))
+	if (entry && ["source", "idea", "read", "book", "mode"].includes(page ?? ""))
 		return (
 			<EditionGate
 				after={page === "read" ? entry.id : undefined}

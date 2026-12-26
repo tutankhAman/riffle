@@ -23,7 +23,7 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 					r.headers()["transfer-encoding"],
 				);
 		});
-		await page.goto("/#/read/alices-adventures-in-wonderland-v1-1");
+		await page.goto("/#/idea/alices-adventures-in-wonderland-v1-1");
 		const audio = page.getByRole("group", { name: "AI audiobook in English" });
 		const button = (name: string) =>
 			audio.getByRole("button", { name, exact: true });

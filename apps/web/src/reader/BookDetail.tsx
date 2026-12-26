@@ -84,10 +84,12 @@ export function BookDetail({ story }: { story: Story }) {
 						the beginning.
 					</div>
 					<div className="actions">
-						{volume?.edition === story.editionId && volume.position > 0 && (
+						{volume?.edition === story.editionId && (
 							<a
 								className="primary"
-								href={"#/volume/" + story.id + "/" + volume.position}
+								href={
+									"#/volume/" + story.id + "/" + volume.position + "?resume"
+								}
 								onClick={openLink}
 							>
 								Resume book · ¶ {volume.position + 1}
@@ -120,7 +122,7 @@ export function BookDetail({ story }: { story: Story }) {
 				<a
 					onClick={openLink}
 					className={isPrepared(story) ? "pill" : "primary"}
-					href={"#/read/" + story.id}
+					href={(isPrepared(story) ? "#/idea/" : "#/read/") + story.id}
 				>
 					{isPrepared(story) ? "Explore this idea" : action}
 				</a>

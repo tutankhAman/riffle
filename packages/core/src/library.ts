@@ -92,6 +92,8 @@ export function reviewAt(
 }
 export type Outcome = z.input<typeof attempt>["outcome"];
 const firstByIdea = z.record(z.string(), z.int().nonnegative()).optional();
+// Browser ranges use UTF-16 offsets. Source blocks contain at most 96,000 code points.
+export const volumeOffset = z.int().min(0).max(192000).optional();
 const historySchema = z.object({
 	last: z.string(),
 	at: z.number(),
@@ -104,6 +106,7 @@ const historySchema = z.object({
 			edition: z.string().max(80),
 			at: z.int().nonnegative(),
 			position: z.int().min(0).max(49999),
+			offset: volumeOffset,
 			weights: z.record(
 				z.string().regex(/^(0|[1-9]\d{0,4})$/),
 				z.int().min(1).max(96000),
@@ -240,7 +243,13 @@ export type Activity =
 	| {
 			kind: "exposure";
 			blocks: number[];
-			volume?: { position: number; read: [number, number][] } | undefined;
+			volume?:
+				| {
+						position: number;
+						offset?: number | undefined;
+						read: [number, number][];
+				  }
+				| undefined;
 			ms: number;
 			context: boolean;
 			day?: string;
@@ -285,9 +294,11 @@ export function record(
 				...old?.weights,
 				...Object.fromEntries(event.volume.read),
 			};
+			const anchor = old && old.at > now ? old : event.volume;
 			entry.volume = {
 				edition: story.editionId,
-				position: old && old.at > now ? old.position : event.volume.position,
+				position: anchor.position,
+				offset: anchor.offset ?? 0,
 				at: Math.max(old?.at ?? 0, now),
 				weights,
 			};
@@ -299,7 +310,12 @@ export function record(
 			if (key) seen.add(key);
 		}
 		entry.seen = [...seen];
-		if (event.context && explored(keys, seen) && !entry.finished[story.id])
+		// Reading a card’s continuation explores the idea without crediting
+		// the preceding source paragraph, which may be on another page.
+		const engaged = event.volume
+			? event.volume.read.length > 0
+			: explored(keys, seen);
+		if (event.context && engaged && !entry.finished[story.id])
 			entry.finished = { ...entry.finished, [story.id]: now };
 		if (story.credit === "Original") {
 			const day = event.day ?? dayKey(new Date(now));

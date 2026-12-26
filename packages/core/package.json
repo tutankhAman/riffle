@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./speechSegments": "./src/speechSegments.ts",
 		"./ranking": "./src/ranking.ts",
 		"./edition": "./src/edition.ts",
 		"./progress": "./src/progress.ts",

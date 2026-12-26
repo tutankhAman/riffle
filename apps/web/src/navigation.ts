@@ -6,7 +6,12 @@ import {
 } from "@riffle/core/catalog";
 
 type Route =
-	| { kind: "volume"; story: PreparedStory; start: number }
+	| {
+			kind: "volume";
+			story: PreparedStory;
+			start: number;
+			intent?: "listen" | "resume" | undefined;
+	  }
 	| { kind: "imports"; id: string | undefined }
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
@@ -25,7 +30,8 @@ export function parseRoute(
 	feed: readonly Story[],
 	book: (id: string) => Story | undefined,
 ): Route {
-	const [, page, id, extra, tail] = hash.split("/");
+	const [, page, id, raw, tail] = hash.split("/");
+	const [extra, intent, ...invalid] = raw?.split("?") ?? [];
 	if (!hash)
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
 	if (page === "volume" && hash.startsWith("#/") && id && tail === undefined) {
@@ -38,11 +44,14 @@ export function parseRoute(
 			Number.isInteger(start) &&
 			start >= 0 &&
 			start < 50000 &&
-			String(start) === extra
+			String(start) === extra &&
+			!invalid.length &&
+			(intent === undefined || intent === "resume" || intent === "listen")
 		)
-			return { kind: "volume", story, start };
+			return { kind: "volume", story, start, intent };
 		return { kind: "missing" };
 	}
+	if (raw !== extra) return { kind: "missing" };
 	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
 		const story = book(id);
 		const paragraph = Number(extra);
@@ -72,11 +81,12 @@ export function parseRoute(
 		case "discover":
 		case "mode":
 		case "book":
+		case "idea":
 		case "read": {
 			const story =
 				id === undefined && page === "discover" ? feed[0] : book(id ?? "");
 			return story && (page !== "discover" || feed.includes(story))
-				? { kind: page, story }
+				? { kind: page === "idea" ? "read" : page, story }
 				: { kind: "missing" };
 		}
 		default:

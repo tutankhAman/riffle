@@ -61,13 +61,8 @@ test("prepared reading and preferences sync across devices until account deletio
 		await page.keyboard.press("Escape");
 		await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 		await read.click();
-		await expect(page.locator(".prepared-answer")).toBeVisible();
-		const paragraph = page.locator(
-			`[data-chapter="${idea}"][data-paragraph="1"]`,
-		);
-		await paragraph.evaluate((node) =>
-			node.scrollIntoView({ block: "center" }),
-		);
+		const paragraph = page.locator('[data-volume="1"]');
+		await expect(paragraph).toContainText("However little known");
 		await expect(paragraph).toBeInViewport({ ratio: 0.55 });
 		// Keep the passage focused until a real exposure reaches the server.
 		await expect
@@ -138,7 +133,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		).toHaveAttribute(
 			"href",
 			new RegExp(
-				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}$`,
+				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}\\?resume$`,
 			),
 		);
 		expect(data.likes).toHaveLength(1);

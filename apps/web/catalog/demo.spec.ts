@@ -48,6 +48,9 @@ test("From a ride in the rain to a remembered detail", async ({
 	);
 	await hold("02-hindi", 2900);
 	await active.locator(`a[href="#/read/${idea}"]`).click();
+	await expect(page.locator(".volume-text")).toBeVisible();
+	await page.locator(".volume-name").click();
+	await page.getByRole("link", { name: "Explore this idea" }).click();
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"Mrs. Bennet wants Jane to ride because rain might prevent her from coming home after dinner.",
 	);

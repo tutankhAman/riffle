@@ -201,7 +201,12 @@ export type PreparedStory = DirectoryEntry &
 		action: string;
 		passage: {
 			en: string[];
-			continuation?: { paragraphs: string[]; next: number | null };
+			continuation?: {
+				block?: number;
+				offset?: number;
+				paragraphs: string[];
+				next: number | null;
+			};
 		};
 	};
 export type FixtureStory = (typeof stories)[number] | (typeof chapters)[number];

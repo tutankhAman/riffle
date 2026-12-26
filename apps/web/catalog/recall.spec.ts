@@ -7,7 +7,7 @@ const paragraph = `[data-chapter="${idea}"][data-paragraph="1"]`;
 async function openReview(page: Page) {
 	const source = page.locator(paragraph);
 	await page.clock.install();
-	await page.goto("/#/read/" + idea);
+	await page.goto("/#/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -72,7 +72,7 @@ test("a direct edition link stays readable during a mixed feed outage", async ({
 	await page.route("**/v1/feed", (route) =>
 		route.fulfill({ status: 503, json: { error: "feed unavailable" } }),
 	);
-	await page.goto("/#/read/" + idea);
+	await page.goto("/#/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -207,7 +207,7 @@ test("a paragraph taller than the phone can earn recall after full dwell", async
 }) => {
 	await page.setViewportSize({ width: 360, height: 640 });
 	await page.clock.install();
-	await page.goto("/#/read/beyond-good-and-evil-v1-1");
+	await page.goto("/#/idea/beyond-good-and-evil-v1-1");
 	const source = page.locator(
 		'[data-chapter="beyond-good-and-evil-v1-1"][data-paragraph="1"]',
 	);

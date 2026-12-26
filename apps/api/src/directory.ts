@@ -186,9 +186,10 @@ export function directoryRoutes(db: Database) {
 						ordinal: segments.ordinal,
 						chapter: segments.chapter,
 						text: segments.content,
+						total: sql<number>`(select count(*)::int from source_segments where edition_id=${params.id})`,
 						contents: sql<
-							{ chapter: string; ordinal: number }[]
-						>`(select json_agg(c order by c.ordinal) from (select chapter,min(ordinal) as ordinal from source_segments where edition_id=${params.id} group by chapter)c)`,
+							{ chapter: string; ordinal: number; characters: number }[]
+						>`(select json_agg(c order by c.ordinal) from (select chapter,min(ordinal) as ordinal,sum(char_length(content)) as characters from source_segments where edition_id=${params.id} group by chapter)c)`,
 					})
 					.from(editions)
 					.innerJoin(manifests, eq(manifests.editionId, editions.id))
@@ -210,6 +211,7 @@ export function directoryRoutes(db: Database) {
 					return status(404, { error: "missing" });
 				return {
 					contents: rows[0].contents,
+					total: rows[0].total,
 					blocks: rows
 						.slice(0, 24)
 						.map(({ ordinal, chapter, text }) => ({ ordinal, chapter, text })),

@@ -11,7 +11,12 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog, bookOrder, allStories } from "@riffle/core/catalog";
+import {
+	createCatalog,
+	isPrepared,
+	bookOrder,
+	allStories,
+} from "@riffle/core/catalog";
 import { Feed } from "./feed/Feed";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
@@ -64,7 +69,12 @@ export function App() {
 	// The feed shell unmounts while a requested passage is being authorized.
 	useEffect(() => {
 		function leavePassage(event: KeyboardEvent) {
-			if (!location.hash.startsWith("#/read/") || !isPlainKey(event)) return;
+			if (
+				document.querySelector(".volume") ||
+				!/^#\/(read|idea)\//.test(location.hash) ||
+				!isPlainKey(event)
+			)
+				return;
 			if (
 				event.key === "Escape" ||
 				(event.key === "ArrowLeft" &&
@@ -203,7 +213,13 @@ function Shell({ selection }: { selection?: Selection }) {
 	}, [hash, detail, page, story]);
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
-			if (!isPlainKey(event) || page === "read") return;
+			if (
+				document.querySelector(".volume") ||
+				!isPlainKey(event) ||
+				page === "read" ||
+				page === "volume"
+			)
+				return;
 			if (canGoBack && event.key === "Escape") {
 				back();
 				return;
@@ -248,16 +264,38 @@ function Shell({ selection }: { selection?: Selection }) {
 		window.addEventListener("keydown", keyboard);
 		return () => window.removeEventListener("keydown", keyboard);
 	});
+	const fromCard =
+		page === "read" &&
+		hash.startsWith("#/read/") &&
+		story &&
+		isPrepared(story) &&
+		story.access === "complete" &&
+		!selection?.passageNotice
+			? story
+			: undefined;
 	function renderPage() {
+		if (fromCard) {
+			const point = fromCard.passage.continuation;
+			return (
+				<Suspense fallback={<p role="status">Opening book…</p>}>
+					<Volume
+						key={hash}
+						story={fromCard}
+						initial={point?.block ?? fromCard.sourceOrdinal ?? 0}
+						offset={point?.offset ?? 0}
+						intent="card"
+					/>
+				</Suspense>
+			);
+		}
 		if (route.kind === "volume" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening book…</p>}>
 					<Volume
-						key={route.story.id}
+						key={hash}
 						story={route.story}
 						initial={route.start}
-						large={large}
-						toggleSize={() => setLarge(!large)}
+						intent={route.intent}
 					/>
 				</Suspense>
 			);
@@ -370,6 +408,12 @@ function Shell({ selection }: { selection?: Selection }) {
 		);
 	}
 
+	if (fromCard || page === "volume")
+		return (
+			<main className="book-stage" tabIndex={-1} ref={main}>
+				{renderPage()}
+			</main>
+		);
 	return (
 		<div className={large ? "large" : ""} data-page={page}>
 			<header>

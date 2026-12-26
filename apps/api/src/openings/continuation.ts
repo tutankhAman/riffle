@@ -21,6 +21,7 @@ export function continuation(id: string, lines: string[]) {
 		if (length >= 480 || paragraphs.length === 5) break;
 	}
 	return {
+		...point,
 		paragraphs,
 		next:
 			lines.length > paragraphs.length ? point.block + paragraphs.length : null,

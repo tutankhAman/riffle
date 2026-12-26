@@ -29,6 +29,9 @@ test("integrated build serves only prepared content with same-origin authenticat
 	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 	await active.locator('[href^="#/read/"]').click();
+	await expect(page.locator(".volume-text")).toBeVisible();
+	await page.locator(".volume-name").click();
+	await page.getByRole("link", { name: "Explore this idea" }).click();
 	await expect(page.locator(".prepared-answer")).toBeVisible();
 	await page.getByRole("link", { name: "Read the passage" }).click();
 	await page.reload();

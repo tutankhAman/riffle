@@ -74,7 +74,7 @@ test("card text and narration switch together and speed carries across cards", a
 	await expect(audio).toHaveJSProperty("playbackRate", 1.25);
 	const latest = await active.locator("audio").elementHandle();
 	await active.locator('[href^="#/read/"]').click();
-	await expect(page.locator(".prepared-answer")).toBeVisible();
+	await expect(page.locator(".volume-text")).toBeVisible();
 	await expect(page.locator(".hook-player")).toHaveCount(0);
 	expect(
 		await latest.evaluate((node) => (node as HTMLAudioElement).paused),

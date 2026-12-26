@@ -1,3 +1,5 @@
+import { LibraryBig, FolderLock } from "lucide-react";
+import { CurrentBook } from "./ContinueShelf";
 import { prepared } from "../account/port";
 import { useEffect, useState } from "react";
 import { resume, type Position } from "../reader/positions";
@@ -29,7 +31,7 @@ export function ResumeLink({ story }: { story: Story }) {
 			<a
 				className="pill"
 				onClick={openLink}
-				href={"#/volume/" + story.id + "/" + volume.position}
+				href={"#/volume/" + story.id + "/" + volume.position + "?resume"}
 			>
 				Resume book · ¶ {volume.position + 1}
 			</a>
@@ -92,6 +94,35 @@ export function ConfirmErase({ bookId }: { bookId?: string }) {
 		</div>
 	);
 }
+function ManageBook({
+	bookId,
+	liked,
+	history = true,
+}: {
+	bookId: string;
+	liked: boolean;
+	history?: boolean;
+}) {
+	return (
+		<>
+			{history && <ConfirmErase bookId={bookId} />}
+			{liked && (
+				<button
+					type="button"
+					className="pill"
+					onClick={() =>
+						update((value) => ({
+							...value,
+							likes: toggle(value.likes, bookId),
+						}))
+					}
+				>
+					Unlike book
+				</button>
+			)}
+		</>
+	);
+}
 const filters = [
 	"All",
 	"Discovered",
@@ -138,20 +169,42 @@ export function LibraryView({
 		(a, b) =>
 			(data.history[b.bookId]?.at ?? 0) - (data.history[a.bookId]?.at ?? 0),
 	);
+	const current = books
+		.flatMap((book) => {
+			if (filter !== "All" && filter !== "Current") return [];
+			const entry = data.history[book.bookId];
+			const volume = entry?.volume;
+			if (!entry || entry.completed || !volume) return [];
+			const last = stories.find((item) => item.id === entry.last) ?? book;
+			if (
+				!isPrepared(last) ||
+				last.access !== "complete" ||
+				volume.edition !== last.editionId
+			)
+				return [];
+			return [{ story: last, entry, volume }];
+		})
+		.sort((a, b) => b.volume.at - a.volume.at);
+	const active = new Set(current.map((row) => row.story.bookId));
+	const rest = books.filter((book) => !active.has(book.bookId));
 	return (
 		<>
-			<h1>Library</h1>
-			{prepared && (
-				<div className="actions">
-					<a href="#/room" className="primary" onClick={openLink}>
-						Reading room · All books
-					</a>
-					<a className="pill" href="#/imports" onClick={openLink}>
-						Private books
-					</a>
-				</div>
-			)}
-			<div className="actions">
+			<div className="library-head">
+				<h1>Library</h1>
+				{prepared && (
+					<div className="library-links">
+						<a href="#/room" onClick={openLink}>
+							<LibraryBig aria-hidden="true" />
+							Reading room
+						</a>
+						<a href="#/imports" onClick={openLink}>
+							<FolderLock aria-hidden="true" />
+							Private books
+						</a>
+					</div>
+				)}
+			</div>
+			<div className="actions library-filters">
 				{filters.map((item) => (
 					<button
 						key={item}
@@ -167,7 +220,26 @@ export function LibraryView({
 			{!books.length && (
 				<p>No books here yet. Open a story or save an idea in Discover.</p>
 			)}
-			{books.map((book) => {
+			{current.length > 0 && (
+				<>
+					<h2>Continue reading</h2>
+					{current.map(({ story, entry, volume }) => (
+						<CurrentBook
+							key={story.bookId}
+							story={story}
+							entry={entry}
+							volume={volume}
+						>
+							<ManageBook
+								bookId={story.bookId}
+								liked={data.likes.includes(story.bookId)}
+							/>
+						</CurrentBook>
+					))}
+					{rest.length > 0 && <h2>More in your library</h2>}
+				</>
+			)}
+			{rest.map((book) => {
 				const entry = data.history[book.bookId];
 				const last = stories.find((item) => item.id === entry?.last) ?? book;
 				const stats = metrics(last, entry);
@@ -201,7 +273,10 @@ export function LibraryView({
 						{filter === "Saved" &&
 							saved.map((item) => (
 								<div className="actions" key={item.id}>
-									<a href={"#/read/" + item.id} onClick={openLink}>
+									<a
+										href={(isPrepared(item) ? "#/idea/" : "#/read/") + item.id}
+										onClick={openLink}
+									>
 										{"prepared" in item ? item.chapter : item.action}
 									</a>
 									<button
@@ -222,21 +297,11 @@ export function LibraryView({
 							{entry && (stats.units > 0 || entry.volume) && (
 								<ResumeLink story={last} />
 							)}{" "}
-							{entry && <ConfirmErase bookId={book.bookId} />}
-							{data.likes.includes(book.bookId) && (
-								<button
-									type="button"
-									className="pill"
-									onClick={() =>
-										update((value) => ({
-											...value,
-											likes: toggle(value.likes, book.bookId),
-										}))
-									}
-								>
-									Unlike book
-								</button>
-							)}
+							<ManageBook
+								bookId={book.bookId}
+								liked={data.likes.includes(book.bookId)}
+								history={!!entry}
+							/>
 						</div>
 					</article>
 				);

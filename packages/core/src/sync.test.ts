@@ -273,3 +273,67 @@ test("sync accepts a scheduled review once and rejects delayed replays", () => {
 	expect(again).not.toBe(once);
 	expect(applyEvent(again, review(30000))).toBe(again);
 });
+
+test("reading and narration share a reflow-independent place across sync and guest merge", () => {
+	const story = prepared();
+	const catalog = syncCatalog([story]);
+	const exposure = {
+		...meta,
+		idea: story.id,
+		edition: story.editionId,
+		kind: "exposure",
+		context: false,
+		ms: 800,
+		blocks: [],
+		day: "2026-12-25",
+		volume: { position: 14, offset: 53, read: [] },
+	};
+	const event = eventInput.parse(exposure);
+	expect(allowsEvent(event, catalog)).toBe(true);
+	const saved = applyEvent(state, event, catalog);
+	expect(saved.data.history.book?.volume).toMatchObject({
+		position: 14,
+		offset: 53,
+	});
+	expect(saved.data.history.book?.finished).toEqual({});
+	expect(
+		allowsEvent(eventInput.parse({ ...exposure, context: true }), catalog),
+	).toBe(false);
+	const delayed = eventInput.parse({
+		...exposure,
+		at: meta.at - 500,
+		context: true,
+		volume: { position: 2, offset: 1, read: [[2, 15]] },
+	});
+	const synced = applyEvent(saved, delayed, catalog);
+	expect(synced.data.history.book?.volume).toMatchObject({
+		position: 14,
+		offset: 53,
+		weights: { "2": 15 },
+	});
+	expect(synced.data.history.book?.finished[story.id]).toBe(meta.at - 500);
+	expect(synced.data.history.book?.seen).toEqual([]);
+	const legacy = applyEvent(
+		synced,
+		eventInput.parse({
+			...exposure,
+			at: meta.at + 100,
+			volume: { position: 21, read: [] },
+		}),
+		catalog,
+	);
+	expect(legacy.data.history.book?.volume).toMatchObject({
+		position: 21,
+		offset: 0,
+	});
+	expect(
+		mergeGuest(legacy, synced, "guest").data.history.book?.volume,
+	).toMatchObject({ position: 14, offset: 53 });
+	for (const offset of [-1, 1.5, 200000])
+		expect(
+			eventInput.safeParse({
+				...exposure,
+				volume: { ...exposure.volume, offset },
+			}).success,
+		).toBe(false);
+});

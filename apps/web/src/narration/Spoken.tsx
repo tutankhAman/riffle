@@ -23,7 +23,7 @@ export function FollowNarration({
 	useEffect(() => {
 		if (!follow || !passage) return;
 		const mark = document.querySelector("p mark.spoken");
-		if (!mark) return;
+		if (!mark || mark.closest(".volume")) return;
 		const rect = mark.getBoundingClientRect();
 		if (rect.top < 160 || rect.bottom > innerHeight - 76)
 			mark.scrollIntoView({ block: "center" });
@@ -38,24 +38,27 @@ export function FollowNarration({
 }
 
 export function SpokenLine({
+	trimStart = 0,
 	line,
 	block,
 }: {
 	line: string;
+	trimStart?: number;
 	block: number | undefined;
 }) {
 	const passage = useContext(SpokenPassage);
 	if (
 		!passage ||
 		passage.block !== block ||
+		passage.offset + passage.text.length <= trimStart ||
 		!line.startsWith(passage.text, passage.offset)
 	)
-		return line;
+		return line.slice(trimStart);
 	return (
 		<>
-			{line.slice(0, passage.offset)}
+			{line.slice(trimStart, passage.offset)}
 			<mark className="spoken" aria-current="true">
-				{passage.text}
+				{passage.text.slice(Math.max(0, trimStart - passage.offset))}
 			</mark>
 			{line.slice(passage.offset + passage.text.length)}
 		</>
