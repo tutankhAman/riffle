@@ -36,7 +36,7 @@ for (const [id, target, start] of [
 			const card = page.locator('[data-active="true"] .card ' + target);
 			if (info.project.name === "phone") await card.tap();
 			else await card.click();
-			const first = page.locator("main article p").first();
+			const first = page.locator("mark.card-excerpt").first();
 			await expect(first).toBeInViewport();
 			await expect(
 				page.getByRole("button", { name: "Reading preferences" }),
@@ -50,7 +50,20 @@ for (const [id, target, start] of [
 			const original = (
 				await page.locator("main article p").allTextContents()
 			).join(" ");
-			expect(original.startsWith(quote + " " + start)).toBe(true);
+			expect(original.indexOf(quote + " " + start)).toBeGreaterThan(0);
+			const lead = await first.evaluate(
+				(mark) =>
+					mark.getClientRects()[0]!.top -
+					mark.closest("article")!.getBoundingClientRect().top,
+			);
+			expect(lead).toBeGreaterThan(50);
+			if (id.startsWith("alices-")) {
+				const chase = page.locator('[data-volume="2"]');
+				await expect(chase).toContainText(
+					"a watch out of its waistcoat-pocket",
+				);
+				await expect(chase).toBeInViewport();
+			}
 			await page.reload();
 			await expect(highlight.first()).toBeInViewport();
 			expect((await highlight.allTextContents()).join(" ")).toBe(quote);
@@ -112,4 +125,19 @@ test("page turns across multiple windows preserve the passage on reflow", async 
 	await expect(page.locator('[data-volume="' + at + '"]')).toBeInViewport();
 	await page.getByRole("button", { name: "Previous page" }).click();
 	await expect(text).toBeVisible();
+});
+
+test("the chapter menu returns to the full opening before the card", async ({
+	page,
+}) => {
+	await page.goto("/#/read/alices-adventures-in-wonderland-v1-1");
+	await expect(page.locator(".card-excerpt")).toBeInViewport();
+	await page
+		.getByLabel("Go to chapter")
+		.selectOption({ label: "Read from chapter start" });
+	const beginning = page.locator('[data-volume="0"]');
+	await expect(beginning).toContainText(
+		"Alice was beginning to get very tired",
+	);
+	await expect(beginning).toBeInViewport();
 });

@@ -84,3 +84,54 @@ export function reveal(
 			8;
 	}
 }
+
+// Position a card in the flow of the original book. Measure the actual type
+// after fonts, margins and line spacing have been applied.
+export function frameExcerpt(el: HTMLElement, paged: boolean) {
+	const mark = el.querySelector<HTMLElement>("mark.card-excerpt");
+	if (!mark) return;
+	el.querySelector("[data-lead]")?.removeAttribute("data-lead");
+	// Measure unfragmented lines, then use a natural paragraph as the page break.
+	const left = el.scrollLeft;
+	el.style.columnCount = "auto";
+	const first = mark.getClientRects()[0];
+	if (first) {
+		const height = el.clientHeight;
+		const lines = Array.from(el.querySelectorAll("mark.card-excerpt")).flatMap(
+			(m) => Array.from(m.getClientRects()),
+		);
+		const quoteHeight = (lines.at(-1)?.bottom ?? first.bottom) - first.top;
+		const room = Math.max(
+			height * 0.25,
+			Math.min(height * 0.68, height - quoteHeight - 48),
+		);
+		const paragraph = mark.closest("p")!;
+		let start: Element = paragraph;
+		while (
+			start.previousElementSibling?.tagName === "P" &&
+			first.top - start.getBoundingClientRect().top < height * 0.33
+		) {
+			const prev = start.previousElementSibling;
+			if (first.top - prev.getBoundingClientRect().top > room) break;
+			start = prev;
+		}
+		const before = first.top - start.getBoundingClientRect().top;
+		if (!paged) {
+			// Leave enough space for the events leading up to the quote on small screens.
+			const line = parseFloat(getComputedStyle(el).lineHeight);
+			const context =
+				before >= height * 0.25 && before <= room
+					? before
+					: Math.floor(room / line) * line;
+			el.scrollTop += first.top - el.getBoundingClientRect().top - context - 5;
+		} else if (
+			before >= height * 0.2 &&
+			before <= room &&
+			start.previousElementSibling?.tagName === "P"
+		) {
+			start.setAttribute("data-lead", "");
+		}
+	}
+	el.style.removeProperty("column-count");
+	if (paged) el.scrollLeft = left;
+}

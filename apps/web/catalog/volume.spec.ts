@@ -66,7 +66,7 @@ test("a mid-paragraph bookmark survives reload and a change of screen size", asy
 }) => {
 	await page.goto("/#/read/beyond-good-and-evil-v1-1");
 	const first = page.locator('[data-volume="3"]');
-	await expect(first).toHaveText(/^Granted that we want the truth/);
+	await expect(first.locator("mark.card-excerpt")).toBeInViewport();
 	await page.waitForTimeout(2600);
 	await page.goto("/#/library");
 	await expect(page.getByRole("link", { name: "Resume book" })).toBeVisible();

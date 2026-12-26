@@ -23,7 +23,13 @@ import { FollowNarration, SpokenLine } from "../narration/Spoken";
 import { back, openLink } from "../navigation";
 import { getBookmark, privatePosition, type ReadingBook } from "./bookmark";
 import { usePreferences } from "./Preferences";
-import { firstPosition, reveal, turnWidth, type Location } from "./pages";
+import {
+	frameExcerpt,
+	firstPosition,
+	reveal,
+	turnWidth,
+	type Location,
+} from "./pages";
 import { useBook } from "./useBook";
 import { useReading } from "./useReading";
 import "./volume.css";
@@ -49,7 +55,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			offset: saved?.ordinal === initial ? saved.offset : offset,
 		};
 	});
-	const [trim, setTrim] = useState(opening.offset);
+	const fromCard = intent === "card";
+	const framing = useRef(fromCard);
+	const [trim, setTrim] = useState(fromCard ? 0 : opening.offset);
 	const [place, setPlace] = useState(opening);
 	const point = useRef(opening);
 	const audioPoint = useRef<Location | null>(null);
@@ -62,7 +70,10 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [full, fullscreen] = useState(false);
 	const text = useRef<HTMLElement>(null);
 	const root = useRef<HTMLDivElement>(null);
-	const { data, load, failed, retry } = useBook(story, opening.ordinal);
+	const { data, load, failed, retry } = useBook(
+		story,
+		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
+	);
 	const { moved, heard } = useReading(
 		story,
 		data,
@@ -94,6 +105,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const swipe = useRef<{ x: number; y: number } | undefined>(undefined);
 	const backward = useRef<number | null>(null);
 	function remember(at: Location) {
+		framing.current = false;
 		if (at.ordinal !== place.ordinal || at.offset !== place.offset)
 			setPlace(at);
 		if (!playing || paused) point.current = at;
@@ -138,6 +150,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			backward.current = null;
 			moved();
 			remember(firstPosition(el) ?? anchor);
+		} else if (framing.current && el.querySelector(".card-excerpt")) {
+			frameExcerpt(el, paged);
+			if (paged) reveal(el, opening, true);
 		} else reveal(el, anchor, paged);
 		check();
 	});
@@ -163,6 +178,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		check();
 	}, [data]);
 	function show(at: Location) {
+		framing.current = false;
 		const el = text.current;
 		if (!el) return;
 		if (!data?.blocks.some((b) => b.ordinal === at.ordinal)) {
@@ -179,6 +195,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		if (speech && prefs.follow && !detached) show(speech);
 	}, [speech, prefs.follow, detached]);
 	function jump(ordinal: number) {
+		framing.current = false;
 		reset((n) => n + 1);
 		speak(undefined);
 		play(false);
@@ -198,6 +215,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		if (!el || first === undefined || !data) return;
 		if (playing) detach(true);
 		if (dir < 0 && atStart) {
+			framing.current = false;
 			if (trim > 0) {
 				setTrim(0);
 				point.current = { ordinal: first, offset: 0 };
@@ -400,8 +418,17 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 							aria-label="Go to chapter"
 							disabled={!data}
 							value={chapter?.ordinal ?? 0}
-							onChange={(e) => jump(Number(e.target.value))}
+							onChange={(e) =>
+								jump(
+									e.target.value === "restart"
+										? (chapter?.ordinal ?? 0)
+										: Number(e.target.value),
+								)
+							}
 						>
+							{fromCard && chapter && (
+								<option value="restart">Read from chapter start</option>
+							)}
 							{data?.contents.map((c) => (
 								<option key={c.ordinal} value={c.ordinal}>
 									{c.chapter}

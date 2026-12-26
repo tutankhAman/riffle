@@ -281,3 +281,6 @@ main.book-stage {
 .volume-text p:has(.card-excerpt) {
 	text-indent: 0;
 }
+.volume-text[data-mode="page"] p[data-lead] {
+	break-before: column;
+}
