@@ -314,10 +314,27 @@ test("Discover switches both panels and sidebar without changing stories", async
 	const left = page.locator('[data-active="true"] .book-details');
 	const right = page.locator(".discover-aside");
 	await expect(detailed).toHaveAttribute("aria-pressed", "true");
+	// The card ends above the viewport to expose the next story. Its
+	// side panels must travel through that gap before they are clipped.
+	for (const panel of [left, right]) {
+		expect(
+			await panel.evaluate(
+				(el) =>
+					el.parentElement!.getBoundingClientRect().bottom >= innerHeight - 1,
+			),
+		).toBe(true);
+	}
 	await zen.click();
 	await expect(sidebar).toHaveAttribute("data-compact", "true");
 	await expect(left).toBeHidden();
 	await expect(right).toBeHidden();
+	for (const panel of [left, right]) {
+		expect(
+			await panel.evaluate(
+				(el) => el.getBoundingClientRect().top > innerHeight,
+			),
+		).toBe(true);
+	}
 	await expect(page.getByLabel("Save idea")).toBeVisible();
 	await expect(page).toHaveURL(/discover\/crow$/);
 	await page.reload();
