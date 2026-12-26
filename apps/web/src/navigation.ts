@@ -1,3 +1,4 @@
+import { readingRoomEnabled } from "./features";
 import { nextOpening } from "./reader/opening";
 import { flushSync } from "react-dom";
 import { useSyncExternalStore, type MouseEvent } from "react";
@@ -76,6 +77,9 @@ export function parseRoute(
 				? { kind: page, id }
 				: { kind: "missing" };
 		case "room":
+			return readingRoomEnabled && id === undefined
+				? { kind: page }
+				: { kind: "missing" };
 		case "library":
 		case "login":
 		case "profile":

@@ -51,7 +51,7 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 	await expect(
 		page.getByRole("heading", { name: "Continue reading" }),
 	).toBeVisible();
-	await page.getByRole("button", { name: "Current", exact: true }).click();
+	await page.getByRole("button", { name: "Reading", exact: true }).click();
 	const resume = page.getByRole("link", { name: /Resume book/ }).first();
 	await expect(resume).toBeVisible();
 	const href = (await resume.getAttribute("href"))!;

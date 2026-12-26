@@ -8,6 +8,7 @@ import {
 } from "./fixtures/catalog";
 import {
 	schema,
+	lastReadAt,
 	tasteSchema,
 	volumeOffset,
 	attempt,
@@ -284,6 +285,16 @@ export function mergeGuest(
 			completed: right.completed ?? left.completed,
 			days,
 		};
+		const readTimes = [left, right]
+			.filter(
+				(entry) =>
+					entry.readAt !== undefined ||
+					entry.volume ||
+					entry.seen.length ||
+					entry.completed,
+			)
+			.map(lastReadAt);
+		if (readTimes.length) merged.readAt = Math.max(...readTimes);
 		const position =
 			(choice === "guest" ? left.volume : right.volume) ??
 			left.volume ??

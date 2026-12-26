@@ -99,6 +99,7 @@ export const volumeOffset = z.int().min(0).max(192000).optional();
 const historySchema = z.object({
 	last: z.string(),
 	at: z.number(),
+	readAt: z.number().optional(),
 	skips: z.number(),
 	listened: firstByIdea,
 	previews: firstByIdea,
@@ -121,6 +122,17 @@ const historySchema = z.object({
 	completed: z.number().nullable(),
 });
 export type Entry = z.infer<typeof historySchema>;
+// Older histories only recorded the last interaction outside the full reader.
+export function lastReadAt(entry: Entry | undefined) {
+	if (!entry) return 0;
+	return (
+		entry.readAt ??
+		entry.volume?.at ??
+		(entry.seen.length || entry.completed || Object.keys(entry.finished).length
+			? entry.at
+			: 0)
+	);
+}
 export const schema = z.object({
 	taste: tasteSchema,
 	likes: z.array(z.string()),
@@ -275,6 +287,15 @@ export function record(
 		last: story.id,
 		at: now,
 	};
+	if (event.kind === "exposure" && (event.volume || event.blocks.length)) {
+		entry.readAt = Math.max(previous?.readAt ?? previous?.volume?.at ?? 0, now);
+	} else if (
+		previous &&
+		previous.readAt === undefined &&
+		(previous.volume || previous.seen.length || previous.completed)
+	) {
+		entry.readAt = lastReadAt(previous);
+	}
 	if (event.kind === "listen" || event.kind === "complete") {
 		const key = event.kind === "listen" ? "listened" : "previews";
 		const first = entry[key]?.[story.id];

@@ -1,3 +1,4 @@
+import { readingRoomEnabled } from "./features";
 import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
 import { account, live, prepared } from "./account/port";
@@ -46,7 +47,7 @@ const PreparedFeed = lazy(() =>
 const Login = lazy(() => import("./account/Login"));
 const Imports = lazy(() => import("./library/Imports"));
 const Volume = lazy(() => import("./reader/Volume"));
-const Room = lazy(() => import("./library/Room"));
+const Room = readingRoomEnabled ? lazy(() => import("./library/Room")) : null;
 const LiveEdition = lazy(() => import("./reader/LiveEdition"));
 const catalog = createCatalog();
 const editorial = catalog.feed();
@@ -212,7 +213,6 @@ function Shell({ selection }: { selection?: Selection }) {
 	);
 	const canGoBack =
 		page === "imports" ||
-		page === "room" ||
 		detail ||
 		page === "preferences" ||
 		page === "onboarding";
@@ -368,7 +368,7 @@ function Shell({ selection }: { selection?: Selection }) {
 					<Imports key={hash} id={route.id} />
 				</Suspense>
 			);
-		if (page === "room" && prepared)
+		if (Room && page === "room" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening reading room…</p>}>
 					<Room />

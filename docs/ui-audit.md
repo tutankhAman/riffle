@@ -6,7 +6,7 @@
 
 The previous continuous reader traversed the passages selected for the 30 ideas in a book. That left readers without a way to read the paragraphs in between. Each authorized complete edition now opens in a full English reader. The book page labels the short and long paths separately. Selected passages still have stable links.
 
-1. Open **Library → Reading room → Browse all books**, search for a title and open it. A book cover in Discover gets to the same book page.
+1. Open **Search books**, search for a title and open it. A book cover in Discover gets to the same book page.
 2. Choose **Read or listen** for the original. From a selected idea or passage, **Open full book here** keeps its source anchor. Use the chapter menu, text size control or section buttons. Each section fetches up to 24 paragraphs. Moving between sections does not request speech.
 3. Choose **Listen from here** or **From beginning**. The player highlights the current spoken span in the text, follows it across sections and clears the mark on stop. It can prepare one following audio segment. Timing is at speech segment level. The opening cards have separate English and Hindi narration. [Provider setup and limits](narration.md)
 4. Return through **Library → Current** or **Profile → Continue reading**. A resume point can exist before the dwell threshold awards reading credit. The same original text reached through different ideas counts once. Account sync validates coverage against the edition. Playback bookmarks and the last visible reading position are separate.
