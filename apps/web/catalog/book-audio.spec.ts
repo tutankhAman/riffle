@@ -271,10 +271,21 @@ test("reader controls skip across clips and Library resumes at the paused time",
 	await expect(firstMark).toBeInViewport();
 	await expect(page.getByLabel("Sleep timer")).toHaveValue("15");
 	await expect(page.getByLabel("Audiobook speed")).toHaveValue("1.5");
-	const seek = page.getByLabel("Seek audio segment");
+	const seek = page.getByLabel("Seek within chapter");
+	await expect(seek).toBeEnabled();
+	expect(Number(await seek.getAttribute("max"))).toBeGreaterThan(60);
+	const player = page.getByRole("region", { name: "Audiobook controls" });
+	const box = await player.boundingBox();
+	const text = await page.locator(".volume-text").boundingBox();
+	if (page.viewportSize()!.width > 980)
+		expect(box!.x).toBeGreaterThan(text!.x + text!.width);
+	await button("Collapse audiobook").click();
+	await expect(player).toBeHidden();
+	await expect(button("Resume")).toBeVisible();
+	await button("Audiobook controls").click();
+	await expect(page.getByLabel("Sleep timer")).toHaveValue("15");
 	await seek.press("Home");
-	await seek.press("PageUp");
-	await seek.press("PageUp");
+	for (let i = 0; i < 16; i++) await seek.press("ArrowRight");
 	const paused = Number(await seek.inputValue());
 	expect(paused).toBeGreaterThan(1);
 	await page.keyboard.press("Escape");
@@ -319,4 +330,59 @@ test("manual reading after pausing becomes the shared bookmark", async ({
 		"href",
 		/\/[1-9]\d*\?resume$/,
 	);
+});
+
+test("chapter slider seeks across paragraphs without playing while paused", async ({
+	page,
+}) => {
+	await page.goto("/#/volume/" + idea + "/0");
+	const requests: number[] = [];
+	await page.route(endpoint, (route) => {
+		const params = new URL(route.request().url()).searchParams;
+		const block = Number(params.get("block"));
+		requests.push(block);
+		return route.fulfill({
+			path,
+			status: 200,
+			contentType: "audio/mpeg",
+			headers: {
+				"X-Speech-Text": "Test",
+				"X-Block": String(block),
+				"X-Segment": params.get("segment") ?? "0",
+			},
+		});
+	});
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	await button("Listen from here").click();
+	await button("Pause").click();
+	const seek = page.getByLabel("Seek within chapter");
+	await expect(seek).toBeEnabled();
+	const total = Number(await seek.getAttribute("max"));
+	const bounds = (await seek.boundingBox())!;
+	await seek.click({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
+	await expect.poll(() => requests.at(-1)).toBeGreaterThan(0);
+	await expect(button("Resume")).toBeVisible();
+	await expect(seek).toBeEnabled();
+	expect(Number(await seek.inputValue()) / total).toBeCloseTo(0.5, 1);
+	const count = requests.length;
+	await page.mouse.move(
+		bounds.x + bounds.width / 2,
+		bounds.y + bounds.height / 2,
+	);
+	await page.mouse.down();
+	await page.mouse.move(
+		bounds.x + bounds.width * 0.75,
+		bounds.y + bounds.height / 2,
+		{ steps: 8 },
+	);
+	expect(requests).toHaveLength(count);
+	await page.mouse.up();
+	await expect.poll(() => requests.length).toBe(count + 1);
+	await expect(button("Resume")).toBeVisible();
+	expect(Number(await seek.inputValue()) / total).toBeCloseTo(0.75, 1);
+	await seek.press("Home");
+	await expect.poll(() => requests.at(-1)).toBe(0);
+	await expect(button("Resume")).toBeVisible();
+	await expect(seek).toHaveValue("0");
 });

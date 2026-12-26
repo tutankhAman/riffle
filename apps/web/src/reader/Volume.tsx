@@ -31,6 +31,7 @@ import {
 	type Location,
 } from "./pages";
 import { BookPosition } from "./BookPosition";
+import { useChapterTimeline } from "./useChapterTimeline";
 import { useBook } from "./useBook";
 import { useReading } from "./useReading";
 import "./volume.css";
@@ -96,6 +97,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		0;
 	const next = data?.next;
 	const [speech, speak] = useState<Location>();
+	const timeline = useChapterTimeline(story, data, speech?.ordinal);
 	const onBlock = useCallback((ordinal: number, offset: number) => {
 		const at = { ordinal, offset };
 		point.current = at;
@@ -469,6 +471,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					)}
 					{(!("owner" in story) || consent) && (data || speech) && (
 						<BookPlayer
+							chapter={timeline}
 							{...("owner" in story ? { privateReader: story.owner } : {})}
 							key={session}
 							story={story}

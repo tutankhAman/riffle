@@ -1,3 +1,4 @@
+import type { ChapterTimeline } from "./chapterTimeline";
 import { VolumeAudio, type AudioState } from "./VolumeAudio";
 import { segmentAt } from "@riffle/core/speechSegments";
 import type { PreparedStory } from "@riffle/core/catalog";
@@ -21,6 +22,7 @@ const speeds = [0.75, 1, 1.25, 1.5, 2];
 
 export function BookPlayer({
 	story,
+	chapter,
 	privateReader,
 	firstBlock,
 	currentOffset,
@@ -34,6 +36,7 @@ export function BookPlayer({
 }: {
 	story: Pick<PreparedStory, "editionId" | "bookId" | "id"> &
 		Partial<Pick<PreparedStory, "title" | "author">>;
+	chapter?: ChapterTimeline | undefined;
 	autoPlay?: boolean;
 	currentOffset?: () => number;
 	currentText?: () => string;
@@ -178,7 +181,7 @@ export function BookPlayer({
 	}
 	async function start(
 		point?: Cursor,
-		offset = 0,
+		target: number | { fraction: number } = 0,
 		prepared?: Clip,
 		hold = false,
 		depth = 0,
@@ -198,8 +201,8 @@ export function BookPlayer({
 		if (!result || player.error) return fail();
 		const { position, next, passage: source } = result;
 		nextClip.current = next;
-		if (!prepared || position.segment === 0 || offset > 0)
-			uninterrupted.current = position.segment === 0 && offset === 0;
+		if (!prepared || position.segment === 0 || target !== 0)
+			uninterrupted.current = position.segment === 0 && target === 0;
 		setPassage(source);
 		setCursor(position);
 		retry.current = position;
@@ -286,6 +289,25 @@ export function BookPlayer({
 		);
 		updateDuration();
 		function launch() {
+			// A streamed MP3 can still have infinite duration at loadedmetadata.
+			// Only a chapter seek needs the final duration before playback can start.
+			if (
+				typeof target !== "number" &&
+				target.fraction > 0 &&
+				(!Number.isFinite(player.duration) || player.duration <= 0)
+			) {
+				player.addEventListener("durationchange", launch, {
+					signal,
+					once: true,
+				});
+				return;
+			}
+			const offset =
+				typeof target === "number"
+					? target
+					: target.fraction > 0
+						? target.fraction * player.duration
+						: 0;
 			if (
 				offset > 0 &&
 				Number.isFinite(player.duration) &&
@@ -308,13 +330,14 @@ export function BookPlayer({
 					Math.max(0, player.duration - 0.1),
 				);
 			} else if (offset > 0) player.currentTime = offset;
+			if (offset > 0) setElapsed(player.currentTime);
 			if (hold) {
 				paused.current = true;
 				setState("paused");
 				remember();
 			} else play(clip);
 		}
-		if (offset > 0 && !player.readyState)
+		if (target !== 0 && !player.readyState)
 			player.addEventListener("loadedmetadata", launch, { signal, once: true });
 		else launch();
 	}
@@ -349,6 +372,20 @@ export function BookPlayer({
 		setElapsed(player.currentTime);
 		listeners.current.onProgress?.(cursor.block, passage?.offset ?? 0);
 		save({ edition: story.editionId, ...cursor, seconds: player.currentTime });
+	}
+	const timeline =
+		engaged && cursor && chapter
+			? chapter.locate(cursor.block, cursor.segment, elapsed, duration)
+			: undefined;
+	function seekChapter(time: number) {
+		if (!cursor || !chapter || !timeline) return;
+		const { block, segment, fraction } = chapter.target(time);
+		if (block === cursor.block && segment === cursor.segment && duration > 0) {
+			seek(Math.min(fraction * duration, Math.max(0, duration - 0.1)));
+			return;
+		}
+		history.current = [];
+		void start({ block, segment }, { fraction }, undefined, isPaused);
 	}
 	function skip(seconds: number) {
 		const player = current.current?.player;
@@ -395,12 +432,13 @@ export function BookPlayer({
 				stop={stop}
 				toggle={toggle}
 				skip={skip}
-				elapsed={elapsed}
-				duration={duration}
+				chapterTitle={timeline ? chapter?.title : undefined}
+				elapsed={timeline?.elapsed ?? elapsed}
+				duration={timeline?.duration ?? duration}
 				rate={rate}
 				speeds={speeds}
 				setRate={changeRate}
-				seek={seek}
+				seek={timeline ? seekChapter : seek}
 				begin={() => {
 					history.current = [];
 					void start({ block: 0, segment: 0 });

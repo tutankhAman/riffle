@@ -6,7 +6,8 @@ import {
 	RotateCw,
 	Square,
 	Timer,
-	X,
+	ChevronDown,
+	ChevronUp,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import "./volumeAudio.css";
@@ -103,6 +104,7 @@ export function VolumeAudio(
 		listen: () => void;
 		retry: () => void;
 		status: string;
+		chapterTitle?: string | undefined;
 	},
 ) {
 	const {
@@ -122,7 +124,10 @@ export function VolumeAudio(
 		listen,
 		retry,
 		status,
+		chapterTitle,
 	} = props;
+	const [preview, setPreview] = useState<number>();
+	const dragging = useRef(false);
 	const [open, setOpen] = useState(false);
 	const [timer, setTimer] = useState(0);
 	const root = useRef<HTMLDivElement>(null);
@@ -185,6 +190,16 @@ export function VolumeAudio(
 			role="group"
 			aria-label="AI audiobook in English"
 		>
+			{!open && active && (
+				<button
+					className="audio-mini"
+					type="button"
+					aria-label={playing ? "Pause" : "Resume"}
+					onClick={toggle}
+				>
+					{playing ? <Pause /> : <Play />}
+				</button>
+			)}
 			<button
 				className="audio-trigger"
 				type="button"
@@ -207,7 +222,7 @@ export function VolumeAudio(
 					}
 				}}
 			>
-				{playing ? <Pause /> : active ? <Play /> : <Headphones />}
+				{active && !open ? <ChevronUp /> : <Headphones />}
 				<span>{label}</span>
 			</button>
 			<div
@@ -219,8 +234,10 @@ export function VolumeAudio(
 			>
 				<div className="audio-row">
 					<div>
-						<strong>AI narration · English</strong>
-						<div role="status">{status}</div>
+						<strong title={chapterTitle}>{chapterTitle ?? title}</strong>
+						<div role="status">
+							{active ? "AI narration · English" : status}
+						</div>
 					</div>
 					<button
 						aria-label="Collapse audiobook"
@@ -230,24 +247,59 @@ export function VolumeAudio(
 							trigger.current?.focus();
 						}}
 					>
-						<X />
+						<ChevronDown />
 					</button>
 				</div>
 				{(active || loading) && (
 					<>
 						<div className="audio-row audio-time">
-							<span>{clock(elapsed)}</span>
-							<input
-								type="range"
-								aria-label="Seek audio segment"
-								value={duration ? Math.min(duration, elapsed) : 0}
-								min={0}
-								max={duration}
-								step={0.1}
-								disabled={!duration || loading}
-								onChange={(e) => seek(e.target.valueAsNumber)}
-							/>
-							<span>{duration ? clock(duration) : "–:––"}</span>
+							{chapterTitle !== undefined ? (
+								<>
+									<span title="Estimated chapter position">
+										≈{clock(preview ?? elapsed)}
+									</span>
+									<input
+										type="range"
+										aria-label="Seek within chapter"
+										aria-valuetext={
+											"Approximately " +
+											clock(preview ?? elapsed) +
+											" of approximately " +
+											clock(duration)
+										}
+										value={preview ?? elapsed}
+										min={0}
+										max={duration}
+										step={0.1}
+										disabled={loading}
+										onPointerDown={(e) => {
+											dragging.current = true;
+											e.currentTarget.setPointerCapture(e.pointerId);
+										}}
+										onChange={(e) => {
+											if (dragging.current) setPreview(e.target.valueAsNumber);
+											else seek(e.target.valueAsNumber);
+										}}
+										onPointerUp={(e) => {
+											if (dragging.current && preview !== undefined)
+												seek(e.currentTarget.valueAsNumber);
+											dragging.current = false;
+											setPreview(undefined);
+										}}
+										onPointerCancel={() => {
+											dragging.current = false;
+											setPreview(undefined);
+										}}
+									/>
+									<span title="Estimated chapter duration">
+										≈{clock(duration)}
+									</span>
+								</>
+							) : (
+								<span>
+									{loading ? "Preparing audio…" : "Chapter timing unavailable"}
+								</span>
+							)}
 						</div>
 						<div className="audio-row">
 							<select

@@ -1,5 +1,7 @@
 .volume .volume-audio {
 	flex: none;
+	display: flex;
+	align-items: center;
 	font:
 		500 0.875rem / 1.35 "DM Sans Variable",
 		system-ui,
@@ -19,11 +21,16 @@
 	color: var(--paper);
 }
 .volume .audio-popover {
-	position: absolute;
-	top: calc(100% + 0.25rem);
-	right: clamp(0.5rem, 2vw, 2rem);
-	width: min(23rem, calc(100vw - 2rem));
-	max-height: calc(100dvh - 6rem);
+	position: fixed;
+	bottom: calc(env(safe-area-inset-bottom) + 4.25rem);
+	right: calc(env(safe-area-inset-right) + 1rem);
+	width: min(19rem, calc(100vw - 1.5rem));
+	max-height: calc(
+		100dvh -
+		8.5rem -
+		env(safe-area-inset-top) -
+		env(safe-area-inset-bottom)
+	);
 	overflow: auto;
 	overscroll-behavior: contain;
 	border: 1px solid var(--audio-line);
@@ -31,7 +38,7 @@
 	background: var(--paper);
 	color: var(--ink);
 	box-shadow: 0 0.75rem 2rem #0002;
-	padding: 0.75rem 1rem 0.15rem;
+	padding: 0.625rem 0.875rem 0.125rem;
 	z-index: 12;
 }
 .audio-popover .audio-row {
@@ -120,7 +127,7 @@
 }
 .audio-popover .audio-actions {
 	border-top: 1px solid var(--audio-line);
-	margin-top: 0.875rem;
+	margin-top: 0.5rem;
 }
 .volume .audio-actions button {
 	font-size: 0.8125rem;
@@ -146,6 +153,8 @@
 		display: none;
 	}
 	.volume .audio-popover {
+		width: min(23rem, calc(100vw - 1.5rem));
+		bottom: calc(3.5rem + env(safe-area-inset-bottom));
 		left: 50%;
 		right: auto;
 		transform: translateX(-50%);
@@ -160,14 +169,36 @@
 	}
 }
 
-/* In a single column the floating controls would cover the sentence being read. */
-@media (min-height: 560px) {
-	.volume .volume-bar:has(.audio-trigger[aria-expanded="true"]) {
-		margin-bottom: 13.25rem;
-	}
-	.volume .audio-popover {
-		left: 50%;
-		right: auto;
-		transform: translateX(-50%);
+.volume .audio-row > div {
+	min-width: 0;
+}
+.audio-row strong {
+	display: block;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+.volume .audio-mini {
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	background: var(--ink);
+	color: var(--paper);
+}
+.audio-mini svg {
+	fill: currentColor;
+	width: 1rem;
+}
+.volume .audio-mini + .audio-trigger {
+	background: transparent;
+	color: var(--ink);
+	padding-inline: 0.5rem;
+}
+@media (min-width: 981px) {
+	/* Use the outer margin first, then shift the column only as far as needed. */
+	.volume:has(.audio-trigger[aria-expanded="true"]) .volume-text {
+		--reserve: max(0px, 21rem - var(--margin));
+		width: calc(100% - var(--reserve));
+		margin-right: max(var(--reserve), (100% - var(--measure)) / 2);
 	}
 }

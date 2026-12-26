@@ -12,6 +12,20 @@ export type WindowData = {
 };
 const client = createClient(location.origin);
 
+export async function volumeWindow(
+	story: ReadingBook,
+	start: number,
+	signal: AbortSignal,
+) {
+	const result = await client.editions({ id: story.editionId }).volume.get({
+		query: { idea: story.id, start },
+		fetch: {
+			signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+		},
+	});
+	return result.data;
+}
+
 export function useBook(story: ReadingBook, start: number) {
 	const [data, set] = useState<WindowData>();
 	const [request, load] = useState({ start, append: false });
@@ -48,16 +62,7 @@ export function useBook(story: ReadingBook, start: number) {
 					next: request.start + 24 < total ? request.start + 24 : null,
 				};
 			}
-			const result = await client.editions({ id: story.editionId }).volume.get({
-				query: { idea: story.id, start: request.start },
-				fetch: {
-					signal: AbortSignal.any([
-						controller.signal,
-						AbortSignal.timeout(12000),
-					]),
-				},
-			});
-			return result.data;
+			return volumeWindow(story, request.start, controller.signal);
 		}
 		fetchWindow()
 			.then((page) => {
