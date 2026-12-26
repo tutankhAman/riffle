@@ -1,3 +1,4 @@
+import { nextOpening } from "./reader/opening";
 import { flushSync } from "react-dom";
 import { useSyncExternalStore, type MouseEvent } from "react";
 import {
@@ -119,6 +120,7 @@ function navigate(event: Event) {
 				: undefined;
 	function commit() {
 		if (next !== requested) return;
+		if (/^#\/(read|idea|volume|book|source|mode)\//.test(next)) nextOpening();
 		rendered = next;
 		for (const notify of listeners) notify();
 	}

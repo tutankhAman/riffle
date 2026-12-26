@@ -1,3 +1,4 @@
+import { ReaderLoader } from "../reader/ReaderLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient, createQueries } from "@riffle/api-client";
 import {
@@ -213,13 +214,7 @@ function EditionGate({
 		);
 	}
 	if (state === "error") return <Failure retry={() => retry((n) => n + 1)} />;
-	return state === "ready" ? (
-		children
-	) : (
-		<main className="sheet" role="status">
-			Opening book…
-		</main>
-	);
+	return state === "ready" ? children : <ReaderLoader />;
 }
 function request(cursor?: string): Request {
 	return {

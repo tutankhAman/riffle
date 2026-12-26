@@ -1,3 +1,4 @@
+import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
 import { live, prepared } from "./account/port";
 
@@ -299,7 +300,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (fromCard) {
 			const point = fromCard.passage.continuation?.start;
 			return (
-				<Suspense fallback={<p role="status">Opening book…</p>}>
+				<Suspense fallback={<ReaderLoader />}>
 					<Volume
 						key={hash}
 						story={fromCard}
@@ -312,7 +313,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		}
 		if (route.kind === "volume" && prepared)
 			return (
-				<Suspense fallback={<p role="status">Opening book…</p>}>
+				<Suspense fallback={<ReaderLoader />}>
 					<Volume
 						key={hash}
 						story={route.story}
@@ -517,7 +518,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							</button>
 						)}
 						{requiresFixtureCheck && story ? (
-							<Suspense fallback={<p role="status">Opening book…</p>}>
+							<Suspense fallback={<ReaderLoader />}>
 								<LiveEdition key={hash} page={page} story={story}>
 									{renderPage()}
 								</LiveEdition>

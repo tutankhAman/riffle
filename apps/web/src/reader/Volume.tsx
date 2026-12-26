@@ -1,3 +1,4 @@
+import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
 	useCallback,
@@ -181,10 +182,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			document.fonts.removeEventListener("loadingdone", fonts);
 		};
 	}, [first, prefs, trim]);
+	const checkLoadedWindow = useEffectEvent(check);
 	useLayoutEffect(() => {
 		pending.current = false;
 		if (!text.current || !data) return;
-		check();
+		checkLoadedWindow();
 	}, [data]);
 	function show(at: Location) {
 		framing.current = false;
@@ -200,8 +202,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		}
 		setPlace(at);
 	}
+	const showSpeech = useEffectEvent(show);
 	useLayoutEffect(() => {
-		if (speech && prefs.follow && !detached) show(speech);
+		if (speech && prefs.follow && !detached) showSpeech(speech);
 	}, [speech, prefs.follow, detached]);
 	function jump(ordinal: number, returnToStory = false) {
 		framing.current = returnToStory;
@@ -581,7 +584,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 							)}
 						</article>
 					) : (
-						!failed && <div role="status">Opening book…</div>
+						!failed && <ReaderLoader />
 					)}
 					{failed && (
 						<div className="volume-error" role="alert">

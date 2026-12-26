@@ -1,12 +1,13 @@
 import { ChevronUp, ChevronDown } from "lucide-react";
 import {
+	useEffect,
 	useEffectEvent,
 	useState,
 	useLayoutEffect,
 	useRef,
 	type PointerEvent,
 } from "react";
-import type { Story } from "@riffle/core/catalog";
+import { isPrepared, type Story } from "@riffle/core/catalog";
 import { changeCard } from "../navigation";
 import { useActivity } from "../library/useActivity";
 import { Recall } from "../recall/Recall";
@@ -59,6 +60,22 @@ export function Feed({
 		discovery ? "discover" : "mode",
 		review.active ? undefined : anchor,
 	);
+	// Only warm the shared reader code after a pause. Passage authorization
+	// and text requests stay in the reader, never in the scrolling feed.
+	useEffect(() => {
+		if (
+			!anchor ||
+			!isPrepared(anchor) ||
+			anchor.access !== "complete" ||
+			review.active ||
+			coasting !== undefined
+		)
+			return;
+		const timer = window.setTimeout(() => {
+			if (!document.hidden) void import("../reader/Volume").catch(() => {});
+		}, 350);
+		return () => window.clearTimeout(timer);
+	}, [anchor, review.active, coasting]);
 	const index = review.active ? anchorIndex + 1 : anchorIndex;
 	const feed = review.slot
 		? [
