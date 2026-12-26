@@ -7,3 +7,4 @@ cd "$(dirname "$0")/.."
   test -s dist/index.html
   test "$(cat dist/catalog-build)" = v1
 )
+bun build apps/api/src/vercel.ts --target=bun --env=disable --outfile=apps/api/dist/reader.js
