@@ -2,7 +2,7 @@
 
 [Public reader](https://riffle-gamma.vercel.app) · [Vercel project](https://vercel.com/amans-projects-b0488b84/riffle)
 
-Vercel builds the repository root on pushes to main. The build emits Vite assets to apps/web/dist and bundles the Bun API into api/server.js. Production hides narration and private uploads. The private R2 bucket `riffle-production-private` serves artwork through a Worker. The queue `riffle-production` remains idle.
+Vercel builds the repository root on pushes to main. The build emits Vite assets to apps/web/dist and serves the Bun API through api/server.ts. Production hides narration and private uploads. The private R2 bucket `riffle-production-private` serves artwork through a Worker. The queue `riffle-production` remains idle.
 
 ## Release an update
 
