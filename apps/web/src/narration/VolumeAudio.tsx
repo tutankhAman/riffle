@@ -6,10 +6,13 @@ import {
 	RotateCw,
 	Square,
 	Timer,
-	ChevronDown,
+	ChevronsDownUp,
+	GripVertical,
+	SkipBack,
 	ChevronUp,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useFloatingPlayer } from "./useFloatingPlayer";
 import "./volumeAudio.css";
 
 export type AudioState =
@@ -127,11 +130,16 @@ export function VolumeAudio(
 		chapterTitle,
 	} = props;
 	const [preview, setPreview] = useState<number>();
-	const dragging = useRef(false);
-	const [open, setOpen] = useState(false);
+	function seekTime(e: React.PointerEvent<HTMLInputElement>) {
+		const { left, width } = e.currentTarget.getBoundingClientRect();
+		return (
+			duration * Math.min(1, Math.max(0, (e.clientX - left - 6) / (width - 12)))
+		);
+	}
+	const { open, setOpen, trigger, panel, mini, handle } = useFloatingPlayer();
 	const [timer, setTimer] = useState(0);
 	const root = useRef<HTMLDivElement>(null);
-	const trigger = useRef<HTMLButtonElement>(null);
+
 	const id = useId();
 	const playing = state === "playing";
 	const active = playing || state === "paused";
@@ -141,7 +149,7 @@ export function VolumeAudio(
 	useEffect(() => {
 		if (failed) setOpen(true);
 		if (state === "idle" || state === "ended" || failed) setTimer(0);
-	}, [failed, state]);
+	}, [failed, state, setOpen]);
 	const sleep = useEffectEvent(() => {
 		setTimer(0);
 		if (playing) toggle();
@@ -173,7 +181,7 @@ export function VolumeAudio(
 			document.removeEventListener("focusin", outside);
 			document.removeEventListener("keydown", escape, true);
 		};
-	}, [open]);
+	}, [open, setOpen]);
 	const label = playing
 		? "Playing"
 		: active
@@ -193,9 +201,13 @@ export function VolumeAudio(
 			{!open && active && (
 				<button
 					className="audio-mini"
+					ref={mini}
 					type="button"
 					aria-label={playing ? "Pause" : "Resume"}
-					onClick={toggle}
+					onClick={() => {
+						if (!playing) setOpen(true);
+						toggle();
+					}}
 				>
 					{playing ? <Pause /> : <Play />}
 				</button>
@@ -228,18 +240,58 @@ export function VolumeAudio(
 			<div
 				id={id}
 				className="audio-popover"
-				hidden={!open}
+				ref={panel}
+				hidden
+				inert={!open}
 				role="region"
 				aria-label="Audiobook controls"
 			>
-				<div className="audio-row">
-					<div>
-						<strong title={chapterTitle}>{chapterTitle ?? title}</strong>
-						<div role="status">
-							{active ? "AI narration · English" : status}
-						</div>
-					</div>
+				<div className="audio-row audio-head">
 					<button
+						type="button"
+						className="audio-grip"
+						{...handle}
+						aria-label="Move audiobook player"
+						title="Drag or use arrow keys to move"
+					>
+						<GripVertical />
+						<span>
+							<strong>{chapterTitle ?? title}</strong>
+							<small role="status">
+								{active
+									? chapterTitle
+										? title
+										: "AI narration · English"
+									: status}
+							</small>
+						</span>
+					</button>
+					{(active || loading) && (
+						<>
+							<button
+								type="button"
+								onClick={begin}
+								aria-label="From beginning"
+								title="Play book from beginning"
+							>
+								<SkipBack />
+							</button>
+							<button
+								type="button"
+								title="Stop audiobook"
+								aria-label="Stop audiobook"
+								onClick={() => {
+									stop();
+									setOpen(false);
+									trigger.current?.focus();
+								}}
+							>
+								<Square />
+							</button>
+						</>
+					)}
+					<button
+						title="Collapse audiobook"
 						aria-label="Collapse audiobook"
 						type="button"
 						onClick={() => {
@@ -247,7 +299,7 @@ export function VolumeAudio(
 							trigger.current?.focus();
 						}}
 					>
-						<ChevronDown />
+						<ChevronsDownUp />
 					</button>
 				</div>
 				{(active || loading) && (
@@ -259,6 +311,11 @@ export function VolumeAudio(
 										≈{clock(preview ?? elapsed)}
 									</span>
 									<input
+										style={{
+											backgroundSize:
+												(100 * (preview ?? elapsed)) / duration +
+												"% 4px,100% 4px",
+										}}
 										type="range"
 										aria-label="Seek within chapter"
 										aria-valuetext={
@@ -273,23 +330,25 @@ export function VolumeAudio(
 										step={0.1}
 										disabled={loading}
 										onPointerDown={(e) => {
-											dragging.current = true;
+											if (!e.isPrimary || e.button !== 0) return;
+											e.preventDefault();
+											e.currentTarget.focus({ preventScroll: true });
 											e.currentTarget.setPointerCapture(e.pointerId);
+											setPreview(seekTime(e));
+										}}
+										onPointerMove={(e) => {
+											if (e.currentTarget.hasPointerCapture(e.pointerId))
+												setPreview(seekTime(e));
 										}}
 										onChange={(e) => {
-											if (dragging.current) setPreview(e.target.valueAsNumber);
-											else seek(e.target.valueAsNumber);
+											if (preview === undefined) seek(e.target.valueAsNumber);
 										}}
 										onPointerUp={(e) => {
-											if (dragging.current && preview !== undefined)
-												seek(e.currentTarget.valueAsNumber);
-											dragging.current = false;
+											if (e.currentTarget.hasPointerCapture(e.pointerId))
+												seek(seekTime(e));
 											setPreview(undefined);
 										}}
-										onPointerCancel={() => {
-											dragging.current = false;
-											setPreview(undefined);
-										}}
+										onLostPointerCapture={() => setPreview(undefined)}
 									/>
 									<span title="Estimated chapter duration">
 										≈{clock(duration)}
@@ -301,7 +360,7 @@ export function VolumeAudio(
 								</span>
 							)}
 						</div>
-						<div className="audio-row">
+						<div className="audio-row audio-transport">
 							<select
 								aria-label="Audiobook speed"
 								value={rate}
@@ -360,29 +419,17 @@ export function VolumeAudio(
 						</div>
 					</>
 				)}
-				<div className="audio-row audio-actions">
-					<button type="button" onClick={begin}>
-						From beginning
-					</button>
-					{active || loading ? (
-						<button
-							type="button"
-							onClick={() => {
-								stop();
-								setOpen(false);
-								trigger.current?.focus();
-							}}
-						>
-							<Square />
-							Stop audiobook
+				{!active && !loading && (
+					<div className="audio-row audio-actions">
+						<button type="button" onClick={begin}>
+							From beginning
 						</button>
-					) : (
 						<button type="button" onClick={failed ? retry : listen}>
 							<Headphones />
 							{failed ? "Try again" : "Listen from here"}
 						</button>
-					)}
-				</div>
+					</div>
+				)}
 			</div>
 		</div>
 	);

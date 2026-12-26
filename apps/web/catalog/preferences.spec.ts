@@ -12,7 +12,11 @@ test("live reading preferences, layout and saved styles survive reopening", asyn
 	const initialMode = info.project.name === "phone" ? "scroll" : "page";
 	await expect(article).toHaveAttribute("data-mode", initialMode);
 	await open.click();
+	const tint = () =>
+		panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+	const lightTint = await tint();
 	await choose("Midnight");
+	await expect.poll(tint).not.toBe(lightTint);
 	await expect(article).toHaveCSS("color", "rgb(226, 222, 211)");
 	await choose("Linen");
 	await expect
@@ -23,7 +27,13 @@ test("live reading preferences, layout and saved styles survive reopening", asyn
 		)
 		.toContain("repeating-linear-gradient");
 	await choose("Font");
-	await panel.getByLabel("Font family").selectOption("Inter");
+	await expect(panel.getByRole("button", { name: "Baskerville" })).toHaveCSS(
+		"font-family",
+		/Baskerville/,
+	);
+	await choose("Baskerville");
+	await expect(article).toHaveCSS("font-family", /Baskerville/);
+	await choose("Inter");
 	await panel.getByLabel("Font size").press("Home");
 	await expect(article).toHaveCSS("font-size", "14px");
 	await expect(article).toHaveCSS("font-family", /Inter Variable/);
@@ -37,7 +47,11 @@ test("live reading preferences, layout and saved styles survive reopening", asyn
 		"text-indent",
 		"42px",
 	);
-	await expect(article).toHaveCSS("line-height", "33.6px");
+	await expect
+		.poll(() =>
+			article.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight)),
+		)
+		.toBeCloseTo(33.6, 2);
 	await choose("Save style");
 	await panel.getByLabel("Style name").fill("After dark");
 	await choose("Save");

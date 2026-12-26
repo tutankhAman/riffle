@@ -132,6 +132,9 @@ const presets: Record<string, Partial<Preferences>> = {
 	},
 };
 
+function minWeight(font: Preferences["font"]) {
+	return ["Lora", "EB Garamond", "Baskerville"].includes(font) ? 400 : 300;
+}
 function Panel({
 	styles,
 	update,
@@ -363,35 +366,30 @@ function Panel({
 					)}
 					{tab === "Font" && (
 						<>
-							<label className="aa-font">
-								Font family
-								<select
-									value={p.font}
-									style={{ fontFamily: family(p.font) }}
-									onChange={(e) =>
-										apply({
-											font: e.currentTarget.value as Preferences["font"],
-											weight: ["Lora", "EB Garamond"].includes(
-												e.currentTarget.value,
-											)
-												? Math.max(400, p.weight)
-												: p.weight,
-										})
-									}
-								>
-									{fonts.map((v) => (
-										<option key={v}>{v}</option>
+							<fieldset>
+								<legend>Font family</legend>
+								<div className="aa-families">
+									{fonts.map((font) => (
+										<button
+											key={font}
+											type="button"
+											aria-pressed={p.font === font}
+											style={{ fontFamily: family(font) }}
+											onClick={() =>
+												apply({
+													font,
+													weight: Math.max(minWeight(font), p.weight),
+												})
+											}
+										>
+											{font}
+											{p.font === font && <Check aria-hidden="true" />}
+										</button>
 									))}
-								</select>
-							</label>
+								</div>
+							</fieldset>
 							{range("Font size", "size", 14, 36, 1, " px")}
-							{range(
-								"Font weight",
-								"weight",
-								p.font === "Lora" || p.font === "EB Garamond" ? 400 : 300,
-								700,
-								50,
-							)}
+							{range("Font weight", "weight", minWeight(p.font), 700, 50)}
 							{range("Letter spacing", "letter", -2, 10, 1, "%")}
 							{range("Word spacing", "word", 0, 35, 1, "%")}
 						</>

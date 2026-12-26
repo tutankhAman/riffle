@@ -26,6 +26,7 @@ const settings = z.object({
 		"Literata",
 		"Newsreader",
 		"EB Garamond",
+		"Baskerville",
 		"Lora",
 		"Source Serif 4",
 		"Merriweather",
@@ -115,6 +116,8 @@ export function restoreStyles(raw: string | null, wide: boolean): Styles {
 }
 
 export function family(font: Preferences["font"]) {
+	if (font === "Baskerville")
+		return 'Baskerville, "Libre Baskerville Variable", "Noto Serif Devanagari Variable", Georgia, serif';
 	return font === "System"
 		? 'system-ui, "Noto Serif Devanagari Variable", sans-serif'
 		: '"' +
@@ -128,6 +131,13 @@ export function palette(p: Preferences, dark: boolean) {
 	return [p.paper, p.ink, p.ink] as const;
 }
 
+function isDarkPaper(paper: string) {
+	const rgb = Number.parseInt(paper.slice(1), 16);
+	return (
+		0.299 * (rgb >> 16) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255) < 140
+	);
+}
+
 // Preserve readable controls even if the reader chooses two similar colors.
 function customControls(p: Preferences) {
 	if (p.theme !== "Custom")
@@ -136,11 +146,9 @@ function customControls(p: Preferences) {
 			"--control-paper": "var(--paper)",
 			"--control-accent": "var(--accent)",
 		};
-	const rgb = Number.parseInt(p.paper.slice(1), 16);
-	const brightness =
-		0.299 * (rgb >> 16) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255);
-	const [paper, ink, accent] =
-		brightness < 140 ? palettes.Midnight : palettes.Paper;
+	const [paper, ink, accent] = isDarkPaper(p.paper)
+		? palettes.Midnight
+		: palettes.Paper;
 	return {
 		"--control-ink": ink,
 		"--control-paper": paper,
@@ -167,6 +175,9 @@ export function bookStyle(p: Preferences, dark: boolean): CSSProperties {
 	const [paper, ink, accent] = palette(p, dark);
 	return {
 		...customControls(p),
+		"--glass-strength": isDarkPaper(paper) ? "32%" : "22%",
+		"--glass-glint": isDarkPaper(paper) ? "#ffffff10" : "#ffffff26",
+		"--glass-rim": isDarkPaper(paper) ? "#ffffff38" : "#ffffff8a",
 		"--paper": paper,
 		"--ink": ink,
 		"--accent": accent,

@@ -1,3 +1,4 @@
+@import "@fontsource-variable/libre-baskerville";
 @import "@fontsource-variable/literata";
 @import "@fontsource-variable/eb-garamond";
 @import "@fontsource-variable/inter";
@@ -91,13 +92,6 @@
 	max-width: none;
 	height: min(44rem, calc(100dvh - 6rem));
 	max-height: none;
-	background: var(--paper);
-	color: var(--ink);
-	border: 1px solid var(--line);
-	border-radius: 1.25rem;
-	box-shadow:
-		0 14px 56px #17160824,
-		0 2px 5px #17160813;
 	font:
 		550 0.875rem / 1.35 "DM Sans Variable",
 		system-ui,
@@ -109,6 +103,65 @@
 	--aa-pad: 1.25rem;
 	--aa-fill: color-mix(in srgb, var(--ink) 6%, transparent);
 	overscroll-behavior: contain;
+}
+
+.volume :is(.audio-popover, .aa-panel) {
+	--glass: var(--paper);
+	color: var(--ink);
+	background: var(--glass);
+	border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+	border-radius: 28px;
+	box-shadow:
+		0 3px 8px #0001,
+		0 16px 40px -10px #0003;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.volume :is(.audio-popover, .aa-panel) {
+		--glass: color-mix(
+			in srgb,
+			var(--paper) var(--glass-strength),
+			transparent
+		);
+		--frost: blur(6px) saturate(155%);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		border-color: #ffffff47;
+		background:
+			linear-gradient(145deg, var(--glass-glint), transparent 42%, #ffffff09),
+			var(--glass);
+		box-shadow:
+			inset 0 1px 1px var(--glass-rim),
+			inset 0 -1px 1px #ffffff36,
+			0 0 0 1px #00000012,
+			0 3px 8px #0001,
+			0 16px 38px -8px #0004;
+	}
+	.volume .aa-panel {
+		--frost: blur(9px) saturate(150%);
+		--glass: color-mix(
+			in srgb,
+			var(--paper) calc(var(--glass-strength) + 8%),
+			transparent
+		);
+	}
+}
+/* WebKit may composite the panel without its blur. Keep the controls legible over type. */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+	.volume :is(.audio-popover, .aa-panel) {
+		--glass: color-mix(
+			in srgb,
+			var(--paper) calc(var(--glass-strength) + 40%),
+			transparent
+		);
+		text-shadow: 0 0 3px var(--paper);
+	}
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+	.volume :is(.audio-popover, .aa-panel) {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: var(--paper);
+	}
 }
 .aa-panel[open] {
 	display: flex;
@@ -192,8 +245,7 @@
 .aa-body > * {
 	flex: none;
 }
-.aa-panel legend,
-.aa-font {
+.aa-panel legend {
 	display: block;
 	font-weight: 650;
 }
@@ -289,7 +341,6 @@
 	cursor: pointer;
 	accent-color: var(--accent);
 }
-.aa-font select,
 .aa-footer input {
 	min-width: 0;
 	border-radius: 0.625rem;
@@ -299,11 +350,29 @@
 	color: var(--ink);
 	background: var(--paper);
 }
-.aa-font select {
-	display: block;
-	width: 100%;
-	margin-top: 0.5rem;
+.aa-families {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px;
+}
+.aa-families button {
+	font-size: 1rem;
 	font-weight: 400;
+	text-align: left;
+	line-height: 1.2;
+	justify-content: space-between;
+	gap: 4px;
+	padding: 6px 9px;
+	overflow-wrap: anywhere;
+}
+.aa-families button[aria-pressed="true"] {
+	background: var(--aa-fill);
+	box-shadow: inset 0 0 0 1px var(--accent);
+}
+.aa-families svg {
+	width: 16px;
+	flex: none;
+	color: var(--accent);
 }
 .aa-options {
 	background: var(--aa-fill);
@@ -392,10 +461,10 @@
 }
 @media (max-width: 680px) and (orientation: portrait) {
 	.aa-panel {
-		inset: auto 0 0;
-		width: 100%;
+		inset: auto 8px max(8px, env(safe-area-inset-bottom));
+		width: calc(100% - 16px);
 		height: 72dvh;
-		border-radius: 1.25rem 1.25rem 0 0;
+
 		--aa-pad: clamp(0.75rem, 4vw, 1.25rem);
 	}
 	.aa-body {

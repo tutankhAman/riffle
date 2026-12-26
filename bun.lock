@@ -32,6 +32,7 @@
         "@fontsource-variable/dm-sans": "5.3.1",
         "@fontsource-variable/eb-garamond": "6.0.0",
         "@fontsource-variable/inter": "6.0.0",
+        "@fontsource-variable/libre-baskerville": "^6.0.0",
         "@fontsource-variable/literata": "6.0.0",
         "@fontsource-variable/lora": "6.0.0",
         "@fontsource-variable/merriweather": "6.0.0",
@@ -246,6 +247,8 @@
     "@fontsource-variable/eb-garamond": ["@fontsource-variable/eb-garamond@6.0.0", "", {}, "sha512-LrUI1ByfMVH3iswgyj54seBR2LDfcsiTjVLn5y+/wHBUa1Kjxk+cxO2JDPLggs3DP0crkM4EZbIAk28DK2JmNA=="],
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.0", "", {}, "sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng=="],
+
+    "@fontsource-variable/libre-baskerville": ["@fontsource-variable/libre-baskerville@6.0.0", "", {}, "sha512-8YyFaHYUxydfMgM0bIL69v09j+O86jghslo6sjqCYbs3XoXtPqm/iG1NKQ8zgRNB5xZPxH5+cao7VaTZZkZ18Q=="],
 
     "@fontsource-variable/literata": ["@fontsource-variable/literata@6.0.0", "", {}, "sha512-GZLyM7sfIe+nwH+hKUim6o6TrlaDVdOoXqdJLbMOYLi6aLzV6SvFVOkQMytdIui5lWvKa4OLf80+NEwdkGkdZw=="],
 

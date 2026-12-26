@@ -7,7 +7,6 @@
 		system-ui,
 		sans-serif;
 	color: var(--ink);
-	--audio-line: color-mix(in srgb, var(--ink) 16%, transparent);
 	--audio-tint: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .volume .audio-trigger {
@@ -20,163 +19,12 @@
 	background: var(--ink);
 	color: var(--paper);
 }
-.volume .audio-popover {
-	position: fixed;
-	bottom: calc(env(safe-area-inset-bottom) + 4.25rem);
-	right: calc(env(safe-area-inset-right) + 1rem);
-	width: min(19rem, calc(100vw - 1.5rem));
-	max-height: calc(
-		100dvh -
-		8.5rem -
-		env(safe-area-inset-top) -
-		env(safe-area-inset-bottom)
-	);
-	overflow: auto;
-	overscroll-behavior: contain;
-	border: 1px solid var(--audio-line);
-	border-radius: 1.25rem;
-	background: var(--paper);
-	color: var(--ink);
-	box-shadow: 0 0.75rem 2rem #0002;
-	padding: 0.625rem 0.875rem 0.125rem;
-	z-index: 12;
-}
-.audio-popover .audio-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-.audio-popover [role="status"],
-.audio-popover .audio-time {
-	color: var(--muted);
-	font-size: 0.8rem;
-}
-.audio-popover .audio-time {
-	gap: 0.75rem;
-	font-variant-numeric: tabular-nums;
-	margin-block: 0.25rem;
-}
-.audio-time input[type="range"] {
-	min-width: 0;
-	flex: 1;
-	height: 2rem;
-	accent-color: var(--accent);
-	cursor: pointer;
-}
-.volume .audio-row button,
-.volume .audio-row select,
-.volume .audio-sleep {
-	border-radius: 999px;
-	min-width: 2.75rem;
-	min-height: 2.75rem;
-	cursor: pointer;
-	background: transparent;
-	color: inherit;
-}
-.volume .audio-row button:enabled:hover,
-.volume .audio-row select:hover,
-.volume .audio-sleep:hover {
-	background: var(--audio-tint);
-}
-.volume .audio-row button.audio-play,
-.volume .audio-row button.audio-play:hover {
-	background: var(--ink);
-	color: var(--paper);
-}
-.volume .audio-play svg {
-	fill: currentColor;
-}
-.audio-popover button:has(span) {
-	position: relative;
-}
-.audio-popover button:has(span) svg {
-	width: 1.625rem;
-	height: 1.625rem;
-	stroke-width: 1.45;
-}
-.audio-popover button span {
-	position: absolute;
-	font-size: 0.625rem;
-	font-weight: 700;
-}
-.volume .audio-row select {
-	padding: 0;
-	font: inherit;
-	font-size: 0.8125rem;
-}
-.volume .audio-row option {
-	color: var(--ink);
-	background: var(--paper);
-}
-.audio-popover .audio-sleep {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.25rem;
-	font-size: 0.75rem;
-}
-.audio-sleep:focus-within {
-	outline: 2px solid var(--accent);
-}
-.audio-sleep select {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
-	width: 100%;
-}
-.audio-popover .audio-actions {
-	border-top: 1px solid var(--audio-line);
-	margin-top: 0.5rem;
-}
-.volume .audio-actions button {
-	font-size: 0.8125rem;
-	border-radius: 0.5rem;
-	gap: 0.375rem;
-}
-.audio-actions svg {
-	width: 0.875rem;
-}
 .volume [data-volume] mark.spoken {
 	color: inherit;
 	background: color-mix(in srgb, #e9af35 34%, transparent);
 	border-radius: 0.15em;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
-}
-@media (max-width: 600px) {
-	.volume .audio-trigger {
-		width: 2.75rem;
-		padding: 0;
-	}
-	.volume .audio-trigger span {
-		display: none;
-	}
-	.volume .audio-popover {
-		width: min(23rem, calc(100vw - 1.5rem));
-		bottom: calc(3.5rem + env(safe-area-inset-bottom));
-		left: 50%;
-		right: auto;
-		transform: translateX(-50%);
-	}
-}
-@media (max-width: 360px) {
-	.volume .audio-popover {
-		padding-inline: 0.5rem;
-	}
-	.volume .audio-actions button {
-		font-size: 0.75rem;
-	}
-}
-
-.volume .audio-row > div {
-	min-width: 0;
-}
-.audio-row strong {
-	display: block;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	overflow: hidden;
 }
 .volume .audio-mini {
 	width: 2.75rem;
@@ -194,43 +42,214 @@
 	color: var(--ink);
 	padding-inline: 0.5rem;
 }
-@media (min-width: 981px) {
-	/* Use the outer margin first, then shift the column only as far as needed. */
-	.volume:has(.audio-trigger[aria-expanded="true"]) .volume-text {
-		--reserve: max(0px, 21rem - var(--margin));
-		width: calc(100% - var(--reserve));
-		margin-right: max(var(--reserve), (100% - var(--measure)) / 2);
+@media (max-width: 600px) {
+	.volume .audio-trigger {
+		width: 2.75rem;
+		padding: 0;
+	}
+	.volume .audio-trigger span {
+		display: none;
 	}
 }
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+.volume .audio-popover {
+	position: fixed;
+	right: calc(1.25rem + env(safe-area-inset-right));
+	bottom: calc(4.75rem + env(safe-area-inset-bottom));
+	width: min(21rem, 100vw - 1.5rem);
+	max-height: calc(
+		100dvh -
+		8rem -
+		env(safe-area-inset-top) -
+		env(safe-area-inset-bottom)
+	);
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	padding: 10px 16px 15px;
+	z-index: 12;
+}
+@media (max-width: 600px) {
 	.volume .audio-popover {
-		--frost: blur(20px) saturate(165%);
-		-webkit-backdrop-filter: var(--frost);
-		backdrop-filter: var(--frost);
-		background:
-			linear-gradient(145deg, #ffffff30, transparent 46%, #ffffff0d),
-			color-mix(in srgb, var(--paper) 58%, transparent);
-		border: 1px solid #ffffff52;
-		border-radius: 1.6rem;
-		box-shadow:
-			inset 0 1px 1px #ffffff80,
-			inset 0 -1px 1px #ffffff24,
-			0 0 0 1px #0000000d,
-			0 3px 8px #0000000a,
-			0 14px 36px #00000024;
-	}
-	.volume .audio-row button.audio-play {
-		box-shadow:
-			inset 0 1px 2px #ffffff38,
-			0 3px 8px #0002;
+		bottom: calc(3.75rem + env(safe-area-inset-bottom));
+		right: max(0.75rem, (100vw - 21rem) / 2);
 	}
 }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-	.volume .audio-popover {
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-		background: var(--paper);
-		border-color: var(--audio-line);
-	}
+.audio-popover .audio-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.volume .audio-row button,
+.volume .audio-row select,
+.volume .audio-sleep {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	cursor: pointer;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+}
+.volume .audio-row button:enabled:hover,
+.volume .audio-row select:hover,
+.audio-sleep:hover {
+	background: var(--audio-tint);
+}
+.volume .audio-head {
+	margin: 0 -8px;
+}
+.volume .audio-head button svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 1.8;
+}
+.volume .audio-head button:last-child svg {
+	width: 19px;
+	height: 19px;
+}
+.volume .audio-head button.audio-grip {
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-start;
+	gap: 6px;
+	text-align: left;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	background: transparent;
+}
+.volume .audio-head button.audio-grip:active {
+	cursor: grabbing;
+}
+.audio-grip svg {
+	flex: none;
+	opacity: 0.58;
+}
+.audio-grip span {
+	min-width: 0;
+}
+.audio-grip strong,
+.audio-grip small {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.audio-grip strong {
+	font-size: 15px;
+	letter-spacing: -0.025em;
+	font-weight: 650;
+}
+.volume .audio-grip small {
+	color: var(--ink);
+	font-size: 12px;
+	opacity: 0.8;
+	font-weight: 450;
+	margin-top: 2px;
+}
+.audio-popover .audio-time {
+	gap: 10px;
+	font:
+		500 12px / 1.3 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+	min-height: 40px;
+}
+.audio-time input[type="range"] {
+	touch-action: none;
+	--track: color-mix(in srgb, var(--ink) 21%, transparent);
+	appearance: none;
+	min-width: 0;
+	flex: 1;
+	height: 36px;
+	margin: 0;
+	cursor: pointer;
+	border: 0;
+	padding: 0;
+	background:
+		linear-gradient(var(--ink), var(--ink)) left center no-repeat,
+		linear-gradient(var(--track), var(--track)) center no-repeat;
+}
+.audio-time input::-webkit-slider-thumb {
+	appearance: none;
+	background: var(--ink);
+	border-radius: 50%;
+	width: 12px;
+	height: 12px;
+	box-shadow: 0 1px 4px #0003;
+}
+.audio-time input::-moz-range-thumb {
+	background: var(--ink);
+	border: 0;
+	border-radius: 50%;
+	width: 12px;
+	height: 12px;
+}
+.audio-transport button {
+	position: relative;
+}
+.audio-transport button svg {
+	width: 25px;
+	height: 25px;
+	stroke-width: 1.5;
+}
+.audio-transport button span {
+	position: absolute;
+	font-size: 10px;
+	font-weight: 650;
+}
+.volume .audio-transport button.audio-play,
+.volume .audio-transport button.audio-play:hover {
+	width: 50px;
+	height: 50px;
+	background: var(--ink);
+	color: var(--paper);
+	box-shadow:
+		inset 0 -2px 4px #0001,
+		0 3px 10px #0002;
+}
+.audio-transport .audio-play svg {
+	fill: currentColor;
+	width: 21px;
+	height: 21px;
+}
+.volume .audio-transport select {
+	appearance: none;
+	text-align: center;
+	text-align-last: center;
+	font: inherit;
+	font-weight: 600;
+}
+.audio-transport option {
+	background: var(--paper);
+	color: var(--ink);
+}
+.volume .audio-sleep {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	font-size: 12px;
+}
+.audio-sleep select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+}
+.audio-sleep svg {
+	width: 17px;
+}
+.audio-popover :focus-visible,
+.audio-sleep:focus-within {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+.audio-actions button {
+	font-size: 13px;
+	gap: 4px;
 }
