@@ -29,13 +29,13 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 			audio.getByRole("button", { name, exact: true });
 		await button("From beginning").click();
 		await expect(button("Pause")).toBeVisible({ timeout: 20000 });
-		await expect(audio.locator("mark.spoken")).toContainText(
+		await expect(audio.locator(".spoken-caption")).toContainText(
 			"Alice was beginning",
 		);
 		await expect(audio.getByRole("status")).toContainText("Part 2", {
 			timeout: 30000,
 		});
-		await expect(audio.locator("mark.spoken")).not.toContainText(
+		await expect(audio.locator(".spoken-caption")).not.toContainText(
 			"Alice was beginning",
 		);
 		await button("Pause").click();

@@ -1,3 +1,4 @@
+import { SpokenWords } from "./SpokenWords";
 import type { ChapterTimeline } from "./chapterTimeline";
 import { VolumeAudio, type AudioState } from "./VolumeAudio";
 import { segmentAt } from "@riffle/core/speechSegments";
@@ -203,7 +204,7 @@ export function BookPlayer({
 		nextClip.current = next;
 		if (!prepared || position.segment === 0 || target !== 0)
 			uninterrupted.current = position.segment === 0 && target === 0;
-		setPassage(source);
+		setPassage({ ...source, player });
 		setCursor(position);
 		retry.current = position;
 		const options = { signal };
@@ -545,7 +546,7 @@ export function BookPlayer({
 					className="spoken-caption"
 					lang="en"
 				>
-					<mark className="spoken">{passage.text}</mark>
+					<SpokenWords passage={passage} />
 				</div>
 			)}
 			<span role="status">{status}</span>

@@ -19,13 +19,17 @@ export function chapterTimeline(
 		});
 	});
 	if (!clips.length) throw new Error("No spoken text");
+	const byBlock = new Map<number, number>();
+	clips.forEach((clip, i) => {
+		if (clip.segment === 0) byBlock.set(clip.block, i);
+	});
 	return {
 		title,
 		locate(block: number, segment: number, elapsed: number, seconds: number) {
-			const clip = clips.find(
-				(c) => c.block === block && c.segment === segment,
-			);
-			if (!clip) return;
+			const first = byBlock.get(block);
+			if (first === undefined) return;
+			const clip = clips[first + segment];
+			if (!clip || clip.block !== block) return;
 			const fraction = seconds > 0 ? Math.min(1, elapsed / seconds) : 0;
 			return { elapsed: clip.start + clip.length * fraction, duration };
 		},

@@ -1,3 +1,4 @@
+import { SpokenWords, WordFollow } from "./SpokenWords";
 import {
 	createContext,
 	useEffect,
@@ -6,7 +7,12 @@ import {
 	type ReactNode,
 } from "react";
 
-export type Passage = { block: number; text: string; offset: number };
+export type Passage = {
+	block: number;
+	text: string;
+	offset: number;
+	player: HTMLAudioElement;
+};
 const SpokenPassage = createContext<Passage | null>(null);
 export const SpokenDispatch = createContext<(value: Passage | null) => void>(
 	() => {},
@@ -15,9 +21,11 @@ export const SpokenDispatch = createContext<(value: Passage | null) => void>(
 export function FollowNarration({
 	children,
 	follow,
+	onWord,
 }: {
 	children: ReactNode;
 	follow?: boolean;
+	onWord?: ((block: number, offset: number) => void) | undefined;
 }) {
 	const [passage, setPassage] = useState<Passage | null>(null);
 	useEffect(() => {
@@ -31,7 +39,7 @@ export function FollowNarration({
 	return (
 		<SpokenDispatch.Provider value={setPassage}>
 			<SpokenPassage.Provider value={passage}>
-				{children}
+				<WordFollow.Provider value={onWord}>{children}</WordFollow.Provider>
 			</SpokenPassage.Provider>
 		</SpokenDispatch.Provider>
 	);
@@ -73,9 +81,10 @@ export function SpokenLine({
 	return (
 		<>
 			{slice(trimStart, passage.offset)}
-			<mark className="spoken" aria-current="true">
-				{passage.text.slice(Math.max(0, trimStart - passage.offset))}
-			</mark>
+			<SpokenWords
+				passage={passage}
+				trim={Math.max(0, trimStart - passage.offset)}
+			/>
 			{slice(passage.offset + passage.text.length)}
 		</>
 	);

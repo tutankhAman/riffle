@@ -1,5 +1,5 @@
 import { Check, List, RotateCcw, X } from "lucide-react";
-import { useId, useRef } from "react";
+import { useId, useRef, useLayoutEffect, useState } from "react";
 import type { WindowData } from "./useBook";
 
 export function ChapterMenu({
@@ -15,6 +15,17 @@ export function ChapterMenu({
 }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const id = useId();
+	const [open, setOpen] = useState(false);
+	useLayoutEffect(() => {
+		const panel = dialog.current;
+		if (!open || !panel) return;
+		panel.showModal();
+		const item = panel.querySelector<HTMLButtonElement>(
+			'[aria-current="location"]',
+		);
+		item?.focus({ preventScroll: true });
+		item?.scrollIntoView({ block: "center" });
+	}, [open]);
 	const index = contents?.findIndex((c) => c.ordinal === current) ?? -1;
 	function choose(ordinal: number) {
 		dialog.current?.close();
@@ -29,15 +40,7 @@ export function ChapterMenu({
 				aria-haspopup="dialog"
 				aria-controls={id}
 				disabled={!contents?.length}
-				onClick={() => {
-					const panel = dialog.current!;
-					panel.showModal();
-					const item = panel.querySelector<HTMLButtonElement>(
-						'[aria-current="location"]',
-					);
-					item?.focus({ preventScroll: true });
-					item?.scrollIntoView({ block: "center" });
-				}}
+				onClick={() => setOpen(true)}
 			>
 				<List />
 				<span>{contents?.[index]?.chapter ?? "Contents"}</span>
@@ -45,6 +48,7 @@ export function ChapterMenu({
 			<dialog
 				id={id}
 				ref={dialog}
+				onClose={() => setOpen(false)}
 				className="chapter-menu"
 				aria-label="Contents"
 				onClick={(e) => {
@@ -102,24 +106,25 @@ export function ChapterMenu({
 					</button>
 				)}
 				<ol>
-					{contents?.map(({ ordinal, chapter }, i) => (
-						<li key={ordinal}>
-							<button
-								type="button"
-								value={ordinal}
-								aria-current={ordinal === current ? "location" : undefined}
-								onClick={() => choose(ordinal)}
-							>
-								{!/^chapter\s+/i.test(chapter) && (
-									<span aria-hidden="true">
-										{String(i + 1).padStart(2, "0")}
-									</span>
-								)}
-								{chapter}
-								{ordinal === current && <Check aria-hidden="true" />}
-							</button>
-						</li>
-					))}
+					{open &&
+						contents?.map(({ ordinal, chapter }, i) => (
+							<li key={ordinal}>
+								<button
+									type="button"
+									value={ordinal}
+									aria-current={ordinal === current ? "location" : undefined}
+									onClick={() => choose(ordinal)}
+								>
+									{!/^chapter\s+/i.test(chapter) && (
+										<span aria-hidden="true">
+											{String(i + 1).padStart(2, "0")}
+										</span>
+									)}
+									{chapter}
+									{ordinal === current && <Check aria-hidden="true" />}
+								</button>
+							</li>
+						))}
 				</ol>
 			</dialog>
 		</>

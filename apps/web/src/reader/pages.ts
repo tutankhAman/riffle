@@ -15,8 +15,30 @@ export function charRect(p: HTMLElement, index: number) {
 	}
 	return p.getClientRects()[0];
 }
-export function visibleParagraphs(el: HTMLElement) {
+export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
 	const box = el.getBoundingClientRect();
+	// Scroll mode is one vertically ordered column. Skip earlier chapters
+	// without reading layout for every previously loaded paragraph.
+	if (el.dataset.mode === "scroll") {
+		const children = el.children;
+		let start = 0,
+			end = children.length;
+		while (start < end) {
+			const mid = (start + end) >>> 1;
+			if (children[mid]!.getBoundingClientRect().bottom <= box.top + 4)
+				start = mid + 1;
+			else end = mid;
+		}
+		const visible: HTMLElement[] = [];
+		for (let i = start; i < children.length; i++) {
+			const node = children[i] as HTMLElement;
+			if (node.getBoundingClientRect().top >= box.bottom - 4) break;
+			if (node.dataset.volume === undefined) continue;
+			visible.push(node);
+			if (firstOnly) break;
+		}
+		return visible;
+	}
 	return Array.from(el.querySelectorAll<HTMLElement>("[data-volume]")).filter(
 		(p) =>
 			Array.from(p.getClientRects()).some(
@@ -29,7 +51,7 @@ export function visibleParagraphs(el: HTMLElement) {
 	);
 }
 export function firstPosition(el: HTMLElement): Location | undefined {
-	const p = visibleParagraphs(el)[0];
+	const p = visibleParagraphs(el, true)[0];
 	if (!p) return;
 	const box = el.getBoundingClientRect();
 	let low = Number(p.dataset.trim ?? 0),

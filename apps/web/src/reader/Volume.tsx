@@ -106,6 +106,14 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		audioPoint.current = at;
 		speak(at);
 	}, []);
+	const followWord = useCallback(
+		(ordinal: number, offset: number) => {
+			const el = text.current;
+			if (el && !scrollIntent.current)
+				reveal(el, { ordinal, offset }, paged, true);
+		},
+		[paged],
+	);
 	const scrollIntent = useRef(false);
 	const scrollAnchor = useRef(0);
 	const swipe = useRef<{ x: number; y: number } | undefined>(undefined);
@@ -420,7 +428,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		scrollIntent.current = true;
 	}
 	return (
-		<FollowNarration>
+		<FollowNarration
+			onWord={prefs.follow && !detached ? followWord : undefined}
+		>
 			<div className="volume" style={style} ref={root} data-quiet={quiet}>
 				<div
 					className="volume-bar"

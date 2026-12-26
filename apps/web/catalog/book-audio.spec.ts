@@ -155,7 +155,8 @@ test("leaving the reader immediately retires the current audio and pending looka
 	});
 	try {
 		await page.getByRole("button", { name: "Listen from here" }).click();
-		await expect(source.locator("mark.spoken")).toHaveText(text);
+		await expect(source.locator("mark.spoken")).toHaveText(/^\S+$/u);
+		await expect(source).toHaveText(text);
 		await expect(page.locator("html")).toHaveAttribute(
 			"data-book-sound",
 			"playing",
@@ -205,10 +206,12 @@ test("the exact spoken span advances within a paragraph and clears on stop", asy
 	});
 	await page.getByRole("button", { name: "Listen from here" }).click();
 	const highlight = line.locator("mark.spoken");
-	await expect(highlight).toHaveText(head);
+	await expect(highlight).toHaveText(/^\S+$/u);
+	await expect(page.locator(".spoken-caption")).toHaveText(head);
 	await expect(line).toHaveText(original);
 	await page.getByLabel("Audiobook speed").selectOption("2");
-	await expect(highlight).toHaveText(tail);
+	await expect(page.locator(".spoken-caption")).toHaveText(tail);
+	await expect(highlight).toHaveText(/^\S+$/u);
 	await page.getByRole("button", { name: "Stop audiobook" }).click();
 	await expect(highlight).toHaveCount(0);
 	await expect(line).toHaveText(original);
@@ -234,7 +237,17 @@ test("full-book playback follows the spoken text across sections and clears it o
 	const mark = page.locator('[data-volume="0"] mark.spoken');
 	await expect(mark).toBeInViewport();
 	await page.getByRole("button", { name: "Pause", exact: true }).click();
-	await expect(mark).toHaveText("It is a truth universally acknowledged");
+	await expect(mark).toHaveText(/^\S+$/u);
+	const pausedWord = await mark.innerText();
+	await page.getByLabel("Audiobook speed").selectOption("2");
+	await expect(mark).toHaveText(pausedWord);
+	await page.getByRole("button", { name: "Resume", exact: true }).click();
+	await expect(mark).not.toHaveText(pausedWord);
+	await expect(mark).toHaveText(/^\S+$/u);
+	await expect(page.locator('[data-volume="0"]')).toContainText(
+		"It is a truth universally acknowledged",
+	);
+	await expect(page.locator(".volume-text mark.spoken")).toHaveCount(1);
 	await page.getByRole("button", { name: "Stop audiobook" }).click();
 	await expect(mark).toHaveCount(0);
 });
