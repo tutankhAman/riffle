@@ -1,3 +1,4 @@
+import { narrationLanguages, narrationLocales } from "@riffle/core/languages";
 import { privateProgress } from "../reader/bookmark";
 import { useState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -233,8 +234,11 @@ export function BookSetup({
 										})
 									}
 								>
-									<option value="en">English</option>
-									<option value="hi">Hindi</option>
+									{narrationLocales.map((code) => (
+										<option value={code} key={code}>
+											{narrationLanguages[code]}
+										</option>
+									))}
 									<option value="other">Other</option>
 								</select>
 							</label>

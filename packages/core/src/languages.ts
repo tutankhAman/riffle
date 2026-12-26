@@ -19,3 +19,17 @@ export const narrationLocales = Object.keys(
 export function isNarrationLocale(value: string): value is NarrationLocale {
 	return Object.hasOwn(narrationLanguages, value);
 }
+
+export function languageTag(locale: NarrationLocale) {
+	return locale === "od" ? "or" : locale;
+}
+export function bookLanguage(tag: string) {
+	const code = tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+	return code === "or" ? "od" : isNarrationLocale(code) ? code : "other";
+}
+export function discoverLanguage(taste: {
+	hindi: boolean;
+	discoverLocale?: NarrationLocale | undefined;
+}): NarrationLocale {
+	return taste.discoverLocale ?? (taste.hindi ? "hi" : "en");
+}

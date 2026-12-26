@@ -1,3 +1,4 @@
+import type { Details } from "@riffle/core/imports";
 import type { PreparedStory } from "@riffle/core/catalog";
 import { currentData } from "../library/session";
 
@@ -14,7 +15,7 @@ export type PrivateBook = {
 	editionId: string;
 	title: string;
 	owner: string;
-	language?: "en" | "hi" | "other" | undefined;
+	language?: Details["language"] | undefined;
 	canGenerate: boolean;
 	blocks: { chapter: string; text: string }[];
 };

@@ -49,6 +49,7 @@ export const tasteSchema = z.object({
 	samples: z.array(z.string()),
 	hindi: z.boolean(),
 	narrateHindi: z.boolean().default(false),
+	discoverLocale: z.enum(narrationLocales).optional(),
 	narrationLocale: z.enum(narrationLocales).optional(),
 	large: z.boolean(),
 	introduced: z.boolean(),

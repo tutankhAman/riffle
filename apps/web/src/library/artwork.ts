@@ -1,3 +1,4 @@
+import { bookLanguage } from "@riffle/core/languages";
 import type { Details } from "@riffle/core/imports";
 import { Unzip, UnzipInflate } from "fflate";
 
@@ -91,7 +92,7 @@ export async function inspect(file: File): Promise<Partial<Details>> {
 				clean(opf.getElementsByTagNameNS("*", tag)[0]?.textContent);
 			data.title = field("title");
 			data.author = field("creator");
-			if (field("language").startsWith("hi")) data.language = "hi";
+			if (field("language")) data.language = bookLanguage(field("language"));
 			for (const node of opf.getElementsByTagNameNS("*", "identifier")) {
 				const isbn = node.textContent?.replace(/^urn:isbn:|[\s-]/gi, "");
 				if (isbn && /^(?:\d{9}[\dX]|\d{13})$/.test(isbn)) data.isbn = isbn;

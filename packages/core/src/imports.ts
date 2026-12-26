@@ -1,3 +1,4 @@
+import { narrationLocales } from "./languages";
 import { z } from "zod";
 
 export const genres = [
@@ -22,7 +23,7 @@ export const bookDetails = z.strictObject({
 	title: line.min(1),
 	author: line,
 	genre: z.enum(genres),
-	language: z.enum(["en", "hi", "other"]),
+	language: z.union([z.enum(narrationLocales), z.literal("other")]),
 	isbn: z.string().regex(/^(?:\d{9}[\dX]|\d{13})?$/),
 	cover: z
 		.string()
