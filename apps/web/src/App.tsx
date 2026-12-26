@@ -275,7 +275,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			: undefined;
 	function renderPage() {
 		if (fromCard) {
-			const point = fromCard.passage.continuation;
+			const point = fromCard.passage.continuation?.start;
 			return (
 				<Suspense fallback={<p role="status">Opening book…</p>}>
 					<Volume

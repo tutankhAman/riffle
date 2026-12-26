@@ -52,7 +52,7 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 	).toHaveAttribute("href", href.replace("?resume", "?listen"));
 	// Visiting a different card from this book does not displace the saved place.
 	await page.goto("/#/read/" + id);
-	await expect(page.locator('[data-volume="1"]')).toBeInViewport();
+	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 	await page.waitForTimeout(3200);
 	await page.goto("/#/library");
 	await expect(resume).toHaveAttribute("href", href);
@@ -64,9 +64,9 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 test("a mid-paragraph bookmark survives reload and a change of screen size", async ({
 	page,
 }) => {
-	await page.goto("/#/read/pride-and-prejudice-v1-2");
-	const first = page.locator('[data-volume="37"]');
-	await expect(first).toHaveText(/^He had always intended/);
+	await page.goto("/#/read/beyond-good-and-evil-v1-1");
+	const first = page.locator('[data-volume="3"]');
+	await expect(first).toHaveText(/^Granted that we want the truth/);
 	await page.waitForTimeout(2600);
 	await page.goto("/#/library");
 	await expect(page.getByRole("link", { name: "Resume book" })).toBeVisible();
@@ -78,8 +78,8 @@ test("a mid-paragraph bookmark survives reload and a change of screen size", asy
 	);
 	await page.getByRole("link", { name: "Resume book" }).click();
 	await expect(first).toBeInViewport();
-	await expect(first).toHaveText(/^He had always intended/);
-	await expect(first).toHaveAttribute("data-trim", "70");
+	await expect(first).toHaveText(/^Granted that we want the truth/);
+	await expect(first).toHaveAttribute("data-trim", "793");
 });
 
 test("native reading keys update Library in scroll mode", async ({ page }) => {

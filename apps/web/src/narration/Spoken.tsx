@@ -39,28 +39,44 @@ export function FollowNarration({
 
 export function SpokenLine({
 	trimStart = 0,
+	excerpt,
 	line,
 	block,
 }: {
 	line: string;
 	trimStart?: number;
+	excerpt?: { from: number; to: number } | undefined;
 	block: number | undefined;
 }) {
 	const passage = useContext(SpokenPassage);
+	function slice(start: number, end = line.length) {
+		if (start >= end) return "";
+		if (!excerpt || excerpt.from >= end || excerpt.to <= start)
+			return line.slice(start, end);
+		const from = Math.max(start, excerpt.from),
+			to = Math.min(end, excerpt.to);
+		return (
+			<>
+				{line.slice(start, from)}
+				<mark className="card-excerpt">{line.slice(from, to)}</mark>
+				{line.slice(to, end)}
+			</>
+		);
+	}
 	if (
 		!passage ||
 		passage.block !== block ||
 		passage.offset + passage.text.length <= trimStart ||
 		!line.startsWith(passage.text, passage.offset)
 	)
-		return line.slice(trimStart);
+		return slice(trimStart);
 	return (
 		<>
-			{line.slice(trimStart, passage.offset)}
+			{slice(trimStart, passage.offset)}
 			<mark className="spoken" aria-current="true">
 				{passage.text.slice(Math.max(0, trimStart - passage.offset))}
 			</mark>
-			{line.slice(passage.offset + passage.text.length)}
+			{slice(passage.offset + passage.text.length)}
 		</>
 	);
 }

@@ -61,8 +61,10 @@ test("prepared reading and preferences sync across devices until account deletio
 		await page.keyboard.press("Escape");
 		await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 		await read.click();
-		const paragraph = page.locator('[data-volume="1"]');
-		await expect(paragraph).toContainText("However little known");
+		const paragraph = page.locator('[data-volume="0"]');
+		await expect(paragraph).toContainText(
+			"It is a truth universally acknowledged",
+		);
 		await expect(paragraph).toBeInViewport({ ratio: 0.55 });
 		// Keep the passage focused until a real exposure reaches the server.
 		await expect

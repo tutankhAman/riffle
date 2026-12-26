@@ -2,7 +2,11 @@ import { tables, type Database } from "@riffle/db";
 import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
 import { Elysia, t } from "elysia";
-import { continuation, continuationPosition } from "./openings/continuation";
+import {
+	continuation,
+	continuationPosition,
+	excerptStart,
+} from "./openings/continuation";
 import { withSetup } from "./openings";
 
 const { books, editions, ideas, manifests, supports, segments } = tables;
@@ -248,8 +252,8 @@ export function directoryRoutes(db: Database) {
 									string[]
 								>`case when ${ideas.id} = ${after} and ${editions.depth} = 'complete'
                             then array(select s.content from source_segments s
-                                where s.edition_id = ${editions.id} and s.ordinal >= ${point.block}
-                                order by s.ordinal limit 6)
+                                where s.edition_id = ${editions.id} and s.ordinal >= ${Math.max(0, point.block - 2)}
+                                order by s.ordinal limit 8)
                             else array[]::text[] end`
 							: sql<string[]>`array[]::text[]`,
 					})
@@ -260,10 +264,24 @@ export function directoryRoutes(db: Database) {
 					.where(and(eligible, eq(editions.id, params.id)))
 					.orderBy(...sourceOrder);
 				if (!chapters.length) return status(404, { error: "missing" });
-				return chapters.map(({ lines, ...row }) => ({
-					...withSetup(row),
-					continuation: continuation(row.id, lines),
-				}));
+				return chapters.map(({ lines, ...row }) => {
+					const card = withSetup(row);
+					if (!point || !lines.length)
+						return { ...card, continuation: undefined };
+					const next = continuation(
+						row.id,
+						lines.slice(Math.min(2, point.block)),
+					);
+					const start = excerptStart(
+						row.id,
+						card.setup + " " + card.hook,
+						lines,
+					);
+					return {
+						...card,
+						continuation: next ? { ...next, start } : undefined,
+					};
+				});
 			},
 			{
 				params: t.Object({ id: t.String({ maxLength: 80 }) }),

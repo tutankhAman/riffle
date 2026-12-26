@@ -402,22 +402,9 @@ function Panel({
 								page: "Pages",
 								scroll: "Scroll",
 							})}
-							{p.mode === "page" && (
-								<>
-									{choices("columns", "Columns", {
-										auto: "Auto",
-										single: "Single",
-										double: "Double",
-									})}
-									<small>
-										Two pages appear when both fit at your font size.
-									</small>
-								</>
-							)}
 							{range("Line spacing", "line", 1.2, 2.4, 0.05)}
 							{range("Paragraph spacing", "paragraph", 0, 2, 0.05, " em")}
-							{(p.mode === "scroll" || p.columns === "single" || !wide) &&
-								range("Max page width", "measure", 32, 144, 1, " ch")}
+							{range("Max page width", "measure", 32, 144, 1, " ch")}
 							{range("Side margins", "margin", 1, 18, 1, "%")}
 							{range("Vertical padding", "vertical", 0, 10, 1, "%")}
 							{range("First-line indent", "indent", 0, 3, 0.25, " em")}
@@ -429,7 +416,7 @@ function Panel({
 							{p.mode === "page" && (
 								<>
 									{toggle("Start chapters on a new page", "chapterBreak")}
-									{toggle("Book spine", "spine")}
+
 									{choices("animation", "Page turn", {
 										slide: "Slide",
 										fade: "Fade",

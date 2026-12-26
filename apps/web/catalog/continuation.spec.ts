@@ -4,6 +4,11 @@ test.use({ hasTouch: true });
 
 for (const [id, target, start] of [
 	[
+		"alices-adventures-in-wonderland-v1-1",
+		".primary",
+		"The rabbit-hole went straight on",
+	],
+	[
 		"jane-eyre-v1-1",
 		"h1",
 		"I did so, not at first aware what was his intention",
@@ -19,34 +24,55 @@ for (const [id, target, start] of [
 		"“I have, at least, a well-polished, silver-plated coffee-pot",
 	],
 ] as const) {
-	test("opens the first unread words of " + id, async ({ page }, info) => {
-		await page.goto("/#/discover/" + id);
-		const card = page.locator('[data-active="true"] .card ' + target);
-		if (info.project.name === "phone") await card.tap();
-		else await card.click();
-		const first = page.locator("main article p").first();
-		await expect(first).toBeInViewport();
-		expect((await first.innerText()).startsWith(start)).toBe(true);
-		await page.reload();
-		await expect(first).toContainText(start);
-		await expect(page.locator(".prepared-answer")).toHaveCount(0);
-		await expect(
-			page.getByRole("button", { name: "Listen from here" }),
-		).toBeVisible();
-		await expect(page.locator(".volume")).toHaveAttribute(
-			"data-spread",
-			String(info.project.name === "desktop"),
-		);
-		await page.getByRole("button", { name: "Next page" }).click();
-		await expect
-			.poll(() =>
-				page
-					.locator(".volume-text")
-					.evaluate((el) => el.scrollLeft + el.scrollTop),
-			)
-			.toBeGreaterThan(0);
-		await expect(page.locator("[data-volume]").first()).toBeVisible();
-	});
+	test(
+		"highlights the exact card then continues into " + id,
+		async ({ page }, info) => {
+			await page.goto("/#/discover/" + id);
+			const active = page.locator('[data-active="true"] .card');
+			const quote =
+				(await active.locator(".setup").innerText()) +
+				" " +
+				(await active.locator("h1").innerText());
+			const card = page.locator('[data-active="true"] .card ' + target);
+			if (info.project.name === "phone") await card.tap();
+			else await card.click();
+			const first = page.locator("main article p").first();
+			await expect(first).toBeInViewport();
+			await expect(
+				page.getByRole("button", { name: "Reading preferences" }),
+			).toBeInViewport();
+			expect(
+				await first.evaluate((p) => p.getBoundingClientRect().right),
+			).toBeLessThanOrEqual(page.viewportSize()!.width);
+			const highlight = page.locator("mark.card-excerpt");
+			await expect(highlight.first()).toBeInViewport();
+			expect((await highlight.allTextContents()).join(" ")).toBe(quote);
+			const original = (
+				await page.locator("main article p").allTextContents()
+			).join(" ");
+			expect(original.startsWith(quote + " " + start)).toBe(true);
+			await page.reload();
+			await expect(highlight.first()).toBeInViewport();
+			expect((await highlight.allTextContents()).join(" ")).toBe(quote);
+			await expect(page.locator(".prepared-answer")).toHaveCount(0);
+			await expect(
+				page.getByRole("button", { name: "Listen from here" }),
+			).toBeVisible();
+			await expect(page.locator(".volume-text")).not.toHaveCSS(
+				"column-count",
+				"2",
+			);
+			await page.getByRole("button", { name: "Next page" }).click();
+			await expect
+				.poll(() =>
+					page
+						.locator(".volume-text")
+						.evaluate((el) => el.scrollLeft + el.scrollTop),
+				)
+				.toBeGreaterThan(0);
+			await expect(page.locator("[data-volume]").first()).toBeVisible();
+		},
+	);
 }
 
 test("page turns across multiple windows preserve the passage on reflow", async ({

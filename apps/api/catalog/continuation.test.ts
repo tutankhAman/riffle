@@ -21,12 +21,27 @@ test("only the requested card gets the exact next text from its published editio
 				expect(response.status).toBe(200);
 				const cards = (await response.json()) as {
 					id: string;
-					continuation?: { paragraphs: string[]; next: number | null };
+					setup: string;
+					hook: string;
+					continuation?: {
+						start: { block: number; offset: number };
+						paragraphs: string[];
+						next: number | null;
+					};
 				}[];
 				const excerpts = cards.filter((card) => card.continuation);
 				expect(excerpts.map((row) => row.id)).toEqual([id]);
 				const { block, offset } = continuationPosition(id)!;
-				const { paragraphs, next } = excerpts[0]!.continuation!;
+				const { paragraphs, next, start } = excerpts[0]!.continuation!;
+				expect(
+					edition.blocks
+						.slice(start.block, block + 1)
+						.map((row, i) =>
+							start.block + i === block ? row.text.slice(0, offset) : row.text,
+						)
+						.join(" ")
+						.slice(start.offset),
+				).toBe(excerpts[0]!.setup + " " + excerpts[0]!.hook + " ");
 				const end = next ?? edition.blocks.length;
 				expect(paragraphs).toEqual(
 					edition.blocks

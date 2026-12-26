@@ -18,9 +18,9 @@ The continuation for each card in `catalog/continuations.json` is the zero-based
 
 ## Reading a full book
 
-**Keep reading** opens the original at the first unread character. Tap the book title for the guide and **Explore this idea**. Library resumes at the saved location. Opening another card from the same edition leaves that position intact until you advance or listen.
+**Keep reading** opens the original with the card quotation highlighted in place. Tap the book title for the guide and **Explore this idea**. Library resumes at the saved location. Opening another card from the same edition leaves that position intact until you advance or listen.
 
-On a laptop the reader uses a facing spread when both pages fit. On phones it starts in scrolling mode. Choose **Aa** to change layout, typography, colors and texture or save a style. The browser keeps separate styles for compact and wide screens. Tap the center of the text to hide or show controls. In page mode, swipe horizontally, tap an edge, or use the arrow keys. The page or spread counter starts from the opened position. The percentage shows location in the edition, while Library reports coverage of the source text.
+On a laptop the reader shows one adjustable page at a time. On phones it starts in scrolling mode. Choose **Aa** to change layout, typography, colors and texture or save a style. The browser keeps separate styles for compact and wide screens. Tap the center of the text to hide or show controls. In page mode, swipe horizontally, tap an edge, or use the arrow keys. The page counter starts from the opened position. The percentage shows location in the edition, while Library reports coverage of the source text.
 
 ## Artwork for the first seven books
 

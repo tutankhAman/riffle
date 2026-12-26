@@ -162,11 +162,10 @@
 
 /* In a single column the floating controls would cover the sentence being read. */
 @media (min-height: 560px) {
-	.volume[data-spread="false"]
-		.volume-bar:has(.audio-trigger[aria-expanded="true"]) {
+	.volume .volume-bar:has(.audio-trigger[aria-expanded="true"]) {
 		margin-bottom: 13.25rem;
 	}
-	.volume[data-spread="false"] .audio-popover {
+	.volume .audio-popover {
 		left: 50%;
 		right: auto;
 		transform: translateX(-50%);

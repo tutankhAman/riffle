@@ -202,6 +202,7 @@ export type PreparedStory = DirectoryEntry &
 		passage: {
 			en: string[];
 			continuation?: {
+				start?: { block: number; offset: number } | undefined;
 				block?: number;
 				offset?: number;
 				paragraphs: string[];

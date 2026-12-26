@@ -60,12 +60,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [session, reset] = useState(0);
 	const [quiet, hide] = useState(false);
 	const [full, fullscreen] = useState(false);
-	const [width, resize] = useState(innerWidth);
-	const spread =
-		paged &&
-		prefs.columns !== "single" &&
-		width >= (prefs.columns === "double" ? 650 : 900) &&
-		width * (1 - (2 * prefs.margin) / 100) - 64 >= prefs.size * 32;
 	const text = useRef<HTMLElement>(null);
 	const root = useRef<HTMLDivElement>(null);
 	const { data, load, failed, retry } = useBook(story, opening.ordinal);
@@ -131,13 +125,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		const el = text.current;
 		if (!el) return;
 		scrollIntent.current = false;
-		// Complete an odd final spread with a blank facing page.
-		el.removeAttribute("data-pad");
-		if (
-			spread &&
-			Math.round(((el.scrollWidth - el.clientWidth) / turnWidth(el)) * 2) % 2
-		)
-			el.setAttribute("data-pad", "");
 		const anchor =
 			detached || (playing && !prefs.follow) ? place : point.current;
 		if (
@@ -160,7 +147,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		if (!el) return;
 		measure();
 		const observer = new ResizeObserver(() => {
-			resize(innerWidth);
 			measure();
 		});
 		observer.observe(el);
@@ -170,12 +156,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			observer.disconnect();
 			document.fonts.removeEventListener("loadingdone", fonts);
 		};
-	}, [first, prefs, spread, trim]);
+	}, [first, prefs, trim]);
 	useLayoutEffect(() => {
 		pending.current = false;
 		if (!text.current || !data) return;
-		if (spread) measure();
-		else check();
+		check();
 	}, [data]);
 	function show(at: Location) {
 		const el = text.current;
@@ -330,6 +315,10 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			document.removeEventListener("fullscreenchange", onFull);
 		};
 	}, []);
+	const excerpt =
+		intent === "card" && !("owner" in story)
+			? story.passage.continuation
+			: undefined;
 	// Reuse the laid-out text when controls or the visible position change.
 	const paragraphs = useMemo(
 		() =>
@@ -343,21 +332,30 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 						: data.blocks[i - 1]?.chapter !== b.chapter);
 				return [
 					heading ? <h2 key={"chapter" + b.ordinal}>{b.chapter}</h2> : null,
-					<p
-						key={b.ordinal}
-						data-volume={b.ordinal}
-						data-trim={cut}
-						className={
-							intent === "card" && b.ordinal === initial
-								? "volume-opening"
-								: undefined
-						}
-					>
-						<SpokenLine line={b.text} block={b.ordinal} trimStart={cut} />
+					<p key={b.ordinal} data-volume={b.ordinal} data-trim={cut}>
+						<SpokenLine
+							line={b.text}
+							block={b.ordinal}
+							trimStart={cut}
+							excerpt={
+								excerpt?.start &&
+								excerpt.block !== undefined &&
+								b.ordinal >= initial &&
+								b.ordinal <= excerpt.block
+									? {
+											from: b.ordinal === initial ? opening.offset : 0,
+											to:
+												b.ordinal === excerpt.block
+													? Math.max(0, (excerpt.offset ?? 0) - 1)
+													: b.text.length,
+										}
+									: undefined
+							}
+						/>
 					</p>,
 				];
 			}),
-		[data, trim, intent, initial],
+		[data, trim, excerpt, initial, opening.offset],
 	);
 	const percent = data
 		? end
@@ -385,14 +383,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	}
 	return (
 		<FollowNarration>
-			<div
-				className="volume"
-				style={style}
-				ref={root}
-				data-quiet={quiet}
-				data-spread={spread}
-				data-spine={prefs.spine}
-			>
+			<div className="volume" style={style} ref={root} data-quiet={quiet}>
 				<div className="volume-bar" inert={quiet}>
 					<button
 						type="button"
@@ -579,10 +570,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					<span>
 						{prefs.progress && percent + "%"}
 						{prefs.pageNumbers && paged && (
-							<span className="volume-count">
-								{spread ? "Spread " : "Page "}
-								{page}
-							</span>
+							<span className="volume-count">Page {page}</span>
 						)}
 					</span>
 					{prefs.progress && (

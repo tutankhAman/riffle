@@ -27,3 +27,23 @@ export function continuation(id: string, lines: string[]) {
 			lines.length > paragraphs.length ? point.block + paragraphs.length : null,
 	};
 }
+
+// A card may begin in either of the two paragraphs before its continuation.
+// Match against the known ending so repeated quotations cannot move the anchor.
+export function excerptStart(id: string, excerpt: string, window: string[]) {
+	const end = continuationPosition(id);
+	if (!end) return;
+	const previous = Math.min(2, end.block);
+	const last = window[previous];
+	if (!last) return;
+	const prefix = [...window.slice(0, previous), last.slice(0, end.offset)].join(
+		" ",
+	);
+	if (!prefix.endsWith(excerpt + " ")) return;
+	let offset = prefix.length - excerpt.length - 1;
+	for (let i = 0; i <= previous; i++) {
+		const length = window[i]!.length;
+		if (offset < length) return { block: end.block - previous + i, offset };
+		offset -= length + 1;
+	}
+}

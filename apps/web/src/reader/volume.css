@@ -6,6 +6,7 @@ main.book-stage {
 .volume {
 	position: relative;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	height: 100dvh;
 	overflow: hidden;
@@ -84,22 +85,6 @@ main.book-stage {
 	display: grid;
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
-.volume[data-spread="true"][data-spine="true"] .volume-paper:after {
-	content: "";
-	position: absolute;
-	inset: 0 auto 0 50%;
-	transform: translateX(-50%);
-	width: var(--gutter);
-	background: linear-gradient(
-		90deg,
-		transparent,
-		color-mix(in srgb, var(--ink) 4%, transparent) 49.7%,
-		var(--line) 50%,
-		color-mix(in srgb, var(--ink) 3%, transparent) 50.3%,
-		transparent
-	);
-	pointer-events: none;
-}
 .volume-text {
 	height: 100%;
 	width: 100%;
@@ -108,6 +93,8 @@ main.book-stage {
 	overscroll-behavior: contain;
 	scrollbar-width: none;
 	column-gap: var(--gutter);
+	max-width: var(--measure, 76ch);
+	text-rendering: optimizeLegibility;
 }
 .volume-text::-webkit-scrollbar {
 	display: none;
@@ -117,18 +104,6 @@ main.book-stage {
 	column-fill: auto;
 	overflow: hidden;
 	touch-action: pan-y pinch-zoom;
-}
-.volume[data-spread="true"] .volume-text {
-	column-count: 2;
-}
-.volume-text[data-pad]::after {
-	content: "";
-	display: block;
-	break-before: column;
-	height: 1px;
-}
-.volume[data-spread="false"] .volume-text {
-	max-width: var(--measure, 76ch);
 }
 .volume-text h2 {
 	text-align: center;
@@ -148,17 +123,6 @@ main.book-stage {
 .volume-text p {
 	orphans: 2;
 	widows: 2;
-}
-.volume-text .volume-opening {
-	animation: arrival 3s ease-out forwards;
-}
-@keyframes arrival {
-	from {
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
-	}
-	to {
-		background: transparent;
-	}
 }
 .volume-finish {
 	font-style: italic;
@@ -257,11 +221,6 @@ main.book-stage {
 		height: 44px;
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.volume-text .volume-opening {
-		animation: none;
-	}
-}
 .private-volume {
 	position: fixed;
 	inset: 0;
@@ -309,4 +268,16 @@ main.book-stage {
 	.volume-footer {
 		font-size: clamp(0.69rem, 3vw, 0.8rem);
 	}
+}
+
+.volume-text mark.card-excerpt {
+	color: inherit;
+	background: color-mix(in srgb, #e7ae40 32%, transparent);
+	border-radius: 0.12em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+	padding-block: 0.03em 0.08em;
+}
+.volume-text p:has(.card-excerpt) {
+	text-indent: 0;
 }

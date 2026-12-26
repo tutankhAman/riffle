@@ -29,11 +29,8 @@ test("live reading preferences, layout and saved styles survive reopening", asyn
 	await expect(article).toHaveCSS("font-family", /Inter Variable/);
 	await choose("Layout");
 	await choose("Pages");
-	await choose("Double");
-	await expect(article).toHaveCSS(
-		"column-count",
-		info.project.name === "phone" ? "1" : "2",
-	);
+	await expect(panel.getByText("Double", { exact: true })).toHaveCount(0);
+	await expect(article).toHaveCSS("column-count", "1");
 	await panel.getByLabel("Line spacing").press("End");
 	await panel.getByLabel("First-line indent").press("End");
 	await expect(article.locator("p + p").first()).toHaveCSS(
