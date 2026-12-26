@@ -45,7 +45,7 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 		"href",
 		link!,
 	);
-	await current.locator('[href^="#/book/"]').click();
+	await current.locator('[href^="#/book/"]:visible').click();
 	await expect(page.locator(".chapters li")).toHaveCount(30);
 	await save("book");
 	await page.locator(".chapters a").first().click();
@@ -192,7 +192,7 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	const next = page.getByLabel("Next story");
 	await nextStory(page);
 	const mixed = await read.getAttribute("href");
-	await active.locator('a[href^="#/book/"]').click();
+	await active.locator('a[href^="#/book/"]:visible').click();
 	const chapters = page.locator(".chapters a");
 	await expect(chapters).toHaveCount(30);
 	const last = await chapters.last().getAttribute("href");

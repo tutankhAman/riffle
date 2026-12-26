@@ -143,7 +143,7 @@ test("Book Mode also keeps an answer offline without serving the last authorized
 	context,
 }) => {
 	await firstCard(page);
-	await page.locator('[data-active="true"] a[href^="#/book/"]').click();
+	await page.locator('[data-active="true"] a[href^="#/book/"]:visible').click();
 	await page.locator(".chapters a").nth(20).click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
 	const read = page.locator('[data-active="true"] a[href^="#/read/"]');

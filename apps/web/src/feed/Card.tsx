@@ -6,6 +6,7 @@ import { coverUrl } from "./covers";
 import { illustration } from "./illustrations";
 import { useState } from "react";
 import { useSession } from "../library/session";
+import { useMedia } from "../useMedia";
 import { usePreview } from "../library/usePreview";
 
 import { HookPlayer } from "../narration/HookPlayer";
@@ -104,100 +105,114 @@ export function Card({
 		active ? story : undefined,
 		[setup, hook, copy.question].join(" ").trim(),
 	);
+	const desktop = useMedia("(min-width: 960px)");
+	const actions = (
+		<div className="card-actions">
+			<button
+				className="circle"
+				aria-label={active ? "Like book" : undefined}
+				aria-pressed={liked}
+				type="button"
+				onClick={onLike}
+			>
+				<Heart fill={liked ? "currentColor" : "none"} />
+			</button>
+			<button
+				className="circle"
+				aria-label={active ? "Save idea" : undefined}
+				aria-pressed={saved}
+				type="button"
+				onClick={onSave}
+			>
+				<Bookmark fill={saved ? "currentColor" : "none"} />
+			</button>
+		</div>
+	);
+	const speakerSlot = active && isPrepared(story) && (
+		<div className="speaker-slot" ref={setSpeaker} />
+	);
 	return (
-		<article className="card" style={cardTheme(story.bookId)}>
-			<div className="art">
-				<Artwork story={story} active={active} />
-				{active && !isPrepared(story) && (
-					<>
-						<Player story={story} layer="hook" />
-						<button
-							type="button"
-							className="switch-text"
-							aria-label="Switch text language"
-							onClick={switchText}
-						>
-							{translated ? "EN" : "हिन्दी"}
-						</button>
-					</>
+		<>
+			<article className="card" style={cardTheme(story.bookId)}>
+				<div className="art">
+					<Artwork story={story} active={active} />
+					{active && !isPrepared(story) && (
+						<>
+							{!desktop && <Player story={story} layer="hook" />}
+							<button
+								type="button"
+								className="switch-text"
+								aria-label="Switch text language"
+								onClick={switchText}
+							>
+								{translated ? "EN" : "हिन्दी"}
+							</button>
+						</>
+					)}
+				</div>
+				{active && isPrepared(story) && speaker && (
+					<HookPlayer
+						story={story}
+						locale={translated ? "hi" : "en"}
+						speaker={speaker}
+					/>
 				)}
-			</div>
-			{active && isPrepared(story) && speaker && (
-				<HookPlayer
-					story={story}
-					locale={translated ? "hi" : "en"}
-					speaker={speaker}
-				/>
-			)}
-			<div className="copy">
-				{active && isPrepared(story) && (
-					<div className="speaker-slot" ref={setSpeaker} />
-				)}
-				{setup && (
-					<p className="setup" lang={translated ? "hi" : "en"}>
-						{setup}
-					</p>
-				)}
-				<h1
-					className={setup ? "question" : undefined}
-					ref={heading}
-					lang={translated ? "hi" : "en"}
-				>
-					{isPrepared(story) ? (
-						hook
-					) : story.format === "Quote" ? (
-						<q>{copy.hook}</q>
-					) : (
-						copy.hook
-					)}{" "}
-					{copy.question && <em>{copy.question}</em>}
-				</h1>
-				<BookLink
-					story={story}
-					print={isPrepared(story) ? coverUrl(story.bookId) : undefined}
-				/>
-				<div className="continue">
-					<a
+				<div className="copy">
+					{!desktop && speakerSlot}
+					{setup && (
+						<p className="setup" lang={translated ? "hi" : "en"}>
+							{setup}
+						</p>
+					)}
+					<h1
+						className={setup ? "question" : undefined}
+						ref={heading}
 						lang={translated ? "hi" : "en"}
-						onClick={openLink}
-						className="primary"
-						href={`#/read/${story.id}`}
 					>
-						{isPrepared(story)
-							? translated
-								? "आगे पढ़ें"
-								: "Keep reading"
-							: copy.action}
-						{isPrepared(story) && translated && (
-							<span className="sr-only" lang="hi">
-								{" "}
-								· मूल पाठ अंग्रेज़ी में
-							</span>
-						)}
-						<ArrowRight />
-					</a>
-					<div className="card-actions">
-						<button
-							className="circle"
-							aria-label={active ? "Like book" : undefined}
-							aria-pressed={liked}
-							type="button"
-							onClick={onLike}
+						{isPrepared(story) ? (
+							hook
+						) : story.format === "Quote" ? (
+							<q>{copy.hook}</q>
+						) : (
+							copy.hook
+						)}{" "}
+						{copy.question && <em>{copy.question}</em>}
+					</h1>
+					<BookLink
+						story={story}
+						print={isPrepared(story) ? coverUrl(story.bookId) : undefined}
+					/>
+					<div className="continue">
+						<a
+							lang={translated ? "hi" : "en"}
+							onClick={openLink}
+							className="primary"
+							href={`#/read/${story.id}`}
 						>
-							<Heart fill={liked ? "currentColor" : "none"} />
-						</button>
-						<button
-							className="circle"
-							aria-label={active ? "Save idea" : undefined}
-							aria-pressed={saved}
-							type="button"
-							onClick={onSave}
-						>
-							<Bookmark fill={saved ? "currentColor" : "none"} />
-						</button>
+							{isPrepared(story)
+								? translated
+									? "आगे पढ़ें"
+									: "Keep reading"
+								: copy.action}
+							{isPrepared(story) && translated && (
+								<span className="sr-only" lang="hi">
+									{" "}
+									· मूल पाठ अंग्रेज़ी में
+								</span>
+							)}
+							<ArrowRight />
+						</a>
+						{!desktop && actions}
 					</div>
 				</div>
-			</div>
-		</article>
+			</article>
+			{desktop && active && (
+				<div className="desktop-actions">
+					{actions}
+					{speakerSlot}
+					{!isPrepared(story) && <Player story={story} layer="hook" />}
+				</div>
+			)}
+		</>
 	);
 }

@@ -13,6 +13,7 @@ import {
 import { MobileSidebar, Sidebar } from "./Sidebar";
 import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
+import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
 import { Profile } from "./profile/Profile";
@@ -168,6 +169,8 @@ function Shell({ selection }: { selection?: Selection }) {
 	const main = useRef<HTMLElement>(null);
 	const route = parseRoute(hash, stories, catalog.book);
 	const page = route.kind;
+	const { zen, setZen } = useZenMode();
+	const canSwitchView = desktop && page === "discover";
 	const story = "story" in route ? route.story : undefined;
 
 	const mixedIndex = stories.findIndex((item) => item === story);
@@ -436,7 +439,13 @@ function Shell({ selection }: { selection?: Selection }) {
 	return (
 		<div className={large ? "large" : ""} data-page={page}>
 			{desktop ? (
-				<Sidebar page={page} mixedLink={mixedLink} />
+				<Sidebar
+					page={page}
+					mixedLink={mixedLink}
+					discoverView={
+						canSwitchView ? { collapsed: zen, setCollapsed: setZen } : undefined
+					}
+				/>
 			) : (
 				<nav className="mobile-pill" aria-label="Main">
 					<MobileSidebar page={page} mixedLink={mixedLink} />
@@ -457,7 +466,11 @@ function Shell({ selection }: { selection?: Selection }) {
 					))}
 				</nav>
 			)}
-			<main tabIndex={-1} ref={main}>
+			<main
+				tabIndex={-1}
+				ref={main}
+				data-zen={(canSwitchView && zen) || undefined}
+			>
 				{discover ? (
 					<>
 						{mode && (
@@ -471,6 +484,7 @@ function Shell({ selection }: { selection?: Selection }) {
 								</a>
 							</div>
 						)}
+						{canSwitchView && <ViewToggle zen={zen} setZen={setZen} />}
 						<Feed
 							key={page}
 							discovery={page === "discover"}

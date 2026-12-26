@@ -4,8 +4,15 @@
 		padding-left: calc(var(--side-width) + 24px);
 		grid-template-rows: minmax(0, 1fr);
 	}
-	[data-page]:has(> .sidebar[data-compact="true"]) {
+	[data-page]:not([data-page="discover"]):has(> .sidebar[data-compact="true"]) {
 		--side-width: 84px;
+	}
+	/* Discover shifts the card independently so the panels never reflow mid-toggle. */
+	[data-page="discover"]:has(> .sidebar) {
+		--side-width: clamp(210px, 100vw - 768px, 280px);
+	}
+	[data-page="discover"] > .sidebar[data-compact="true"] {
+		width: 84px;
 	}
 }
 .sidebar {
@@ -334,4 +341,68 @@ html:has(.side-drawer[open]) {
 }
 .welcome {
 	padding-block: clamp(1rem, 6vh, 4rem);
+}
+
+@media (min-width: 960px) {
+	[data-page="discover"] > .sidebar a {
+		justify-content: flex-start;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	[data-page="discover"] > .sidebar a > :first-child {
+		flex: none;
+	}
+	[data-page="discover"]
+		> .sidebar[data-compact="true"]
+		:is(.logo, [aria-label="Main"] a) {
+		padding-inline: 20px;
+	}
+	[data-page="discover"] > .sidebar[data-compact="true"] .side-profile {
+		padding-inline: 11px;
+	}
+	[data-page="discover"] > .sidebar[data-compact="true"] .side-book {
+		padding-inline: 15px;
+	}
+	[data-page="discover"] > .sidebar[data-compact="true"] a > span {
+		display: block;
+		opacity: 0;
+		visibility: hidden;
+	}
+	[data-page="discover"] .sidebar .side-label {
+		white-space: nowrap;
+	}
+}
+@media (min-width: 960px) and (max-width: 1010px) {
+	[data-page="discover"] .side-search kbd {
+		display: none;
+	}
+	[data-page="discover"] .sidebar a:not(.logo) {
+		font-size: 13px;
+		gap: 7px;
+	}
+}
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+	[data-page="discover"] > .sidebar :is(a, .side-search) {
+		transition:
+			padding var(--view-motion),
+			background 180ms,
+			color 180ms;
+	}
+	[data-page="discover"] > .sidebar a > span {
+		transition:
+			opacity 180ms ease-out,
+			visibility 180ms;
+	}
+}
+@media (min-width: 960px) {
+	[data-page="discover"] > .sidebar .side-search {
+		overflow: hidden;
+		justify-content: flex-start;
+	}
+	[data-page="discover"] > .sidebar .side-search svg {
+		flex: none;
+	}
+	[data-page="discover"] > .sidebar[data-compact="true"] .side-search {
+		padding-inline: 20px;
+	}
 }

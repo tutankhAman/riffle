@@ -13,7 +13,7 @@ import {
 	UserRound,
 	BookPlus,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { account, prepared } from "./account/port";
 import { coverUrl } from "./feed/covers";
 import { uniqueBooks, useResumeTarget } from "./library/Library";
@@ -155,9 +155,17 @@ export function Sidebar({
 	page,
 	mixedLink,
 	onClose,
-}: SidebarProps & { onClose?: () => void }) {
+	discoverView,
+}: SidebarProps & {
+	onClose?: () => void;
+	discoverView?:
+		| { collapsed: boolean; setCollapsed: (value: boolean) => void }
+		| undefined;
+}) {
 	const { data, owner } = useSession();
-	const [collapsed, setCollapsed] = useState(false);
+	const [compact, setCompact] = useState(false);
+	const collapsed = discoverView?.collapsed ?? compact;
+	const setCollapsed = discoverView?.setCollapsed ?? setCompact;
 	const [query, setQuery] = useState("");
 	const input = useRef<HTMLInputElement>(null);
 	const term = query.trim().toLowerCase();
@@ -185,11 +193,12 @@ export function Sidebar({
 		setCollapsed(false);
 		requestAnimationFrame(() => input.current?.focus());
 	}
+	const searchShortcut = useEffectEvent(search);
 	useEffect(() => {
 		function shortcut(event: KeyboardEvent) {
 			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
 				event.preventDefault();
-				search();
+				searchShortcut();
 			}
 		}
 		window.addEventListener("keydown", shortcut);

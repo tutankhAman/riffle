@@ -11,6 +11,8 @@ import { changeCard } from "../navigation";
 import { useActivity } from "../library/useActivity";
 import { Recall } from "../recall/Recall";
 import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
+import { DiscoverAside } from "./DiscoverAside";
+import { BookDetails } from "./BookDetails";
 import { Card } from "./Card";
 import { landingIndex, resolveDrag } from "./gestures";
 
@@ -41,6 +43,7 @@ export function Feed({
 	const userScroll = useRef(false);
 	const [coasting, setCoasting] = useState<number>();
 	const lastSlide = useRef<HTMLDivElement | null>(null);
+	const lastIndex = useRef(anchorIndex);
 	const start = useRef<{
 		x: number;
 		y: number;
@@ -100,6 +103,8 @@ export function Feed({
 			slide = current.current;
 		if (!rail || !slide) return;
 		const old = lastSlide.current;
+		const step = Math.sign(index - lastIndex.current);
+		lastIndex.current = index;
 		lastSlide.current = slide;
 		if (old === slide && userScroll.current) return;
 		const direction =
@@ -108,13 +113,27 @@ export function Feed({
 				: old === slide.nextElementSibling
 					? -1
 					: 0;
-		// Native scrolling already animates the transition. Settle button and keyboard changes separately.
-		if (
-			old &&
-			direction &&
-			!userScroll.current &&
-			!matchMedia("(prefers-reduced-motion: reduce)").matches
-		) {
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		// Let the covers unfold independently of the controls.
+		if (old && step && !reduced) {
+			const element = slide.querySelector(".desktop-actions");
+			if (element) {
+				element.animate(
+					[{ transform: `translateY(${step * 12}px)` }, { transform: "none" }],
+					{
+						duration: 400,
+						// Motion spring sampled with duration 0.4s and bounce 0.2.
+						easing:
+							"linear(0, 0.1873, 0.4978, 0.7484, 0.9025, 0.9795, 1.0091, 1.0152, 1.0123, 1.0076, 1.0038, 1.0015, 1)",
+					},
+				);
+				element.animate(
+					{ opacity: [0, 1] },
+					{ duration: 180, easing: "ease-out" },
+				);
+			}
+		}
+		if (old && direction && !userScroll.current && !reduced) {
 			slide.firstElementChild?.animate(
 				[
 					{ transform: "translateY(" + direction * 24 + "px)", opacity: 0.86 },
@@ -230,8 +249,6 @@ export function Feed({
 		else if (direction === "previous") go(previous);
 	}
 
-	const endLabel = state === "ready" ? " · End" : " · Loading…";
-
 	return (
 		<>
 			<div
@@ -279,6 +296,18 @@ export function Feed({
 									onSave={() => onSave(story)}
 								/>
 							)}
+							{discovery && !("recallStory" in story) && (
+								<>
+									<BookDetails story={story} />
+									{active && (
+										<DiscoverAside
+											stories={stories}
+											index={anchorIndex}
+											go={go}
+										/>
+									)}
+								</>
+							)}
 						</div>
 					);
 				})}
@@ -294,11 +323,11 @@ export function Feed({
 				>
 					<ChevronUp />
 				</button>
-				<span className="position" aria-live="polite">
-					{String(index + 1).padStart(2, "0")}
-					{state === "ready" ? " / " + feed.length : ""}
-					{!next && state !== "error" && endLabel}
-				</span>
+				{!next && state !== "error" && (
+					<span className="feed-status" role="status">
+						{state === "ready" ? "End" : "Loading…"}
+					</span>
+				)}
 				{state === "error" ? (
 					<button type="button" className="pill" onClick={retry}>
 						Retry feed

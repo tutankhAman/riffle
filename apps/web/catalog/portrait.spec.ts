@@ -38,12 +38,8 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 	await expect(card.locator(".setup")).toHaveCSS("font-weight", "350");
 	await expect(card.locator(".setup")).toHaveCSS("font-family", /Newsreader/);
 	await expect(card.locator(".byline, .time")).toHaveCount(0);
-	await expect(
-		card.locator(".continue").getByRole("button", { name: "Like book" }),
-	).toBeVisible();
-	await expect(
-		card.locator(".continue").getByRole("button", { name: "Save idea" }),
-	).toBeVisible();
+	await expect(active.getByRole("button", { name: "Like book" })).toBeVisible();
+	await expect(active.getByRole("button", { name: "Save idea" })).toBeVisible();
 
 	async function checkLayout() {
 		const poster = card.locator(".art .print.panel");
@@ -76,8 +72,8 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		const heading = await bounds(card.locator("h1"));
 		expect(intro.bottom).toBeLessThanOrEqual(heading.top + 1);
 		await checkAction(card.locator("a.primary"));
-		await checkAction(card.locator("a.book"));
-		const cover = card.locator(".book img");
+		await checkAction(active.locator('a[href^="#/book/"]:visible'));
+		const cover = active.locator('a[href^="#/book/"]:visible img');
 		await expect(cover).toBeVisible();
 		expect(await cover.getAttribute("src")).not.toBe(
 			await poster.getAttribute("src"),

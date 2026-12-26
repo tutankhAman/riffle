@@ -1,7 +1,16 @@
 import type { Story } from "@riffle/core/catalog";
 import { useListen, usePlayback } from "./usePlayback";
 import { createPortal } from "react-dom";
-import { Ellipsis, Headphones, Pause, Volume2, VolumeX, X } from "lucide-react";
+import {
+	Ellipsis,
+	Headphones,
+	Pause,
+	Play,
+	RotateCcw,
+	Volume2,
+	VolumeX,
+	X,
+} from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
 import { streamAudio } from "./stream";
@@ -339,9 +348,15 @@ function Recording({
 					<button
 						type="button"
 						className="audio-recover"
+						title={state === "failed" ? "Retry audio" : "Play audio"}
 						onClick={() => void toggle()}
 					>
-						{state === "failed" ? "Retry audio" : "Play audio"}
+						{state === "failed" ? (
+							<RotateCcw aria-hidden="true" />
+						) : (
+							<Play aria-hidden="true" />
+						)}
+						<span>{state === "failed" ? "Retry audio" : "Play audio"}</span>
 					</button>,
 					speaker,
 				)}
