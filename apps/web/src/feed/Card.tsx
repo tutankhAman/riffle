@@ -1,3 +1,5 @@
+import { useCardLanguage } from "./CardLanguage";
+import { languageTag } from "@riffle/core/languages";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
@@ -91,6 +93,7 @@ export function Card({
 }) {
 	const [speaker, setSpeaker] = useState<HTMLDivElement | null>(null);
 	const { hindi } = useSession().data.taste;
+	const localized = useCardLanguage(active && isPrepared(story), story.id);
 	const translation = translations[story.id];
 	const copy = hindi && translation?.hook ? translation : story;
 	const translated = copy !== story;
@@ -99,8 +102,17 @@ export function Card({
 		isPrepared(story) && translated
 			? copy.hook.match(/^(.+[।?!])\s+(.+)$/u)
 			: null;
-	const setup = isPrepared(story) && !translated ? story.setup : split?.[1];
-	const hook = split?.[2] ?? copy.hook;
+	const setup = localized.copy
+		? localized.copy.setup
+		: isPrepared(story) && !translated
+			? story.setup
+			: split?.[1];
+	const lang = localized.copy
+		? languageTag(localized.locale)
+		: translated
+			? "hi"
+			: "en";
+	const hook = localized.copy?.hook ?? split?.[2] ?? copy.hook;
 	const heading = usePreview(
 		active ? story : undefined,
 		[setup, hook, copy.question].join(" ").trim(),
@@ -153,21 +165,23 @@ export function Card({
 				{active && isPrepared(story) && speaker && (
 					<HookPlayer
 						story={story}
-						locale={translated ? "hi" : "en"}
+						locale={localized.locale}
+						waiting={localized.waiting}
 						speaker={speaker}
 					/>
 				)}
 				<div className="copy">
 					{!desktop && speakerSlot}
+					{localized.notice}
 					{setup && (
-						<p className="setup" lang={translated ? "hi" : "en"}>
+						<p className="setup" lang={lang}>
 							{setup}
 						</p>
 					)}
 					<h1
 						className={setup ? "question" : undefined}
 						ref={heading}
-						lang={translated ? "hi" : "en"}
+						lang={lang}
 					>
 						{isPrepared(story) ? (
 							hook

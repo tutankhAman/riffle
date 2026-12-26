@@ -94,11 +94,22 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		expect(poster?.width).toBeCloseTo(bounds!.width, 0);
 		expect(poster?.height).toBeCloseTo(bounds!.height, 0);
 		await page.screenshot({ path: info.outputPath("private-card.png") });
-		await card.getByText("हिन्दी").click();
+		await expect(
+			card.getByLabel("Card language").locator("option"),
+		).toHaveCount(11);
+		await card.getByLabel("Card language").selectOption("hi");
 		await expect(card.locator(".setup:lang(hi)")).toHaveText(
 			"बगीचे के फाटक के पास सन्नाटा छा गया।",
 		);
 		await expect(card.getByRole("heading")).toContainText("बगीचे");
+		await page.route("**/audio?part=card&number=0", (route) =>
+			route.fulfill({
+				json: { setup: "தோட்டம் அமைதியாக இருந்தது.", hook: "வாசலில் நின்றது எது?" },
+			}),
+		);
+		await card.getByLabel("Card language").selectOption("ta");
+		await expect(card.locator("h1:lang(ta)")).toHaveText("வாசலில் நின்றது எது?");
+		await card.getByLabel("Card language").selectOption("en");
 		await card.getByRole("button", { name: "Like book" }).click();
 		await card.getByRole("button", { name: "Save idea" }).click();
 		await card.getByText("Reveal idea").click();

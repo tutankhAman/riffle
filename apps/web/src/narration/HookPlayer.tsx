@@ -16,9 +16,9 @@ import {
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
 import { streamAudio } from "./stream";
-import { update } from "../library/session";
+import { CardLanguage } from "../feed/CardLanguage";
+import type { NarrationLocale } from "@riffle/core/languages";
 
-type Locale = "en" | "hi";
 type State = "blocked" | "idle" | "waiting" | "playing" | "paused" | "failed";
 const labels = {
 	blocked: "Listen",
@@ -55,11 +55,13 @@ function readSpeed() {
 
 export function HookPlayer({
 	story,
+	waiting,
 	locale,
 	speaker,
 }: {
 	story: Story;
-	locale: Locale;
+	locale: NarrationLocale;
+	waiting: boolean;
 	speaker: HTMLDivElement;
 }) {
 	const onListen = useListen(story);
@@ -143,22 +145,7 @@ export function HookPlayer({
 			>
 				<label>
 					Language
-					<select
-						aria-label="Card language"
-						value={locale}
-						onChange={(event) => {
-							const hindi = event.target.value === "hi";
-							update((data) => ({
-								...data,
-								taste: { ...data.taste, hindi, narrateHindi: hindi },
-							}));
-						}}
-					>
-						<option value="en">English</option>
-						<option value="hi" lang="hi">
-							हिन्दी
-						</option>
-					</select>
+					<CardLanguage locale={locale} />
 				</label>
 				{canListen ? (
 					<label>
@@ -189,7 +176,7 @@ export function HookPlayer({
 						Sign in to listen
 					</a>
 				)}
-				{canListen && !muted && (
+				{canListen && !muted && !waiting && (
 					<Recording
 						key={url}
 						url={url}

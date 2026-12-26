@@ -363,7 +363,7 @@ export function Feed({
 							data-active={active}
 						>
 							{"idea" in story ? (
-								<PrivateCard slot={story} />
+								<PrivateCard slot={story} active={active} />
 							) : "recallStory" in story ? (
 								<Recall story={story.recallStory} active={active} />
 							) : (

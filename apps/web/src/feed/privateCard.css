@@ -132,3 +132,33 @@
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
+.private-card .private-language {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 12px;
+	pointer-events: auto;
+}
+.private-language select {
+	background: transparent;
+	color: inherit;
+	max-width: 105px;
+	min-height: 40px;
+}
+.private-language option {
+	color: #171614;
+}
+.private-language button {
+	min-height: 40px;
+	min-width: 34px;
+}
+.private-language svg {
+	width: 18px;
+}
+.translation-note {
+	font:
+		500 14px / 1.4 "DM Sans Variable",
+		sans-serif;
+	margin-bottom: 12px;
+	color: var(--muted);
+}

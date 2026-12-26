@@ -10,7 +10,9 @@ import {
 	type Item,
 } from "../library/private";
 import { PrivateCover } from "../library/PrivateCover";
-import { useSession } from "../library/session";
+import { CardLanguage, useCardLanguage } from "./CardLanguage";
+import { languageTag, type NarrationLocale } from "@riffle/core/languages";
+import { Headphones, Square } from "lucide-react";
 import { openLink } from "../navigation";
 import "./privateCard.css";
 
@@ -85,9 +87,11 @@ export function SavedIdea({
 }
 export function PrivateCard({
 	slot,
+	active = true,
 	expanded = false,
 }: {
 	slot: Slot;
+	active?: boolean;
 	expanded?: boolean;
 }) {
 	const { owner, item, idea, number } = slot;
@@ -95,14 +99,18 @@ export function PrivateCard({
 	const [show, reveal] = useState(expanded);
 	const [recall, ask] = useState(false);
 	const [answer, check] = useState(false);
-	const [hi, hindi] = useState(useSession().data.taste.hindi);
+	const { locale, copy, notice, waiting } = useCardLanguage(active, item.id, {
+		owner,
+		number,
+	});
+	const hi = locale === "hi";
 	const d = item.details ?? defaults(item.title);
 	function update(patch: Partial<typeof state>) {
 		mark(owner, item.id, patch);
 		set(marks(owner, item.id));
 	}
-	const lang = hi ? "hi" : "en";
-	const setup = hi ? idea.setupHi : idea.setup;
+	const lang = waiting ? "en" : languageTag(locale);
+	const setup = copy?.setup ?? (hi ? idea.setupHi : idea.setup);
 	const saved = state.saved.includes(number);
 	const actions = (
 		<div className="card-actions">
@@ -144,21 +152,26 @@ export function PrivateCard({
 		>
 			<div className="art">
 				<PrivateCover details={d} />
-				<button
-					className="switch-text"
-					type="button"
-					aria-label="Switch text language"
-					onClick={() => hindi(!hi)}
-				>
-					{hi ? "English" : "हिन्दी"}
-				</button>
+				{active && (
+					<div className="switch-text private-language">
+						{!waiting && (
+							<PrivateListen
+								key={slot.id + locale}
+								slot={slot}
+								locale={locale}
+							/>
+						)}
+						<CardLanguage locale={locale} />
+					</div>
+				)}
 			</div>
 			<div className="copy">
+				{notice}
 				<p className="setup" lang={setup ? lang : "en"}>
 					{setup ?? idea.topic}
 				</p>
 				<h1 className="question" lang={lang}>
-					{hi ? idea.hookHi : idea.hook}
+					{copy?.hook ?? (hi ? idea.hookHi : idea.hook)}
 				</h1>
 				<div className="private-credit">
 					<strong>{item.title}</strong>
@@ -166,7 +179,7 @@ export function PrivateCard({
 				</div>
 				{show ? (
 					<div className="private-passage">
-						<p>{idea.reveal}</p>
+						<p lang={copy ? lang : "en"}>{copy?.reveal ?? idea.reveal}</p>
 						<blockquote>
 							“{idea.quote}”
 							<cite>
@@ -185,9 +198,9 @@ export function PrivateCard({
 						</div>
 						{recall ? (
 							<>
-								<p>{idea.prompt}</p>
+								<p lang={copy ? lang : "en"}>{copy?.prompt ?? idea.prompt}</p>
 								{answer ? (
-									<p>{idea.answer}</p>
+									<p lang={copy ? lang : "en"}>{copy?.answer ?? idea.answer}</p>
 								) : (
 									<button
 										type="button"
@@ -237,5 +250,72 @@ export function PrivateCard({
 				)}
 			</div>
 		</article>
+	);
+}
+
+function PrivateListen({
+	slot,
+	locale,
+}: {
+	slot: Slot;
+	locale: NarrationLocale;
+}) {
+	const [playing, play] = useState(false);
+	const [failed, fail] = useState(false);
+	useEffect(() => {
+		if (!playing) return;
+		const audio = new Audio();
+		const controller = new AbortController();
+		const stop = () => play(false);
+		const error = () => {
+			if (!controller.signal.aborted) {
+				fail(true);
+				stop();
+			}
+		};
+		audio.onended = stop;
+		audio.onerror = error;
+		request(
+			slot.owner,
+			slot.item.id + "/audio?part=hook&number=" + slot.number,
+			{
+				method: "POST",
+				signal: controller.signal,
+				headers: {
+					"x-narration-consent": "sarvam",
+					"x-narration-language": locale,
+				},
+			},
+		)
+			.then((response) => response.blob())
+			.then((blob) => {
+				if (controller.signal.aborted) return;
+				audio.src = URL.createObjectURL(blob);
+				return audio.play();
+			})
+			.catch(error);
+		return () => {
+			controller.abort();
+			audio.pause();
+			if (audio.src) URL.revokeObjectURL(audio.src);
+		};
+	}, [playing, slot.owner, slot.item.id, slot.number, locale]);
+	const label = playing
+		? "Stop narration"
+		: failed
+			? "Retry audio"
+			: "Listen with Sarvam";
+	return (
+		<button
+			aria-label={label}
+			title={label}
+			type="button"
+			onClick={() => {
+				fail(false);
+				play(!playing);
+			}}
+		>
+			{playing ? <Square /> : failed ? "Retry" : <Headphones />}
+		</button>
 	);
 }
