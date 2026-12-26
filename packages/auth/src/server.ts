@@ -7,7 +7,10 @@ export function createAuth(
 	db: Database,
 	origin: string,
 	secret: string,
-	removePhoto: (id: string) => Promise<void>,
+	photos: {
+		remove: (id: string) => Promise<void>;
+		purge: (id: string) => Promise<void>;
+	},
 ) {
 	const url = new URL(origin);
 	if (
@@ -54,9 +57,8 @@ export function createAuth(
 		user: {
 			deleteUser: {
 				enabled: true,
-				beforeDelete: async (user) => {
-					await removePhoto(user.id);
-				},
+				beforeDelete: (user) => photos.remove(user.id),
+				afterDelete: (user) => photos.purge(user.id),
 			},
 		},
 		advanced: { useSecureCookies: url.protocol === "https:" },

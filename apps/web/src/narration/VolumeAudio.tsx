@@ -110,6 +110,7 @@ export function VolumeAudio(
 		listen: () => void;
 		retry: () => void;
 		status: string;
+		language: string;
 		chapterTitle?: string | undefined;
 	},
 ) {
@@ -209,7 +210,7 @@ export function VolumeAudio(
 		<div
 			className="volume-audio"
 			role="group"
-			aria-label="AI audiobook in English"
+			aria-label={"AI audiobook in " + props.language}
 		>
 			<div
 				className={phone ? "audio-dock" : "audio-launcher"}
@@ -277,7 +278,7 @@ export function VolumeAudio(
 								{active
 									? chapterTitle
 										? title
-										: "AI narration · English"
+										: "AI narration · " + props.language
 									: status}
 							</small>
 						</span>

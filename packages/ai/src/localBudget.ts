@@ -12,7 +12,7 @@ const ledgers = {
 
 // Read the original ledgers, including pre-cap charges and outstanding
 // reservations. Settlement can only reduce a reservation.
-export function localSpend(dir: string) {
+function spent(dir: string) {
 	let total = 0;
 	for (const [service, sql] of Object.entries(ledgers)) {
 		const file = join(dir, service + ".sqlite");
@@ -30,8 +30,44 @@ export function localSpend(dir: string) {
 	return total;
 }
 
-// Serialize the check and the durable per-service insert across API/CLI
-// processes. Never hold this lock during the provider request.
+export function localCeiling(policy: string) {
+	const cap = Math.round(Number(policy) * 1e6);
+	return /^\d+(?:\.\d{1,6})?$/.test(policy) && Number.isSafeInteger(cap)
+		? cap
+		: NaN;
+}
+
+// The same lock protects first-time schema creation, health reads and
+// reservations. Never hold it during the provider request.
+function locked<T>(dir: string, run: () => T) {
+	const lock = new Database(join(dir, "budget-lock.sqlite"), { create: true });
+	try {
+		lock.exec("pragma busy_timeout=5000");
+		return lock.transaction(run).immediate();
+	} finally {
+		lock.close();
+	}
+}
+
+export function localSpend(dir: string) {
+	if (!statSync(dir, { throwIfNoEntry: false })) return 0;
+	return locked(dir, () => spent(dir));
+}
+
+export function openLedger(path: string, schema: string) {
+	function open() {
+		const db = new Database(path, { create: true, strict: true });
+		try {
+			db.exec(schema);
+			return db;
+		} catch (error) {
+			db.close();
+			throw error;
+		}
+	}
+	return path === ":memory:" ? open() : locked(dirname(path), open);
+}
+
 export function withLocalBudget<T>(
 	path: string,
 	amount: number,
@@ -39,26 +75,13 @@ export function withLocalBudget<T>(
 	policy = process.env.RIFFLE_LOCAL_LIMIT_INR,
 ): T {
 	if (policy === undefined || path === ":memory:") return commit();
-	const cap = Math.round(Number(policy) * 1e6);
-	if (
-		!/^\d+(?:\.\d{1,6})?$/.test(policy) ||
-		!Number.isSafeInteger(cap) ||
-		!Number.isSafeInteger(amount) ||
-		amount < 1
-	)
+	const cap = localCeiling(policy);
+	if (!Number.isSafeInteger(cap) || !Number.isSafeInteger(amount) || amount < 1)
 		throw Error("Invalid local budget");
 	const dir = dirname(path);
-	const lock = new Database(join(dir, "budget-lock.sqlite"), { create: true });
-	try {
-		lock.exec("pragma busy_timeout=5000");
-		return lock
-			.transaction(() => {
-				if (localSpend(dir) + amount > cap)
-					throw new BudgetExhausted("Local budget exhausted");
-				return commit();
-			})
-			.immediate();
-	} finally {
-		lock.close();
-	}
+	return locked(dir, () => {
+		if (spent(dir) + amount > cap)
+			throw new BudgetExhausted("Local budget exhausted");
+		return commit();
+	});
 }

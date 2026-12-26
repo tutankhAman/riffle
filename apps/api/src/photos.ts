@@ -20,7 +20,14 @@ function photoStore(): Store {
 			secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "",
 			prefix: "private/profiles",
 		});
-	if (env.NODE_ENV === "production" || env.RIFFLE_CLOUD === "enabled")
+	const rehearsal =
+		env.RIFFLE_REHEARSAL === "true" &&
+		env.RIFFLE_CLOUD === "disabled" &&
+		env.PUBLIC_ORIGIN === "http://127.0.0.1:4280";
+	if (
+		(env.NODE_ENV === "production" && !rehearsal) ||
+		env.RIFFLE_CLOUD === "enabled"
+	)
 		throw Error("Private photo storage unavailable");
 	return new LocalStore(".riffle/profiles");
 }
@@ -44,25 +51,55 @@ function normalize(bytes: Uint8Array) {
 export function profilePhotos(db: Database, store = photoStore()) {
 	const { user } = tables;
 	const key = (id: string) => id + "/avatar.jpg";
-	async function change(id: string, bytes?: Uint8Array) {
-		// Serialize replacement and removal against the owner, with one fixed object per account.
-		return db.transaction(async (tx) => {
-			const [row] = await tx
-				.select({ image: user.image })
-				.from(user)
-				.where(eq(user.id, id))
-				.for("update");
-			if (!row) throw Error("Missing account");
-			if (!bytes && !row.image) return null;
-			const image = bytes ? "/v1/me/photo?v=" + crypto.randomUUID() : null;
-			if (bytes) await store.put(key(id), bytes, "image/jpeg");
-			else await store.remove(key(id));
-			await tx.update(user).set({ image }).where(eq(user.id, id));
-			return image;
-		});
+	async function write(id: string, bytes: Uint8Array | null) {
+		if (bytes) await store.put(key(id), bytes, "image/jpeg");
+		else await store.remove(key(id));
+	}
+	async function change(id: string, bytes: Uint8Array | null = null) {
+		const image = bytes ? "/v1/me/photo?v=" + crypto.randomUUID() : null;
+		let previous:
+			| { image: string | null; bytes: Uint8Array | null }
+			| undefined;
+		try {
+			return await db.transaction(async (tx) => {
+				const [row] = await tx
+					.select({ image: user.image })
+					.from(user)
+					.where(eq(user.id, id))
+					.for("update");
+				if (!row) throw Error("Missing account");
+				if (!bytes && !row.image) return null;
+				await tx.update(user).set({ image }).where(eq(user.id, id));
+				previous = {
+					image: row.image,
+					bytes: row.image ? await store.get(key(id)) : null,
+				};
+				await write(id, bytes);
+				return image;
+			});
+		} catch (error) {
+			// A remote write may have succeeded even if the SQL commit or its
+			// acknowledgement failed. Never undo a newer committed version.
+			const prior = previous;
+			if (prior)
+				await db.transaction(async (tx) => {
+					const [row] = await tx
+						.select({ image: user.image })
+						.from(user)
+						.where(eq(user.id, id))
+						.for("update");
+					if (row && row.image === prior.image) await write(id, prior.bytes);
+				});
+			throw error;
+		}
 	}
 	return {
-		remove: (id: string) => change(id),
+		remove: async (id: string) => {
+			await change(id);
+		},
+		// Deleting the user waits for every in-flight photo row lock. After
+		// that point no upload can pass the owner check.
+		purge: (id: string) => store.remove(key(id)),
 		async handle(id: string, request: Request) {
 			if (request.method === "GET") {
 				const [row] = await db

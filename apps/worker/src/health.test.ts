@@ -45,6 +45,10 @@ test("local health detects limits, stalled jobs and unreadable ledgers without r
 			used: 3618623,
 			limit: 3000000,
 		});
+		expect(
+			report(jobs, dir, { RIFFLE_LOCAL_LIMIT_INR: "0100" }).budgets.local
+				?.limit,
+		).toBe(100000000);
 		const snapshot = report(
 			{
 				...jobs,

@@ -21,9 +21,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 			}
 		: undefined;
 	const photos = profilePhotos(db);
-	const auth = createAuth(db, origin, secret, async (id) => {
-		await photos.remove(id);
-	});
+	const auth = createAuth(db, origin, secret, photos);
 	const { books, editions, ideas, manifests, supports } = tables;
 	// Only the built-in fixture pairs can be read without a catalog manifest.
 	const fixtures = (

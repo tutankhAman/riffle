@@ -1,4 +1,4 @@
-import { localSpend } from "@riffle/ai/budget";
+import { localSpend, localCeiling } from "@riffle/ai/budget";
 import { Database } from "bun:sqlite";
 import { statSync } from "node:fs";
 import { join } from "node:path";
@@ -37,6 +37,7 @@ function usage(path: string, query: string) {
 	}
 }
 function limitFor(source: Source, raw: string) {
+	if (source === "local") return localCeiling(raw);
 	if (source === "flux") return raw === "unlimited" ? null : Number(raw);
 	if (!/^(0|[1-9]\d{0,8})(?:\.\d{1,6})?$/.test(raw)) return NaN;
 	const scaled = Number(raw) * 1e6;

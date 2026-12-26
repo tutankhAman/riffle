@@ -60,10 +60,17 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		const language = page.getByLabel("Book language");
 		await expect(language.locator("option")).toHaveCount(11);
 		await expect(language).toHaveValue("ta");
+		await expect(page.locator(".volume-text")).not.toHaveAttribute(
+			"lang",
+			"ta",
+		);
 		await language.selectOption("od");
+		await expect(page.locator(".volume-text")).toHaveAttribute("lang", "or");
 		await page.locator(".private-audio input").check();
 		await expect(
-			page.getByLabel(/Listen from here|Start listening/),
+			page
+				.getByRole("group", { name: "AI audiobook in Odia" })
+				.getByRole("button", { name: /Listen from here|Start listening/ }),
 		).toBeVisible();
 		await page.waitForTimeout(1100);
 		await page.reload();

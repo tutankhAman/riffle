@@ -1,5 +1,5 @@
-export { localSpend } from "./localBudget";
-import { withLocalBudget } from "./localBudget";
+export { localSpend, localCeiling } from "./localBudget";
+import { withLocalBudget, openLedger } from "./localBudget";
 import { Database } from "bun:sqlite";
 
 // Micro-rupees. Count cached input at full price and allow another 20% for tax.
@@ -17,12 +17,14 @@ export class Ledger {
 		this.limit = Math.floor(rupees * 1e6);
 		if (!Number.isSafeInteger(this.limit) || this.limit <= 0)
 			throw new Error("105B spending disabled");
-		this.db = new Database(path, { create: true, strict: true });
-		this.db.exec(`pragma busy_timeout=5000;
+		this.db = openLedger(
+			path,
+			`pragma busy_timeout=5000;
  create table if not exists calls(
  id integer primary key, book text not null,stage text not null,
  requested_at text default current_timestamp, max_output integer not null,
- amount integer not null, input integer,output integer)`);
+ amount integer not null, input integer,output integer)`,
+		);
 	}
 	total() {
 		return (

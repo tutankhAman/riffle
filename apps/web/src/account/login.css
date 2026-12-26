@@ -180,8 +180,11 @@
 	color: #777471;
 	opacity: 1;
 }
+.login-input input:focus-visible {
+	outline: 2px solid #2d2925;
+	outline-offset: 2px;
+}
 .login-input input:focus {
-	outline: none;
 	border-color: #2d2925;
 	box-shadow: 0 0 0 3px #271b1012;
 }

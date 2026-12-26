@@ -46,7 +46,7 @@ export function ProfilePhoto({
 	const upload = useRef<HTMLInputElement>(null);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
-	const [image, setImage] = useState(reader.image);
+	const image = reader.image;
 	async function change(file?: File) {
 		if (busy) return;
 		if (
@@ -67,7 +67,6 @@ export function ProfilePhoto({
 				return;
 			}
 			await reader.changePhoto(photo);
-			setImage(reader.image);
 		} catch {
 			setError("Couldn’t save your photo. Please try again.");
 		} finally {

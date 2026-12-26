@@ -7,12 +7,7 @@ import type { AccountPort } from "../account/port";
 import { ProfilePhoto } from "../account/ProfilePhoto";
 import tabby from "../account/sleeping-tabby.webp";
 import { openLink } from "../navigation";
-import {
-	loadStyles,
-	palettes,
-	storeStyles,
-	type Preferences,
-} from "../reader/readingStyles";
+import { loadStyles, palettes, storeStyles } from "../reader/readingStyles";
 import { useMedia } from "../useMedia";
 import { Genres } from "./Genres";
 import "./setup.css";
@@ -53,10 +48,14 @@ export function Tastes({
 	const [merge, setMerge] = useState(false);
 	const [uploading, setUploading] = useState(false);
 	const wide = useMedia("(min-width: 900px)");
-	const [paper, setPaper] = useState<Preferences["theme"]>(
-		() => loadStyles(wide).prefs.theme,
-	);
-	const [storageError, warn] = useState(false);
+	const layout = wide ? "wide" : "narrow";
+	const [themes, setThemes] = useState(() => ({
+		wide: loadStyles(true).prefs.theme,
+		narrow: loadStyles(false).prefs.theme,
+	}));
+	const paper = themes[layout];
+	const [failedLayout, warn] = useState<typeof layout>();
+	const storageError = failedLayout === layout;
 	const examples = stories.slice(0, 3);
 	const current = examples[sample];
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -83,7 +82,7 @@ export function Tastes({
 						prefs: { ...styles.prefs, theme: paper },
 					});
 				} catch {
-					warn(true);
+					warn(layout);
 					return;
 				}
 			}
@@ -188,7 +187,7 @@ export function Tastes({
 							key={name}
 							type="button"
 							aria-pressed={name === paper}
-							onClick={() => setPaper(name)}
+							onClick={() => setThemes({ ...themes, [layout]: name })}
 						>
 							<span
 								aria-hidden="true"

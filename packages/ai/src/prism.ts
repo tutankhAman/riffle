@@ -1,4 +1,4 @@
-import { withLocalBudget } from "./localBudget";
+import { withLocalBudget, openLedger } from "./localBudget";
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -140,16 +140,16 @@ export class Prism {
 		this.#key = options.key;
 		if (options.path !== ":memory:")
 			mkdirSync(dirname(options.path), { recursive: true, mode: 0o700 });
-		const db = new Database(options.path, { create: true, strict: true });
 		try {
-			db.exec(`pragma busy_timeout=100;
+			this.#db = openLedger(
+				options.path,
+				`pragma busy_timeout=100;
     create table if not exists prism_calls(
      id integer primary key, requested_at integer not null default(unixepoch()),
      amount integer not null, tokens integer
-    );`);
-			this.#db = db;
+    );`,
+			);
 		} catch {
-			db.close();
 			throw new Error("Prism ledger unavailable");
 		}
 	}

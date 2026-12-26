@@ -73,9 +73,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [place, setPlace] = useState(opening);
 	const point = useRef(opening);
 	const audioPoint = useRef<Location | null>(null);
-	const [locale, setLocale] = useState(
+	const [defaultLocale] = useState(
 		() => currentData().taste.narrationLocale ?? "en",
 	);
+	const [bookLocale, setLocale] = useState<typeof defaultLocale>();
+	const locale = bookLocale ?? defaultLocale;
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
@@ -584,7 +586,13 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					{data ? (
 						<article
 							className="volume-text"
-							lang={"owner" in story ? (locale === "od" ? "or" : locale) : "en"}
+							lang={
+								"owner" in story
+									? bookLocale === "od"
+										? "or"
+										: bookLocale
+									: "en"
+							}
 							ref={text}
 							data-mode={prefs.mode}
 							aria-label={story.title}

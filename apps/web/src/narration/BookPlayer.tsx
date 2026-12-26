@@ -443,6 +443,7 @@ export function BookPlayer({
 	if (volume)
 		return (
 			<VolumeAudio
+				language={language}
 				title={story.title ?? "Riffle"}
 				author={story.author ?? ""}
 				state={state}

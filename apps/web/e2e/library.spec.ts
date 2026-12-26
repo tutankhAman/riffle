@@ -94,10 +94,15 @@ test("test account preview requires consent and isolates guest data", async ({
 	).toBeVisible();
 	await page.getByText("Fiction", { exact: true }).click();
 	await page.getByText("Continue", { exact: true }).click();
+	await expect(page).toHaveURL(/#\/discover/);
+	await page.locator(".welcome-quote").waitFor({ state: "detached" });
+	await page.getByText("Profile", { exact: true }).click();
 	await expect(
 		page.getByRole("heading", { name: "Local test account" }),
 	).toBeVisible();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
+	// Discover records the first visit. Only the guest's saved ideas must be absent.
+	await page.getByRole("button", { name: "Saved", exact: true }).click();
 	await expect(page.getByText(/No books here/)).toBeVisible();
 	await page.getByText("Profile").click();
 	await page.getByText("Sign out of test account").click();

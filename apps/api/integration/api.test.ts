@@ -527,3 +527,61 @@ test("photos are private, normalized, replaceable, removable and tied to account
 		await new LocalStore(".riffle/profiles").get(owner + "/avatar.jpg"),
 	).toBeNull();
 });
+
+test("a failed photo replacement or removal restores the committed image", async () => {
+	const { profilePhotos } = await import("../src/photos");
+	const { encode } = await import("jpeg-js");
+	const client = await register();
+	const id = (await (await call("/v1/me/library", client.cookie)).json())
+		.userId;
+	let value: Uint8Array | null = null;
+	let interrupt = false;
+	function write(next: Uint8Array | null) {
+		value = next;
+		if (interrupt) {
+			interrupt = false;
+			throw Error("lost acknowledgement");
+		}
+	}
+	const storage = profilePhotos(db, {
+		get: async () => value,
+		put: async (_, bytes) => write(bytes),
+		remove: async () => write(null),
+	});
+	const upload = (color: number) =>
+		storage.handle(
+			id,
+			new Request(origin + "/v1/me/photo", {
+				method: "PUT",
+				headers: { "content-type": "image/jpeg", "x-riffle-owner": id },
+				body: new Uint8Array(
+					encode({
+						width: 384,
+						height: 384,
+						data: new Uint8Array(384 * 384 * 4).fill(color),
+					}).data,
+				),
+			}),
+		);
+	try {
+		interrupt = true;
+		await expect(upload(100)).rejects.toThrow("lost acknowledgement");
+		expect(value).toBeNull();
+		const { image } = await (await upload(100)).json();
+		const previous = value;
+		interrupt = true;
+		await expect(upload(220)).rejects.toThrow("lost acknowledgement");
+		expect(value).toEqual(previous);
+		interrupt = true;
+		await expect(storage.remove(id)).rejects.toThrow("lost acknowledgement");
+		expect(value).toEqual(previous);
+		expect((await storage.handle(id, new Request(origin + image))).status).toBe(
+			200,
+		);
+		await storage.remove(id);
+	} finally {
+		await call("/api/auth/delete-user", client.cookie, {
+			password: client.password,
+		});
+	}
+});

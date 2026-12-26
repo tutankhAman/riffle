@@ -1,10 +1,10 @@
-import { BudgetExhausted, withLocalBudget } from "./localBudget";
+import { BudgetExhausted, withLocalBudget, openLedger } from "./localBudget";
 export { BudgetExhausted };
 import {
 	isNarrationLocale,
 	type NarrationLocale,
 } from "@riffle/core/languages";
-import { Database } from "bun:sqlite";
+
 import { reserveSpeech } from "./budget";
 import { mp3 } from "./mp3";
 import { Buffer } from "node:buffer";
@@ -153,13 +153,15 @@ export function reserveBulbul(
 		throw Error("Bulbul spending disabled");
 	const characters = Array.from(bulbulPayload(clip).text).length;
 	const { reserved } = bulbulCost(characters);
-	const db = new Database(path, { create: true, strict: true });
-	try {
-		db.exec(`pragma busy_timeout=5000;
+	const db = openLedger(
+		path,
+		`pragma busy_timeout=5000;
  create table if not exists attempts(
  asset text not null,scope text not null,idea text not null,locale text not null,
  characters integer not null,micro_inr integer not null,requested_at text default current_timestamp);
- create index if not exists by_asset on attempts(asset,requested_at)`);
+ create index if not exists by_asset on attempts(asset,requested_at)`,
+	);
+	try {
 		const asset = speechKey("bulbul", clip);
 		withLocalBudget(path, reserved, () =>
 			db
