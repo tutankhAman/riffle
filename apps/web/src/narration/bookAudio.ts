@@ -1,3 +1,4 @@
+import type { NarrationLocale } from "@riffle/core/languages";
 import { streamAudio } from "./stream";
 
 export type Cursor = { block: number; segment: number };
@@ -32,7 +33,13 @@ export function parsePosition(headers: Headers, expected?: Cursor) {
 	return { position, next };
 }
 
-export function prepare(idea: string, start?: Cursor, privateReader?: string) {
+export function prepare(
+	idea: string,
+	start?: Cursor,
+	privateReader?: string,
+	locale: NarrationLocale = "en",
+) {
+	let failure = "Audio unavailable";
 	const player = new Audio();
 	player.preload = "auto";
 	const controller = new AbortController();
@@ -57,6 +64,7 @@ export function prepare(idea: string, start?: Cursor, privateReader?: string) {
 							headers: {
 								"x-reader": privateReader,
 								"x-narration-consent": "sarvam",
+								"x-narration-language": locale,
 							},
 						}
 					: {}),
@@ -66,6 +74,16 @@ export function prepare(idea: string, start?: Cursor, privateReader?: string) {
 			},
 		);
 		signal.throwIfAborted();
+		if (
+			(response.status === 429 || response.status === 503) &&
+			response.headers.get("content-type")?.includes("application/json")
+		) {
+			const data = await response.json();
+			if (data?.error === "budget_exhausted")
+				failure = "Narration budget reached";
+			if (data?.error === "generation_disabled")
+				failure = "Only saved audio is available";
+		}
 		if (
 			response.status !== 200 ||
 			!/^audio\/mpeg\b/i.test(response.headers.get("Content-Type") ?? "")
@@ -89,5 +107,13 @@ export function prepare(idea: string, start?: Cursor, privateReader?: string) {
 		player.removeAttribute("src");
 		player.load();
 	}
-	return { player, ready, dispose, signal: controller.signal };
+	return {
+		player,
+		ready,
+		dispose,
+		signal: controller.signal,
+		get failure() {
+			return failure;
+		},
+	};
 }

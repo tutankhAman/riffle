@@ -6,6 +6,9 @@ export const live = import.meta.env?.VITE_RIFFLE_LIVE === "true";
 export interface AccountPort {
 	snapshot: Snapshot;
 	email: string;
+	name: string;
+	image: string | null;
+	changePhoto(photo?: Blob): Promise<void>;
 	flush(): Promise<void>;
 	change(before: ReaderData, after: ReaderData): void;
 	activity(story: Story, event: Activity): void;

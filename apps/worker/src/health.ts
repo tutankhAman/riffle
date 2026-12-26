@@ -1,9 +1,11 @@
+import { localSpend } from "@riffle/ai/budget";
 import { Database } from "bun:sqlite";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { jobHealth } from "@riffle/db/jobs";
 
 const sources = {
+	local: ["RIFFLE_LOCAL_LIMIT_INR", ""],
 	"105b": [
 		"RIFFLE_105B_LIMIT_INR",
 		"select coalesce(sum(amount),0) used from calls",
@@ -46,7 +48,10 @@ function check(source: Source, dir: string, raw: string) {
 	if (limit !== null && (!Number.isSafeInteger(limit) || limit < 0))
 		return { unit, status: "invalid" };
 	try {
-		const used = usage(join(dir, source + ".sqlite"), sources[source][1]);
+		const used =
+			source === "local"
+				? localSpend(dir)
+				: usage(join(dir, source + ".sqlite"), sources[source][1]);
 		let status = "ok";
 		if (limit === 0) status = "disabled";
 		else if (limit !== null && used >= limit) status = "exhausted";
@@ -70,12 +75,17 @@ export function report(
 	] as const)
 		if (jobs[key] > 0) alerts.push(key);
 	const budgets = Object.fromEntries(
-		(Object.keys(sources) as Source[]).map((source) => {
-			const result = check(source, dir, env[sources[source][0]] ?? "0");
-			if (result.status !== "ok" && result.status !== "disabled")
-				alerts.push(source + ":" + result.status);
-			return [source, result];
-		}),
+		(Object.keys(sources) as Source[])
+			.filter(
+				(source) =>
+					source !== "local" || env.RIFFLE_LOCAL_LIMIT_INR !== undefined,
+			)
+			.map((source) => {
+				const result = check(source, dir, env[sources[source][0]] ?? "0");
+				if (result.status !== "ok" && result.status !== "disabled")
+					alerts.push(source + ":" + result.status);
+				return [source, result];
+			}),
 	);
 	return { jobs, budgets, alerts };
 }

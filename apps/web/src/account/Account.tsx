@@ -1,85 +1,23 @@
+import { ProfilePhoto } from "./ProfilePhoto";
+import { useAccountAction } from "./useAccountAction";
 import { useState } from "react";
-import { authClient } from "@riffle/auth/client";
 import { account } from "./port";
-import { identify, leave, Remote, readGuest } from "./remote";
+import { leave, Remote } from "./remote";
 import { useSession } from "../library/session";
 
 export default function Account() {
 	const { sync } = useSession();
-	const [guest, setGuest] = useState<Remote["snapshot"]>();
-	const [pending, setPending] = useState<Remote>();
-	const [mode, setMode] = useState<"signin" | "create" | "delete">("signin");
-	const [busy, setBusy] = useState(false);
-	const [error, setError] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const [deleting, setDeleting] = useState(false);
+	const { busy, error, run } = useAccountAction();
 	const remote = account instanceof Remote ? account : undefined;
-	async function run(task: () => Promise<void>) {
-		if (busy) return;
-		setBusy(true);
-		setError("");
-		try {
-			await task();
-		} catch {
-			setError(
-				"Couldn’t finish. Check your connection and account details, then retry.",
-			);
-		} finally {
-			setBusy(false);
-		}
-	}
-	async function join(choice?: "guest" | "account") {
-		if (!pending || !guest) return;
-		if (choice) await pending.merge(choice, guest);
-		await pending.start(!choice);
-		setPending(undefined);
-		setGuest(undefined);
-		setMode("signin");
-	}
+
+	if (!remote) return null;
 	return (
-		<fieldset disabled={busy} className="account">
-			{pending ? (
+		<fieldset disabled={busy || uploading} className="account">
+			{!deleting ? (
 				<>
-					<strong>Signed in as {pending.email}</strong>
-					<p>
-						Move this browser’s guest history, saved ideas and likes into your
-						account? Merging clears the guest copy after sync. Existing account
-						preferences stay.
-					</p>
-					{Object.entries(guest?.positions ?? {}).map(([book, value]) => (
-						<div key={book}>
-							Guest · {book} · {value.id} ¶ {value.paragraph}
-						</div>
-					))}
-					{Object.entries(pending.snapshot.positions).map(([book, value]) => (
-						<div key={book}>
-							Account · {book} · {value.id} ¶ {value.paragraph}
-						</div>
-					))}
-					<div className="actions">
-						<button
-							type="button"
-							className="primary"
-							onClick={() => run(() => join("account"))}
-						>
-							Merge · Keep account positions
-						</button>
-						<button
-							type="button"
-							className="pill"
-							onClick={() => run(() => join("guest"))}
-						>
-							Merge · Keep guest positions
-						</button>
-						<button
-							type="button"
-							className="pill"
-							onClick={() => run(() => join())}
-						>
-							Keep separate
-						</button>
-					</div>
-				</>
-			) : remote && mode !== "delete" ? (
-				<>
+					<ProfilePhoto reader={remote} onBusy={setUploading} />
 					<strong>{remote.email}</strong>
 					<div role="status" className="fine">
 						{sync || "Synced"}
@@ -121,7 +59,7 @@ export default function Account() {
 						<button
 							type="button"
 							className="pill"
-							onClick={() => setMode("delete")}
+							onClick={() => setDeleting(true)}
 						>
 							Delete account
 						</button>
@@ -132,54 +70,15 @@ export default function Account() {
 					onSubmit={(event) => {
 						event.preventDefault();
 						const form = new FormData(event.currentTarget);
-						const email = String(form.get("email")),
-							password = String(form.get("password"));
-						void run(async () => {
-							if (mode === "delete") {
-								await leave(password);
-								setMode("signin");
-								return;
-							}
-							const result =
-								mode === "create"
-									? await authClient.signUp.email({
-											email,
-											password,
-											name: "Reader",
-										})
-									: await authClient.signIn.email({ email, password });
-							if (result.error) throw new Error("Sign-in failed");
-							const next = await identify();
-							if (!next) throw new Error("Missing account");
-							setGuest(await readGuest());
-							setPending(next);
-						});
+						const password = String(form.get("password"));
+						void run(() => leave(password));
 					}}
 				>
-					{mode === "delete" ? (
-						<p>
-							Deleting your account permanently removes saved ideas,
-							preferences, reading history, private books, recordings and active
-							sessions. Enter your password to confirm.
-						</p>
-					) : (
-						<>
-							<strong>
-								{mode === "create"
-									? "Create a reading account"
-									: "Sync across devices"}
-							</strong>
-							<label>
-								Email
-								<input
-									type="email"
-									name="email"
-									required
-									autoComplete="email"
-								/>
-							</label>
-						</>
-					)}
+					<p>
+						Deleting your account permanently removes saved ideas, preferences,
+						reading history, profile photo, private books, recordings and active
+						sessions. Enter your password to confirm.
+					</p>
 					<label>
 						Password
 						<input
@@ -187,30 +86,19 @@ export default function Account() {
 							name="password"
 							required
 							minLength={12}
-							autoComplete={
-								mode === "create" ? "new-password" : "current-password"
-							}
+							autoComplete="current-password"
 						/>
 					</label>
-					<small>Use 12 or more characters.</small>
 					<div className="actions">
 						<button type="submit" className="primary">
-							{mode === "delete"
-								? "Permanently delete account"
-								: mode === "create"
-									? "Create account"
-									: "Sign in"}
+							Permanently delete account
 						</button>
 						<button
 							className="pill"
 							type="button"
-							onClick={() => setMode(mode === "signin" ? "create" : "signin")}
+							onClick={() => setDeleting(false)}
 						>
-							{mode === "delete"
-								? "Cancel"
-								: mode === "create"
-									? "Sign in instead"
-									: "Create account"}
+							Cancel
 						</button>
 					</div>
 				</form>

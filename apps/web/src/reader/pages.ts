@@ -17,38 +17,41 @@ export function charRect(p: HTMLElement, index: number) {
 }
 export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
 	const box = el.getBoundingClientRect();
-	// Scroll mode is one vertically ordered column. Skip earlier chapters
-	// without reading layout for every previously loaded paragraph.
-	if (el.dataset.mode === "scroll") {
-		const children = el.children;
-		let start = 0,
-			end = children.length;
-		while (start < end) {
-			const mid = (start + end) >>> 1;
-			if (children[mid]!.getBoundingClientRect().bottom <= box.top + 4)
-				start = mid + 1;
-			else end = mid;
-		}
-		const visible: HTMLElement[] = [];
-		for (let i = start; i < children.length; i++) {
-			const node = children[i] as HTMLElement;
-			if (node.getBoundingClientRect().top >= box.bottom - 4) break;
-			if (node.dataset.volume === undefined) continue;
-			visible.push(node);
-			if (firstOnly) break;
-		}
-		return visible;
+	// Blocks follow reading order down the scroll view or across page columns.
+	// A paragraph can span columns, so seek by its last edge, then check fragments.
+	const paged = el.dataset.mode === "page";
+	const children = el.children;
+	let start = 0,
+		end = children.length;
+	while (start < end) {
+		const mid = (start + end) >>> 1;
+		const rect = children[mid]!.getBoundingClientRect();
+		if (paged ? rect.right <= box.left + 1 : rect.bottom <= box.top + 4)
+			start = mid + 1;
+		else end = mid;
 	}
-	return Array.from(el.querySelectorAll<HTMLElement>("[data-volume]")).filter(
-		(p) =>
-			Array.from(p.getClientRects()).some(
+	const visible: HTMLElement[] = [];
+	for (let i = start; i < children.length; i++) {
+		const node = children[i] as HTMLElement;
+		const bounds = node.getBoundingClientRect();
+		if (paged ? bounds.left >= box.right - 1 : bounds.top >= box.bottom - 4)
+			break;
+		if (node.dataset.volume === undefined) continue;
+		if (
+			paged &&
+			!Array.from(node.getClientRects()).some(
 				(rect) =>
 					rect.right > box.left + 1 &&
 					rect.left < box.right - 1 &&
 					rect.bottom > box.top + 4 &&
 					rect.top < box.bottom - 4,
-			),
-	);
+			)
+		)
+			continue;
+		visible.push(node);
+		if (firstOnly) break;
+	}
+	return visible;
 }
 export function firstPosition(el: HTMLElement): Location | undefined {
 	const p = visibleParagraphs(el, true)[0];

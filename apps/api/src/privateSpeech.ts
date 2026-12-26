@@ -1,8 +1,14 @@
+import { isNarrationLocale } from "@riffle/core/languages";
 import { cloud, scoped, usage } from "./cloud";
 import { Buffer } from "node:buffer";
 import { and, eq, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
-import { speechKey, streamBulbul, type Clip } from "@riffle/ai/speech";
+import {
+	BudgetExhausted,
+	speechKey,
+	streamBulbul,
+	type BulbulClip,
+} from "@riffle/ai/speech";
 import { speechSegments } from "./bookAudio";
 import { narrationCache } from "./onDemand";
 
@@ -10,7 +16,7 @@ const { imports: books, recordings } = tables;
 const unavailable = () => new Response(null, { status: 404 });
 export function privateSpeech(
 	db: Database,
-	synthesize?: (clip: Clip) => Promise<Response>,
+	synthesize?: (clip: BulbulClip) => Promise<Response>,
 ) {
 	const deliver = narrationCache(
 		cloud
@@ -47,6 +53,8 @@ export function privateSpeech(
 	) => {
 		if (request.headers.get("x-narration-consent") !== "sarvam")
 			return unavailable();
+		const locale = request.headers.get("x-narration-language") ?? "en";
+		if (!isNarrationLocale(locale)) return new Response(null, { status: 400 });
 		const block = Number(query.get("block") ?? 0),
 			segment = Number(query.get("segment") ?? 0);
 		if (
@@ -71,9 +79,9 @@ export function privateSpeech(
 		const parts = speechSegments(row.text),
 			text = parts[segment];
 		if (!text) return unavailable();
-		const clip: Clip = {
+		const clip: BulbulClip = {
 			text,
-			locale: "en",
+			locale,
 			idea: block + "/" + segment,
 			scope: "private/" + id,
 		};
@@ -108,7 +116,9 @@ export function privateSpeech(
 				h.set("X-Next-Segment", String(more ? segment + 1 : 0));
 			}
 			return response;
-		} catch {
+		} catch (error) {
+			if (error instanceof BudgetExhausted)
+				return Response.json({ error: "budget_exhausted" }, { status: 429 });
 			return new Response(null, { status: 503 });
 		}
 	};

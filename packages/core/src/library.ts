@@ -1,3 +1,4 @@
+import { narrationLocales } from "./languages";
 import { explored, paragraphRanges, progress } from "./progress";
 import { z } from "zod";
 import {
@@ -33,7 +34,7 @@ export function displayGenre(slug: string): Genre {
 	if (!genre) throw Error("Unknown genre");
 	return genre;
 }
-function labelsFor(story: Story): readonly Genre[] {
+export function labelsFor(story: Story): readonly Genre[] {
 	return isPrepared(story) ? [displayGenre(story.genre)] : topics[story.bookId];
 }
 const topics: Record<FixtureStory["bookId"], readonly Genre[]> = {
@@ -48,6 +49,7 @@ export const tasteSchema = z.object({
 	samples: z.array(z.string()),
 	hindi: z.boolean(),
 	narrateHindi: z.boolean().default(false),
+	narrationLocale: z.enum(narrationLocales).optional(),
 	large: z.boolean(),
 	introduced: z.boolean(),
 });

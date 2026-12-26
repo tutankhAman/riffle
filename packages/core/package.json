@@ -9,6 +9,7 @@
 		"./progress": "./src/progress.ts",
 		"./catalog": "./src/fixtures/catalog.ts",
 		"./hindi": "./src/fixtures/hindi.ts",
+		"./languages": "./src/languages.ts",
 		"./library": "./src/library.ts",
 		"./sync": "./src/sync.ts"
 	},

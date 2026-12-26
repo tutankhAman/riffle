@@ -1,7 +1,14 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { maxPasswordLength, minPasswordLength, signUpSchema } from "./signup";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tables, type Database } from "@riffle/db";
-export function createAuth(db: Database, origin: string, secret: string) {
+export function createAuth(
+	db: Database,
+	origin: string,
+	secret: string,
+	removePhoto: (id: string) => Promise<void>,
+) {
 	const url = new URL(origin);
 	if (
 		url.origin !== origin ||
@@ -19,9 +26,39 @@ export function createAuth(db: Database, origin: string, secret: string) {
 			schema: tables,
 			transaction: true,
 		}),
-		emailAndPassword: { enabled: true, minPasswordLength: 12 },
+		emailAndPassword: { enabled: true, minPasswordLength, maxPasswordLength },
+		hooks: {
+			before: createAuthMiddleware(async (ctx) => {
+				if (
+					(ctx.path === "/update-user" || ctx.path === "/sign-up/email") &&
+					ctx.body?.image !== undefined
+				) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Use the profile photo uploader.",
+					});
+				}
+				if (ctx.path !== "/sign-up/email") return;
+				const parsed = signUpSchema.safeParse(ctx.body);
+				if (!parsed.success) {
+					throw new APIError("BAD_REQUEST", {
+						code: "INVALID_SIGN_UP",
+						message: "Enter a name, a valid email and matching passwords.",
+					});
+				}
+				// Confirmation is request-only. Never pass it to user creation.
+				delete ctx.body.confirmPassword;
+				ctx.body.name = parsed.data.name;
+			}),
+		},
 		session: { expiresIn: 604800, updateAge: 86400 },
-		user: { deleteUser: { enabled: true } },
+		user: {
+			deleteUser: {
+				enabled: true,
+				beforeDelete: async (user) => {
+					await removePhoto(user.id);
+				},
+			},
+		},
 		advanced: { useSecureCookies: url.protocol === "https:" },
 	});
 }

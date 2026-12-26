@@ -31,13 +31,18 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		name: "Create account",
 		exact: true,
 	});
-	await create.click();
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
+	await page.getByRole("button", { name: "Sign up" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
+	await page.getByLabel("Confirm password", { exact: true }).fill(password);
 	await page.getByLabel("Email").fill(crypto.randomUUID() + "@example.com");
-	await page.getByLabel("Password").fill(password);
+	await page.getByLabel("Password", { exact: true }).fill(password);
 	await create.click();
 	try {
-		await page.getByText("Keep separate").click();
-		await page.getByRole("button", { name: "Skip", exact: true }).click();
+		await page.getByRole("button", { name: "Tamil narration" }).click();
+		await page.getByRole("button", { name: "Continue", exact: true }).click();
+		await expect(page).toHaveURL(/#\/discover/);
+		await page.locator(".welcome-quote").waitFor({ state: "detached" });
 		await page.goto("/#/imports/" + id);
 		await expect(
 			page.getByLabel("Reading preferences", { exact: true }).first(),
@@ -52,6 +57,10 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),
 		).toHaveCount(0);
+		const language = page.getByLabel("Book language");
+		await expect(language.locator("option")).toHaveCount(11);
+		await expect(language).toHaveValue("ta");
+		await language.selectOption("od");
 		await page.locator(".private-audio input").check();
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),

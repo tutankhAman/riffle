@@ -37,6 +37,14 @@ test("local health detects limits, stalled jobs and unreadable ledgers without r
 			"create table prism_calls(amount integer); insert into prism_calls values (799999)",
 		);
 		p.close();
+		expect(
+			report(jobs, dir, { ...env, RIFFLE_LOCAL_LIMIT_INR: "3" }).budgets.local,
+		).toEqual({
+			unit: "microINR",
+			status: "exhausted",
+			used: 3618623,
+			limit: 3000000,
+		});
 		const snapshot = report(
 			{
 				...jobs,

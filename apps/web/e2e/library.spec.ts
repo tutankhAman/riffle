@@ -9,7 +9,7 @@ test("onboarding tunes discovery without liking samples", async ({
 	await page.getByText("Edit interests").click();
 	await page.getByText("Psychology").click();
 	await page.getByText("Money and business").click();
-	await page.getByText("Hindi").click();
+	await page.getByRole("button", { name: "Hindi", exact: true }).click();
 	await page.getByText("Show samples").click();
 	await page.getByText("Pass").click();
 	await page.getByText("Pass").click();
@@ -90,7 +90,7 @@ test("test account preview requires consent and isolates guest data", async ({
 	await page.getByText("Preview a test account").click();
 	await page.getByText("Keep separate").click();
 	await expect(
-		page.getByRole("heading", { name: "Choose your interests" }),
+		page.getByRole("heading", { name: "Let’s get you started" }),
 	).toBeVisible();
 	await page.getByText("Fiction", { exact: true }).click();
 	await page.getByText("Continue", { exact: true }).click();

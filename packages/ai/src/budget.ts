@@ -1,3 +1,5 @@
+export { localSpend } from "./localBudget";
+import { withLocalBudget } from "./localBudget";
 import { Database } from "bun:sqlite";
 
 // Micro-rupees. Count cached input at full price and allow another 20% for tax.
@@ -9,7 +11,9 @@ const context = 131072;
 export class Ledger {
 	private db: Database;
 	private limit: number;
+	private path: string;
 	constructor(path: string, rupees: number) {
+		this.path = path;
 		this.limit = Math.floor(rupees * 1e6);
 		if (!Number.isSafeInteger(this.limit) || this.limit <= 0)
 			throw new Error("105B spending disabled");
@@ -32,17 +36,19 @@ export class Ledger {
 	reserve(book: string, stage: string, maxOutput: number) {
 		if (!Number.isInteger(maxOutput) || maxOutput < 1 || maxOutput > 16384)
 			throw new Error("Invalid 105B output limit");
-		return this.db
-			.transaction(() => {
-				const amount = estimate(context, maxOutput);
-				if (this.total() + amount > this.limit)
-					throw new Error("105B budget exhausted");
-				return this.db.run(
-					"insert into calls(book,stage,max_output,amount) values(?,?,?,?)",
-					[book, stage, maxOutput, amount],
-				).lastInsertRowid;
-			})
-			.immediate();
+		const amount = estimate(context, maxOutput);
+		return withLocalBudget(this.path, amount, () =>
+			this.db
+				.transaction(() => {
+					if (this.total() + amount > this.limit)
+						throw new Error("105B budget exhausted");
+					return this.db.run(
+						"insert into calls(book,stage,max_output,amount) values(?,?,?,?)",
+						[book, stage, maxOutput, amount],
+					).lastInsertRowid;
+				})
+				.immediate(),
+		);
 	}
 	settle(
 		id: number | bigint,
@@ -66,6 +72,11 @@ export class Ledger {
 	}
 }
 
+export function speechLimit(policy: string | undefined) {
+	const limit =
+		policy === "unlimited" ? Number.MAX_SAFE_INTEGER : Number(policy);
+	return Number.isSafeInteger(limit) && limit > 0 ? limit : 0;
+}
 // Separate character accounting for development speech. A missing policy
 // always disables delivery. Retain attempts even when no audio arrives.
 export function reserveSpeech(
@@ -74,14 +85,8 @@ export function reserveSpeech(
 	asset: string,
 	characters: number,
 ) {
-	const ceiling =
-		policy === "unlimited" ? Number.MAX_SAFE_INTEGER : Number(policy);
-	if (
-		!Number.isSafeInteger(ceiling) ||
-		ceiling <= 0 ||
-		!Number.isSafeInteger(characters) ||
-		characters < 1
-	)
+	const ceiling = speechLimit(policy);
+	if (ceiling <= 0 || !Number.isSafeInteger(characters) || characters < 1)
 		throw Error("Development speech disabled");
 	const db = new Database(path, { create: true, strict: true });
 	try {

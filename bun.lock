@@ -23,6 +23,7 @@
         "@riffle/media": "workspace:*",
         "drizzle-orm": "0.45.4",
         "elysia": "1.4.34",
+        "jpeg-js": "0.4.4",
         "pdf-lib": "1.17.1",
       },
     },
@@ -79,6 +80,7 @@
     "packages/ai": {
       "name": "@riffle/ai",
       "dependencies": {
+        "@riffle/core": "workspace:*",
         "zod": "4.6.7",
       },
     },
@@ -99,6 +101,7 @@
         "better-auth": "1.7.32",
         "drizzle-orm": "0.45.4",
         "react": "19.3.1",
+        "zod": "4.6.7",
       },
     },
     "packages/core": {

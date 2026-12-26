@@ -83,6 +83,7 @@ main.book-stage {
 	margin-right: auto;
 }
 .volume-paper {
+	touch-action: manipulation;
 	position: relative;
 	min-height: 0;
 	padding: var(--vertical) var(--margin);
@@ -107,6 +108,9 @@ main.book-stage {
 	column-count: 1;
 	column-fill: auto;
 	overflow: hidden;
+}
+.volume-text[data-mode="page"],
+.volume-paper:has(> .volume-text[data-mode="page"]) {
 	touch-action: pan-y pinch-zoom;
 }
 .volume-text h2 {
@@ -500,4 +504,12 @@ main.book-stage {
 		margin-inline: auto;
 		max-height: min(78dvh, 100dvh - 1.5rem);
 	}
+}
+.private-audio select {
+	display: block;
+	padding: 8px 10px;
+	border: 1px solid var(--line);
+	width: 100%;
+	border-radius: 8px;
+	margin: 4px 0 12px;
 }

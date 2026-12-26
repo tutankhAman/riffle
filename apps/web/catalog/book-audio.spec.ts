@@ -420,6 +420,7 @@ test("chapter slider seeks across paragraphs without playing while paused", asyn
 });
 test("phone listening button follows scroll direction with both bars", async ({
 	page,
+	browserName,
 }) => {
 	test.skip(page.viewportSize()!.width > 600);
 	await page.goto("/#/volume/" + idea + "/0");
@@ -468,10 +469,15 @@ test("phone listening button follows scroll direction with both bars", async ({
 	expect(box.x + box.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
 	expect(box.y).toBeGreaterThan(page.viewportSize()!.height * 0.75);
 	await page.mouse.move(160, 360);
-	await page.mouse.wheel(0, 350);
+	// Playwright cannot send native wheel input to mobile WebKit.
+	const wheel = (deltaY: number) =>
+		browserName === "webkit"
+			? readingArea.dispatchEvent("wheel", { deltaY })
+			: page.mouse.wheel(0, deltaY);
+	await wheel(350);
 	for (const control of [dock, title, footer])
 		await expect(control).toBeHidden();
-	await page.mouse.wheel(0, -180);
+	await wheel(-180);
 	for (const control of [dock, title, footer])
 		await expect(control).toBeVisible();
 	await expect(button("Return to narration")).toBeHidden();
@@ -482,4 +488,23 @@ test("phone listening button follows scroll direction with both bars", async ({
 	await expect(button("Resume")).toBeVisible();
 	await button("Resume").click();
 	await expect(button("Pause")).toBeVisible();
+});
+
+test("reader explains local narration limits and keeps retry available", async ({
+	page,
+}) => {
+	let requests = 0;
+	await page.route(endpoint, (route) => {
+		requests++;
+		return route.fulfill(
+			requests === 1
+				? { status: 503, json: { error: "generation_disabled" } }
+				: { status: 429, json: { error: "budget_exhausted" } },
+		);
+	});
+	await page.getByRole("button", { name: "Listen from here" }).click();
+	await expect(page.getByText("Only saved audio is available")).toBeVisible();
+	await page.getByRole("button", { name: "Retry audio" }).click();
+	await expect(page.getByText("Narration budget reached")).toBeVisible();
+	expect(requests).toBe(2);
 });

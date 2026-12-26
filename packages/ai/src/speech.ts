@@ -1,3 +1,9 @@
+import { BudgetExhausted, withLocalBudget } from "./localBudget";
+export { BudgetExhausted };
+import {
+	isNarrationLocale,
+	type NarrationLocale,
+} from "@riffle/core/languages";
 import { Database } from "bun:sqlite";
 import { reserveSpeech } from "./budget";
 import { mp3 } from "./mp3";
@@ -8,29 +14,26 @@ export type Clip = {
 	scope: string;
 	idea: string;
 };
+export type BulbulClip = Omit<Clip, "locale"> & { locale: NarrationLocale };
 type Provider = "flux" | "bulbul";
 
 const voices = {
 	flux: { en: "flux-haley-en", hi: "flux-divya-hi" },
-	bulbul: { en: "girish_en_documentary", hi: "girish_en_documentary" },
+	bulbul: "girish_en_documentary",
 };
 export function speechKey(
 	provider: Provider,
-	{ locale, text, scope, idea }: Clip,
+	{ locale, text, scope, idea }: BulbulClip,
 ) {
+	let voice = voices.bulbul;
+	if (provider === "flux") {
+		if (locale !== "en" && locale !== "hi")
+			throw Error("Unsupported Flux locale");
+		voice = voices.flux[locale];
+	}
 	const model = provider === "flux" ? "flux-v2" : "bulbul:v4-flash";
 	const hash = new Bun.CryptoHasher("sha256")
-		.update(
-			JSON.stringify([
-				model,
-				voices[provider][locale],
-				locale,
-				text,
-				scope,
-				idea,
-				"mp3-v1",
-			]),
-		)
+		.update(JSON.stringify([model, voice, locale, text, scope, idea, "mp3-v1"]))
 		.digest("hex");
 	return provider + "/" + hash + ".mp3";
 }
@@ -92,17 +95,17 @@ export async function streamFlux(clip: Clip, key: string) {
 	);
 	return post(fluxURL(locale), { Authorization: "Token " + key }, { text });
 }
-export function bulbulPayload({ text, locale }: Clip) {
+export function bulbulPayload({ text, locale }: BulbulClip) {
 	if (
 		!text.trim() ||
 		Array.from(text).length > 2500 ||
-		(locale !== "en" && locale !== "hi")
+		!isNarrationLocale(locale)
 	)
 		throw Error("Invalid Bulbul input");
 	return {
 		text,
 		model: "bulbul:v4-flash",
-		speaker: voices.bulbul[locale],
+		speaker: voices.bulbul,
 		language_code: locale + "-IN",
 		output_audio_codec: "mp3",
 	};
@@ -138,7 +141,7 @@ export function bulbulCost(characters: number) {
 export function reserveBulbul(
 	path: string,
 	policy: string | undefined,
-	clip: Clip,
+	clip: BulbulClip,
 ) {
 	const ceiling = Math.round(Number(policy) * 1e6);
 	if (
@@ -158,40 +161,45 @@ export function reserveBulbul(
  characters integer not null,micro_inr integer not null,requested_at text default current_timestamp);
  create index if not exists by_asset on attempts(asset,requested_at)`);
 		const asset = speechKey("bulbul", clip);
-		db.transaction(() => {
-			// Another local CLI may have observed the same cache miss. Keep
-			// the claim longer than the provider's 45-second request timeout.
-			if (
-				db
-					.query(
-						"select 1 from attempts where asset=? and requested_at>datetime('now','-60 seconds') limit 1",
+		withLocalBudget(path, reserved, () =>
+			db
+				.transaction(() => {
+					// Another local CLI may have observed the same cache miss. Keep
+					// the claim longer than the provider's 45-second request timeout.
+					if (
+						db
+							.query(
+								"select 1 from attempts where asset=? and requested_at>datetime('now','-60 seconds') limit 1",
+							)
+							.get(asset)
 					)
-					.get(asset)
-			)
-				throw Error("Bulbul request in progress");
-			const spent = db
-				.query<{ total: number }, []>(
-					"select coalesce(sum(micro_inr),0) total from attempts",
-				)
-				.get()!.total;
-			if (spent + reserved > ceiling) throw Error("Bulbul budget exhausted");
-			db.run(
-				"insert into attempts(asset,scope,idea,locale,characters,micro_inr) values(?,?,?,?,?,?)",
-				[asset, clip.scope, clip.idea, clip.locale, characters, reserved],
-			);
-		}).immediate();
+						throw Error("Bulbul request in progress");
+					const spent = db
+						.query<{ total: number }, []>(
+							"select coalesce(sum(micro_inr),0) total from attempts",
+						)
+						.get()!.total;
+					if (spent + reserved > ceiling)
+						throw new BudgetExhausted("Bulbul budget exhausted");
+					db.run(
+						"insert into attempts(asset,scope,idea,locale,characters,micro_inr) values(?,?,?,?,?,?)",
+						[asset, clip.scope, clip.idea, clip.locale, characters, reserved],
+					);
+				})
+				.immediate(),
+		);
 	} finally {
 		db.close();
 	}
 }
-export async function bulbul(clip: Clip, key: string) {
+export async function bulbul(clip: BulbulClip, key: string) {
 	return decodeSpeech("bulbul", await requestBulbul(clip, key, false));
 }
-export function streamBulbul(clip: Clip, key: string, recorded = false) {
+export function streamBulbul(clip: BulbulClip, key: string, recorded = false) {
 	return requestBulbul(clip, key, true, recorded);
 }
 function requestBulbul(
-	clip: Clip,
+	clip: BulbulClip,
 	key: string,
 	stream: boolean,
 	recorded = false,

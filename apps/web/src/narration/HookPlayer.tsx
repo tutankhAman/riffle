@@ -1,3 +1,4 @@
+import { openLink } from "../navigation";
 import { account } from "../account/port";
 import type { Story } from "@riffle/core/catalog";
 import { useListen, usePlayback } from "./usePlayback";
@@ -184,7 +185,7 @@ export function HookPlayer({
 						</select>
 					</label>
 				) : (
-					<a href="#/profile" className="pill">
+					<a href="#/login" onClick={openLink} className="pill">
 						Sign in to listen
 					</a>
 				)}

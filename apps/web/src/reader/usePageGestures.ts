@@ -1,0 +1,75 @@
+import { useRef, type MouseEvent, type PointerEvent } from "react";
+
+// The page includes the margins, even when the text column is narrow.
+// Keep player controls, dialogs and buttons out of the gesture surface.
+function onPage(event: MouseEvent<HTMLDivElement>, quiet: boolean) {
+	const target = event.target;
+	return (
+		target instanceof Element &&
+		(target.matches(".volume-paper") ||
+			!!target.closest(".volume-text") ||
+			(quiet &&
+				(target === event.currentTarget || target.matches(".volume-bar"))))
+	);
+}
+
+export function usePageGestures(
+	paged: boolean,
+	quiet: boolean,
+	turn: (direction: -1 | 1) => void,
+	toggle: () => void,
+) {
+	const start = useRef<{ x: number; y: number; id: number } | null>(null);
+
+	return {
+		onPointerDown(e: PointerEvent<HTMLDivElement>) {
+			start.current =
+				e.isPrimary &&
+				e.button === 0 &&
+				onPage(e, quiet) &&
+				window.getSelection()?.isCollapsed !== false
+					? { x: e.clientX, y: e.clientY, id: e.pointerId }
+					: null;
+		},
+		onPointerCancel() {
+			start.current = null;
+		},
+		onPointerUp(e: PointerEvent<HTMLDivElement>) {
+			const from = start.current;
+			if (!from || from.id !== e.pointerId) return;
+			const dx = e.clientX - from.x;
+			const dy = e.clientY - from.y;
+			if (Math.hypot(dx, dy) <= 10) return;
+			// A swipe or selection drag can still produce a compatibility click.
+			start.current = null;
+			if (
+				paged &&
+				e.pointerType === "touch" &&
+				Math.abs(dx) > 50 &&
+				Math.abs(dx) > Math.abs(dy) &&
+				window.getSelection()?.isCollapsed !== false
+			)
+				turn(dx < 0 ? 1 : -1);
+		},
+		onClick(e: MouseEvent<HTMLDivElement>) {
+			const from = start.current;
+			start.current = null;
+			if (
+				!from ||
+				e.defaultPrevented ||
+				e.ctrlKey ||
+				e.metaKey ||
+				e.shiftKey ||
+				e.altKey ||
+				!onPage(e, quiet) ||
+				window.getSelection()?.isCollapsed === false
+			)
+				return;
+			const bounds = e.currentTarget.getBoundingClientRect();
+			const x = (from.x - bounds.left) / bounds.width;
+			if (x < 1 / 3) turn(-1);
+			else if (x > 2 / 3) turn(1);
+			else toggle();
+		},
+	};
+}

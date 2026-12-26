@@ -121,18 +121,25 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				</h1>
 				{live && (
 					<div className="actions">
-						<button
-							type="button"
-							className="pill"
-							onClick={() => {
-								const el = document.getElementById("account-heading");
-								el?.focus();
-								el?.scrollIntoView({ block: "start" });
-							}}
-						>
-							<UserRound aria-hidden="true" />
-							{owner === "guest" ? "Account access" : "Manage account"}
-						</button>
+						{owner === "guest" ? (
+							<a className="pill" href="#/login" onClick={openLink}>
+								<UserRound aria-hidden="true" />
+								Log in or sign up
+							</a>
+						) : (
+							<button
+								type="button"
+								className="pill"
+								onClick={() => {
+									const el = document.getElementById("account-heading");
+									el?.focus();
+									el?.scrollIntoView({ block: "start" });
+								}}
+							>
+								<UserRound aria-hidden="true" />
+								Manage account
+							</button>
+						)}
 						<a className="pill" href="#/preferences" onClick={openLink}>
 							<Settings2 aria-hidden="true" /> Preferences
 						</a>
@@ -263,9 +270,11 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 			</h2>
 			<div className="actions">
 				{live ? (
-					<Suspense fallback={<span role="status">Loading account…</span>}>
-						<CloudAccount />
-					</Suspense>
+					owner !== "guest" && (
+						<Suspense fallback={<span role="status">Loading account…</span>}>
+							<CloudAccount />
+						</Suspense>
+					)
 				) : (
 					<Account />
 				)}

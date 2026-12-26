@@ -1,3 +1,8 @@
+import {
+	narrationLanguages,
+	type NarrationLocale,
+} from "@riffle/core/languages";
+import { openLink } from "../navigation";
 import { SpokenWords } from "./SpokenWords";
 import type { ChapterTimeline } from "./chapterTimeline";
 import { VolumeAudio, type AudioState } from "./VolumeAudio";
@@ -25,6 +30,7 @@ export function BookPlayer({
 	story,
 	chapter,
 	privateReader,
+	locale = "en",
 	firstBlock,
 	currentOffset,
 	currentText,
@@ -44,6 +50,7 @@ export function BookPlayer({
 	onProgress?: (block: number, offset: number) => void;
 	onActiveChange?: (active: boolean, paused: boolean) => void;
 	privateReader?: string;
+	locale?: NarrationLocale;
 	firstBlock?: number;
 	currentBlock?: () => number;
 	onHeard?: (block: number, ms: number) => void;
@@ -62,6 +69,7 @@ export function BookPlayer({
 	const speed = useRef(1);
 	const paused = useRef(false);
 	const [rate, setRate] = useState(1);
+	const [failure, setFailure] = useState("Audio unavailable");
 	const retry = useRef<Cursor | undefined>(undefined);
 	const began = useRef(false);
 	const uninterrupted = useRef(false);
@@ -148,6 +156,7 @@ export function BookPlayer({
 	}
 
 	function fail() {
+		setFailure(current.current?.failure ?? "Audio unavailable");
 		release();
 		setState("failed");
 	}
@@ -194,7 +203,7 @@ export function BookPlayer({
 		setElapsed(0);
 		setDuration(0);
 		setState("loading");
-		const clip = prepared ?? prepare(story.id, point, privateReader);
+		const clip = prepared ?? prepare(story.id, point, privateReader, locale);
 		current.current = clip;
 		const { player, signal } = clip;
 		const result = await clip.ready;
@@ -224,7 +233,7 @@ export function BookPlayer({
 			const remaining =
 				(player.duration - player.currentTime) / player.playbackRate;
 			if (next && !ahead.current && remaining > 0 && remaining <= 5)
-				ahead.current = prepare(story.id, next, privateReader);
+				ahead.current = prepare(story.id, next, privateReader, locale);
 			if (Math.abs(player.currentTime - (last.current?.seconds ?? 0)) >= 2)
 				remember();
 		}
@@ -410,23 +419,24 @@ export function BookPlayer({
 			advance(cursor, duration, nextClip.current, target - duration, hold, 1);
 		} else seek(Math.max(0, Math.min(target, duration - 0.1)));
 	}
+	const language = narrationLanguages[locale];
 	const status =
 		state === "loading"
 			? "Preparing audio…"
 			: state === "failed"
-				? "Audio unavailable"
+				? failure
 				: state === "ended"
 					? "End of audiobook"
 					: active && cursor
-						? (volume ? "" : "English · ") +
+						? (volume ? "" : language + " · ") +
 							"¶ " +
 							(cursor.block + 1) +
 							" · Part " +
 							(cursor.segment + 1)
-						: "AI narration · English";
+						: "AI narration · " + language;
 	if (import.meta.env?.VITE_RIFFLE_CLOUD === "true" && !account)
 		return (
-			<a className="pill" href="#/profile">
+			<a className="pill" href="#/login" onClick={openLink}>
 				Sign in to listen
 			</a>
 		);
@@ -459,7 +469,7 @@ export function BookPlayer({
 		<div
 			className="book-audio"
 			role="group"
-			aria-label="AI audiobook in English"
+			aria-label={"AI audiobook in " + language}
 		>
 			{active ? (
 				<>
@@ -550,7 +560,7 @@ export function BookPlayer({
 				<div
 					key={passage.block + "-" + passage.offset}
 					className="spoken-caption"
-					lang="en"
+					lang={locale === "od" ? "or" : locale}
 				>
 					<SpokenWords passage={passage} />
 				</div>

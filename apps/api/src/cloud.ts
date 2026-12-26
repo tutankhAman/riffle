@@ -2,10 +2,19 @@ import type { Database } from "@riffle/db";
 import type { Store } from "@riffle/infrastructure";
 import { sql } from "drizzle-orm";
 
+// A capped local server must never bypass its ledgers via hosted billing.
 export const cloud =
-	!!process.env.GATEWAY_KEY && !!process.env.SARVAM_API_KEY && !process.env.CI;
+	process.env.RIFFLE_LOCAL_LIMIT_INR === undefined &&
+	!!process.env.GATEWAY_KEY &&
+	!!process.env.SARVAM_API_KEY &&
+	!process.env.CI;
 async function gateway(path: string, method: string, body?: Uint8Array) {
-	if (!cloud || !/^[-a-zA-Z0-9_./]+$/.test(path) || path.includes(".."))
+	if (
+		!process.env.GATEWAY_KEY ||
+		process.env.CI ||
+		!/^[-a-zA-Z0-9_./]+$/.test(path) ||
+		path.includes("..")
+	)
 		throw Error("Invalid object request");
 	const response = await fetch(
 		"https://riffle-private.tutankhaman.workers.dev/" + path,

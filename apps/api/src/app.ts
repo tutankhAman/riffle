@@ -1,3 +1,4 @@
+import { profilePhotos } from "./photos";
 import { cloud, scoped, usage } from "./cloud";
 import { Prism } from "@riffle/ai/prism";
 import { streamBulbul, type Clip } from "@riffle/ai/speech";
@@ -19,7 +20,10 @@ export function createApp(db: Database, origin: string, secret: string) {
 				return streamBulbul(clip, process.env.SARVAM_API_KEY!, true);
 			}
 		: undefined;
-	const auth = createAuth(db, origin, secret);
+	const photos = profilePhotos(db);
+	const auth = createAuth(db, origin, secret, async (id) => {
+		await photos.remove(id);
+	});
 	const { books, editions, ideas, manifests, supports } = tables;
 	// Only the built-in fixture pairs can be read without a catalog manifest.
 	const fixtures = (
@@ -157,6 +161,6 @@ export function createApp(db: Database, origin: string, secret: string) {
 		)
 		.use(directoryRoutes(db))
 		.use(feedRoutes(db, auth))
-		.use(privateRoutes(db, auth, origin));
+		.use(privateRoutes(db, auth, origin, photos));
 }
 export type App = ReturnType<typeof createApp>;

@@ -205,3 +205,19 @@ export function bookStyle(p: Preferences, dark: boolean): CSSProperties {
 			: "transparent",
 	} as CSSProperties;
 }
+
+export const styleKey = (wide: boolean) =>
+	"riffle:reading-styles:v1:" + (wide ? "wide" : "compact");
+export function loadStyles(wide: boolean) {
+	let raw = null;
+	try {
+		raw = localStorage.getItem(styleKey(wide));
+	} catch {
+		/* Storage may be disabled. */
+	}
+	return restoreStyles(raw, wide);
+}
+
+export function storeStyles(wide: boolean, next: Styles) {
+	localStorage.setItem(styleKey(wide), JSON.stringify(next));
+}

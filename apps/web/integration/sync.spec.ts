@@ -7,22 +7,25 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	const password = crypto.randomUUID();
 	async function login(client: Page, create: boolean) {
 		await client.goto("/#/profile");
+		await client.getByRole("link", { name: "Log in or sign up" }).click();
 		await client.getByLabel("Email").waitFor();
 		await client.screenshot({
 			path: info.outputPath((create ? "desktop" : "phone") + "-profile.png"),
 			fullPage: true,
 		});
-		if (create)
-			await client.getByRole("button", { name: "Create account" }).click();
+		if (create) await client.getByRole("button", { name: "Sign up" }).click();
+		if (create) {
+			await client.getByLabel("Name", { exact: true }).fill("Mira Patel");
+			await client
+				.getByLabel("Confirm password", { exact: true })
+				.fill(password);
+		}
 		await client.getByLabel("Email").fill(email);
-		await client.getByLabel("Password").fill(password);
-		await client
-			.getByRole("button", {
-				name: create ? "Create account" : "Sign in",
-				exact: true,
-			})
-			.click();
-		await expect(client.getByText("Keep separate")).toBeVisible();
+		await client.getByLabel("Password", { exact: true }).fill(password);
+		await client.locator('button[type="submit"]').click();
+		if (create)
+			await expect(client.getByText("Let’s get you started")).toBeVisible();
+		else await expect(client).toHaveURL(/#\/discover/);
 	}
 	await page.goto("/#/source/mirror/3");
 	await expect(page.getByText("¶ 3")).toBeVisible();
@@ -31,15 +34,19 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	const guestBooks = guestTab.locator(".stats").getByText("Discovered");
 	await expect(guestBooks).toContainText("1");
 	await login(page, true);
-	await expect(page.getByText(/Guest · ledger · mirror/)).toBeVisible();
+	await expect(page.getByLabel("Bring my guest library")).not.toBeChecked();
 	await page.screenshot({
 		mask: [page.locator("fieldset strong")],
 		path: info.outputPath("merge.png"),
 		fullPage: true,
 	});
-	await page.getByText("Merge · Keep guest positions").click();
-	await page.getByRole("button", { name: "Skip", exact: true }).click();
+	await page.getByLabel("Bring my guest library").check();
+	await page.getByRole("button", { name: "Continue", exact: true }).click();
+	await expect(page).toHaveURL(/#\/discover/);
+	await page.locator(".welcome-quote").waitFor({ state: "detached" });
+	await page.goto("/#/profile");
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+	await expect(page.locator(".side-profile")).toContainText("Mira Patel");
 	await expect(guestBooks).toContainText("0");
 	await expect(
 		guestTab.getByRole("heading", { name: "Guest reader" }),
@@ -49,7 +56,8 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 		viewport: { width: 390, height: 844 },
 	});
 	await login(second, false);
-	await second.getByText("Keep separate").click();
+	await second.locator(".login-wipe").waitFor({ state: "detached" });
+	await second.goto("/#/profile");
 	await expect(second.getByText("Synced", { exact: true })).toBeVisible();
 	await second.goto("/#/book/bell");
 	await expect(
@@ -57,7 +65,10 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	).toHaveAttribute("href", "#/source/mirror/3");
 	await second.getByRole("link", { name: "Resume", exact: true }).click();
 	await expect(second.getByText("¶ 3")).toBeVisible();
-	await second.goto("/#/discover/bell");
+	await Promise.all([
+		second.waitForResponse("**/fixtures/next.json"),
+		second.goto("/#/discover/bell"),
+	]);
 	await second.context().setOffline(true);
 	await second.getByLabel("Save idea").click();
 	await second.getByText("Profile", { exact: true }).click();
@@ -88,14 +99,18 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 		fullPage: true,
 	});
 	await second.getByText("Sign out", { exact: true }).click();
-	await expect(second.getByText("Guest reader")).toBeVisible();
+	await expect(
+		second.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
 	await expect(second.locator(".stats").getByText("Saved ideas")).toContainText(
 		"0",
 	);
 	await page.getByText("Delete account").click();
-	await page.getByLabel("Password").fill(password);
+	await page.getByLabel("Password", { exact: true }).fill(password);
 	await page.getByText("Permanently delete account").click();
-	await expect(page.getByText("Guest reader")).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
 	await second.close();
 });
 test("conflicting offline changes require a choice and revoked sessions hide private data", async ({
@@ -105,11 +120,13 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 	const email = crypto.randomUUID() + "@example.com",
 		password = crypto.randomUUID();
 	await page.goto("/#/profile");
-	await page.getByRole("button", { name: "Create account" }).click();
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
+	await page.getByRole("button", { name: "Sign up" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
+	await page.getByLabel("Confirm password", { exact: true }).fill(password);
 	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Password").fill(password);
+	await page.getByLabel("Password", { exact: true }).fill(password);
 	await page.getByRole("button", { name: "Create account" }).click();
-	await page.getByText("Keep separate").click();
 	await page.getByRole("button", { name: "Skip", exact: true }).click();
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 	const origin = new URL(page.url()).origin;
@@ -156,7 +173,9 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 	});
 	expect(revoke.ok()).toBeTruthy();
 	await page.getByText("Sync now").click();
-	await expect(page.getByText("Guest reader")).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
 });
 test("withheld chapters never render their fixture source", async ({
 	page,
@@ -173,12 +192,16 @@ test("withheld chapters never render their fixture source", async ({
 });
 
 async function pendingSignIn(page: Page) {
+	const password = crypto.randomUUID();
 	await page.goto("/#/profile");
-	await page.getByRole("button", { name: "Create account" }).click();
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
+	await page.getByRole("button", { name: "Sign up" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
+	await page.getByLabel("Confirm password", { exact: true }).fill(password);
 	await page.getByLabel("Email").fill(crypto.randomUUID() + "@example.com");
-	await page.getByLabel("Password").fill(crypto.randomUUID());
+	await page.getByLabel("Password", { exact: true }).fill(password);
 	await page.getByRole("button", { name: "Create account" }).click();
-	await expect(page.getByText("Keep separate")).toBeVisible();
+	await expect(page.getByText("Let’s get you started")).toBeVisible();
 }
 test("revoking a pending session prevents activating its account", async ({
 	page,
@@ -189,9 +212,11 @@ test("revoking a pending session prevents activating its account", async ({
 		data: {},
 	});
 	expect(result.ok()).toBeTruthy();
-	await page.getByText("Keep separate").click();
+	await page.getByText("Skip", { exact: true }).click();
 	await expect(page.getByRole("alert")).toBeVisible();
-	await expect(page.getByText("Guest reader")).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Let’s get you started" }),
+	).toBeVisible();
 	await expect(page.getByText("Sync now")).toHaveCount(0);
 });
 test("consenting in one tab cannot erase newer guest edits in another", async ({
@@ -200,13 +225,16 @@ test("consenting in one tab cannot erase newer guest edits in another", async ({
 	const other = await page.context().newPage();
 	await other.goto("/");
 	await expect(other.getByLabel("Save idea")).toBeVisible();
+	await page.goto("/#/source/mirror/3");
+	await expect(page.getByText("¶ 3")).toBeVisible();
 	await pendingSignIn(page);
 	await other.getByLabel("Save idea").click();
 	await expect(other.getByLabel("Save idea")).toHaveAttribute(
 		"aria-pressed",
 		"true",
 	);
-	await page.getByText("Merge · Keep guest positions").click();
+	await page.getByLabel("Bring my guest library").check();
+	await page.getByRole("button", { name: "Continue", exact: true }).click();
 	await expect(page.getByRole("alert")).toBeVisible();
 	const saved = await page.evaluate(
 		() =>

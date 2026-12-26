@@ -28,3 +28,52 @@ test("development speech requires explicit authorization and counts prior attemp
 		await rm(dir, { recursive: true, force: true });
 	}
 });
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Database } from "bun:sqlite";
+import { localSpend, withLocalBudget, BudgetExhausted } from "./localBudget";
+import { reserveBulbul } from "./speech";
+import { speechLimit } from "./budget";
+
+test("one local cap includes historical service costs, settlements and failed attempts", () => {
+	const dir = mkdtempSync(join(tmpdir(), "riffle-limit-"));
+	const old = process.env.RIFFLE_LOCAL_LIMIT_INR;
+	const analysis = new Ledger(join(dir, "105b.sqlite"), 100);
+	try {
+		process.env.RIFFLE_LOCAL_LIMIT_INR = "2";
+		const id = analysis.reserve("test", "ideas", 1000);
+		const db = new Database(join(dir, "prism.sqlite"));
+		db.exec(
+			"create table prism_calls(amount integer);insert into prism_calls values(100000)",
+		);
+		db.close();
+		const path = join(dir, "bulbul.sqlite");
+		const clip = {
+			text: "x".repeat(150),
+			locale: "en" as const,
+			scope: "book",
+			idea: "0",
+		};
+		expect(() => reserveBulbul(path, "100", clip)).toThrow(BudgetExhausted);
+		analysis.settle(id, { input: 1000, output: 100 });
+		reserveBulbul(path, "100", clip);
+		expect(localSpend(dir)).toBe(475000);
+		expect(() => analysis.reserve("test", "ideas", 1000)).toThrow(
+			BudgetExhausted,
+		);
+		expect(() => withLocalBudget(path, 1, () => true, "NaN")).toThrow();
+		expect(() => withLocalBudget(path, 1, () => true, "0")).toThrow(
+			BudgetExhausted,
+		);
+		expect(speechLimit("unlimited")).toBe(Number.MAX_SAFE_INTEGER);
+		reserveSpeech(join(dir, "flux.sqlite"), "unlimited", "clip", 10000);
+		expect(localSpend(dir)).toBe(475000);
+	} finally {
+		if (old === undefined) delete process.env.RIFFLE_LOCAL_LIMIT_INR;
+		else process.env.RIFFLE_LOCAL_LIMIT_INR = old;
+		analysis.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
