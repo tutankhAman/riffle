@@ -4,6 +4,8 @@
 			"**",
 			"!!context",
 			"!!.riffle",
+			"!!.vercel",
+			"!!api/server.js",
 			"!!**/dist",
 			"!!**/node_modules",
 			"!!**/test-results",
