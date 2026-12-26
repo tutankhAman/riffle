@@ -15,7 +15,11 @@ test("each published jacket has a current and legible reel palette", () => {
 		expect(keys.covers).toMatch(/^art\/[a-f0-9]{64}\.jpg$/);
 		expect(keys.prints).toMatch(/^art\/[a-f0-9]{64}\.webp$/);
 		const colors = coverPalette(id)!;
-		const { shade, ink, muted, accent } = colors;
+		const { shade, ink, muted, accent, dominant, darkInk } = colors;
+		expect(dominant).toMatch(/^#[a-f0-9]{6}$/);
+		expect(darkInk).toBe(
+			contrast(dominant, "#241b14") > contrast(dominant, "#fff3d6"),
+		);
 		for (const text of [ink, muted, accent]) {
 			expect(contrast(text, overWhite(shade, 0.78))).toBeGreaterThanOrEqual(
 				4.5,

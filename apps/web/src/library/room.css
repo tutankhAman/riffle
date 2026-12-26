@@ -1,122 +1,283 @@
-.room .debate {
-	background: #153f37;
-	color: #fffbef;
-	padding: clamp(1rem, 4vw, 2rem);
-	border-radius: 1.2rem;
-	margin-top: 1.5rem;
+#root:has([data-page="room"])::before {
+	background: linear-gradient(170deg, #dce8df, #f8f5eb 55%, #f3dfd1);
 }
-.room .debate :is(h2, .fine, small, legend, p) {
-	color: inherit;
-}
-.room article p {
-	font-size: 1.28rem;
-	line-height: 1.45;
-	margin: 0.75rem 0;
-}
-.room article h3 {
-	font: 600 1.55rem / 1.25 var(--serif);
-	margin-top: 0.5rem;
-}
-.room .debate strong {
-	display: block;
-	font: 600 0.92rem / 1.6 sans-serif;
-	color: #ffda98;
-	margin-top: 1.25rem;
-}
-.room-source {
-	display: inline-block;
-	font-size: 0.95rem;
-	text-decoration: underline;
-	text-underline-offset: 0.22em;
-	padding-block: 0.6rem;
-}
-.room fieldset {
-	margin-top: 1.5rem;
+[data-page="room"] main {
 	min-width: 0;
+	padding: 14px 14px 14px 8px;
 }
-.room .debate .pill {
-	color: #17372e;
-	background: #fffdf6;
+[data-page="room"] .folio {
+	max-width: none;
+	min-height: calc(100svh - 28px);
+	padding: 12px clamp(22px, 4vw, 64px) 48px;
+	border-radius: 26px;
+	background: white;
+	color: #151412;
 }
-.room .debate [aria-pressed="true"] {
-	background: #ffda98;
-	box-shadow: inset 0 0 0 2px #153f37;
+.room {
+	--muted: #706c66;
+	--dots:
+		radial-gradient(circle at 1px 1px, #cccac7 1px, transparent 1.15px) repeat-x
+		top left / 9px 2px;
+	max-width: 940px;
+	margin: auto;
+	font:
+		400 16px / 1.45 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.02em;
+	container-type: inline-size;
 }
-.room .fine {
-	margin-top: 0.85rem;
-}
-.room input {
-	display: block;
-	scroll-margin-block: 8rem;
-	width: 100%;
-	padding: 0.75rem;
-	border: 1px solid var(--muted);
-	border-radius: 0.7rem;
-	margin: 0.35rem 0 1rem;
+.room header,
+.room-catalog,
+.room-catalog label,
+.room-options {
+	display: flex;
+	align-items: center;
 }
 .room header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
+	gap: 16px;
+	min-height: 86px;
+}
+.room header button span + span {
+	display: none;
+}
+.room :is(h1, h2, h3),
+.room legend {
+	margin: 0;
+	font-family: inherit;
+	font-weight: 720;
+	line-height: 1.18;
+	letter-spacing: -0.04em;
+}
+.room header h1 {
+	font-size: clamp(28px, 5cqw, 38px);
+	font-weight: 775;
+	letter-spacing: -0.06em;
+}
+.room header button {
+	margin-left: auto;
+	gap: 6px;
+	color: #504d47;
+	font-size: 14px;
+	letter-spacing: -0.02em;
+}
+.room :is(button, a) svg:not(.print) {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2;
+}
+.room section {
+	background: var(--dots);
+	padding: 32px 0;
+}
+.room section:last-child {
+	padding-bottom: 0;
+}
+.room h2 {
+	font-size: 24px;
 }
 .room .debate h2 {
-	font-size: clamp(1.8rem, 3vw, 2.35rem);
-	margin-top: 1rem;
-	text-wrap: balance;
+	font-size: clamp(25px, 3.6cqw, 32px);
+	letter-spacing: -0.05em;
 }
-.room .debate strong {
-	font-family: inherit;
-	font-size: 0.95rem;
-	color: #ffbf9d;
+.room small {
+	display: block;
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 14px;
+	letter-spacing: -0.01em;
 }
-.room .debate .room-source {
-	font-size: 0.86rem;
-	color: #dae5dc;
+.room h3,
+.room legend {
+	font-size: 20px;
 }
-.room .debate .pill[aria-pressed="true"] {
-	background: #ffae8a;
-	color: var(--ink);
-	box-shadow: none;
+.room article p,
+.room .debate > p {
+	font: 400 clamp(20px, 2.6cqw, 24px) / 1.38 var(--serif);
+	color: #312f2a;
+	letter-spacing: -0.012em;
+	margin: 9px 0 0;
+	text-wrap: pretty;
+	max-width: 64ch;
+}
+.room .debate article {
+	display: grid;
+	grid-template-columns: 68px minmax(0, 1fr);
+	gap: 24px;
+	margin-top: 31px;
+}
+.room-source {
+	gap: 4px;
+	min-height: 36px;
+	color: #615c54;
+	font-size: 14px;
+	text-align: left;
+	letter-spacing: -0.015em;
+}
+.room-source:hover,
+.room header button:hover {
+	color: #111;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.room fieldset {
+	margin: 24px 0 0;
+	border: 0;
+	min-width: 0;
+	padding: 0;
+}
+.room-options {
+	background: #f3f2f0;
+	padding: 4px;
+	border-radius: 12px;
+	margin-top: 14px;
+	gap: 2px;
+}
+.room-options button {
+	flex: 1;
+	border-radius: 9px;
+	color: #625f59;
+	font-size: 15px;
+	min-height: 42px;
+	letter-spacing: -0.02em;
+}
+.room-options button:hover {
+	color: #111;
+	background: #ffffff70;
+}
+.room-options button[aria-pressed="true"] {
+	color: black;
+	background: white;
+	box-shadow:
+		0 1px 4px #27231e21,
+		0 0 0 1px #27231e0a;
+}
+.room-options button:active {
+	transform: scale(0.98);
+}
+.room fieldset small {
+	margin-top: 10px;
 }
 .room-prompts,
 .room-books {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-	column-gap: 1.75rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 26px 5%;
+	margin-top: 26px;
 }
-.room-prompts .shelf,
-.room-books .shelf {
-	padding-top: 1rem;
-	border-top: 1px solid var(--line);
-}
-.room-prompts .shelf {
+.room-prompts article {
 	display: flex;
 	flex-direction: column;
+	align-items: start;
 }
-.room-prompts .shelf p {
-	font: inherit;
-	color: var(--muted);
-	line-height: 1.55;
+.room-prompts article p {
+	font-size: 20px;
+	margin-bottom: 6px;
 }
-.room-prompts .room-source {
+.room-prompts a {
 	margin-top: auto;
 }
-.room-prompts small {
-	font-weight: 650;
-	color: var(--rust);
+.room-catalog {
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
 }
-.room-books .shelf {
-	margin-top: 1rem;
-}
-.folio .room-books .book strong {
-	font-size: 1.15rem;
-}
-.folio .room-books .book :is(img, .thumbnail) {
-	width: 3rem;
-}
-.room [role="status"] {
-	font-size: 0.9rem;
+.room-catalog label {
+	gap: 8px;
+	padding: 0 12px;
 	color: var(--muted);
+	background: #f5f4f2;
+	border-radius: 11px;
+}
+.room-catalog label:focus-within {
+	outline: 2px solid #444;
+}
+.folio .room input {
+	margin: 0;
+	width: 100%;
+	min-width: 0;
+	scroll-margin: 20px;
+	padding: 10px 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #151412;
+}
+.room .shelf {
+	margin: 0;
+	min-width: 0;
+}
+.room .shelf .book {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	gap: 14px;
+	color: #151412;
+}
+.room .shelf .book strong {
+	font:
+		680 17px / 1.25 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.03em;
+}
+.room .book :is(img, .thumbnail) {
+	width: 46px;
+	height: auto;
+	aspect-ratio: 2 / 3;
+	flex: none;
+	box-shadow:
+		0 2px 5px #1a34251c,
+		0 6px 14px #1a342514;
+}
+@media (max-width: 959px) {
+	[data-page="room"] main {
+		padding: 8px 8px calc(6rem + env(safe-area-inset-bottom));
+	}
+}
+@container (max-width: 580px) {
+	.room header {
+		min-height: 68px;
+		gap: 6px;
+	}
+	.room header button span:first-child {
+		display: none;
+	}
+	.room header button span + span {
+		display: inline;
+	}
+	.room header button {
+		font-size: 13px;
+		gap: 3px;
+		white-space: nowrap;
+	}
+	.room header h1 {
+		font-size: clamp(25px, 8.5cqw, 30px);
+	}
+	.room section {
+		padding: 25px 0;
+	}
+	.room .debate article {
+		grid-template-columns: 46px minmax(0, 1fr);
+		gap: 14px;
+		margin-top: 24px;
+	}
+	.room h3,
+	.room legend {
+		font-size: 18px;
+	}
+	.room-prompts,
+	.room-books {
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+	.room-options button {
+		font-size: clamp(12px, 4cqw, 15px);
+	}
+	.room-catalog label {
+		width: 100%;
+	}
+	.room fieldset {
+		margin-top: 16px;
+	}
 }

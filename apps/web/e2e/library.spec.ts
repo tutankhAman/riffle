@@ -1,3 +1,4 @@
+import { empty } from "@riffle/core/library";
 import { nextStory, preferences } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -46,26 +47,25 @@ test("only active books persist, and removing history preserves explicit signals
 	await page.getByLabel("Like book").click();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.reload();
-	await expect(page.locator(".shelf")).toHaveCount(2);
+	await expect(page.locator(".cover-grid button")).toHaveCount(2);
 	await expect(page.getByText("The Lightkeeper’s Ledger")).toHaveCount(0);
 	await page.screenshot({
 		path: info.outputPath("library.png"),
 		fullPage: info.project.name === "desktop",
 	});
-	await page
-		.locator(".shelf")
-		.filter({ hasText: "Field Guide" })
-		.getByText("Remove history")
-		.click();
+	const grid = page.locator(".cover-grid");
+	await grid.getByText(/Field Guide/).click();
+	await page.locator(".book-record summary").click();
+	await page.getByText("Remove history").click();
 	await page.getByText("Confirm removal").click();
 	await expect(
 		page.getByRole("group", { name: "Confirm deletion" }),
 	).toHaveCount(0);
-	await page.getByText("Discovered", { exact: true }).click();
-	await expect(page.locator(".shelf")).toHaveCount(1);
+	await expect(page.getByText("Remove history")).toHaveCount(0);
 	await page.getByText("Liked", { exact: true }).click();
-	await expect(page.getByText(/Field Guide/)).toBeVisible();
+	await expect(grid.getByText(/Field Guide/)).toBeVisible();
 	await page.getByText("Saved", { exact: true }).click();
+	await expect(grid.getByText(/Field Guide/)).toBeVisible();
 	await expect(page.getByText("Unsave")).toBeVisible();
 	await page.getByText("Profile").click();
 	await page.getByText("Clear all history").click();
@@ -75,8 +75,8 @@ test("only active books persist, and removing history preserves explicit signals
 	).toHaveCount(0);
 	await page.reload();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
-	await page.getByText("Discovered", { exact: true }).click();
-	await expect(page.locator(".shelf")).toHaveCount(0);
+	await page.getByText("Reading", { exact: true }).click();
+	await expect(page.locator(".cover-grid button")).toHaveCount(0);
 	await page.getByText("Saved", { exact: true }).click();
 	await expect(page.getByText(/Field Guide/)).toBeVisible();
 });
@@ -160,9 +160,9 @@ test("active original reading creates a current read and genre breakdown", async
 		fullPage: info.project.name === "desktop",
 	});
 	await page.getByRole("link", { name: "Library", exact: true }).click();
-	await page.getByText("Current", { exact: true }).click();
+	await page.getByText("Reading", { exact: true }).click();
 	await expect(
-		page.getByRole("main").getByText(/The Lightkeeper/),
+		page.locator(".cover-grid").getByText(/The Lightkeeper/),
 	).toBeVisible();
 	await expect(page.getByText(/0 \/ 3 ideas/)).toBeVisible();
 });
@@ -241,4 +241,116 @@ test("a guest merge clears the other tab's active reader and resume point", asyn
 	);
 	expect(await guestRecord(page, "position:v1:ledger")).toBeUndefined();
 	await other.close();
+});
+
+test("shelf previews, selection, and collection controls work together", async ({
+	page,
+}, info) => {
+	await page.goto("/#/library");
+	await expect(page.getByText("No books here yet")).toBeVisible();
+	await page.evaluate(async (data) => {
+		const connection = await new Promise<IDBDatabase>((resolve, reject) => {
+			const request = indexedDB.open("riffle-guest");
+			request.onsuccess = () => resolve(request.result);
+			request.onerror = () => reject(request.error);
+		});
+		const tx = connection.transaction("activity", "readwrite");
+		const store = tx.objectStore("activity");
+		const history = Object.fromEntries(
+			["crow", "tide", "station", "power", "ledger"].map((id, i) => {
+				const last = ["crow", "tide", "station", "capone", "bell"][i];
+				return [
+					id,
+					{
+						last,
+						at: 200 - i,
+						readAt: 100 + i,
+						skips: 0,
+						seen: [last + ":1"],
+						finished: { [last!]: 1 },
+						days: {},
+						completed: i === 4 ? 104 : null,
+					},
+				];
+			}),
+		);
+		store.put(
+			{ ...data, history, likes: ["tide"], saved: ["bell"] },
+			"reader:v1",
+		);
+		await new Promise<void>((resolve, reject) => {
+			tx.oncomplete = () => resolve();
+			tx.onabort = () => reject(tx.error);
+		});
+		connection.close();
+	}, empty());
+	await page.reload();
+	const spines = page.locator(".volumes button");
+	const grid = page.locator(".cover-grid button");
+	const title = page.locator(".desk-title h3");
+	await expect(spines).toHaveCount(5);
+	const open = page.locator('.volumes [data-open="true"]');
+	await expect(open).toHaveCount(1);
+	await expect(spines.last()).toHaveAttribute("data-open", "true");
+	await expect(spines.last()).toHaveAccessibleName(/Lightkeeper/);
+	await expect(spines.last().locator(".jacket")).toBeVisible();
+	await expect(title).toContainText("Lightkeeper");
+	if (info.project.name === "desktop") {
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		const panel = page.locator(".folio");
+		const side = await page.locator(".sidebar").boundingBox();
+		if (!side) throw Error("Missing sidebar");
+		const bounds = await panel.boundingBox();
+		if (!bounds) throw Error("Missing library");
+		expect(bounds.x - side.x - side.width).toBeLessThan(25);
+		expect(1920 - bounds.x - bounds.width).toBeLessThan(25);
+		await spines.first().hover();
+		await expect(spines.first().locator(".jacket")).toBeVisible();
+		await expect(spines.last().locator(".jacket")).toBeHidden();
+		await expect(open).toHaveCount(1);
+		await title.hover();
+		await expect(spines.first().locator(".jacket")).toBeHidden();
+		await expect(spines.last().locator(".jacket")).toBeVisible();
+		await expect(title).toContainText("Lightkeeper");
+		await spines.first().click();
+	} else {
+		await page.getByRole("button", { name: "Scroll shelf left" }).tap();
+		await spines.first().tap();
+	}
+	await expect(title).toContainText("Crow");
+	await spines.first().press("ArrowRight");
+	await expect(spines.nth(1)).toBeFocused();
+	await spines.nth(1).press("Enter");
+	await expect(title).toContainText("Field Guide");
+	await page.getByRole("button", { name: "Finished", exact: true }).click();
+	await expect(grid).toHaveCount(1);
+	await expect(grid).toContainText("Lightkeeper");
+	await page.getByRole("button", { name: "All", exact: true }).click();
+	await page
+		.getByRole("combobox", { name: "Sort collection" })
+		.selectOption("Title");
+	await expect(grid.first()).toContainText("Field Guide");
+	await page
+		.getByRole("searchbox", { name: "Search by title or author" })
+		.fill("aesop");
+	await expect(grid).toHaveCount(1);
+	await grid.click();
+	await expect(title).toContainText("Crow");
+	await page.setViewportSize({ width: 320, height: 600 });
+	await expect(spines.first()).toBeInViewport();
+	expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+	if (info.project.name === "desktop") {
+		const rail = page.locator(".volumes");
+		await expect.poll(() => rail.evaluate((n) => n.scrollLeft)).toBe(0);
+		const box = await rail.boundingBox();
+		if (!box) throw Error("Missing shelf");
+		await page.mouse.move(box.x + 200, box.y + 100);
+		await page.mouse.down();
+		await page.mouse.move(box.x + 50, box.y + 100, { steps: 10 });
+		await page.mouse.up();
+		await expect
+			.poll(() => rail.evaluate((n) => n.scrollLeft))
+			.toBeGreaterThan(80);
+		await expect(title).toContainText("Crow");
+	}
 });

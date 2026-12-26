@@ -183,3 +183,17 @@ test("first listen and completed preview never count as reading or refresh on re
 	});
 	expect(clearHistory(later, "ledger")).toEqual(empty());
 });
+
+test("discovery and out-of-order activity do not move a book ahead of its latest read", () => {
+	const exposure = {
+		kind: "exposure",
+		ms: 1200,
+		blocks: [0],
+		context: false,
+	} as const;
+	const read = record(empty(), bell, { ...exposure, blocks: [0] }, 300);
+	const visit = record(read, bell, { kind: "visit" }, 500);
+	const skipped = record(visit, bell, { kind: "skip" }, 600);
+	const delayed = record(skipped, bell, { ...exposure, blocks: [1] }, 200);
+	expect(delayed.history.ledger?.readAt).toBe(300);
+});

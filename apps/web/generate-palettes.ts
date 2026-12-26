@@ -67,15 +67,12 @@ function palette(file: string, bytes: Uint8Array) {
 		swatch.intensity * Math.sqrt(swatch.area);
 	const strongest = swatches.sort((a, b) => score(b) - score(a))[0];
 	if (!strongest) throw Error("No cover colors in " + file);
-	// Muted covers have no strong accent. Keep their most common tone.
-	const dominant =
-		score(strongest) < 0.05
-			? swatches.reduce(
-					(best, sample) => (sample.area > best.area ? sample : best),
-					strongest,
-				)
-			: strongest;
-	const seed = channels(dominant.hex);
+	// Bindings follow the largest region, even on parchment or black jackets.
+	const dominant = swatches.reduce(
+		(best, sample) => (sample.area > best.area ? sample : best),
+		strongest,
+	).hex;
+	const seed = channels(score(strongest) < 0.05 ? dominant : strongest.hex);
 	const min = Math.min(...seed);
 	const range = Math.max(...seed) - min;
 	// Preserve the sampled hue without turning near-gray jackets into neon.
@@ -95,6 +92,8 @@ function palette(file: string, bytes: Uint8Array) {
 	}
 	return {
 		shade,
+		dominant,
+		darkInk: contrast(dominant, "#241b14") > contrast(dominant, "#fff3d6"),
 		accent,
 		ink: overWhite(accent, 0.1),
 		muted: overWhite(accent, 0.46),

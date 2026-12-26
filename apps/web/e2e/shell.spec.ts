@@ -39,7 +39,11 @@ test("save, library, book and narrow long title", async ({ page }) => {
 	await nextStory(page);
 	await page.getByLabel("Save idea").click();
 	await page.getByText("Library").click();
-	await page.getByText(/Field Guide/).click();
+	await page
+		.locator(".cover-grid")
+		.getByText(/Field Guide/)
+		.click();
+	await page.locator(".desk-title a").click();
 	await expect(page.getByText(/Excerpt only/)).toBeVisible();
 	await page.setViewportSize({ width: 320, height: 568 });
 	expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);

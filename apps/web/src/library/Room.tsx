@@ -1,3 +1,5 @@
+import { ArrowDown, ArrowUpRight, Search } from "lucide-react";
+import { Jacket } from "./Bookshelf";
 import { coverUrl } from "../feed/covers";
 import { useState } from "react";
 import { allStories } from "@riffle/core/catalog";
@@ -8,46 +10,39 @@ import "./room.css";
 
 const prompts = [
 	{
-		format: "Plot hook",
 		title: "A ride in the rain",
 		body: "Mrs. Bennet has a carriage and a daughter with a dinner invitation. Why send Jane on horseback?",
 		id: "pride-and-prejudice-v1-5",
 	},
 	{
-		format: "Hot take",
 		title: "Reading is an act of rebellion",
 		body: "In the Reed household, Jane’s decision to open a book challenges who gets to claim a place in the family.",
 		id: "jane-eyre-v1-1",
 	},
 	{
-		format: "Challenge",
 		title: "Make a pin from scratch",
 		body: "Name every step you’d need to turn wire into a pin. Where would you divide the work?",
 		id: "the-wealth-of-nations-v1-1",
 	},
 	{
-		format: "Question",
 		title: "Who gets the last word?",
 		body: "When did a stranger’s opinion last change how you saw yourself?",
 		id: "meditations-v1-28",
 	},
 ];
-function source(id: string) {
-	const item = allStories.find((s) => s.id === id);
-	return (
-		item && (
-			<a
-				className="room-source"
-				href={"#/source/" + item.id + "/1"}
-				onClick={openLink}
-			>
-				{item.title} · {item.author} <span aria-hidden="true">↗</span>
-			</a>
-		)
-	);
+const discussion = [
+	{
+		id: "the-prince-v1-19",
+		body: "If their affection fails, what will keep them loyal? I’d risk fear, so long as I could avoid hatred.",
+	},
+	{
+		id: "meditations-v1-13",
+		body: "If you answer cruelty with cruelty, who have you become?",
+	},
+];
+function passage(id: string) {
+	return allStories.find((story) => story.id === id);
 }
-const prince = "the-prince-v1-19",
-	marcus = "meditations-v1-13";
 export default function Room() {
 	const [vote, setVote] = useState("");
 	const [search, setSearch] = useState("");
@@ -62,40 +57,46 @@ export default function Room() {
 				<h1>Reading room</h1>
 				<button
 					type="button"
-					className="pill"
-					onClick={() => {
-						document.getElementById("titles")?.focus();
-					}}
+					aria-label="Browse all books"
+					onClick={() => document.getElementById("titles")?.focus()}
 				>
-					Browse all books ↓
+					<span>Browse all books</span>
+					<span>All books</span> <ArrowDown aria-hidden="true" />
 				</button>
 			</header>
-			<article className="debate">
-				<small>Dilemma · Imagined conversation</small>
+			<section className="debate">
 				<h2>Can a good leader use fear?</h2>
-				<div className="fine">
-					AI-written dialogue inspired by two books. These lines are fictional.
-				</div>
-				{source(prince) && source(marcus) ? (
+				<small>AI-written dialogue. These lines are fictional.</small>
+				{discussion.every((item) => passage(item.id)) ? (
 					<>
-						<p>
-							<strong>Machiavelli</strong> If their affection fails, what will
-							keep them loyal? I’d risk fear, so long as I could avoid hatred.
-						</p>
-						{source(prince)}
-						<p>
-							<strong>Marcus Aurelius</strong> If you answer cruelty with
-							cruelty, who have you become?
-						</p>
-						{source(marcus)}
+						{discussion.map(({ id, body }) => {
+							const story = passage(id);
+							if (!story) return null;
+							return (
+								<article key={id}>
+									<Jacket story={story} />
+									<div>
+										<h3>{story.author}</h3>
+										<p>{body}</p>
+										<a
+											className="room-source"
+											href={"#/source/" + id + "/1"}
+											onClick={openLink}
+										>
+											{story.title}
+											<ArrowUpRight aria-hidden="true" />
+										</a>
+									</div>
+								</article>
+							);
+						})}
 						<fieldset>
 							<legend>Which would you choose?</legend>
-							<div className="actions">
+							<div className="room-options">
 								{["Deterrence", "Restraint", "Neither"].map((option) => (
 									<button
-										className="pill"
-										type="button"
 										key={option}
+										type="button"
 										aria-pressed={vote === option}
 										onClick={() => setVote(vote === option ? "" : option)}
 									>
@@ -103,53 +104,69 @@ export default function Room() {
 									</button>
 								))}
 							</div>
-							<div className="fine" role="status">
-								{vote ? "You chose " + vote + ". " : ""}This poll stays on this
-								page and never changes likes.
-							</div>
+							<small role="status">
+								{vote ? "You chose " + vote + ". " : ""}Your choice stays on
+								this page.
+							</small>
 						</fieldset>
 					</>
 				) : (
 					<p>Both sources must be available for this conversation.</p>
 				)}
-			</article>
-			<h2>Four ways into a book</h2>
-			<small>AI-written prompts · Follow each link to the original text.</small>
-			<div className="room-prompts">
-				{prompts.map(
-					(p) =>
-						source(p.id) && (
-							<article className="shelf" key={p.id}>
-								<small>{p.format}</small>
-								<h3>{p.title}</h3>
-								<p>{p.body}</p>
-								{source(p.id)}
-							</article>
-						),
-				)}
-			</div>
-			<h2>Browse all books</h2>
-			<label>
-				Title or author
-				<input
-					type="search"
-					id="titles"
-					value={search}
-					onChange={(e) => setSearch(e.target.value)}
-				/>
-			</label>
-			<div role="status">
-				{books.length === 0
-					? "No matches. Try another title or author."
-					: books.length + " available"}
-			</div>
-			<div className="room-books">
-				{books.map((b) => (
-					<article className="shelf" key={b.bookId}>
-						<BookLink story={b} print={coverUrl(b.bookId)} />
-					</article>
-				))}
-			</div>
+			</section>
+			<section>
+				<h2>More to explore</h2>
+				<small>AI-written prompts with links to the original text.</small>
+				<div className="room-prompts">
+					{prompts.map(({ id, title, body }) => {
+						const story = passage(id);
+						return (
+							story && (
+								<article key={id}>
+									<h3>{title}</h3>
+									<p>{body}</p>
+									<a
+										className="room-source"
+										href={"#/source/" + id + "/1"}
+										onClick={openLink}
+									>
+										{story.title}
+										<ArrowUpRight aria-hidden="true" />
+									</a>
+								</article>
+							)
+						);
+					})}
+				</div>
+			</section>
+			<section>
+				<div className="room-catalog">
+					<h2>All books</h2>
+					<label>
+						<Search aria-hidden="true" />
+						<input
+							type="search"
+							placeholder="Title or author"
+							aria-label="Title or author"
+							id="titles"
+							value={search}
+							onChange={(e) => setSearch(e.target.value)}
+						/>
+					</label>
+				</div>
+				<small role="status">
+					{books.length === 0
+						? "No matches. Try another title or author."
+						: books.length + " available"}
+				</small>
+				<div className="room-books">
+					{books.map((b) => (
+						<article className="shelf" key={b.bookId}>
+							<BookLink story={b} print={coverUrl(b.bookId)} />
+						</article>
+					))}
+				</div>
+			</section>
 		</div>
 	);
 }

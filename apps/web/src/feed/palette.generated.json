@@ -1,144 +1,192 @@
 {
 	"alices-adventures-in-wonderland": {
 		"shade": "#1d0f0a",
+		"dominant": "#ab9a87",
+		"darkInk": true,
 		"accent": "#ff9e7b",
 		"ink": "#fff5f2",
 		"muted": "#ffd2c2"
 	},
 	"as-a-man-thinketh": {
 		"shade": "#0a0a0a",
+		"dominant": "#101010",
+		"darkInk": false,
 		"accent": "#e8e8e8",
 		"ink": "#fdfdfd",
 		"muted": "#f4f4f4"
 	},
 	"autobiography-of-benjamin-franklin": {
 		"shade": "#131d0a",
+		"dominant": "#437019",
+		"darkInk": false,
 		"accent": "#b8ff75",
 		"ink": "#f8fff1",
 		"muted": "#deffc0"
 	},
 	"beyond-good-and-evil": {
 		"shade": "#1d180a",
+		"dominant": "#a6a989",
+		"darkInk": true,
 		"accent": "#ffdb75",
 		"ink": "#fffbf1",
 		"muted": "#ffeec0"
 	},
 	"how-to-live-on-24-hours-a-day": {
 		"shade": "#1d140a",
+		"dominant": "#755533",
+		"darkInk": false,
 		"accent": "#ffc588",
 		"ink": "#fff9f3",
 		"muted": "#ffe4c8"
 	},
 	"jane-eyre": {
 		"shade": "#0a171d",
+		"dominant": "#020405",
+		"darkInk": false,
 		"accent": "#e4e8ea",
 		"ink": "#fcfdfd",
 		"muted": "#f3f4f5"
 	},
 	"meditations": {
 		"shade": "#1d110a",
+		"dominant": "#393633",
+		"darkInk": false,
 		"accent": "#ffb388",
 		"ink": "#fff7f3",
 		"muted": "#ffdcc8"
 	},
 	"on-the-origin-of-species": {
 		"shade": "#1d180a",
+		"dominant": "#1e1e1e",
+		"darkInk": false,
 		"accent": "#ffdc75",
 		"ink": "#fffcf1",
 		"muted": "#ffefc0"
 	},
 	"persuasion": {
 		"shade": "#0a1d0a",
+		"dominant": "#326431",
+		"darkInk": false,
 		"accent": "#a5ffa3",
 		"ink": "#f6fff6",
 		"muted": "#d6ffd5"
 	},
 	"pride-and-prejudice": {
 		"shade": "#1d160a",
+		"dominant": "#3b3019",
+		"darkInk": false,
 		"accent": "#ffd286",
 		"ink": "#fffbf3",
 		"muted": "#ffeac7"
 	},
 	"side-lights-on-astronomy": {
 		"shade": "#0a161d",
+		"dominant": "#2f363a",
+		"darkInk": false,
 		"accent": "#dae6ee",
 		"ink": "#fbfdfd",
 		"muted": "#eef4f7"
 	},
 	"strange-case-of-dr-jekyll-and-mr-hyde": {
 		"shade": "#1d1d0a",
+		"dominant": "#fefeda",
+		"darkInk": true,
 		"accent": "#fafab9",
 		"ink": "#fffff8",
 		"muted": "#fdfddf"
 	},
 	"talks-to-teachers": {
 		"shade": "#0a1d0a",
+		"dominant": "#304a30",
+		"darkInk": false,
 		"accent": "#c6f5c6",
 		"ink": "#f9fef9",
 		"muted": "#e5fae5"
 	},
 	"the-adventures-of-sherlock-holmes": {
 		"shade": "#1d0b0a",
+		"dominant": "#2d0a08",
+		"darkInk": false,
 		"accent": "#fbbcb8",
 		"ink": "#fff8f8",
 		"muted": "#fde0de"
 	},
 	"the-art-of-money-getting": {
 		"shade": "#0a1d1b",
+		"dominant": "#059487",
+		"darkInk": true,
 		"accent": "#75fff2",
 		"ink": "#f1fffe",
 		"muted": "#c0fff9"
 	},
 	"the-chemical-history-of-a-candle": {
 		"shade": "#0a1d15",
+		"dominant": "#164c34",
+		"darkInk": false,
 		"accent": "#9effd4",
 		"ink": "#f5fffb",
 		"muted": "#d2ffeb"
 	},
 	"the-crowd": {
 		"shade": "#1d0a0b",
+		"dominant": "#a71f23",
+		"darkInk": false,
 		"accent": "#ff9699",
 		"ink": "#fff5f5",
 		"muted": "#ffcfd0"
 	},
 	"the-expression-of-the-emotions": {
 		"shade": "#1d170a",
+		"dominant": "#f7e2b9",
+		"darkInk": true,
 		"accent": "#ffd98f",
 		"ink": "#fffbf4",
 		"muted": "#ffeecb"
 	},
 	"the-great-gatsby": {
 		"shade": "#0a171d",
+		"dominant": "#01334b",
+		"darkInk": false,
 		"accent": "#7ad4ff",
 		"ink": "#f2fbff",
 		"muted": "#c2ebff"
 	},
 	"the-hound-of-the-baskervilles": {
 		"shade": "#1d0d0a",
+		"dominant": "#831806",
+		"darkInk": false,
 		"accent": "#ff9a88",
 		"ink": "#fff5f3",
 		"muted": "#ffd1c8"
 	},
 	"the-prince": {
 		"shade": "#1d0a0a",
+		"dominant": "#040404",
+		"darkInk": false,
 		"accent": "#ff9693",
 		"ink": "#fff5f4",
 		"muted": "#ffcfcd"
 	},
 	"the-principles-of-scientific-management": {
 		"shade": "#1d0a0a",
+		"dominant": "#b72e2f",
+		"darkInk": false,
 		"accent": "#ff9697",
 		"ink": "#fff5f5",
 		"muted": "#ffcfcf"
 	},
 	"the-time-machine": {
 		"shade": "#1d140a",
+		"dominant": "#7d654b",
+		"darkInk": false,
 		"accent": "#ffd4a5",
 		"ink": "#fffbf6",
 		"muted": "#ffebd6"
 	},
 	"the-wealth-of-nations": {
 		"shade": "#0a1d1d",
+		"dominant": "#2e5657",
+		"darkInk": false,
 		"accent": "#b3fbfd",
 		"ink": "#f7ffff",
 		"muted": "#dcfdfe"

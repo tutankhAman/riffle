@@ -1,3 +1,4 @@
+import { readingRoomEnabled } from "./features";
 import { Logo } from "./Logo";
 import { allStories, isPrepared, type Story } from "@riffle/core/catalog";
 import { metrics, type Entry } from "@riffle/core/library";
@@ -8,6 +9,7 @@ import {
 	ChevronRight,
 	Compass,
 	Library,
+	Armchair,
 	Search,
 	Settings2,
 	UserRound,
@@ -207,6 +209,9 @@ export function Sidebar({
 	const links = [
 		{ path: "discover", label: "Discover", icon: Compass },
 		{ path: "library", label: "Library", icon: Library },
+		...(prepared && readingRoomEnabled
+			? [{ path: "room", label: "Reading room", icon: Armchair }]
+			: []),
 		...(prepared
 			? [{ path: "imports", label: "Add your own book", icon: BookPlus }]
 			: []),
