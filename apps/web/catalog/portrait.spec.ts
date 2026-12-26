@@ -75,7 +75,7 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		await checkAction(active.locator('a[href^="#/book/"]:visible'));
 		const cover = active.locator('a[href^="#/book/"]:visible img');
 		await expect(cover).toBeVisible();
-		expect(await cover.getAttribute("src")).not.toBe(
+		expect(await cover.getAttribute("src")).toBe(
 			await poster.getAttribute("src"),
 		);
 		await expect
@@ -170,20 +170,31 @@ test("a tall tablet uses the bottom pill without scroll buttons", async ({
 	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
 });
 
-test("a failed illustration leaves the book cover intact", async ({ page }) => {
+test("Discover uses the same book cover for its full card and thumbnail", async ({
+	page,
+}) => {
 	await page.route("**/*.webp", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
-	await expect(active.locator(".art svg.print.panel")).toBeVisible();
-	await expect(active.locator(".book img")).toBeVisible();
+	await expect(active.locator(".art img.print.panel")).toHaveAttribute(
+		"src",
+		(await active
+			.locator('a[href^="#/book/"]:visible img')
+			.getAttribute("src"))!,
+	);
+	await expect(active.locator('a[href^="#/book/"]:visible img')).toBeVisible();
 });
 
-test("a failed book cover leaves the illustration intact", async ({ page }) => {
+test("a failed book cover uses a default full card and thumbnail", async ({
+	page,
+}) => {
 	await page.route("**/*.jpg", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
-	await expect(active.locator(".art img.print.panel")).toBeVisible();
-	await expect(active.locator(".book svg.print.thumbnail")).toBeVisible();
+	await expect(active.locator(".art svg.print.panel")).toBeVisible();
+	await expect(
+		active.locator('a[href^="#/book/"]:visible svg.print.thumbnail'),
+	).toBeVisible();
 });
 
 test("each cover themes the active question and its reading action together", async ({

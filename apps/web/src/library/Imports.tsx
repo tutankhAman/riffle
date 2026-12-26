@@ -1,21 +1,27 @@
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole, FileUp } from "lucide-react";
 import { account } from "../account/port";
-import { Remote } from "../account/remote";
+
 import Volume from "../reader/Volume";
 import { storePrivate, type PrivateBook } from "../reader/bookmark";
 import { createPortal } from "react-dom";
 import { openLink } from "../navigation";
 import "./imports.css";
 
-type Item = {
-	id: string;
-	title: string;
-	format: string;
-	stage: "processing" | "failed" | "review" | "ready";
-};
-type Shelf = { cloud?: boolean; enabled: boolean; items: Item[] };
+import {
+	type Item,
+	defaults,
+	request,
+	usePrivateShelf,
+	mark,
+	status,
+} from "./private";
+import type { Details, CardSet } from "@riffle/core/imports";
+import { inspect } from "./artwork";
+import { SavedIdea } from "../feed/PrivateCard";
+import { BookSetup } from "./BookSetup";
 type Book = Item & {
+	cards: CardSet | null;
 	canGenerate: boolean;
 	blocks: {
 		text: string;
@@ -24,18 +30,14 @@ type Book = Item & {
 		ocr?: boolean;
 	}[];
 };
-async function request(owner: string, path: string, init: RequestInit = {}) {
-	const result = await fetch("/v1/me/imports/" + path, {
-		...init,
-		redirect: "error",
-		cache: "no-store",
-		headers: { "x-reader": owner, ...init.headers },
-	});
-	if (!result.ok) throw Error(String(result.status));
-	return result;
-}
-export default function Imports({ id }: { id: string | undefined }) {
-	if (!(account instanceof Remote))
+export default function Imports({
+	id,
+	action,
+}: {
+	id: string | undefined;
+	action: string | undefined;
+}) {
+	if (!account?.owner)
 		return (
 			<>
 				<h1>Add your own book</h1>
@@ -48,51 +50,48 @@ export default function Imports({ id }: { id: string | undefined }) {
 				</a>
 			</>
 		);
+	if (id && action?.startsWith("idea-"))
+		return (
+			<SavedIdea
+				owner={account.owner}
+				id={id}
+				index={Number(action.slice(5))}
+			/>
+		);
 	return (
 		<div className="imports">
 			<small>
 				<LockKeyhole size={16} /> Only you
 			</small>
-			{id ? (
-				<Edition key={id} owner={account.owner} id={id} />
+			{id && action !== "edit" ? (
+				<Edition key={id} owner={account.owner} id={id} action={action} />
 			) : (
-				<Collection owner={account.owner} />
+				<Collection owner={account.owner} edit={id} />
 			)}
 		</div>
 	);
 }
 
-function Collection({ owner }: { owner: string }) {
+function Collection({
+	owner,
+	edit,
+}: {
+	owner: string;
+	edit: string | undefined;
+}) {
 	const [pdf, setPdf] = useState(false);
-	const [shelf, setShelf] = useState<Shelf>();
-	const [revision, refresh] = useState(0);
+	const { shelf, reload, failed } = usePrivateShelf();
+	const [draft, draftBook] = useState<{ id: string; initial: Details }>();
+	const [editing, editBook] = useState(edit);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [remove, setRemove] = useState("");
-	useEffect(() => {
-		let active = true,
-			timer = 0;
-		async function load() {
-			try {
-				const data: Shelf = await (await request(owner, "shelf")).json();
-				if (!active) return;
-				setShelf(data);
-				if (data.items.some((i) => i.stage === "processing"))
-					timer = window.setTimeout(load, 1500);
-			} catch {
-				if (active) setError("Couldn’t refresh your private books.");
-			}
-		}
-		void load();
-		return () => {
-			active = false;
-			clearTimeout(timer);
-		};
-	}, [owner, revision]);
 	async function act(path: string, init: RequestInit, form?: HTMLFormElement) {
 		setError("");
 		setBusy(true);
 		try {
+			const fileData =
+				init.body instanceof File ? inspect(init.body) : undefined;
 			const size = 3 * 1024 * 1024;
 			if (shelf?.cloud && init.body instanceof File && init.body.size > size) {
 				const file = init.body,
@@ -111,12 +110,28 @@ function Collection({ owner }: { owner: string }) {
 					},
 				};
 			}
-			await request(owner, path, init);
-			if (init.method === "DELETE") storePrivate(owner, path);
+			const response = await request(owner, path, init);
+			if (fileData) {
+				const item: Item = await response.json();
+				const meta = await fileData;
+				draftBook({
+					id: item.id,
+					initial: {
+						...defaults(item.title),
+						...meta,
+						title: meta.title || item.title,
+					},
+				});
+				editBook(item.id);
+			}
+			if (init.method === "DELETE") {
+				storePrivate(owner, path);
+				mark(owner, path);
+			}
 			form?.reset();
 			if (form) setPdf(false);
 			setRemove("");
-			refresh((n) => n + 1);
+			reload();
 		} catch (e) {
 			setError(
 				e instanceof Error && e.message === "409"
@@ -127,12 +142,31 @@ function Collection({ owner }: { owner: string }) {
 			setBusy(false);
 		}
 	}
+	const item = shelf?.items.find((i) => i.id === editing);
+	if (item && item.stage !== "failed" && item.cardInfo?.status !== "working")
+		return (
+			<BookSetup
+				key={item.id}
+				item={item}
+				initial={
+					item.details ??
+					(draft?.id === item.id ? draft.initial : defaults(item.title))
+				}
+				owner={owner}
+				canAnalyze={!!shelf?.canAnalyze}
+				close={() => {
+					editBook(undefined);
+					if (edit) location.hash = "#/imports";
+				}}
+			/>
+		);
 	return (
 		<>
+			<small>Step 1 of 3</small>
 			<h1>Add your own book</h1>
 			{shelf?.enabled ? (
 				<form
-					className="sample"
+					className="upload-book"
 					onSubmit={(e) => {
 						e.preventDefault();
 						const data = new FormData(e.currentTarget);
@@ -183,7 +217,7 @@ function Collection({ owner }: { owner: string }) {
 						/>
 					</label>
 					<div className="fine">
-						EPUB, PDF or TXT · Up to 16 MB. Your book stays out of Discover.
+						EPUB, PDF or TXT · Up to 16 MB. Your book and its cards are private.
 						Review recognized pages before reading.
 					</div>
 					<label>
@@ -217,14 +251,14 @@ function Collection({ owner }: { owner: string }) {
 						: "Loading your shelf…"}
 				</p>
 			)}
-			{error && (
+			{(error || failed) && (
 				<div role="alert">
-					{error}{" "}
+					{error || "Couldn’t refresh your books."}{" "}
 					<button
 						type="button"
 						onClick={() => {
 							setError("");
-							refresh((n) => n + 1);
+							reload();
 						}}
 					>
 						Refresh shelf
@@ -236,6 +270,12 @@ function Collection({ owner }: { owner: string }) {
 				<article className="shelf" key={item.id}>
 					<small>{item.format.toUpperCase()}</small>
 					<h2>{item.title}</h2>
+					{item.cardInfo && <p>{status(item)}</p>}
+					{item.stage === "ready" && item.cardInfo?.status !== "working" && (
+						<button type="button" onClick={() => editBook(item.id)}>
+							Edit details &amp; cards
+						</button>
+					)}
 					{item.stage === "processing" && (
 						<div role="status">
 							<progress aria-label="Extracting text" /> Extracting text…
@@ -269,7 +309,7 @@ function Collection({ owner }: { owner: string }) {
 						)}
 						{remove === item.id ? (
 							<>
-								<span>Remove this book, its file and all recordings?</span>
+								<span>Remove this book, its cards and all recordings?</span>
 								<button
 									disabled={busy}
 									className="pill"
@@ -293,7 +333,15 @@ function Collection({ owner }: { owner: string }) {
 		</>
 	);
 }
-function Edition({ owner, id }: { owner: string; id: string }) {
+function Edition({
+	owner,
+	id,
+	action,
+}: {
+	owner: string;
+	id: string;
+	action: string | undefined;
+}) {
 	const [book, setBook] = useState<Book>();
 	const [failed, setFailed] = useState(false);
 	const [error, setError] = useState(false);
@@ -332,7 +380,9 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 							method: "POST",
 							body: JSON.stringify(edits),
 						});
-						setBook(await (await request(owner, id)).json());
+						if (action === "review")
+							location.replace("#/imports/" + id + "/edit");
+						else setBook(await (await request(owner, id)).json());
 					} catch {
 						setError(true);
 					}
@@ -359,9 +409,10 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 				</button>
 			</form>
 		);
-	return <PrivateVolume id={id} book={book} owner={owner} />;
+	return <PrivateVolume id={id} book={book} owner={owner} action={action} />;
 }
 function PrivateVolume({
+	action,
 	owner,
 	id,
 	book,
@@ -369,12 +420,14 @@ function PrivateVolume({
 	owner: string;
 	id: string;
 	book: Book;
+	action: string | undefined;
 }) {
 	const [source] = useState<PrivateBook>(() => ({
 		id,
 		bookId: id,
 		editionId: id,
 		title: book.title,
+		language: book.details?.language,
 		blocks: book.blocks,
 		canGenerate: book.canGenerate,
 		owner,
@@ -387,9 +440,23 @@ function PrivateVolume({
 			app.inert = false;
 		};
 	}, []);
+	const idea = action?.startsWith("source-")
+		? book.cards?.ideas[Number(action.slice(7))]
+		: undefined;
+	const block = idea?.block ?? 0;
+	const offset = idea
+		? (book.blocks[block]?.text.indexOf(idea.quote) ?? -1)
+		: 0;
+	const at = !!idea && offset >= 0;
 	return createPortal(
 		<div className="private-volume">
-			<Volume story={source} initial={0} />
+			<Volume
+				story={source}
+				initial={at ? block : 0}
+				offset={at ? offset : 0}
+				quoteLength={at ? idea.quote.length : 0}
+				intent={at ? "card" : action === "listen" ? "listen" : "resume"}
+			/>
 		</div>,
 		document.body,
 	);

@@ -1,0 +1,121 @@
+[data-page="discover"] main:has(.source-tabs) {
+	grid-template-rows: auto minmax(0, 1fr);
+}
+.source-tabs {
+	display: flex;
+	align-items: center;
+	justify-self: center;
+	margin: 14px 0 0;
+	gap: 2px;
+	border-radius: 13px;
+	background: #eeede9;
+	padding: 4px;
+	font:
+		600 14px "DM Sans Variable",
+		sans-serif;
+	color: #615f5b;
+}
+.source-tabs button {
+	padding: 8px 16px;
+	border-radius: 10px;
+}
+.source-tabs [aria-pressed="true"] {
+	background: white;
+	color: #161514;
+	box-shadow: 0 1px 4px #0001;
+}
+.private-empty {
+	display: grid;
+	place-content: center;
+	text-align: center;
+	gap: 18px;
+	height: 70vh;
+}
+
+.private-card.card {
+	--cover-accent: #fff8e9;
+	overflow-wrap: anywhere;
+}
+.private-card .art .personal {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: 0;
+	box-shadow: none;
+	aspect-ratio: auto;
+}
+.private-card .art .personal::after {
+	display: none;
+}
+
+.private-card .art .cloth-cover {
+	justify-content: flex-start;
+	gap: 7cqi;
+	padding-top: 14cqi;
+}
+.private-card .art .imprint {
+	width: 12cqi;
+	height: 12cqi;
+}
+.private-card .art .cloth-cover > span:not(:last-child) {
+	font-size: clamp(24px, 9.5cqi, 46px) !important;
+	-webkit-line-clamp: 4;
+}
+.private-card .art .cloth-cover > span:last-child {
+	font-size: 4cqi;
+}
+.private-card .art .switch-text {
+	min-height: 40px;
+	top: clamp(44px, 16cqi, 76px);
+}
+.private-credit {
+	display: grid;
+	gap: 3px;
+	border-top: 1px solid var(--line);
+	padding-top: 3.5cqi;
+	margin: 4.6cqi 0;
+	font:
+		650 4.1cqi / 1.2 "DM Sans Variable",
+		sans-serif;
+}
+.private-credit span {
+	font-size: 14px;
+	font-weight: 450;
+	color: var(--muted);
+}
+.private-passage {
+	display: grid;
+	gap: 16px;
+}
+.private-passage p,
+.private-passage blockquote {
+	font:
+		400 21px / 1.45 "Newsreader Variable",
+		serif;
+	color: var(--ink);
+	margin: 0;
+}
+.private-passage blockquote {
+	border-left: 2px solid var(--line);
+	padding-left: 16px;
+}
+.private-passage cite {
+	display: block;
+	margin-top: 8px;
+	font:
+		500 14px "DM Sans Variable",
+		sans-serif;
+	color: var(--muted);
+}
+.private-passage > button {
+	font:
+		600 15px "DM Sans Variable",
+		sans-serif;
+	min-height: 38px;
+}
+.folio .card.private-card {
+	width: min(100%, 440px);
+	min-height: 660px;
+	margin: 16px auto;
+}

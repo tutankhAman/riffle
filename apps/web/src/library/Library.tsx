@@ -6,6 +6,8 @@ import {
 	Plus,
 	Search,
 } from "lucide-react";
+import { PrivateDesk, privateBooks } from "./PrivateDesk";
+import { usePrivateShelf } from "./private";
 import { Bookshelf, Jacket } from "./Bookshelf";
 import { synopses } from "../feed/synopses";
 import "./library.css";
@@ -172,6 +174,7 @@ function collection(data: ReaderData, stories: readonly Story[]) {
 				!finished && !!(entry?.volume || stats.units || stats.count);
 			return [
 				{
+					private: false as const,
 					at: lastReadAt(entry),
 					completed: entry?.completed ?? 0,
 					story,
@@ -186,8 +189,8 @@ function collection(data: ReaderData, stories: readonly Story[]) {
 		})
 		.sort((a, b) => b.at - a.at);
 }
-export type LibraryBook = ReturnType<typeof collection>[number];
-
+type CatalogBook = ReturnType<typeof collection>[number];
+export type LibraryBook = CatalogBook | ReturnType<typeof privateBooks>[number];
 const sorts = {
 	"Recently read": (a: LibraryBook, b: LibraryBook) => b.at - a.at,
 	Title: (a: LibraryBook, b: LibraryBook) =>
@@ -201,6 +204,7 @@ const sorts = {
 		b.completed - a.completed,
 };
 function percent(book: LibraryBook) {
+	if (book.private) return book.percent;
 	const { stats, finished } = book;
 	return finished
 		? 100
@@ -209,7 +213,7 @@ function percent(book: LibraryBook) {
 					? Math.floor((stats.read * 100) / stats.available)
 					: stats.ideasPercent));
 }
-function ReadingDesk({ book }: { book: LibraryBook }) {
+function ReadingDesk({ book }: { book: CatalogBook }) {
 	const { story, entry, reading, finished, saved, liked, stats } = book;
 	const target = useResumeTarget(story, entry);
 	const full = isPrepared(story) && story.access === "complete";
@@ -351,20 +355,34 @@ function ReadingDesk({ book }: { book: LibraryBook }) {
 }
 
 export function LibraryView({
+	initial = "",
 	data,
 	stories,
 }: {
+	initial?: string | undefined;
 	data: ReaderData;
 	stories: readonly Story[];
 }) {
 	const [filter, setFilter] = useState<(typeof filters)[number]>("All");
 	const [query, setQuery] = useState("");
 	const [sort, setSort] = useState<keyof typeof sorts>("Recently read");
-	const [selected, choose] = useState("");
+	const [selected, choose] = useState(initial);
 	const top = useRef<HTMLDivElement>(null);
-	const books = useMemo(() => collection(data, stories), [data, stories]);
+	const { owner, shelf: personal } = usePrivateShelf();
+	const [, bump] = useState(0);
+	useEffect(() => {
+		const sync = () => bump((n) => n + 1);
+		window.addEventListener("private-marks", sync);
+		return () => window.removeEventListener("private-marks", sync);
+	}, []);
+	const catalog = useMemo(() => collection(data, stories), [data, stories]);
+	const books: LibraryBook[] = personal
+		? [...catalog, ...privateBooks(owner, personal.items)].sort(
+				sorts["Recently read"],
+			)
+		: catalog;
 	const shelf = useMemo(
-		() => books.filter((b) => b.finished || b.reading).reverse(),
+		() => books.filter((b) => b.private || b.finished || b.reading).reverse(),
 		[books],
 	);
 	const current =
@@ -409,7 +427,11 @@ export function LibraryView({
 				selected={current?.story.bookId ?? ""}
 				choose={choose}
 			/>
-			{current && <ReadingDesk key={current.story.bookId} book={current} />}
+			{current?.private ? (
+				<PrivateDesk key={current.story.bookId} book={current} />
+			) : (
+				current && <ReadingDesk key={current.story.bookId} book={current} />
+			)}
 			<section className="collection" aria-label="Your collection">
 				<div className="collection-tools">
 					<h2>Your collection</h2>

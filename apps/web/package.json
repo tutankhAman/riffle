@@ -27,6 +27,8 @@
 		"@riffle/auth": "workspace:*",
 		"@riffle/core": "workspace:*",
 		"@tanstack/react-query": "5.108.9",
+		"fflate": "0.8.4",
+		"pdfjs-dist": "6.5.438",
 		"idb-keyval": "6.3.0",
 		"lucide-react": "1.96.0",
 		"motion": "15.0.3",

@@ -4,6 +4,7 @@ import type { Snapshot } from "@riffle/core/sync";
 
 export const live = import.meta.env?.VITE_RIFFLE_LIVE === "true";
 export interface AccountPort {
+	readonly owner?: string;
 	snapshot: Snapshot;
 	email: string;
 	name: string;

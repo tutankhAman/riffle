@@ -1,3 +1,5 @@
+import { bookDetails } from "@riffle/core/imports";
+import { canAnalyze, startCards } from "./privateCards";
 import { cloud } from "./cloud";
 import { readUpload, startCloud, storeChunk } from "./cloudBooks";
 import { Buffer } from "node:buffer";
@@ -19,6 +21,10 @@ const metadata = {
 	format: books.format,
 	stage: books.stage,
 	updated: books.updated,
+	details: books.details,
+	pages: sql<number>`case when stage='ready' then (select ceil(sum(length(b->>'text'))/1500.0)::int from jsonb_array_elements(blocks) b) end`,
+	total: sql<number>`jsonb_array_length(blocks)`,
+	cardInfo: sql<unknown>`case when cards is not null then (cards-'ideas') || jsonb_build_object('count',jsonb_array_length(cards->'ideas'),'status',case when generation is not null and updated<now()-interval '4 minutes' and (lease is null or lease<now()) then 'failed' else cards->>'status' end) end`,
 };
 const owned = (user: string, id: string) =>
 	and(eq(books.userId, user), eq(books.id, id));
@@ -231,6 +237,7 @@ export function privateShelf(db: Database) {
 					.orderBy(desc(books.updated));
 				return Response.json({
 					cloud,
+					canAnalyze: canAnalyze(),
 					enabled:
 						cloud ||
 						["socket", "docker"].includes(process.env.RIFFLE_IMPORTS ?? ""),
@@ -270,8 +277,15 @@ export function privateShelf(db: Database) {
 		}
 		if (method === "POST" && action === "audio")
 			return audio(userId, id, path.searchParams, request);
+		if (method === "GET" && action === "ideas") {
+			const [row] = await db
+				.select({ cards: books.cards })
+				.from(books)
+				.where(and(match, eq(books.stage, "ready")));
+			return row ? Response.json(row.cards?.ideas ?? []) : invalid(404);
+		}
 		const [item] = await db
-			.select({ ...metadata, blocks: books.blocks })
+			.select({ ...metadata, blocks: books.blocks, cards: books.cards })
 			.from(books)
 			.where(match);
 		if (
@@ -281,6 +295,29 @@ export function privateShelf(db: Database) {
 		)
 			return invalid(404);
 		const blocks = item.blocks as Block[];
+		if (method === "POST" && action === "details") {
+			const details = bookDetails.parse(await request.json());
+			if (request.headers.get("x-card-consent") === "sarvam") {
+				if (item.stage !== "ready" || !canAnalyze()) return invalid(503);
+				return (await startCards(
+					db,
+					userId,
+					id,
+					details,
+					item.cards,
+					blocks,
+					path.searchParams.get("more"),
+				))
+					? Response.json({ id }, { status: 202 })
+					: invalid(409);
+			}
+			const saved = await db
+				.update(books)
+				.set({ details, title: details.title })
+				.where(and(match, sql`generation is null`))
+				.returning({ id: books.id });
+			return saved.length ? Response.json({ id }) : invalid(409);
+		}
 		if (method === "GET" && !action)
 			return Response.json({
 				...item,

@@ -7,12 +7,10 @@ test("import private books, review scans, recover and delete", async ({
 	page,
 	baseURL,
 }, info) => {
+	test.setTimeout(110000);
 	const password = crypto.randomUUID();
 	const email = crypto.randomUUID() + "@example.com";
-	await page.goto("/");
-	if (info.project.name === "phone")
-		await page.getByRole("button", { name: "Open sidebar" }).click();
-	await page.getByRole("link", { name: "Add your own book" }).click();
+	await page.goto("/#/imports");
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
@@ -24,6 +22,7 @@ test("import private books, review scans, recover and delete", async ({
 	await button("Create account").click();
 	try {
 		await page.getByRole("button", { name: "Skip", exact: true }).click();
+		await page.goto("/#/imports");
 		const file = page.getByLabel("Choose a book");
 		const add = async (name: string) => {
 			if (name === "bad.pdf")
@@ -53,14 +52,26 @@ test("import private books, review scans, recover and delete", async ({
 		]) {
 			await add(name);
 			if (name === "scan.pdf") {
-				await page.getByText("Review scanned pages", { exact: true }).click();
+				await button("Review scanned pages").click();
 				await expect(page.getByLabel("Page 1")).toHaveValue(/small bird/);
 				await page.getByLabel("Page 1").fill("I checked this page.");
 				await page.screenshot({ path: info.outputPath("review.png") });
 				await button("Approve reviewed text").click();
+				await button("Continue").click();
+				await page.getByRole("button", { name: /Just read/ }).click();
 				await expect(page.getByText("I checked this page.")).toBeVisible();
 			} else {
-				await page.getByText("Read book", { exact: true }).click();
+				await button("Continue").waitFor();
+				if (name.endsWith(".txt")) {
+					await expect(page.locator(".cloth-cover")).toBeVisible();
+					await page.getByLabel("Author", { exact: true }).fill("Mira Patel");
+					await page.screenshot({ path: info.outputPath("details.png") });
+				}
+				if (name === "digital.pdf")
+					await expect(page.locator(".book-proof img")).toBeVisible();
+				await button("Continue").click();
+				await page.screenshot({ path: info.outputPath("choice.png") });
+				await page.getByRole("button", { name: /Just read/ }).click();
 				await expect(
 					page.getByText("A small bird stopped at the gate."),
 				).toBeVisible();
@@ -77,7 +88,13 @@ test("import private books, review scans, recover and delete", async ({
 				await expect(listen).toBeVisible();
 				await page.screenshot({ path: info.outputPath("private-reader.png") });
 			}
-			await page.goBack();
+			await page.goto("/#/library");
+			await expect(page.locator(".volumes button")).toHaveCount(1);
+			await expect(page.locator(".cover-grid button")).toHaveCount(1);
+			await page.screenshot({
+				path: info.outputPath("shelf-" + name + ".png"),
+			});
+			await page.goto("/#/imports");
 			if (name.endsWith(".txt")) {
 				await add(name);
 				await expect(page.getByText(/Already imported/)).toBeVisible();

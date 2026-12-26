@@ -14,6 +14,7 @@ import { Recall } from "../recall/Recall";
 import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
 import { DiscoverAside } from "./DiscoverAside";
 import { BookDetails } from "./BookDetails";
+import { PrivateCard, useCards, type Slot } from "./PrivateCard";
 import { Card } from "./Card";
 import { landingIndex, resolveDrag } from "./gestures";
 
@@ -52,13 +53,19 @@ export function Feed({
 		excerpt: boolean;
 	} | null>(null);
 	const anchor = stories[anchorIndex];
+	const { slots, available, failed } = useCards(discovery);
+	const [filter, select] = useState("For you");
+	const [personal, pick] = useState("");
+	const chosen =
+		slots.find((s) => s.id === personal) ??
+		(filter === "My books" ? slots[0] : undefined);
 	const review = useRecallSlot(
-		discovery ? anchor : undefined,
+		discovery && !chosen ? anchor : undefined,
 		coasting !== undefined,
 	);
 	useActivity(
 		discovery ? "discover" : "mode",
-		review.active ? undefined : anchor,
+		review.active || chosen ? undefined : anchor,
 	);
 	// Only warm the shared reader code after a pause. Passage authorization
 	// and text requests stay in the reader, never in the scrolling feed.
@@ -76,21 +83,36 @@ export function Feed({
 		}, 350);
 		return () => window.clearTimeout(timer);
 	}, [anchor, review.active, coasting]);
-	const index = review.active ? anchorIndex + 1 : anchorIndex;
-	const feed = review.slot
+	const catalog = review.slot
 		? [
 				...stories.slice(0, anchorIndex + 1),
 				review.slot,
 				...stories.slice(anchorIndex + 1),
 			]
 		: stories;
+	const feed: (Story | RecallSlot | Slot)[] =
+		filter === "My books" ? slots.slice() : [...catalog];
+	if (filter === "For you") {
+		for (let i = 0; i < slots.length && i * 4 + 1 <= feed.length; i++)
+			feed.splice(i * 4 + 1, 0, slots[i]!);
+	}
+	const index = feed.indexOf(
+		chosen ?? (review.active ? review.slot! : anchor!),
+	);
+	const slideId = feed[index]?.id;
 	const previous = feed[index - 1],
 		next = feed[index + 1];
 
-	function go(item: Story | RecallSlot | undefined, fromScroll = false) {
+	function go(item: Story | RecallSlot | Slot | undefined, fromScroll = false) {
 		if (!item) return;
 		userScroll.current = fromScroll;
 		setCoasting(undefined);
+		if ("idea" in item) {
+			pick(item.id);
+			if (review.active) review.leave(true);
+			return;
+		}
+		pick("");
 		if ("recallStory" in item) {
 			review.enter();
 		} else {
@@ -118,7 +140,7 @@ export function Feed({
 	useLayoutEffect(() => {
 		const rail = scroller.current,
 			slide = current.current;
-		if (!rail || !slide) return;
+		if (!rail || !slide || !slideId) return;
 		const old = lastSlide.current;
 		const step = Math.sign(index - lastIndex.current);
 		lastIndex.current = index;
@@ -163,7 +185,7 @@ export function Feed({
 		if (Math.abs(rail.scrollTop - slide.offsetTop) > 1)
 			rail.scrollTop = slide.offsetTop;
 		start.current = null;
-	}, [index, anchor, review.active]);
+	}, [index, slideId]);
 	useLayoutEffect(() => {
 		const rail = scroller.current;
 		if (!rail) return;
@@ -258,7 +280,11 @@ export function Feed({
 		const tap =
 			origin.excerpt &&
 			Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 8;
-		if (tap || direction === "expand")
+		if ((tap || direction === "expand") && chosen)
+			current.current
+				?.querySelector<HTMLElement>(".continue .primary")
+				?.click();
+		else if (tap || direction === "expand")
 			current.current
 				?.querySelector<HTMLAnchorElement>('a.primary[href^="#/read/"]')
 				?.click();
@@ -268,6 +294,24 @@ export function Feed({
 
 	return (
 		<>
+			{available && (
+				<fieldset className="source-tabs" aria-label="Discover from">
+					{["For you", "My books", "Classics"].map((label) => (
+						<button
+							key={label}
+							type="button"
+							aria-pressed={filter === label}
+							onClick={() => {
+								pick("");
+								select(label);
+								if (review.active) review.leave(false);
+							}}
+						>
+							{label}
+						</button>
+					))}
+				</fieldset>
+			)}
 			<div
 				className="rail"
 				ref={scroller}
@@ -281,6 +325,14 @@ export function Feed({
 					start.current = null;
 				}}
 			>
+				{!feed.length && filter === "My books" && (
+					<div className="private-empty">
+						{failed
+							? "Couldn’t load your cards."
+							: "Your private cards will appear here."}
+						<a href="#/library">View library</a>
+					</div>
+				)}
 				{feed.map((story, i) => {
 					// Keep native snap targets in the rail without mounting every card,
 					// audio player or image. Only paint extra neighbors during a fling.
@@ -301,7 +353,9 @@ export function Feed({
 							inert={!active}
 							data-active={active}
 						>
-							{"recallStory" in story ? (
+							{"idea" in story ? (
+								<PrivateCard slot={story} />
+							) : "recallStory" in story ? (
 								<Recall story={story.recallStory} active={active} />
 							) : (
 								<Card
@@ -313,7 +367,7 @@ export function Feed({
 									onSave={() => onSave(story)}
 								/>
 							)}
-							{discovery && !("recallStory" in story) && (
+							{discovery && !("idea" in story) && !("recallStory" in story) && (
 								<>
 									<BookDetails story={story} />
 									{active && (

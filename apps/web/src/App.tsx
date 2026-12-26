@@ -365,7 +365,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (route.kind === "imports" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening private books…</p>}>
-					<Imports key={hash} id={route.id} />
+					<Imports key={hash} id={route.id} action={route.action} />
 				</Suspense>
 			);
 		if (Room && page === "room" && prepared)
@@ -374,8 +374,15 @@ function Shell({ selection }: { selection?: Selection }) {
 					<Room />
 				</Suspense>
 			);
-		if (page === "library")
-			return <LibraryView data={data} stories={allStories} />;
+		if (route.kind === "library")
+			return (
+				<LibraryView
+					key={route.selected}
+					initial={route.selected}
+					data={data}
+					stories={allStories}
+				/>
+			);
 		if (page === "profile") return <Profile stories={allStories} />;
 		if (page === "onboarding")
 			return (

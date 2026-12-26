@@ -3,7 +3,6 @@ import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
 import { cardTheme } from "./cardTheme";
 import { coverUrl } from "./covers";
-import { illustration } from "./illustrations";
 import { useState } from "react";
 import { useSession } from "../library/session";
 import { useMedia } from "../useMedia";
@@ -50,7 +49,7 @@ export function BookLink({
 
 function Artwork({ story, active }: { story: Story; active: boolean }) {
 	const [failed, setFailed] = useState(false);
-	const print = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	const print = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
 	if (!print || (isPrepared(story) && failed))
 		return isPrepared(story) ? (
 			<PreparedCover story={story} size="panel" />
@@ -67,7 +66,7 @@ function Artwork({ story, active }: { story: Story; active: boolean }) {
 		<img
 			alt=""
 			draggable={false}
-			className="print panel"
+			className={isPrepared(story) ? "print panel cover-art" : "print panel"}
 			fetchPriority={active ? "high" : "low"}
 			src={print}
 			onError={() => setFailed(true)}

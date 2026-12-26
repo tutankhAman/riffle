@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Elysia } from "elysia";
 
 const policy = [
-	"default-src 'self'",
+	"default-src 'self'; connect-src 'self' https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.archive.org",
 	"script-src 'self'",
 	"style-src 'self' 'unsafe-inline'",
 	"img-src 'self' data: https://riffle-art.tutankhaman.workers.dev",
@@ -55,7 +55,7 @@ export function site(root: string) {
 	})) {
 		if (
 			entry.isFile() &&
-			/^[\w.-]+-[\w-]{8}\.(?:js|css|jpg|webp|woff2?)$/.test(entry.name)
+			/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|webp|woff2?)$/.test(entry.name)
 		)
 			add("/assets/" + entry.name, "assets/" + entry.name);
 	}

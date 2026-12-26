@@ -15,14 +15,14 @@ type Route =
 			start: number;
 			intent?: "listen" | "resume" | undefined;
 	  }
-	| { kind: "imports"; id: string | undefined }
+	| { kind: "library"; selected?: string }
+	| { kind: "imports"; id: string | undefined; action?: string }
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
 	| {
 			kind:
 				| "onboarding"
 				| "preferences"
-				| "library"
 				| "room"
 				| "login"
 				| "profile"
@@ -55,6 +55,16 @@ export function parseRoute(
 			return { kind: "volume", story, start, intent };
 		return { kind: "missing" };
 	}
+	if (
+		page === "imports" &&
+		hash.startsWith("#/") &&
+		id &&
+		/^[a-f0-9-]{36}$/.test(id) &&
+		raw &&
+		/^(edit|listen|review|idea-\d{1,2}|source-\d{1,2})$/.test(raw) &&
+		tail === undefined
+	)
+		return { kind: "imports", id, action: raw };
 	if (raw !== extra) return { kind: "missing" };
 	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
 		const story = book(id);
@@ -81,6 +91,11 @@ export function parseRoute(
 				? { kind: page }
 				: { kind: "missing" };
 		case "library":
+			return !id
+				? { kind: page }
+				: /^[a-f0-9-]{36}$/.test(id)
+					? { kind: page, selected: id }
+					: { kind: "missing" };
 		case "login":
 		case "profile":
 		case "onboarding":

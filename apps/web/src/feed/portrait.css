@@ -112,7 +112,7 @@
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.12em;
 }
-.book-details img {
+.book-details :is(img, .print.thumbnail) {
 	width: clamp(68px, 24cqi, 100px);
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
@@ -186,7 +186,18 @@
 }
 .art img.print.panel {
 	object-fit: cover;
-	object-position: 53% center;
+	object-position: center top;
+}
+/* Keep the full width of the printed title. Let short covers fade into
+   the same shade as the rest of the card. */
+.art img.print.cover-art,
+.private-card .art .personal img {
+	object-fit: contain;
+	object-position: center top;
+	mask-image: linear-gradient(black 48%, transparent 90%);
+}
+.private-card .art .personal:has(img) {
+	background: var(--shade);
 }
 .art::before {
 	content: "";
@@ -195,7 +206,7 @@
 	z-index: 1;
 	pointer-events: none;
 	backdrop-filter: blur(18px) saturate(1.22);
-	mask-image: linear-gradient(transparent 28%, #0004 36%, #000d 46%, black 53%);
+	mask-image: linear-gradient(transparent 44%, #0004 53%, #000d 65%, black 76%);
 }
 /* Anchor the scrim to the first line even when large text changes the layout. */
 .copy::before {
@@ -463,7 +474,7 @@
 }
 .hook-player {
 	position: absolute;
-	top: clamp(10px, 4cqi, 18px);
+	top: clamp(44px, 16cqi, 76px);
 	right: clamp(10px, 4cqi, 18px);
 	z-index: 4;
 }

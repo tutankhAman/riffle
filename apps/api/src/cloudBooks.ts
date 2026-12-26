@@ -1,3 +1,4 @@
+import { consumeCards } from "./privateCards";
 import { type Database, tables } from "@riffle/db";
 import { eq, sql, and } from "drizzle-orm";
 import { Buffer } from "node:buffer";
@@ -166,6 +167,7 @@ export async function consume(
 		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page`,
 	);
 	if (!job) {
+		if (await consumeCards(db, id, generation)) return again();
 		const waiting = await db.execute(
 			sql`select 1 from import_jobs j join private_books b on b.id=j.book where j.book=${id} and j.generation=${generation} and b.stage='processing'`,
 		);

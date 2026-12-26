@@ -411,6 +411,67 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		expect(
 			(await call(path + id + "/approve", a.cookie, ["Reviewed text."])).status,
 		).toBe(200);
+		const details = {
+			title: "Garden",
+			author: "",
+			genre: "general",
+			language: "en",
+			cover: "",
+			color: "#4d4632",
+			isbn: "",
+		};
+		expect((await call(path + id + "/details", b.cookie, details)).status).toBe(
+			404,
+		);
+		expect((await call(path + id + "/details", a.cookie, details)).status).toBe(
+			200,
+		);
+		expect(await (await call(path + id + "/ideas", a.cookie)).json()).toEqual(
+			[],
+		);
+		const { consumeCards } = await import("../src/privateCards");
+		const generation = crypto.randomUUID();
+		const cards = {
+			target: 5,
+			status: "working",
+			ideas: [],
+			synopsis: "",
+			cost: 0,
+		};
+		await db.$client`update private_books set generation=${generation},cards=${JSON.stringify(cards)}::text::jsonb where id=${id}`;
+		const run: typeof import("@riffle/ai/analysis").analyze = async (
+			options,
+		) => ({
+			usage: { input: 5, output: 10 },
+			ideas: options.blocks.map((quote, block) => ({
+				block,
+				quote,
+				hook: "What " + block + "?",
+				hookHi: "क्या?",
+				topic: "Garden",
+				prompt: "Who?",
+				answer: "Reader",
+				reveal: "Reviewed.",
+			})),
+			overview: { synopsis: "Reviewed.", author: "", genre: "fiction" },
+		});
+		await consumeCards(db, id, generation, async () => {
+			throw Error("interrupted");
+		});
+		const shelf = async () =>
+			(await (await call(path + "shelf", a.cookie)).json()).items[0];
+		expect((await shelf()).cardInfo.status).toBe("failed");
+		await db.$client`update private_books set generation=${generation},cards=${JSON.stringify(cards)}::text::jsonb where id=${id}`;
+		expect(await consumeCards(db, id, generation, run)).toBe(false);
+		expect((await shelf()).cardInfo).toMatchObject({
+			count: 5,
+			status: "ready",
+			cost: 360,
+		});
+		expect((await call(path + id + "/ideas", b.cookie)).status).toBe(404);
+		expect(
+			await (await call(path + id + "/ideas", a.cookie)).json(),
+		).toHaveLength(5);
 		expect((await listen("someone")).status).toBe(404);
 		for (let i = 0; i < 2; i++) {
 			const response = await listen(userId);

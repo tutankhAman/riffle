@@ -4,6 +4,16 @@ Open [Private books](http://127.0.0.1:4280/#/imports) from Library after startin
 
 [Phone shelf](visuals/imports/private-shelf.png) · [Desktop](visuals/imports/desktop.png) · [OCR review](visuals/imports/review.png) · [Reader](visuals/imports/private-reader.png) · [Highlight during playback](visuals/imports/playing.png)
 
+## Covers and cards
+
+Confirm the title, author, genre and language. Riffle checks for EPUB artwork or the first PDF page in the browser. **Find on Open Library** looks up the ISBN when available, then the title and author. Only this button contacts Open Library and its image hosts. Check the edition before continuing. Uploading an image or using the cloth cover also works offline from Open Library. Discover uses the selected cover across the full card.
+
+**Just read** opens the reader without card generation. **Read with Riffle** sends selected passages, title, genre and earlier hooks to Sarvam 105B. A cloud PDF requires separate consent for Sarvam Document AI during import. Local parsing uses Docker. Narration requires separate consent for Bulbul.
+
+Each 1,500 characters counts as about one page. The initial targets are 5 cards under 50 pages, 10 through 100, 15 through 200, 25 through 400, 35 through 600 and 45 beyond that. Each batch adds up to five verified quotes and bilingual hooks. A completed batch stays available if a later one fails. Library shows progress, approximate cost from returned usage and a retry option. After reading, **Edit details & cards** can request two additional batches from the portion reached.
+
+Migration 0009 stores the cover, metadata and cards on the private book. Discover mixes private cards into **For you** on the device. Choose **My books** or **Classics** to separate them. Bookmarks, likes, saved card numbers, review and completion state for imports stay on this device under the account ID. Deleting an import clears its local state on this device. The book and its cards never enter the public catalog.
+
 ## Processing and privacy
 
 - The trusted API checks the session and origin. Migration 0007 stores source bytes, a digest, processing state, reviewed blocks and cached recordings in private PostgreSQL tables. Only the owner can request a document. A foreign key removes recordings on book deletion and books on account deletion. Clearing public history leaves private books intact. Database administrators and backups can access this data. Use encrypted, access-controlled storage and a defined backup expiry before public hosting.
@@ -13,10 +23,12 @@ Open [Private books](http://127.0.0.1:4280/#/imports) from Library after startin
 
 ## Local verification
 
-The container rehearsal disables provider calls. To try live audio locally, set SARVAM_API_KEY and use `bun run local --sarvam-audio --imports` with Docker running. This uses the [cumulative trial ledger](narration.md). Use `bun run local --imports` for local parsing without new audio charges.
+For local cards, set `SARVAM_API_KEY` and a positive `RIFFLE_105B_LIMIT_INR` in the server environment, then run `bun run local --imports`. The shared local spending limit also applies when configured. The container rehearsal disables provider calls. To try live audio locally, set SARVAM_API_KEY and use `bun run local --sarvam-audio --imports` with Docker running. This uses the [cumulative trial ledger](narration.md). Use `bun run local --imports` for local parsing without new audio charges.
 
 Run `RIFFLE_LOCAL_PORT=4280 RIFFLE_TEST_IMPORTS=true bun run e2e -c release.config.ts imports.spec.ts --project=phone`. The [examples](../apps/web/catalog/examples) contain original test prose written for this repository and may be used for testing. The two PDFs present the same sentence as text and a rasterized scan. The [browser test](../apps/web/catalog/imports.spec.ts) uses a disposable account and exercises duplicate and corrupt uploads, retry, OCR correction and deletion. The [integration tests](../apps/api/integration/api.test.ts) cover cross-account denial, delayed processing, cached replay and cascading deletion.
 
 A separate live trial read The Quiet Garden twice. Two Bulbul requests reserved ₹0.2328 in total. Replay made no new paid requests. Deleting the synthetic account left zero private editions and recordings in its test database.
 
 To roll back, stop uploads, allow jobs to settle, back up the database and deploy the previous build. Retain the additive tables so user books survive rollback. The previous build cannot read them.
+
+For the simulated card test, start a separate local API on a disposable development database with `SARVAM_API_KEY=test-only`, `RIFFLE_105B_LIMIT_INR=10`, Docker imports and a loopback public origin. Use `bun --preload ./apps/api/integration/card-fixture.mjs apps/api/src/index.ts` in that test workspace. Run `RIFFLE_TEST_CARD_FIXTURE=true RIFFLE_LOCAL_PORT=4176 bun run e2e -c release.config.ts private-cards.spec.ts` against the integrated site on that port. The preload intercepts the Sarvam call and Playwright supplies the cover search responses.

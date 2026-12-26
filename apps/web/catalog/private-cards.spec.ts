@@ -1,0 +1,135 @@
+import { test, expect } from "@playwright/test";
+test.skip(
+	process.env.RIFFLE_TEST_CARD_FIXTURE !== "true",
+	"Requires an isolated API with a simulated Sarvam transport.",
+);
+test("private discovery uses the selected cover, exact passage, saves and recall", async ({
+	page,
+	baseURL,
+}, info) => {
+	test.setTimeout(110000);
+	const password = crypto.randomUUID();
+	const email = crypto.randomUUID() + "@example.com";
+	await page.goto("/#/imports");
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
+	await button("Sign up").click();
+	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
+	await page.getByLabel("Confirm password", { exact: true }).fill(password);
+	await page.getByLabel("Email").fill(email);
+	await page.getByLabel("Password", { exact: true }).fill(password);
+	await button("Create account").click();
+	try {
+		await page.getByRole("button", { name: "Skip", exact: true }).click();
+		await page.goto("/#/imports");
+
+		const file = page.getByLabel("Choose a book");
+		await file.setInputFiles("catalog/examples/The Quiet Garden.txt");
+		await page.getByRole("checkbox").check();
+		await button("Import book").click();
+		await expect(page.locator(".book-proof .cloth-cover")).toBeVisible();
+		let searches = 0;
+		await page.route("https://openlibrary.org/**", async (route) => {
+			searches++;
+			expect(new URL(route.request().url()).searchParams.get("title")).toBe(
+				"The Quiet Garden",
+			);
+			await route.fulfill({
+				json: {
+					docs:
+						searches === 1
+							? []
+							: [{ cover_i: 123, author_name: ["Mira Patel"] }],
+				},
+			});
+		});
+		await page.route("https://covers.openlibrary.org/**", (route) =>
+			route.fulfill({
+				path: "src/account/covers/meditations.webp",
+				contentType: "image/webp",
+			}),
+		);
+		await button("Find on Open Library").click();
+		await expect(page.getByText(/No cover found/)).toBeVisible();
+		await expect(page.locator(".book-proof .cloth-cover")).toBeVisible();
+		await button("Find on Open Library").click();
+		await expect(page.locator(".book-proof img")).toBeVisible();
+		const art = await page.locator(".book-proof img").getAttribute("src");
+		await button("Continue").click();
+		await page.getByRole("button", { name: /Read with Riffle/ }).click();
+		await expect(page.getByText(/5 of 5 cards/)).toBeVisible({
+			timeout: 12000,
+		});
+		await expect(page.locator(".desk img")).toHaveAttribute("src", art!);
+		await page.goto("/#/discover");
+		await button("My books").click();
+		const card = page.locator(".slide[data-active=true] .private-card");
+		await expect(card.locator("img")).toHaveAttribute("src", art!);
+		await expect(card.getByRole("heading")).toHaveText(
+			"What stopped at the garden gate?",
+		);
+		const bounds = await card.boundingBox();
+		const poster = await card.locator(".art img").boundingBox();
+		expect(poster?.width).toBeCloseTo(bounds!.width, 0);
+		expect(poster?.height).toBeCloseTo(bounds!.height, 0);
+		await page.screenshot({ path: info.outputPath("private-card.png") });
+		await card.getByText("हिन्दी").click();
+		await expect(card.getByRole("heading")).toContainText("बगीचे");
+		await card.getByRole("button", { name: "Like book" }).click();
+		await card.getByRole("button", { name: "Save idea" }).click();
+		await card.getByText("Reveal idea").click();
+		await expect(card.locator("blockquote")).toContainText(
+			"A small bird stopped at the gate.",
+		);
+		await card.getByText("Test your recall").click();
+		await card.getByText("Show answer").click();
+		await expect(card.getByText("At the gate.", { exact: true })).toBeVisible();
+		await card.getByText("Read in context").click();
+		await expect(page.locator(".volume-text mark.card-excerpt")).toHaveText(
+			"A small bird stopped at the gate.",
+		);
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					Object.keys(localStorage).some((key) =>
+						key.startsWith("riffle:private-position:"),
+					),
+				),
+			)
+			.toBe(true);
+		await page.goto("/#/library");
+		await button("Liked").click();
+		await expect(page.locator(".cover-grid button")).toHaveCount(1);
+		await button("Saved").click();
+		await expect(page.locator(".cover-grid button")).toHaveCount(1);
+		await page.locator(".book-record summary").click();
+		await page.getByText("Saved idea 1").click();
+		await expect(page.locator("blockquote")).toContainText(
+			"A small bird stopped at the gate.",
+		);
+		await page.goto("/#/discover");
+		await button("Classics").click();
+		await expect(page.locator(".private-card")).toHaveCount(0);
+		await button("For you").click();
+		await expect(page.locator(".private-card").first()).toBeAttached();
+		await page.goto("/#/library");
+		await page.getByText("Edit details & cards").click();
+		await button("Use default cover").click();
+		await button("Continue").click();
+		await page.getByRole("button", { name: /5 more cards/ }).click();
+		await expect(page.getByText(/10 of 10 cards/)).toBeVisible({
+			timeout: 12000,
+		});
+		await page.goto("/#/discover");
+		await button("My books").click();
+		await expect(card.locator(".cloth-cover")).toBeVisible();
+		await page.screenshot({ path: info.outputPath("fallback.png") });
+	} finally {
+		const result = await page.request.post("/api/auth/delete-user", {
+			headers: { origin: new URL(baseURL!).origin },
+			data: { password },
+		});
+		expect(result.ok()).toBe(true);
+	}
+});

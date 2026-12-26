@@ -49,15 +49,24 @@ type Props = {
 	story: ReadingBook;
 	initial: number;
 	offset?: number;
+	quoteLength?: number;
 	intent?: "resume" | "listen" | "card" | undefined;
 };
-export default function Volume({ story, initial, offset = 0, intent }: Props) {
+export default function Volume({
+	story,
+	initial,
+	offset = 0,
+	quoteLength = 0,
+	intent,
+}: Props) {
 	const { prefs, style, panel } = usePreferences();
 	const phone = useMedia(phoneQuery);
 	const paged = prefs.mode === "page";
 	const [opening] = useState(() => {
 		if ("owner" in story)
-			return privatePosition(story) ?? { ordinal: 0, offset: 0 };
+			return intent === "card"
+				? { ordinal: initial, offset }
+				: (privatePosition(story) ?? { ordinal: 0, offset: 0 });
 		const saved =
 			intent === "listen" || intent === "resume"
 				? getBookmark(story)
@@ -76,7 +85,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [defaultLocale] = useState(
 		() => currentData().taste.narrationLocale ?? "en",
 	);
-	const [bookLocale, setLocale] = useState<typeof defaultLocale>();
+	const [bookLocale, setLocale] = useState<typeof defaultLocale | undefined>(
+		"owner" in story && story.language !== "other" ? story.language : undefined,
+	);
 	const locale = bookLocale ?? defaultLocale;
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
@@ -409,24 +420,26 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 							block={b.ordinal}
 							trimStart={cut}
 							excerpt={
-								excerpt?.start &&
-								excerpt.block !== undefined &&
-								b.ordinal >= initial &&
-								b.ordinal <= excerpt.block
-									? {
-											from: b.ordinal === initial ? opening.offset : 0,
-											to:
-												b.ordinal === excerpt.block
-													? Math.max(0, (excerpt.offset ?? 0) - 1)
-													: b.text.length,
-										}
-									: undefined
+								quoteLength && b.ordinal === initial
+									? { from: opening.offset, to: opening.offset + quoteLength }
+									: excerpt?.start &&
+											excerpt.block !== undefined &&
+											b.ordinal >= initial &&
+											b.ordinal <= excerpt.block
+										? {
+												from: b.ordinal === initial ? opening.offset : 0,
+												to:
+													b.ordinal === excerpt.block
+														? Math.max(0, (excerpt.offset ?? 0) - 1)
+														: b.text.length,
+											}
+										: undefined
 							}
 						/>
 					</p>,
 				];
 			}),
-		[data, trim, excerpt, initial, opening.offset],
+		[data, trim, excerpt, initial, opening.offset, quoteLength],
 	);
 	// Estimate the unread part of this chapter even when its last window has not loaded.
 	const minutes =
@@ -491,7 +504,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
 					</a>
 					{"owner" in story && (
-						<details className="private-audio" hidden={consent}>
+						<details
+							className="private-audio"
+							open={(intent === "listen" && !consent) || undefined}
+							hidden={consent}
+						>
 							<summary>
 								<Headphones /> <span>Listen with AI</span>
 							</summary>
