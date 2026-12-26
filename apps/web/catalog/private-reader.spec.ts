@@ -57,7 +57,7 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),
 		).toHaveCount(0);
-		const language = page.getByLabel("Book language");
+		const language = page.getByRole("combobox", { name: "Listen in" });
 		await expect(language.locator("option")).toHaveCount(11);
 		await expect(language).toHaveValue("ta");
 		await expect(page.locator(".volume-text")).not.toHaveAttribute(
@@ -65,7 +65,10 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 			"ta",
 		);
 		await language.selectOption("od");
-		await expect(page.locator(".volume-text")).toHaveAttribute("lang", "or");
+		await expect(page.locator(".volume-text")).not.toHaveAttribute(
+			"lang",
+			"or",
+		);
 		await page.locator(".private-audio input").check();
 		await expect(
 			page
