@@ -163,7 +163,13 @@ test("a rejected proposal settles the reported token receipt", async () => {
 
 test("private cards bind numbered excerpts without copying model punctuation", async () => {
 	const blocks = ["She whispered, “Is it open?”", "Only the gate was locked."];
-	const first = { ...idea, quote: undefined, block: "0" };
+	const first = {
+		...idea,
+		setup: "A whisper broke the silence.",
+		setupHi: "एक फुसफुसाहट ने सन्नाटा तोड़ा।",
+		quote: undefined,
+		block: "0",
+	};
 	const second = { ...first, block: 1, hook: "What was locked?" };
 	const run = (cards: unknown[]) =>
 		analyze({
@@ -183,6 +189,10 @@ test("private cards bind numbered excerpts without copying model punctuation", a
 		{ block: "" },
 		{ block: 1 },
 		{ block: "01" },
+		{ setup: undefined },
+		{ setupHi: "English" },
+		{ setup: idea.hook },
+		{ setupHi: idea.hookHi },
 		{ hook: "..." },
 		{ quote: "Not in the book" },
 		{ hookHi: "hello" },

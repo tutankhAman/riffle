@@ -72,7 +72,21 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await button("My books").click();
 		const card = page.locator(".slide[data-active=true] .private-card");
 		await expect(card.locator("img")).toHaveAttribute("src", art!);
-		await expect(card.getByRole("heading")).toHaveText(
+		const active = page.locator(".slide[data-active=true]");
+		if (info.project.name === "desktop") {
+			await expect(active.locator(".book-details")).toContainText(
+				"The Quiet Garden",
+			);
+			await expect(active.locator(".aside-heading")).toHaveText("Next idea");
+			await expect(active.locator(".upcoming-books button")).toHaveCount(1);
+		}
+		await expect(page.locator(".slide .card:not(.private-card)")).toHaveCount(
+			0,
+		);
+		await expect(card.locator(".setup:lang(en)")).toHaveText(
+			"The orchard fell silent beside the garden gate.",
+		);
+		await expect(card.locator("h1.question")).toHaveText(
 			"What stopped at the garden gate?",
 		);
 		const bounds = await card.boundingBox();
@@ -81,6 +95,9 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		expect(poster?.height).toBeCloseTo(bounds!.height, 0);
 		await page.screenshot({ path: info.outputPath("private-card.png") });
 		await card.getByText("हिन्दी").click();
+		await expect(card.locator(".setup:lang(hi)")).toHaveText(
+			"बगीचे के फाटक के पास सन्नाटा छा गया।",
+		);
 		await expect(card.getByRole("heading")).toContainText("बगीचे");
 		await card.getByRole("button", { name: "Like book" }).click();
 		await card.getByRole("button", { name: "Save idea" }).click();
@@ -119,6 +136,17 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(page.locator(".private-card")).toHaveCount(0);
 		await button("For you").click();
 		await expect(page.locator(".private-card").first()).toBeAttached();
+		await expect(active.locator(".card:not(.private-card)")).toBeVisible();
+		if (info.project.name === "desktop") {
+			await active
+				.getByRole("button", { name: /Jump to The Quiet Garden/ })
+				.click();
+			await expect(card).toBeVisible();
+			await expect(active.locator(".aside-heading")).toHaveText("Up next");
+			await expect(active.locator(".upcoming-books .personal")).toHaveCount(0);
+			await active.locator(".upcoming-books button").first().click();
+			await expect(active.locator(".card:not(.private-card)")).toBeVisible();
+		}
 		await page.goto("/#/library");
 		await page.getByText("Edit details & cards").click();
 		await button("Use default cover").click();

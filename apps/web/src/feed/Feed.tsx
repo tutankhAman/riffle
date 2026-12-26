@@ -57,8 +57,10 @@ export function Feed({
 	const [filter, select] = useState("For you");
 	const [personal, pick] = useState("");
 	const chosen =
-		slots.find((s) => s.id === personal) ??
-		(filter === "My books" ? slots[0] : undefined);
+		filter === "Classics"
+			? undefined
+			: (slots.find((s) => s.id === personal) ??
+				(filter === "My books" || !anchor ? slots[0] : undefined));
 	const review = useRecallSlot(
 		discovery && !chosen ? anchor : undefined,
 		coasting !== undefined,
@@ -93,8 +95,15 @@ export function Feed({
 	const feed: (Story | RecallSlot | Slot)[] =
 		filter === "My books" ? slots.slice() : [...catalog];
 	if (filter === "For you") {
-		for (let i = 0; i < slots.length && i * 4 + 1 <= feed.length; i++)
-			feed.splice(i * 4 + 1, 0, slots[i]!);
+		let insertion = 1;
+		for (const slot of slots) {
+			if (insertion >= feed.length) {
+				feed.push(slot);
+			} else {
+				feed.splice(insertion, 0, slot);
+				insertion += 4;
+			}
+		}
 	}
 	const index = feed.indexOf(
 		chosen ?? (review.active ? review.slot! : anchor!),
@@ -367,15 +376,11 @@ export function Feed({
 									onSave={() => onSave(story)}
 								/>
 							)}
-							{discovery && !("idea" in story) && !("recallStory" in story) && (
+							{discovery && !("recallStory" in story) && (
 								<>
 									<BookDetails story={story} />
 									{active && (
-										<DiscoverAside
-											stories={stories}
-											index={anchorIndex}
-											go={go}
-										/>
+										<DiscoverAside stories={feed} index={index} go={go} />
 									)}
 								</>
 							)}

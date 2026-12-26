@@ -35,6 +35,8 @@ globalThis.fetch = async (url, init) => {
 							"Who waited in the still garden?",
 							"What did the bird find?",
 						][block],
+				setup: "The orchard fell silent beside the garden gate.",
+				setupHi: "बगीचे के फाटक के पास सन्नाटा छा गया।",
 				hookHi: "बगीचे के दरवाज़े पर कौन रुका?",
 				reveal: "A small bird stopped at the gate.",
 				topic: "The garden",

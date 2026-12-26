@@ -101,6 +101,8 @@ export function PrivateCard({
 		mark(owner, item.id, patch);
 		set(marks(owner, item.id));
 	}
+	const lang = hi ? "hi" : "en";
+	const setup = hi ? idea.setupHi : idea.setup;
 	const saved = state.saved.includes(number);
 	const actions = (
 		<div className="card-actions">
@@ -152,7 +154,12 @@ export function PrivateCard({
 				</button>
 			</div>
 			<div className="copy">
-				<h1 lang={hi ? "hi" : "en"}>{hi ? idea.hookHi : idea.hook}</h1>
+				<p className="setup" lang={setup ? lang : "en"}>
+					{setup ?? idea.topic}
+				</p>
+				<h1 className="question" lang={lang}>
+					{hi ? idea.hookHi : idea.hook}
+				</h1>
 				<div className="private-credit">
 					<strong>{item.title}</strong>
 					{d.author && <span>{d.author}</span>}

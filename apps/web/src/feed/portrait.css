@@ -89,7 +89,7 @@
 			max(320px, calc(var(--height) * 0.5625))
 		);
 	}
-	.slide:has(.book-details) .copy .book {
+	.slide:has(.book-details) .copy :is(.book, .private-credit) {
 		display: none;
 	}
 	.slide:has(.book-details) .continue {
@@ -112,7 +112,7 @@
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.12em;
 }
-.book-details :is(img, .print.thumbnail) {
+.book-details :is(a > img, .print.thumbnail, .jacket) {
 	width: clamp(68px, 24cqi, 100px);
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
@@ -133,11 +133,11 @@
 .book-details div {
 	font-weight: 600;
 }
-.book-details span {
+.book-details div > span {
 	font-weight: 450;
 	color: var(--muted);
 }
-.book-details span::before {
+.book-details div > span::before {
 	content: " · ";
 	white-space: pre;
 	margin-inline: 0.15em;

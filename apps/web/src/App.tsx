@@ -281,11 +281,13 @@ function Shell({ selection }: { selection?: Selection }) {
 					return;
 			}
 			if (event.key === "ArrowRight") {
-				const link = main.current?.querySelector<HTMLAnchorElement>(
-					'[data-active="true"] a[href^="#/read/"]',
+				const link = main.current?.querySelector<HTMLElement>(
+					'[data-active="true"] :is(a[href^="#/read/"],.private-card .continue .primary)',
 				);
 				if (link) {
 					event.preventDefault();
+					// Back can cancel the reader transition before the feed unmounts.
+					link.focus({ preventScroll: true });
 					link.click();
 				}
 			}

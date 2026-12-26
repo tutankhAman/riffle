@@ -32,6 +32,9 @@ export const bookDetails = z.strictObject({
 });
 export type Details = z.infer<typeof bookDetails>;
 export type PrivateIdea = {
+	// Earlier batches stored only the question.
+	setup?: string;
+	setupHi?: string;
 	block: number;
 	quote: string;
 	hook: string;
