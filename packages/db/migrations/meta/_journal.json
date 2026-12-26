@@ -71,6 +71,13 @@
 			"when": 1798400000000,
 			"tag": "0009_private_cards",
 			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1798400001000,
+			"tag": "0010_translations",
+			"breakpoints": true
 		}
 	]
 }

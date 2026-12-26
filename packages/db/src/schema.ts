@@ -358,3 +358,14 @@ export const recordings = pgTable(
 	},
 	(t) => [index().on(t.book)],
 );
+
+export const translations = pgTable(
+	"translations",
+	{
+		key: text().primaryKey(),
+		book: text().references(() => imports.id, { onDelete: "cascade" }),
+		edition: text().references(() => editions.id, { onDelete: "cascade" }),
+		content: jsonb("content").$type<Record<string, string>>().notNull(),
+	},
+	(t) => [index().on(t.book), index().on(t.edition)],
+);
