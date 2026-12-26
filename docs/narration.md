@@ -2,11 +2,13 @@
 
 [Discover hook](visuals/streaming/hook.png) · [Highlighted original](visuals/streaming/reading.png) · [Audiobook player](visuals/streaming/book.png)
 
+The speaker above the text toggles automatic narration across cards on this device. Use **Card settings** (•••) for language and playback speed. Language applies to card text, card speech and recall dictation. Changing speed uses local playback and keeps the same recording. English cards join the opening and hook into one request. Hindi cards use the complete localized passage.
+
 The active card waits 300 ms at 65% visibility before requesting English or Hindi speech. Mute stops playback, detaches requests and persists across cards, visits and tabs. A browser that denies autoplay leaves **Listen** available on the same recording. Automatic playback earns no recommendation credit.
 
 In a prepared reader or source view, choose **Listen from here** or **From beginning**. The English original continues through uncited paragraphs. Speed, seek, pause, resume and stop operate locally. Guest bookmarks persist on this device. Signed-in bookmarks last for the current account session and deletion epoch. Listening does not automatically grant reading coverage.
 
-The highlight follows the hook or exact text segment. A caption follows passages outside the displayed excerpt. There are no inferred word timestamps. Text segmentation preserves dialogue, abbreviations and punctuation without asking a language model to rewrite the book. The first segment of a paragraph targets 140 characters. The hard limit is 450 UTF-16 units. The player requests at most one successor when five seconds of listening remain, adjusted for playback speed.
+The card estimates the transition between the two lines using their relative length and the recording duration. The book reader highlights the exact speech segment. A caption follows passages outside the displayed excerpt. There are no inferred word timestamps. Text segmentation preserves dialogue, abbreviations and punctuation without asking a language model to rewrite the book. The first segment of a paragraph targets 140 characters. The hard limit is 450 UTF-16 units. The player requests at most one successor when five seconds of listening remain, adjusted for playback speed.
 
 ## Local setup
 

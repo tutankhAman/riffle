@@ -56,7 +56,9 @@ test("prepared reading and preferences sync across devices until account deletio
 			.toEqual([]);
 		await active.getByRole("button", { name: "Save idea" }).click();
 		await active.getByRole("button", { name: "Like book" }).click();
-		await active.getByRole("button", { name: "Switch text language" }).click();
+		await active.getByRole("button", { name: "Card settings" }).click();
+		await active.getByLabel("Card language").selectOption("hi");
+		await page.keyboard.press("Escape");
 		await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 		await read.click();
 		await expect(page.locator(".prepared-answer")).toBeVisible();

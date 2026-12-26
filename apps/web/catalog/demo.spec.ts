@@ -40,7 +40,9 @@ test("From a ride in the rain to a remembered detail", async ({
 		"Why did Mrs. Bennet want Jane caught in the rain?",
 	);
 	await hold("01-curiosity", 2700);
-	await active.getByRole("button", { name: "Switch text language" }).click();
+	await active.getByRole("button", { name: "Card settings" }).click();
+	await active.getByLabel("Card language").selectOption("hi");
+	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveText(
 		"मिसेज़ बेनेट क्यों चाहती थीं कि जेन बारिश में फँस जाए?",
 	);

@@ -43,10 +43,30 @@ export function Reader({
 	const translation = translations[story.id];
 	const translated = hindi && !prepared && !!translation?.passage.length;
 	const paragraphs = translated ? translation.passage : story.passage.en;
+	const continuation = prepared && !passageNotice && story.passage.continuation;
 	const hindiHook = prepared && hindi && !!story.hookHi;
 	return (
 		<FollowNarration>
 			<article ref={article}>
+				{continuation && (
+					<section className="continuation" lang="en">
+						<span className="label">{story.title} · English original</span>
+						{continuation.paragraphs.map((line, index) => (
+							<p key={story.id + index}>{line}</p>
+						))}
+						{continuation.next !== null ? (
+							<a
+								className="primary"
+								onClick={openLink}
+								href={"#/volume/" + story.id + "/" + continuation.next}
+							>
+								Continue reading
+							</a>
+						) : (
+							<h2>End of book</h2>
+						)}
+					</section>
+				)}
 				<div className="flex flex-wrap justify-between items-center gap-3">
 					<span className="label">
 						{prepared

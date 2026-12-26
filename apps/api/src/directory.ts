@@ -2,6 +2,7 @@ import { tables, type Database } from "@riffle/db";
 import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
 import { Elysia, t } from "elysia";
+import { continuation, continuationPosition } from "./openings/continuation";
 import { withSetup } from "./openings";
 
 const { books, editions, ideas, manifests, supports, segments } = tables;
@@ -225,7 +226,11 @@ export function directoryRoutes(db: Database) {
 		)
 		.get(
 			"/v1/editions/:id/text",
-			async ({ params, status }) => {
+			async ({ params, query, status }) => {
+				const after = query.after ?? "";
+				const point = continuationPosition(after);
+				// Read only the requested card's continuation, under the same
+				// publication and full-text permissions as the selected passage.
 				const chapters = await db
 					.select({
 						id: ideas.id,
@@ -236,6 +241,15 @@ export function directoryRoutes(db: Database) {
 						prompt: supports.prompt,
 						answer: supports.answer,
 						en: ideas.paragraphs,
+						lines: point
+							? sql<
+									string[]
+								>`case when ${ideas.id} = ${after} and ${editions.depth} = 'complete'
+                            then array(select s.content from source_segments s
+                                where s.edition_id = ${editions.id} and s.ordinal >= ${point.block}
+                                order by s.ordinal limit 6)
+                            else array[]::text[] end`
+							: sql<string[]>`array[]::text[]`,
 					})
 					.from(editions)
 					.innerJoin(manifests, eq(manifests.editionId, editions.id))
@@ -244,8 +258,14 @@ export function directoryRoutes(db: Database) {
 					.where(and(eligible, eq(editions.id, params.id)))
 					.orderBy(...sourceOrder);
 				if (!chapters.length) return status(404, { error: "missing" });
-				return chapters.map(withSetup);
+				return chapters.map(({ lines, ...row }) => ({
+					...withSetup(row),
+					continuation: continuation(row.id, lines),
+				}));
 			},
-			{ params: t.Object({ id: t.String({ maxLength: 80 }) }) },
+			{
+				params: t.Object({ id: t.String({ maxLength: 80 }) }),
+				query: t.Object({ after: t.Optional(t.String({ maxLength: 100 })) }),
+			},
 		);
 }

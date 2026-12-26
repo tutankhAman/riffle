@@ -31,77 +31,13 @@
 .sheet .prepared-source h2 {
 	margin: 0.625rem 0;
 }
-.hook-player {
-	position: absolute;
-	top: 1rem;
-	left: 1rem;
-	display: grid;
-	grid-template-columns: auto auto auto;
-	align-items: center;
-	border-radius: 1.45rem;
-	padding-inline: 0.25rem 0.65rem;
-	background: #fffef9f5;
-	box-shadow: 0 2px 8px #192f2a14;
-	max-width: calc(100% - 6.5rem);
-	color: var(--ink);
+
+.sheet .continuation {
+	padding-bottom: 2rem;
+	margin-bottom: 2rem;
+	border-bottom: 1px solid var(--line);
 }
-.hook-mute {
-	grid-column: 1;
-	grid-row: 1;
-	width: 44px;
-	border-radius: 50%;
-}
-.hook-mute:hover {
-	background: var(--shade);
-}
-.hook-player > select {
-	grid-column: 2;
-	grid-row: 1;
-	min-width: 0;
-	background: transparent;
-	font-size: 0.825rem;
-	padding: 0.35rem;
-	font-weight: 600;
-}
-.hook-player .listen {
-	grid-row: 1;
-	grid-column: 3;
-	padding-inline: 0.65rem;
-	font-size: 0.9rem;
-}
-.hook-player .timeline,
-.hook-player [role="status"] {
-	grid-column: 1 / -1;
-	padding-inline: 0.45rem;
-	border-top: 1px solid var(--line);
-}
-.hook-player [role="status"] {
-	color: var(--muted);
-	font-size: 0.84rem;
-	padding-block: 0.6rem;
-}
-.hook-player [role="status"]:empty {
-	padding: 0;
-	border: none;
-}
-.hook-player .timeline {
-	font-variant-numeric: tabular-nums;
-	padding-bottom: 0.25rem;
-}
-@media (max-width: 760px) {
-	.hook-player {
-		top: 0.65rem;
-		left: 0.65rem;
-		max-width: calc(100% - 5.65rem);
-	}
-}
-@media (max-width: 375px) {
-	.hook-player .listen {
-		padding-inline: 0.35rem;
-		gap: 0.25rem;
-		font-size: 0.8rem;
-	}
-	.hook-player .timeline {
-		min-width: 0;
-	}
+.sheet .continuation p {
+	font-family: var(--serif);
+	margin-block: 1.25rem;
 }

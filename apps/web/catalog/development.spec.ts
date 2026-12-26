@@ -11,10 +11,12 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 		await page.goto("/");
 		const active = page.locator('[data-active="true"]');
 		await expect(active.locator("h1")).toBeVisible();
+		const settings = active.getByRole("button", { name: "Card settings" });
+		await settings.click();
 		const listen = active.getByRole("button", { name: "Listen", exact: true });
 		const pause = active.getByRole("button", { name: "Pause", exact: true });
 		for (const locale of ["en", "hi"]) {
-			await active.getByLabel("Narration language").selectOption(locale);
+			await active.getByLabel("Card language").selectOption(locale);
 			await expect(pause).toBeVisible({ timeout: 65000 });
 			if (process.env.RIFFLE_RECORD && locale === "en")
 				await page.screenshot({ path: info.outputPath("hook-playing.png") });
@@ -29,6 +31,7 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 		const beforeReload = posts.length;
 		console.log("Automatic audio requests", beforeReload);
 		await page.reload();
+		await settings.click();
 		await expect(pause).toBeVisible();
 		expect(posts.length).toBe(beforeReload);
 	});

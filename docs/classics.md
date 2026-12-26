@@ -1,6 +1,6 @@
 # The 24 classics
 
-Each reading guide follows the story or argument of one book. The feed contains 30 cards per title. English setups and payoffs, Hindi hooks, and recall prompts are original AI-assisted editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
+Each reading guide follows the story or argument of one book. The feed contains 30 cards per title. The two English lines on each card form one continuous quotation from the stored edition, with whitespace normalized between paragraphs. Hindi translations were drafted with IndicTrans2 and edited with AI assistance. The reading guides and recall prompts are editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
 
 | Work                              | Edition text                                    | Coverage                       | Guide                                                                        |
 | --------------------------------- | ----------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
@@ -13,6 +13,8 @@ Each reading guide follows the story or argument of one book. The feed contains 
 | Beyond Good and Evil              | Helen Zimmern translation                       | 9 chapters and concluding poem | [Analysis](../catalog/philosophy/beyond-good-and-evil/analysis.md)           |
 
 The edition files record the exact Project Gutenberg transcriptions. Archive scans help identify the works and may use different printings or translations. Paragraph boundaries follow the transcriptions and source anchors use normalized whitespace. The full original passages and reading guides are available in English. Hindi hooks point to those English passages.
+
+The continuation for each card in `catalog/continuations.json` is the zero-based block and UTF-16 offset of the first unread character. When editing either line, run `bun test apps/api/src/openings` to verify that the quotation and the next line still meet. The original guide anchor remains independent for recall and citation.
 
 ## Artwork for the first seven books
 

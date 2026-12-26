@@ -56,7 +56,8 @@
 	.spoken-caption {
 	display: none;
 }
-.card:has(audio[data-speaking]) .spoken-hook {
+.card:has(audio[data-speaking="opening"]) .spoken-opening,
+.card:has(audio[data-speaking="hook"]) .spoken-hook {
 	background: #ffe3ac;
 	color: #452716;
 	border-radius: 0.14em;

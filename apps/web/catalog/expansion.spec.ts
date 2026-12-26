@@ -49,7 +49,7 @@ test("offline expansion keeps the delivered answer and retry opens the same idea
 	await expect(card.answer).toHaveText(card.reveal);
 });
 
-test("a slow edition cannot block the answer or grant premature reading credit", async ({
+test("a slow edition cannot spoil the continuation or grant premature reading credit", async ({
 	page,
 }) => {
 	const card = await firstCard(page);
@@ -85,8 +85,8 @@ test("a slow edition cannot block the answer or grant premature reading credit",
 	try {
 		await card.expand();
 		await requested;
-		await expect(card.answer).toHaveText(card.reveal);
-		await expect(card.answer).toBeVisible();
+		await expect(card.answer).toHaveCount(0);
+		await expect(page.getByText("Opening book…")).toBeVisible();
 		await expect(page.locator("[data-paragraph]")).toHaveCount(0);
 		expect(await guestHistory()).toEqual(before);
 	} finally {

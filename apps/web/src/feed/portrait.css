@@ -132,7 +132,7 @@
 		color-mix(in srgb, var(--shade) 92%, transparent)
 	);
 }
-.card .art :is(.clip, .hook-player, .switch-text, .retry-art) {
+.card .art :is(.clip, .switch-text, .retry-art) {
 	z-index: 2;
 	color: var(--ink);
 	background: color-mix(in srgb, var(--shade) 81%, transparent);
@@ -143,9 +143,7 @@
 .card .switch-text:hover {
 	background: var(--shade);
 }
-.card .hook-player [role="status"] {
-	color: var(--ink);
-}
+
 .card .clip {
 	left: 1rem;
 	top: 1rem;
@@ -412,4 +410,117 @@
 	.continue .primary {
 		padding: 0.6rem 0.9rem;
 	}
+}
+.hook-player {
+	position: absolute;
+	top: clamp(10px, 4cqi, 18px);
+	right: clamp(10px, 4cqi, 18px);
+	z-index: 4;
+}
+.copy .speaker-slot {
+	position: absolute;
+	right: 5cqi;
+	bottom: calc(100% + 10px);
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: 0.5rem;
+}
+.card :is(.card-options, .hook-mute, .audio-recover) {
+	display: grid;
+	place-items: center;
+	color: #fffdf7;
+	background: #17150fb3;
+	border: 1px solid #ffffff40;
+	backdrop-filter: blur(12px);
+	border-radius: 999px;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+}
+.card .audio-recover {
+	width: auto;
+	padding-inline: 0.9rem;
+	font-size: 0.85rem;
+}
+.card :is(.card-options, .hook-mute, .audio-recover):hover,
+.card .card-options[aria-expanded="true"] {
+	background: #15140ff2;
+}
+.card .hook-mute svg {
+	width: 21px;
+	height: 21px;
+}
+.card .card-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	width: min(264px, 90cqi);
+	background: #fffdf6;
+	color: #17372e;
+	border-radius: 18px;
+	padding: 0.65rem 1rem;
+	box-shadow: 0 10px 32px #130d0638;
+	font-size: 0.92rem;
+}
+.card-menu label,
+.card-menu .timeline {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding-block: 0.25rem;
+	font-weight: 600;
+}
+.card-menu select {
+	width: 7.2rem;
+	min-height: 44px;
+	padding-inline: 0.65rem;
+	border-radius: 0.75rem;
+	color: inherit;
+	background: #efeee5;
+}
+.card-menu:not([hidden]) {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr);
+}
+.card-menu label,
+.card-menu [role="status"],
+.card-menu .listen {
+	grid-column: 1 / -1;
+}
+.card-menu .listen {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+}
+.card-menu:has(.timeline) .listen {
+	grid-column: 1;
+	padding: 0;
+}
+.card-menu .timeline {
+	grid-column: 2;
+	min-width: 0;
+}
+.card-menu [role="status"]:empty {
+	display: none;
+}
+.copy .setup:lang(hi) {
+	line-height: 1.42;
+}
+.card-menu .timeline input {
+	flex: 1;
+	min-width: 0;
+	accent-color: #17372e;
+}
+.card-menu [role="status"] {
+	font-size: 0.82rem;
+}
+.card-menu :focus-visible {
+	outline: 2px solid #17372e !important;
+}
+
+.card :is(.setup, h1, .art img) {
+	cursor: pointer;
 }

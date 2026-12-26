@@ -1,8 +1,11 @@
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import { makePrepared } from "@riffle/core/catalog";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Player } from "../narration/Player";
-import { Reader } from "./Reader";
+// Bun does not run Vite's asset glob transform when rendering the reader.
+mock.module("../feed/covers", () => ({ coverUrl: () => undefined }));
+mock.module("../feed/illustrations", () => ({ illustration: () => undefined }));
+const { Reader } = await import("./Reader");
 
 const story = {
 	...makePrepared({
@@ -59,4 +62,18 @@ test("English deep links keep the opening with the hook and reveal", () => {
 	expect(html).toContain(story.setup);
 	expect(html.indexOf(story.setup)).toBeLessThan(html.indexOf(story.hook));
 	expect(html.indexOf(story.hook)).toBeLessThan(html.indexOf(story.reveal));
+});
+
+test("the next words precede the guide and its independently credited passage", () => {
+	const continuation = { paragraphs: ["A flash lit the stage."], next: 12 };
+	const entry = { ...story, passage: { ...story.passage, continuation } };
+	const html = renderToStaticMarkup(
+		<Reader story={entry} hindi={false} toggle={() => {}} />,
+	);
+	expect(html).toContain("A flash lit the stage.");
+	expect(html.indexOf("A flash lit the stage.")).toBeLessThan(
+		html.indexOf(story.setup),
+	);
+	expect(html).toContain("#/volume/rain-v1-2/12");
+	expect(html.match(/data-paragraph=/g)).toHaveLength(1);
 });

@@ -30,7 +30,9 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	const link = await current.locator('[href^="#/read/"]').getAttribute("href");
 	await current.getByRole("button", { name: "Save idea" }).click();
 	await current.getByRole("button", { name: "Like book" }).click();
-	await current.getByRole("button", { name: "Switch text language" }).click();
+	await current.getByRole("button", { name: "Card settings" }).click();
+	await current.getByLabel("Card language").selectOption("hi");
+	await page.keyboard.press("Escape");
 	await expect(current.locator("h1")).toHaveAttribute("lang", "hi");
 	await save("hindi");
 	await current.locator('[href^="#/read/"]').click();

@@ -1,0 +1,392 @@
+.stage {
+	--ink: #192f2a;
+	--green: #1b4237;
+	--muted: #55635e;
+	--line: #deded3;
+	--rust: #a34224;
+	font-family: dm-sans, sans-serif;
+	color: var(--ink);
+	background: #f6f4ed;
+	font-size: 30px;
+	letter-spacing: -0.028em;
+}
+.stage * {
+	box-sizing: border-box;
+}
+.center {
+	align-items: center;
+	justify-content: center;
+}
+.row,
+.cta,
+i {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+svg {
+	width: 1.12em;
+	height: 1.12em;
+	stroke-width: 1.75;
+}
+.headline,
+.brand {
+	text-align: center;
+	font-weight: 570;
+	font-size: 152px;
+	letter-spacing: -0.062em;
+	line-height: 1.06;
+}
+h2,
+h3,
+p {
+	font-family: newsreader, serif;
+	margin: 0;
+	font-weight: 460;
+	letter-spacing: -0.042em;
+}
+.accent {
+	display: block;
+	color: var(--rust);
+	font-weight: 540;
+}
+.headline .accent {
+	margin-top: 2px;
+	letter-spacing: -0.065em;
+}
+.paper {
+	background: #fffef9;
+	border: 2px solid var(--line);
+	border-radius: 38px;
+	overflow: hidden;
+	box-shadow:
+		0 22px 56px -22px #192f2a20,
+		0 4px 9px -5px #192f2a0a;
+}
+.card {
+	width: 680px;
+	border-radius: 35px;
+}
+.art {
+	height: 316px;
+	position: relative;
+}
+.art img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 48%;
+}
+.listen {
+	position: absolute;
+	left: 25px;
+	top: 23px;
+	border-radius: 60px;
+	padding: 14px 22px;
+	background: #fffef9;
+	font-weight: 650;
+	font-size: 23px;
+	gap: 11px;
+}
+.listen b {
+	font-size: 19px;
+	border-left: 1px solid var(--line);
+	padding-left: 12px;
+}
+.copy {
+	padding: 29px 42px 32px;
+}
+small {
+	display: block;
+	font-size: 22px;
+	font-weight: 710;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--muted);
+	margin-right: auto;
+}
+.copy small {
+	font-size: 19px;
+	letter-spacing: 0.073em;
+}
+i {
+	border: 1.6px solid #cfd2c7;
+	width: 60px;
+	height: 60px;
+	border-radius: 100%;
+	justify-content: center;
+	font-size: 26px;
+}
+.hook {
+	text-wrap: balance;
+	font: 510 50px / 1.085 newsreader;
+	letter-spacing: -0.041em;
+	margin: 27px 0 33px;
+}
+.hook .accent {
+	margin-top: 15px;
+	font-weight: 540;
+}
+.cta {
+	background: var(--green);
+	color: #fffef9;
+	width: max-content;
+	padding: 21px 34px;
+	gap: 27px;
+	font-size: 28px;
+	font-weight: 600;
+	border-radius: 90px;
+	letter-spacing: -0.025em;
+}
+.duration {
+	font-size: 24px;
+	color: var(--muted);
+	margin-left: 10px;
+	gap: 10px;
+}
+.book {
+	margin-top: 32px;
+	border-top: 1.6px solid var(--line);
+	padding-top: 24px;
+	font-size: 23px;
+	color: var(--muted);
+}
+.book img {
+	width: 60px;
+	border-radius: 5px;
+}
+.book b {
+	font: 580 31px newsreader;
+	color: var(--ink);
+}
+.book svg {
+	margin-left: auto;
+}
+.split {
+	width: 1660px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+section {
+	font-size: 109px;
+	font-weight: 570;
+	letter-spacing: -0.058em;
+	line-height: 1.02;
+}
+section .accent {
+	margin-top: 6px;
+}
+article {
+	width: 947px;
+	padding: 72px 68px;
+}
+h2 {
+	font-size: 71px;
+	line-height: 1.06;
+	font-weight: 530;
+	margin: 37px 0 33px;
+}
+.player {
+	font-size: 26px;
+	background: #f4f3eb;
+	border-radius: 23px;
+	gap: 35px;
+	padding: 24px 28px;
+	font-weight: 500;
+}
+.player .row {
+	gap: 10px;
+}
+.player svg {
+	width: 24px;
+}
+.player strong svg {
+	width: 31px;
+}
+.rail {
+	flex: 1;
+	height: 6px;
+	border-radius: 10px;
+	background: #cfd2c7;
+}
+.rail div {
+	background: var(--green);
+	height: 100%;
+	position: relative;
+}
+.rail div:after {
+	content: "";
+	position: absolute;
+	right: -10px;
+	top: -7px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--green);
+}
+h3 {
+	font-size: 61px;
+	margin: 63px 0 25px;
+	font-weight: 510;
+}
+p {
+	font-size: 43px;
+	letter-spacing: -0.017em;
+	line-height: 1.37;
+	font-weight: 400;
+}
+footer {
+	font-size: 26px;
+	color: var(--muted);
+	padding-top: 30px;
+	margin-top: 36px;
+	border-top: 1.5px solid var(--line);
+	letter-spacing: -0.015em;
+}
+h1 {
+	text-align: center;
+	font-weight: 570;
+	font-size: 91px;
+	margin: 0 0 48px;
+	letter-spacing: -0.055em;
+}
+h1 .accent {
+	display: inline;
+}
+.reader article {
+	width: 1390px;
+	padding: 0;
+}
+.controls {
+	border-bottom: 2px solid var(--line);
+	padding: 26px 65px;
+	gap: 33px;
+	font-size: 26px;
+}
+.controls span {
+	color: var(--muted);
+}
+.controls b {
+	font-weight: 570;
+	border: 1.5px solid #cfd2c7;
+	border-radius: 80px;
+	padding: 10px 24px;
+}
+.controls b:first-of-type {
+	margin-left: auto;
+}
+.page {
+	padding: 64px 102px 58px;
+}
+.page h2 {
+	margin: 0 0 38px;
+}
+.page p {
+	font-size: 40px;
+	line-height: 1.34;
+}
+.page p + p {
+	margin-top: 28px;
+}
+mark {
+	background: #f9e6ab;
+	color: inherit;
+	padding: 6px 5px 0;
+	border-radius: 5px;
+}
+.languages .headline,
+.library .headline {
+	font-size: 125px;
+}
+.languages .paper,
+.library .paper {
+	width: 1060px;
+	margin: 85px auto 0;
+	padding: 50px 62px;
+}
+.languages h2,
+.library h2 {
+	margin: 0 0 28px;
+	font-size: 55px;
+}
+.languages .player {
+	font-size: 31px;
+}
+.recall h2 {
+	font-size: 65px;
+	margin: 42px 0;
+}
+.feedback {
+	background: #e5eadf;
+	padding: 40px;
+	border-radius: 24px;
+	margin-bottom: 40px;
+}
+.feedback strong {
+	font-size: 39px;
+	font-weight: 620;
+	letter-spacing: -0.042em;
+}
+.feedback p {
+	font-size: 36px;
+	margin-top: 19px;
+}
+.feedback footer {
+	border-color: #cfd2c7;
+	margin-top: 23px;
+	padding-top: 23px;
+}
+.library .paper {
+	width: 1200px;
+	gap: 38px;
+}
+.library img {
+	width: 145px;
+	border-radius: 8px;
+}
+.library h2 {
+	margin: 21px 0 5px;
+}
+.library .cta {
+	margin-left: auto;
+}
+.brand {
+	font-size: 57px;
+	font-weight: 470;
+	letter-spacing: -0.04em;
+}
+.brand .row:first-child {
+	font-size: 198px;
+	font-weight: 650;
+	letter-spacing: -0.061em;
+	gap: 36px;
+	margin-bottom: 34px;
+	color: #252121;
+}
+.brand img {
+	width: 167px;
+}
+
+.credit {
+	position: absolute;
+	bottom: 111px;
+	left: 0;
+	right: 0;
+	justify-content: center;
+	gap: 28px;
+	color: #55635e;
+	font-size: 34px;
+	letter-spacing: -0.02em;
+	font-weight: 470;
+}
+.credit img {
+	width: 184px;
+}
+.brand {
+	margin-bottom: 58px;
+}
+.recall h2 {
+	font: 550 57px / 1.13 dm-sans;
+	letter-spacing: -0.044em;
+}

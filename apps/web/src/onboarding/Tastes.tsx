@@ -87,7 +87,7 @@ export function Tastes({
 						{"prepared" in current
 							? draft.hindi
 								? current.hookHi
-								: current.hook
+								: [current.setup, current.hook].filter(Boolean).join(" ")
 							: current.passage.en[0]}
 					</p>
 					<div className="actions">

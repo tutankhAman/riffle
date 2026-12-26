@@ -41,7 +41,43 @@ const tabs = [
 	{ label: "Library", icon: Library, path: "library" },
 	{ label: "Profile", icon: UserRound, path: "profile" },
 ];
+function isPlainKey(event: KeyboardEvent) {
+	return !(
+		event.defaultPrevented ||
+		event.repeat ||
+		event.altKey ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey
+	);
+}
+function usesArrowKeys(target: EventTarget | null) {
+	return (
+		target instanceof HTMLElement &&
+		(target.isContentEditable ||
+			target.closest(
+				"input,textarea,select,audio,video,[role=slider],[role=listbox],.card-menu,[aria-expanded=true]",
+			))
+	);
+}
 export function App() {
+	// The feed shell unmounts while a requested passage is being authorized.
+	useEffect(() => {
+		function leavePassage(event: KeyboardEvent) {
+			if (!location.hash.startsWith("#/read/") || !isPlainKey(event)) return;
+			if (
+				event.key === "Escape" ||
+				(event.key === "ArrowLeft" &&
+					!usesArrowKeys(event.target) &&
+					!window.getSelection()?.toString())
+			) {
+				event.preventDefault();
+				back();
+			}
+		}
+		window.addEventListener("keydown", leavePassage);
+		return () => window.removeEventListener("keydown", leavePassage);
+	}, []);
 	const { owner, error } = useSession();
 	return (
 		<>
@@ -77,7 +113,11 @@ function Shell({ selection }: { selection?: Selection }) {
 		setTaste({ ...taste, large: value });
 	}
 	function setHindi(value: boolean) {
-		setTaste({ ...taste, hindi: value });
+		setTaste({
+			...taste,
+			hindi: value,
+			narrateHindi: prepared ? value : taste.narrateHindi,
+		});
 	}
 	function apply(next: Taste) {
 		setTaste(next);
@@ -163,31 +203,39 @@ function Shell({ selection }: { selection?: Selection }) {
 	}, [hash, detail, page, story]);
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
+			if (!isPlainKey(event) || page === "read") return;
+			if (canGoBack && event.key === "Escape") {
+				back();
+				return;
+			}
 			if (
-				event.defaultPrevented ||
-				event.repeat ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey
+				!discover ||
+				window.getSelection()?.toString() ||
+				usesArrowKeys(event.target)
 			)
 				return;
-			if (canGoBack && event.key === "Escape") back();
-			if (!discover || window.getSelection()?.toString()) return;
-			if (
-				event.target instanceof HTMLElement &&
-				(event.target.isContentEditable ||
-					event.target.closest("button,a,input,textarea,select,audio"))
-			)
-				return;
-			if (event.key === "ArrowRight")
-				main.current
-					?.querySelector<HTMLAnchorElement>(
-						'[data-active="true"] a[href^="#/read/"]',
-					)
-					?.click();
-			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-				const direction = event.key === "ArrowDown" ? "next" : "previous";
+			const target = event.target;
+			if (target instanceof HTMLElement) {
+				// Focus stays on the speaker, closed menu or restored reading link.
+				// These controls use Enter/Space, so arrows still belong to the feed.
+				if (
+					target.closest("button,a") &&
+					!(prepared && target.closest('[data-active="true"] .card, .pager'))
+				)
+					return;
+			}
+			if (event.key === "ArrowRight") {
+				const link = main.current?.querySelector<HTMLAnchorElement>(
+					'[data-active="true"] a[href^="#/read/"]',
+				);
+				if (link) {
+					event.preventDefault();
+					link.click();
+				}
+			}
+			const next = event.key === "ArrowDown" || event.key === "PageDown";
+			if (next || event.key === "ArrowUp" || event.key === "PageUp") {
+				const direction = next ? "next" : "previous";
 				const button = main.current?.querySelector<HTMLButtonElement>(
 					`[data-step="${direction}"]`,
 				);
@@ -297,16 +345,18 @@ function Shell({ selection }: { selection?: Selection }) {
 						>
 							Prefer Hindi
 						</button>
-						<button
-							type="button"
-							className="pill"
-							aria-pressed={taste.narrateHindi}
-							onClick={() =>
-								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
-							}
-						>
-							Hindi narration
-						</button>
+						{!prepared && (
+							<button
+								type="button"
+								className="pill"
+								aria-pressed={taste.narrateHindi}
+								onClick={() =>
+									setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
+								}
+							>
+								Hindi narration
+							</button>
+						)}
 					</div>
 				</>
 			);

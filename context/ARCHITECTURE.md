@@ -52,11 +52,15 @@ The API and worker share domain code. A separate service per product area would 
 | `packages/infrastructure` | Server-only R2, queue, and delivery adapters |
 | `packages/design-tokens` | Platform-neutral color, spacing, motion, and typography values |
 
-Bun Workspaces owns dependency installation and a single lockfile. Turborepo orders build, typecheck, lint, and test tasks by their dependencies. Cache deterministic outputs with their configuration and build-time environment inputs. Development servers, deployments, migrations, and live model jobs always execute directly. Oxlint and Oxfmt own linting and formatting.
+Bun Workspaces owns dependency installation and a single lockfile. Pin the same Bun 1.5 release for development and CI. Turborepo orders build, typecheck, lint, and test tasks by their dependencies. Cache deterministic outputs with their configuration and build-time environment inputs. Development servers, deployments, migrations, and live model jobs always execute directly.
+
+Use `bun lint` for linting, `bun check` for project-wide TypeScript checks, and Biome for formatting. Lefthook runs Bun lint and Biome format checks on staged source files before each commit. CI runs Biome format checks, Bun lint, type checks, Bun unit tests, and the web production build. [Bun 1.5](https://bun.com/blog/bun-v1.5) · [Lefthook](https://lefthook.dev/configuration/)
 
 Organize both clients by feed, reader, library, narration, recall, profile, and onboarding. Each feature owns its views and local interactions. Shared packages have explicit public exports. Server code cannot import client UI. Client bundles consume only a type export of the Elysia app and the appropriate auth client. Avoid a runtime dependency cycle between the API and its client.
 
 Bun runs server code and tooling. Browsers run the web bundle. Hermes runs the native bundle. Expo tooling still needs a compatible Node.js LTS installation. Keep Expo's supported dependency set together, including React Native and Reanimated. Keep React a peer in shared hooks to avoid duplicate runtime instances.
+
+Use Bun's runtime APIs inside server adapters where they cover the required behavior. Drizzle uses Bun SQL for PostgreSQL. Use standard `fetch` for the Cloudflare Queues HTTP API and evaluate `Bun.S3Client` against the R2 upload, download, and signing requirements when implementing storage. Keep those adapters server-only. Consider `bun compile` if the selected host benefits from a standalone executable. Verify migrations, environment configuration, and worker startup with the production packaging before adopting it. [Bun S3 client](https://bun.com/docs/runtime/s3) · [Bun 1.5 compilation](https://bun.com/blog/bun-v1.5)
 
 [Expo monorepos](https://docs.expo.dev/guides/monorepos/) · [Bun with Expo](https://docs.expo.dev/guides/using-bun/) · [Turborepo caching](https://turborepo.dev/docs/crafting-your-repository/caching)
 
@@ -299,7 +303,7 @@ These budgets apply to production-like builds. Report network, device, catalog s
 | Animation | 16.67 ms per frame at 60 Hz, 8.33 ms at 120 Hz | Frame timing and dropped frames on supported devices |
 | Preloaded audio | Under 200 ms | Play intent to playback start |
 
-Use Bun Test for deterministic ranking, source verification, rights, progress math, and retry behavior. Exercise migrations and concurrent writes against isolated PostgreSQL data. Use Playwright for web gestures, keyboard access, sign-in, reader restoration, stale audio cancellation, and offline recovery. If native work is selected, verify a release-like native build on actual devices for frame timing and audio behavior. Simulators support functional checks.
+Use Bun Test for deterministic ranking, source verification, rights, progress math, and retry behavior. Exercise migrations and concurrent writes against isolated PostgreSQL data. Run Playwright locally for web gestures, keyboard access, sign-in, reader restoration, stale audio cancellation, and offline recovery. Record relevant browser results in the PR. If native work is selected, verify a release-like native build on actual devices for frame timing and audio behavior. Simulators support functional checks.
 
 Track request latency, database activation, queue age, retries, credit use, and asset reuse. Relate feed impressions to expansions, new source coverage, delayed recall, and returns through stable pseudonymous IDs. Keep these measures independent of a specific analytics vendor. Sentry and PostHog are candidates subject to privacy configuration.
 

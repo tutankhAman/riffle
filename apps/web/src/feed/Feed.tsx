@@ -41,7 +41,12 @@ export function Feed({
 	const userScroll = useRef(false);
 	const [coasting, setCoasting] = useState<number>();
 	const lastSlide = useRef<HTMLDivElement | null>(null);
-	const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
+	const start = useRef<{
+		x: number;
+		y: number;
+		pointer: number;
+		excerpt: boolean;
+	} | null>(null);
 	const anchor = stories[anchorIndex];
 	const review = useRecallSlot(
 		discovery ? anchor : undefined,
@@ -186,16 +191,20 @@ export function Feed({
 			window.getSelection()?.toString()
 		)
 			return;
-		if (event.pointerType === "mouse" && event.target.closest("h1,.setup"))
-			return;
+		const excerpt = !!event.target.closest(
+			"[data-active='true'] .card :is(h1,.setup,.art)",
+		);
+		const selecting =
+			event.pointerType === "mouse" && event.target.closest("h1,.setup");
 		// A drag from the gutter can otherwise select the entire card.
-		if (event.pointerType === "mouse") event.preventDefault();
+		if (event.pointerType === "mouse" && !selecting) event.preventDefault();
 		start.current = {
 			x: event.clientX,
 			y: event.clientY,
 			pointer: event.pointerId,
+			excerpt,
 		};
-		event.currentTarget.setPointerCapture(event.pointerId);
+		if (!selecting) event.currentTarget.setPointerCapture(event.pointerId);
 	}
 	function finish(event: PointerEvent<HTMLDivElement>) {
 		const origin = start.current;
@@ -210,7 +219,10 @@ export function Feed({
 			event.clientX - origin.x,
 			event.clientY - origin.y,
 		);
-		if (direction === "expand")
+		const tap =
+			origin.excerpt &&
+			Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 8;
+		if (tap || direction === "expand")
 			current.current
 				?.querySelector<HTMLAnchorElement>('a.primary[href^="#/read/"]')
 				?.click();
