@@ -392,8 +392,18 @@
 	}
 }
 @media (max-width: 959px) {
-	:is([data-page="discover"], [data-page="mode"]) {
-		padding-bottom: calc(66px + env(safe-area-inset-bottom));
+	/* Keep the active card above the floating navigation while the next
+	   illustration continues behind it to the bottom of the screen. */
+	:is([data-page="discover"], [data-page="mode"]) main {
+		--nav-space: calc(66px + env(safe-area-inset-bottom));
+		--peek: calc(var(--nav-space) + clamp(30px, 5dvh, 58px));
+	}
+	.rail {
+		scroll-padding-bottom: var(--nav-space);
+		mask-image: linear-gradient(
+			black calc(100% - var(--nav-space) - 14px),
+			transparent
+		);
 	}
 	.pager .circle {
 		display: none;
@@ -402,7 +412,7 @@
 		left: auto;
 		right: 16px;
 		top: auto;
-		bottom: 38px;
+		bottom: calc(var(--nav-space) + 38px);
 		transform: none;
 	}
 	.pager .pill,
@@ -416,7 +426,7 @@
 @media (max-width: 760px) {
 	.rail {
 		--gap: 10px;
-		--peek: 34px;
+		--peek: calc(var(--nav-space) + 34px);
 	}
 	.card {
 		width: min(calc(100% - 20px), max(350px, calc(var(--height) * 0.5625)));
