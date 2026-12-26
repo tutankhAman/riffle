@@ -561,3 +561,31 @@ textarea {
 		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 	}
 }
+[data-page="source"] .reader-tools a {
+	text-decoration: none;
+	justify-content: flex-start;
+}
+.reader-tools > a:hover {
+	color: var(--rust);
+}
+.reader-tools > span {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.reader-tools .pill {
+	padding-inline: 0.8rem;
+}
+.reader-tools[data-pinned] {
+	box-shadow: 0 10px 12px -14px #192f2a66;
+}
+[data-page="read"] .sheet .label {
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+}
+[data-page="read"] .prepared-answer {
+	padding-left: 1rem;
+	border-left: 2px solid #ebaa8c;
+}
+[data-page="read"] .prepared-source {
+	border-color: #daddd5;
+}

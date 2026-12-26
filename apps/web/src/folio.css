@@ -1,5 +1,10 @@
 /* Secondary pages share Discover's paper and ink. Leave the reading surface alone. */
-#root:has(.folio)::before {
+#root:has(
+	.folio,
+	[data-page="read"],
+	[data-page="source"],
+	[data-page="mode"]
+)::before {
 	background: linear-gradient(#dfe2e2, #f5f4ee 55%, #f2ebdc);
 	filter: none;
 }

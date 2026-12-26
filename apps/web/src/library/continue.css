@@ -298,16 +298,27 @@
 	background: #406954;
 }
 @media (min-width: 640px) {
-	[data-page="library"] .shelf > div {
-		margin-left: 5.25rem;
+	[data-page="library"] .folio .shelf {
+		min-height: 8rem;
+		padding-left: 5.25rem;
 	}
 	[data-page="library"] .folio .shelf .book {
+		position: relative;
 		align-items: flex-start;
 	}
-	[data-page="library"] .folio .shelf .book:has(+ .fine) :is(img, .thumbnail) {
-		margin-bottom: -3rem;
+	[data-page="library"] .folio .shelf .book :is(img, .thumbnail) {
+		position: absolute;
+		inset: 0 auto auto -5.25rem;
 	}
-	[data-page="library"] .folio .shelf .book:has(+ .fine) {
-		min-height: 4rem;
+}
+@media (max-width: 380px) {
+	.folio .shelf .book {
+		gap: 0.65rem;
+	}
+	.folio .shelf .book :is(img, .thumbnail) {
+		width: 3.25rem;
+	}
+	.folio .shelf .book strong {
+		font-size: 1.15rem;
 	}
 }

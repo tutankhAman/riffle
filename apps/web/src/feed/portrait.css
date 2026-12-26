@@ -1038,3 +1038,20 @@ main[data-zen] .continue {
 			);
 	}
 }
+[data-page="mode"] .mode-bar {
+	margin: 10px auto 0;
+	width: min(92%, 36rem);
+	padding-inline: 1.1rem;
+	gap: 0.6rem;
+	font-size: 0.86rem;
+	background: #fffefaed;
+	border-radius: 24px;
+	color: var(--muted);
+}
+.mode-bar a {
+	text-decoration: none;
+	color: var(--ink);
+}
+.mode-bar a:hover {
+	color: var(--rust);
+}

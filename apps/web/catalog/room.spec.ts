@@ -41,3 +41,19 @@ test("compare sources without adding likes and find a title", async ({
 	await page.getByRole("button", { name: "This month" }).click();
 	await expect(page.getByText(/three days this month/)).toBeVisible();
 });
+
+test("passage playback clears navigation and aligns with the text", async ({
+	page,
+}) => {
+	await page.goto("/#/source/the-prince-v1-19/1");
+	const player = page.locator(".book-audio");
+	await expect(player).toBeVisible();
+	const bounds = await player.boundingBox();
+	const sheet = await page.locator(".sheet").boundingBox();
+	expect(
+		Math.abs(bounds!.x + bounds!.width / 2 - sheet!.x - sheet!.width / 2),
+	).toBeLessThan(2);
+	const pill = page.locator(".mobile-pill");
+	const nav = (await pill.count()) ? await pill.boundingBox() : null;
+	if (nav) expect(bounds!.y + bounds!.height).toBeLessThan(nav.y);
+});

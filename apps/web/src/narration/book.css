@@ -68,3 +68,13 @@
 		text-align: left;
 	}
 }
+/* Keep playback aligned to the passage when the sidebar changes width. */
+[data-page="source"]:has(> .sidebar) .book-audio {
+	inset-inline-start: calc(var(--side-width) + 24px + 4vw);
+}
+[data-page="source"] > .mobile-pill + main .book-audio {
+	bottom: calc(84px + env(safe-area-inset-bottom));
+	max-height: 42dvh;
+	overflow: auto;
+	border-radius: 22px;
+}
