@@ -43,7 +43,11 @@ function cardText(id: string, locale: Clip["locale"], hook: string) {
 	return setup ? setup + " " + hook : hook;
 }
 
-async function approved(tx: Tx, { ideaId, locale }: Input) {
+async function approved(
+	tx: Tx,
+	{ ideaId, locale }: Input,
+	translating = false,
+) {
 	if (locale !== "en" && locale !== "hi") throw new Unavailable();
 	// Keep the edition locked through enqueue or accounting. Withdrawal obtains
 	// an exclusive lock on this same row before canceling pending work.
@@ -80,7 +84,7 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 		rights?.narrate !== true ||
 		rights.distribute !== true ||
 		rights.excerpt !== true ||
-		(locale === "hi" && rights.translate !== true) ||
+		((locale === "hi" || translating) && rights.translate !== true) ||
 		!text?.trim() ||
 		text.length > 2000
 	)
@@ -306,6 +310,7 @@ export async function resolveClip(
 	db: Database,
 	ideaId: string,
 	locale: Clip["locale"],
+	translating = false,
 ) {
-	return db.transaction((tx) => approved(tx, { ideaId, locale }));
+	return db.transaction((tx) => approved(tx, { ideaId, locale }, translating));
 }

@@ -76,9 +76,46 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 		expect(calls).toBe(2);
 		const reopened = audioRoutes(db, origin, store, true, disabled);
 		expect(await (await reopened.handle(request(book))).bytes()).toEqual(bytes);
+		const spoken: string[] = [];
+		const translated = audioRoutes(
+			db,
+			origin,
+			store,
+			false,
+			async (clip) => {
+				spoken.push(clip.locale + " " + clip.text);
+				return new Response(bytes, {
+					headers: { "content-type": "audio/mpeg" },
+				});
+			},
+			async (_db, _owner, fields) =>
+				Object.fromEntries(Object.keys(fields).map((k) => [k, "தமிழ்"])),
+		);
+		const card = await translated.handle(request("/ta?part=card"));
+		expect((await card.json()).hook).toBe("தமிழ்");
+		expect(spoken).toHaveLength(0);
+		const tamil = await translated.handle(
+			request("/ta?part=book&block=0&segment=0"),
+		);
+		expect(tamil.status).toBe(200);
+		expect(decodeURIComponent(tamil.headers.get("X-Translation")!)).toBe(
+			"தமிழ்",
+		);
+		expect(tamil.headers.get("X-Speech-Text")).toBe(
+			audio.headers.get("X-Speech-Text"),
+		);
+		await tamil.bytes();
+		await (
+			await translated.handle(request("/ta?part=book&block=0&segment=0"))
+		).bytes();
+		expect(spoken).toEqual(["ta தமிழ்"]);
+		expect((await translated.handle(request("/zz"))).status).toBe(400);
 		await db.update(tables.ideas).set({ published: false }).where(filter);
 		expect((await dev.handle(request("/hi", "GET"))).status).toBe(404);
 		expect((await dev.handle(request(book))).status).toBe(404);
+		expect((await translated.handle(request("/ta?part=card"))).status).toBe(
+			404,
+		);
 	} finally {
 		await db.update(tables.ideas).set({ published: true }).where(filter);
 		await db.$client.close();
