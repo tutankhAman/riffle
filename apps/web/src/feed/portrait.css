@@ -186,11 +186,10 @@
 }
 .art img.print.panel {
 	object-fit: cover;
-	object-position: center top;
+	object-position: 53% center;
 }
 /* Keep the full width of the printed title. Let short covers fade into
    the same shade as the rest of the card. */
-.art img.print.cover-art,
 .private-card .art .personal img {
 	object-fit: contain;
 	object-position: center top;
@@ -206,6 +205,9 @@
 	z-index: 1;
 	pointer-events: none;
 	backdrop-filter: blur(18px) saturate(1.22);
+	mask-image: linear-gradient(transparent 28%, #0004 36%, #000d 46%, black 53%);
+}
+.private-card .art::before {
 	mask-image: linear-gradient(transparent 44%, #0004 53%, #000d 65%, black 76%);
 }
 /* Anchor the scrim to the first line even when large text changes the layout. */

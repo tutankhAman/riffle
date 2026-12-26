@@ -6,7 +6,7 @@ Open [Private books](http://127.0.0.1:4280/#/imports) from Library after startin
 
 ## Covers and cards
 
-Confirm the title, author, genre and language. Riffle checks for EPUB artwork or the first PDF page in the browser. **Find on Open Library** looks up the ISBN when available, then the title and author. Only this button contacts Open Library and its image hosts. Check the edition before continuing. Uploading an image or using the cloth cover also works offline from Open Library. Discover uses the selected cover across the full card.
+Confirm the title, author, genre and language. Riffle checks for EPUB artwork or the first PDF page in the browser. **Find on Open Library** looks up the ISBN when available, then the title and author. Only this button contacts Open Library and its image hosts. Check the edition before continuing. Uploading an image or using the cloth cover also works offline from Open Library. In Discover, private books use the selected cover across the full card. Classics keep their [original illustrations](classics.md#artwork-for-the-first-seven-books) and show the book cover as a thumbnail.
 
 **Just read** opens the reader without card generation. **Read with Riffle** sends selected passages, title, genre and earlier hooks to Sarvam 105B. A cloud PDF requires separate consent for Sarvam Document AI during import. Local parsing uses Docker. Narration requires separate consent for Bulbul.
 
