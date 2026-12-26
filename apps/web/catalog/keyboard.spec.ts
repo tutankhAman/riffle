@@ -25,7 +25,7 @@ test("feed keys keep working after card actions, settings and reader return", as
 	await active.getByLabel("Save idea").click();
 	await page.keyboard.press("ArrowRight");
 	await expect(page).toHaveURL(new RegExp(first! + "$"));
-	await expect(page.locator("main article")).toBeVisible();
+	await expect(page.locator(".volume-text")).toBeVisible();
 	await page.keyboard.press("Escape");
 	await expect(read).toBeFocused();
 	await page.keyboard.press("ArrowDown");

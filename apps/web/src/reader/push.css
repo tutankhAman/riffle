@@ -9,7 +9,10 @@
 	html[data-reader-push]::view-transition-old(root),
 	html[data-reader-push]::view-transition-new(root) {
 		mix-blend-mode: normal;
-		animation: reader-push 440ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+		animation: reader-push 620ms cubic-bezier(0.32, 0.06, 0.2, 1) both;
+	}
+	html[data-reader-push]::view-transition-old(root) {
+		animation-name: reader-push, reader-soften;
 	}
 	html[data-reader-push="open"]::view-transition-old(root) {
 		--from: 0;
@@ -34,5 +37,14 @@
 	}
 	to {
 		transform: translateX(var(--to));
+	}
+}
+/* Only the frozen outgoing snapshot softens. Keep live text sharp. */
+@keyframes reader-soften {
+	from {
+		filter: blur(0);
+	}
+	to {
+		filter: blur(2px);
 	}
 }

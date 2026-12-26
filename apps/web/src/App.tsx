@@ -259,7 +259,12 @@ function Shell({ selection }: { selection?: Selection }) {
 				// These controls use Enter/Space, so arrows still belong to the feed.
 				if (
 					target.closest("button,a") &&
-					!(prepared && target.closest('[data-active="true"] .card, .pager'))
+					!(
+						prepared &&
+						target.closest(
+							'[data-active="true"] :is(.card, .desktop-actions), .pager',
+						)
+					)
 				)
 					return;
 			}
