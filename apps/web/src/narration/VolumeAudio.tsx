@@ -10,9 +10,12 @@ import {
 	GripVertical,
 	SkipBack,
 	ChevronUp,
+	LoaderCircle,
+	RefreshCw,
 } from "lucide-react";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import { useFloatingPlayer } from "./useFloatingPlayer";
+import { phoneQuery, useMedia } from "../useMedia";
 import "./volumeAudio.css";
 
 export type AudioState =
@@ -136,9 +139,9 @@ export function VolumeAudio(
 			duration * Math.min(1, Math.max(0, (e.clientX - left - 6) / (width - 12)))
 		);
 	}
-	const { open, setOpen, trigger, panel, mini, handle } = useFloatingPlayer();
+	const { open, setOpen, trigger, panel, handle } = useFloatingPlayer();
 	const [timer, setTimer] = useState(0);
-	const root = useRef<HTMLDivElement>(null);
+	const phone = useMedia(phoneQuery);
 
 	const id = useId();
 	const playing = state === "playing";
@@ -160,89 +163,102 @@ export function VolumeAudio(
 		const timeout = window.setTimeout(() => sleep(), timer * 60000);
 		return () => window.clearTimeout(timeout);
 	}, [timer]);
-	useEffect(() => {
-		if (!open) return;
-		const outside = (event: Event) => {
-			if (event.target instanceof Node && !root.current?.contains(event.target))
-				setOpen(false);
-		};
-		const escape = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				e.stopPropagation();
-				setOpen(false);
-				trigger.current?.focus();
-			}
-		};
-		document.addEventListener("pointerdown", outside);
-		document.addEventListener("focusin", outside);
-		document.addEventListener("keydown", escape, true);
-		return () => {
-			document.removeEventListener("pointerdown", outside);
-			document.removeEventListener("focusin", outside);
-			document.removeEventListener("keydown", escape, true);
-		};
-	}, [open, setOpen]);
+
+	const compact = !open && (active || loading);
+	function expand() {
+		setOpen(true);
+	}
+	function action() {
+		if (playing) {
+			toggle();
+			return;
+		}
+		if (loading) {
+			stop();
+			setOpen(false);
+			return;
+		}
+		if (!open) expand();
+		if (state === "paused") toggle();
+		else if (failed) retry();
+		else listen();
+	}
 	const label = playing
-		? "Playing"
+		? "Pause"
 		: active
-			? "Paused"
+			? "Resume"
 			: loading
-				? "Loading"
+				? "Cancel"
 				: failed
 					? "Retry"
-					: "Listen";
+					: state === "ended"
+						? "Listen again"
+						: phone
+							? "Start listening"
+							: "Listen";
+	const Icon = playing
+		? Pause
+		: active
+			? Play
+			: loading
+				? LoaderCircle
+				: failed
+					? RefreshCw
+					: Headphones;
 	return (
 		<div
 			className="volume-audio"
-			ref={root}
 			role="group"
 			aria-label="AI audiobook in English"
 		>
-			{!open && active && (
-				<button
-					className="audio-mini"
-					ref={mini}
-					type="button"
-					aria-label={playing ? "Pause" : "Resume"}
-					onClick={() => {
-						if (!playing) setOpen(true);
-						toggle();
-					}}
-				>
-					{playing ? <Pause /> : <Play />}
-				</button>
-			)}
-			<button
-				className="audio-trigger"
-				type="button"
-				ref={trigger}
-				aria-expanded={open}
-				aria-controls={id}
-				aria-label={
-					active || loading
-						? "Audiobook controls"
-						: failed
-							? "Retry audio"
-							: "Listen from here"
-				}
-				onClick={() => {
-					if (active || loading) setOpen(!open);
-					else {
-						setOpen(true);
-						if (failed) retry();
-						else listen();
-					}
-				}}
+			<div
+				className={phone ? "audio-dock" : "audio-launcher"}
+				hidden={phone && open}
 			>
-				{active && !open ? <ChevronUp /> : <Headphones />}
-				<span>{label}</span>
-			</button>
+				<button
+					className="audio-trigger"
+					type="button"
+					ref={trigger}
+					aria-expanded={open}
+					aria-controls={id}
+					aria-label={
+						state === "idle" && !phone
+							? "Listen from here"
+							: open
+								? label + " narration"
+								: label
+					}
+					onClick={action}
+				>
+					<Icon
+						key={label}
+						className={
+							loading ? "audio-loading" : active ? "audio-symbol" : undefined
+						}
+					/>
+					<span>{label}</span>
+				</button>
+				{compact && (
+					<button
+						className="audio-expand"
+						type="button"
+						aria-label="Audiobook controls"
+						title="Expand audiobook"
+						aria-controls={id}
+						aria-expanded={false}
+						onClick={expand}
+					>
+						<ChevronUp />
+					</button>
+				)}
+			</div>
 			<div
 				id={id}
 				className="audio-popover"
 				ref={panel}
 				hidden
 				inert={!open}
+				aria-hidden={!open}
 				role="region"
 				aria-label="Audiobook controls"
 			>
@@ -296,7 +312,6 @@ export function VolumeAudio(
 						type="button"
 						onClick={() => {
 							setOpen(false);
-							trigger.current?.focus();
 						}}
 					>
 						<ChevronsDownUp />

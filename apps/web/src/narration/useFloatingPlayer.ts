@@ -11,21 +11,27 @@ type Point = { x: number; y: number };
 
 function center(node: HTMLElement) {
 	const box = node.getBoundingClientRect();
-	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+	return {
+		x: box.left + box.width / 2,
+		y: box.top + box.height / 2,
+		width: box.width,
+		height: box.height,
+	};
 }
 
 export function useFloatingPlayer() {
 	const [open, display] = useState(false);
 	const panel = useRef<HTMLDivElement>(null);
-	const mini = useRef<HTMLButtonElement>(null);
+
 	const trigger = useRef<HTMLButtonElement>(null);
-	const origin = useRef<Point | undefined>(undefined);
+	const origin = useRef<ReturnType<typeof center> | undefined>(undefined);
 	const position = useRef<Point | undefined>(undefined);
 	const pointer = useRef<(Point & { id: number }) | undefined>(undefined);
 	const flight = useRef<Animation | undefined>(undefined);
 	const setOpen = useCallback((value: boolean) => {
-		const source = mini.current ?? trigger.current;
-		if (value && source) origin.current = center(source);
+		const source = trigger.current;
+		if (value && source)
+			origin.current = center(source.parentElement ?? source);
 		display(value);
 	}, []);
 
@@ -50,7 +56,7 @@ export function useFloatingPlayer() {
 
 	useLayoutEffect(() => {
 		const node = panel.current;
-		const anchor = mini.current ?? trigger.current;
+		const anchor = trigger.current;
 		if (!node || !anchor || (!open && node.hidden)) return;
 		const previous = flight.current;
 		const interrupted =
@@ -63,18 +69,22 @@ export function useFloatingPlayer() {
 		previous?.cancel();
 		node.hidden = false;
 		if (position.current) place(node, position.current);
-		const dock = open && origin.current ? origin.current : center(anchor);
+		const dock =
+			open && origin.current
+				? origin.current
+				: center(anchor.parentElement ?? anchor);
 		const here = center(node);
 		const dx = dock.x - here.x,
 			dy = dock.y - here.y;
 		// Trace a shallow arc from the panel center to the compact playback button.
 		const bend = Math.min(48, Math.hypot(dx, dy) * 0.08) * (dx > 0 ? 1 : -1);
+		if (!open) anchor.focus({ preventScroll: true });
 		const width = node.offsetWidth,
 			height = node.offsetHeight;
 		function frame(t: number) {
 			const x = dx * t + 4 * bend * t * (1 - t);
-			const sx = 1 - t + (40 * t) / width,
-				sy = 1 - t + (40 * t) / height;
+			const sx = 1 - t + (dock.width * t) / width,
+				sy = 1 - t + (dock.height * t) / height;
 			return {
 				transform: `translate(${x}px,${dy * t}px) scale(${sx},${sy})`,
 				opacity: Math.min(1, (1 - t) * 4),
@@ -155,5 +165,5 @@ export function useFloatingPlayer() {
 			});
 		},
 	};
-	return { open, setOpen, panel, mini, trigger, handle };
+	return { open, setOpen, panel, trigger, handle };
 }

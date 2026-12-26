@@ -1,3 +1,4 @@
+import { useMedia } from "../useMedia";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import {
@@ -14,18 +15,6 @@ import {
 	type Styles,
 } from "./readingStyles";
 import "./preferences.css";
-
-function useMedia(query: string) {
-	const [matches, setMatches] = useState(() => matchMedia(query).matches);
-	useEffect(() => {
-		const media = matchMedia(query);
-		const update = () => setMatches(media.matches);
-		update();
-		media.addEventListener("change", update);
-		return () => media.removeEventListener("change", update);
-	}, [query]);
-	return matches;
-}
 
 function useWakeLock(enabled: boolean) {
 	const [error, setError] = useState(false);

@@ -227,7 +227,9 @@ test("full-book playback follows the spoken text across sections and clears it o
 			"It is a truth universally acknowledged",
 		),
 	);
-	await page.getByRole("button", { name: "Listen from here" }).click();
+	await page
+		.getByRole("button", { name: /Listen from here|Start listening/ })
+		.click();
 	await page.getByRole("button", { name: "From beginning" }).click();
 	const mark = page.locator('[data-volume="0"] mark.spoken');
 	await expect(mark).toBeInViewport();
@@ -256,7 +258,9 @@ test("reader controls skip across clips and Library resumes at the paused time",
 			"It is a truth universally acknowledged",
 		);
 	});
-	await button("Listen from here").click();
+	await button(
+		page.viewportSize()!.width <= 600 ? "Start listening" : "Listen from here",
+	).click();
 	await button("Pause").click();
 	await expect(button("Resume")).toBeVisible();
 	const firstMark = page.locator('[data-volume="0"] mark.spoken');
@@ -285,11 +289,16 @@ test("reader controls skip across clips and Library resumes at the paused time",
 	await page.mouse.up();
 	const moved = (await player.boundingBox())!;
 	expect(moved.y).toBeCloseTo(box.y - 200, 0);
+	await page.keyboard.press("Escape");
+	await expect(player).toBeVisible();
+	await page.locator(".volume-text").click({ position: { x: 150, y: 100 } });
+	await expect(player).toBeVisible();
 	await button("Collapse audiobook").click();
 	await expect(page.locator(".audio-popover")).toBeHidden();
-	await expect(button("Resume")).toBeVisible();
+	const compact = button("Resume");
+	await expect(compact).toBeVisible();
 	expect(await page.locator(".volume-text").boundingBox()).toEqual(text);
-	await button("Resume").click();
+	await compact.click();
 	await player.getByRole("button", { name: "Pause", exact: true }).click();
 	await grip.hover();
 	expect((await player.boundingBox())!.y).toBeCloseTo(moved.y, 0);
@@ -298,11 +307,8 @@ test("reader controls skip across clips and Library resumes at the paused time",
 	for (let i = 0; i < 16; i++) await seek.press("ArrowRight");
 	const paused = Number(await seek.inputValue());
 	expect(paused).toBeGreaterThan(1);
-	await page.keyboard.press("Escape");
-	await expect(button("Audiobook controls")).toHaveAttribute(
-		"aria-expanded",
-		"false",
-	);
+	await button("Collapse audiobook").click();
+	await expect(player).toBeHidden();
 	await page.goto("/#/library");
 	await page
 		.locator(".current-book")
@@ -325,12 +331,13 @@ test("manual reading after pausing becomes the shared bookmark", async ({
 	await page.route(endpoint, (route) =>
 		recording(route, 0, true, "It is a truth universally acknowledged"),
 	);
-	await page.getByRole("button", { name: "Listen from here" }).click();
+	await page
+		.getByRole("button", { name: /Listen from here|Start listening/ })
+		.click();
 	await page.getByRole("button", { name: "Pause", exact: true }).click();
 	await expect(
 		page.getByRole("button", { name: "Resume", exact: true }),
 	).toBeVisible();
-	await page.keyboard.press("Escape");
 	await page.getByRole("button", { name: "Next page" }).click();
 	await expect(
 		page.getByRole("button", { name: "Return to narration" }),
@@ -364,7 +371,9 @@ test("chapter slider seeks across paragraphs without playing while paused", asyn
 	});
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
-	await button("Listen from here").click();
+	await button(
+		page.viewportSize()!.width <= 600 ? "Start listening" : "Listen from here",
+	).click();
 	await button("Pause").click();
 	const seek = page.getByLabel("Seek within chapter");
 	await expect(seek).toBeEnabled();
@@ -395,4 +404,66 @@ test("chapter slider seeks across paragraphs without playing while paused", asyn
 	await expect.poll(() => requests.at(-1)).toBe(0);
 	await expect(button("Resume")).toBeVisible();
 	await expect(seek).toHaveValue("0");
+});
+test("phone listening button follows scroll direction with both bars", async ({
+	page,
+}) => {
+	test.skip(page.viewportSize()!.width > 600);
+	await page.goto("/#/volume/" + idea + "/0");
+	await page.route(endpoint, (route) =>
+		recording(route, 0, true, "It is a truth universally acknowledged"),
+	);
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	const start = button("Start listening");
+	await expect(start).toBeVisible();
+	expect((await start.boundingBox())!.y).toBeGreaterThan(
+		page.viewportSize()!.height * 0.75,
+	);
+	await expect(page.locator(".audio-launcher")).toHaveCount(0);
+	if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
+		const portrait = page.viewportSize()!;
+		await page.setViewportSize({
+			width: portrait.height,
+			height: portrait.width,
+		});
+		await expect(start).toBeVisible();
+		expect((await start.boundingBox())!.y).toBeGreaterThan(portrait.width / 2);
+		await page.setViewportSize(portrait);
+	}
+	await start.click();
+	await expect(start).toBeHidden();
+	await expect(button("Pause")).toBeVisible();
+	await button("Collapse audiobook").click();
+	const dock = page.locator(".audio-dock");
+	await expect(
+		dock.getByRole("button", { name: "Pause", exact: true }),
+	).toBeVisible();
+	await expect(button("Start listening")).toHaveCount(0);
+	await dock.getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(
+		dock.getByRole("button", { name: "Resume", exact: true }),
+	).toBeVisible();
+	const title = page.locator(".volume-name");
+	const footer = page.locator(".volume-footer");
+	await expect(dock).toBeVisible();
+	await expect(page.locator(".audio-popover")).toBeHidden();
+	const box = (await dock.boundingBox())!;
+	expect(box.x + box.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
+	expect(box.y).toBeGreaterThan(page.viewportSize()!.height * 0.75);
+	await page.mouse.move(160, 360);
+	await page.mouse.wheel(0, 350);
+	for (const control of [dock, title, footer])
+		await expect(control).toBeHidden();
+	await page.mouse.wheel(0, -180);
+	for (const control of [dock, title, footer])
+		await expect(control).toBeVisible();
+	await expect(button("Return to narration")).toBeHidden();
+	await button("Audiobook controls").click();
+	await expect(
+		page.getByRole("region", { name: "Audiobook controls" }),
+	).toBeVisible();
+	await expect(button("Resume")).toBeVisible();
+	await button("Resume").click();
+	await expect(button("Pause")).toBeVisible();
 });

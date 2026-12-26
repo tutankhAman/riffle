@@ -69,7 +69,7 @@ for (const [id, target, start] of [
 			expect((await highlight.allTextContents()).join(" ")).toBe(quote);
 			await expect(page.locator(".prepared-answer")).toHaveCount(0);
 			await expect(
-				page.getByRole("button", { name: "Listen from here" }),
+				page.getByRole("button", { name: /Listen from here|Start listening/ }),
 			).toBeVisible();
 			await expect(page.locator(".volume-text")).not.toHaveCSS(
 				"column-count",

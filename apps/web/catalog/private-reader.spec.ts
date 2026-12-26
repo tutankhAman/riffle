@@ -44,13 +44,19 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await page.getByLabel("Go to chapter").selectOption({ label: "Evening" });
 		await expect(page.locator('[data-volume="30"]')).toBeInViewport();
 		await page.locator(".private-audio summary").click();
-		await expect(page.getByLabel("Listen from here")).toHaveCount(0);
+		await expect(
+			page.getByLabel(/Listen from here|Start listening/),
+		).toHaveCount(0);
 		await page.locator(".private-audio input").check();
-		await expect(page.getByLabel("Listen from here")).toBeVisible();
+		await expect(
+			page.getByLabel(/Listen from here|Start listening/),
+		).toBeVisible();
 		await page.waitForTimeout(1100);
 		await page.reload();
 		await expect(page.locator('[data-volume="30"]')).toBeInViewport();
-		await expect(page.getByLabel("Listen from here")).toHaveCount(0);
+		await expect(
+			page.getByLabel(/Listen from here|Start listening/),
+		).toHaveCount(0);
 	} finally {
 		const res = await page.request.post("/api/auth/delete-user", {
 			headers: { origin: new URL(baseURL!).origin },

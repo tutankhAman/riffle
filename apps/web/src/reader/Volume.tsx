@@ -1,3 +1,4 @@
+import { phoneQuery, useMedia } from "../useMedia";
 import {
 	useCallback,
 	useMemo,
@@ -44,6 +45,7 @@ type Props = {
 };
 export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const { prefs, style, panel } = usePreferences();
+	const phone = useMedia(phoneQuery);
 	const paged = prefs.mode === "page";
 	const [opening] = useState(() => {
 		if ("owner" in story)
@@ -105,6 +107,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		speak(at);
 	}, []);
 	const scrollIntent = useRef(false);
+	const scrollAnchor = useRef(0);
 	const swipe = useRef<{ x: number; y: number } | undefined>(undefined);
 	const backward = useRef<number | null>(null);
 	function remember(at: Location) {
@@ -268,13 +271,28 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		}
 	}
 	function captureScroll() {
-		if (text.current && !paged && scrollIntent.current) {
-			const at = firstPosition(text.current);
-			if (at) {
-				remember(at);
-				moved();
-				if (playing) detach(true);
+		if (!text.current || paged) return;
+		if (!scrollIntent.current) {
+			scrollAnchor.current = text.current.scrollTop;
+			return;
+		}
+		const el = text.current;
+		if (phone) {
+			const top = Math.max(
+				0,
+				Math.min(el.scrollTop, el.scrollHeight - el.clientHeight),
+			);
+			const delta = top - scrollAnchor.current;
+			if (Math.abs(delta) >= 8 || top === 0) {
+				hide(delta > 0);
+				scrollAnchor.current = top;
 			}
+		}
+		const at = firstPosition(text.current);
+		if (at) {
+			remember(at);
+			moved();
+			if (playing) detach(true);
 		}
 	}
 	const key = useEffectEvent((e: KeyboardEvent) => {
@@ -404,7 +422,12 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	return (
 		<FollowNarration>
 			<div className="volume" style={style} ref={root} data-quiet={quiet}>
-				<div className="volume-bar" inert={quiet}>
+				<div
+					className="volume-bar"
+					onClick={() => {
+						if (quiet) hide(false);
+					}}
+				>
 					<button
 						type="button"
 						className="volume-icon"
@@ -543,7 +566,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 								)
 									turn(dx < 0 ? 1 : -1);
 							}}
-							onWheel={manual}
+							onWheel={(event) => {
+								manual();
+								if (!paged && Math.abs(event.deltaY) >= 8 && phone)
+									hide(event.deltaY > 0);
+							}}
 							onPointerDown={manual}
 							onScroll={() => {
 								captureScroll();
