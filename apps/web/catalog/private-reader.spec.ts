@@ -41,7 +41,11 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel("Reading preferences", { exact: true }).first(),
 		).toBeVisible();
-		await page.getByLabel("Go to chapter").selectOption({ label: "Evening" });
+		await page.getByRole("button", { name: "Go to chapter" }).click();
+		await page
+			.getByRole("dialog", { name: "Contents" })
+			.getByRole("button", { name: "Evening", exact: true })
+			.click();
 		await expect(page.locator('[data-volume="30"]')).toBeInViewport();
 		await page.locator(".private-audio summary").click();
 		await expect(

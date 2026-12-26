@@ -31,8 +31,7 @@
 	display: flex;
 	align-items: center;
 }
-.audio-launcher:has(.audio-expand),
-.audio-dock {
+.audio-launcher:has(.audio-expand) {
 	background: var(--ink);
 	color: var(--paper);
 	border-radius: 999px;
@@ -293,12 +292,6 @@
 	width: max-content;
 	min-height: 46px;
 	padding: 0 2px;
-	border-radius: 999px;
-	background: var(--ink);
-	color: var(--paper);
-	box-shadow:
-		0 4px 16px #0002,
-		inset 0 1px 1px #ffffff38;
 	font-weight: 600;
 }
 .volume .audio-dock svg {

@@ -18,11 +18,22 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 		"universally acknowledged",
 	);
 	await expect(page.locator('[data-volume="3"]')).toContainText("Mr. Bennet");
-	const select = page.getByLabel("Go to chapter");
-	await expect(select.locator("option")).toHaveCount(61);
-	const chapterStart = Number(
-		(await select.selectOption({ label: "Chapter 7" }))[0],
-	);
+	const trigger = page.getByRole("button", { name: "Go to chapter" });
+	await trigger.click();
+	const menu = page.getByRole("dialog", { name: "Contents" });
+	await expect(menu.getByRole("listitem")).toHaveCount(61);
+	await expect(menu.locator("[aria-current]")).toHaveText("Chapter 1");
+	await page.keyboard.press("ArrowDown");
+	await expect(
+		menu.getByRole("button", { name: "Chapter 2", exact: true }),
+	).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(menu).toBeHidden();
+	await trigger.click();
+	const target = menu.getByRole("button", { name: "Chapter 7", exact: true });
+	const chapterStart = Number(await target.getAttribute("value"));
+	await target.click();
+	await expect(menu).toBeHidden();
 	await expect(
 		page.locator('[data-volume="' + chapterStart + '"]'),
 	).toBeInViewport();

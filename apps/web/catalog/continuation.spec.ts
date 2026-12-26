@@ -132,9 +132,11 @@ test("the chapter menu returns to the full opening before the card", async ({
 }) => {
 	await page.goto("/#/read/alices-adventures-in-wonderland-v1-1");
 	await expect(page.locator(".card-excerpt")).toBeInViewport();
+	await page.getByRole("button", { name: "Go to chapter" }).click();
 	await page
-		.getByLabel("Go to chapter")
-		.selectOption({ label: "Read from chapter start" });
+		.getByRole("dialog", { name: "Contents" })
+		.getByRole("button", { name: "Read from chapter start", exact: true })
+		.click();
 	const beginning = page.locator('[data-volume="0"]');
 	await expect(beginning).toContainText(
 		"Alice was beginning to get very tired",
@@ -155,7 +157,11 @@ test("book-wide progress and story marker survive a chapter jump", async ({
 	expect(position).toBeGreaterThan(10);
 	const originalMarker = await marker.getAttribute("style");
 	const quote = await page.locator("mark.card-excerpt").first().innerText();
-	await page.getByLabel("Go to chapter").selectOption({ label: "Chapter 1" });
+	await page.getByRole("button", { name: "Go to chapter" }).click();
+	await page
+		.getByRole("dialog", { name: "Contents" })
+		.getByRole("button", { name: "Chapter 1", exact: true })
+		.click();
 	await expect(bar).toHaveAttribute("value", "0");
 	await expect(marker).toHaveAttribute("style", originalMarker!);
 	await marker.click();

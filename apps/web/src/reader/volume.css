@@ -29,8 +29,7 @@ main.book-stage {
 	border-bottom: 1px solid var(--line);
 	z-index: 3;
 }
-.volume-icon,
-.volume-contents {
+.volume-icon {
 	min-width: 44px;
 	min-height: 44px;
 	border-radius: 50%;
@@ -38,7 +37,6 @@ main.book-stage {
 	place-items: center;
 }
 .volume-icon:enabled:hover,
-.volume-contents:hover,
 .volume .aa-trigger:hover {
 	background: color-mix(in srgb, var(--ink) 7%, transparent);
 	border-radius: 24px;
@@ -51,15 +49,21 @@ main.book-stage {
 	max-width: 23vw;
 	padding-inline: 10px;
 }
-.volume-contents select {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	opacity: 0;
-	cursor: pointer;
+.volume .volume-contents {
+	min-width: 44px;
+	border-radius: 12px;
+	font-weight: 500;
 }
-.volume-contents:focus-within {
+.volume .volume-contents:focus-visible,
+.chapter-menu button:focus-visible {
 	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+@media (hover: hover) {
+	.volume-contents:enabled:hover,
+	.chapter-menu button:hover {
+		background: color-mix(in srgb, var(--ink) 7%, transparent);
+	}
 }
 .volume-contents span,
 .volume-name span {
@@ -385,5 +389,115 @@ main.book-stage {
 	}
 	.book-track {
 		margin: 0 4px;
+	}
+}
+
+.volume:has(.audio-dock) .volume-paper {
+	/* Keep the page geometry stable while the controls fade or expand. */
+	padding-bottom: max(var(--vertical), 72px);
+}
+.chapter-menu {
+	position: fixed;
+	inset: 4.625rem auto auto clamp(1rem, 2.4vw + 2.75rem, 6rem);
+	width: min(24rem, 100vw - 1.5rem);
+	max-width: none;
+	max-height: min(43rem, 100dvh - 6rem);
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	text-align: left;
+	font:
+		500 0.875rem / 1.35 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+}
+.chapter-menu[open] {
+	display: flex;
+	flex-direction: column;
+}
+.chapter-menu::backdrop {
+	background: #1517180a;
+}
+.chapter-heading {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex: none;
+	padding: 12px 12px 6px 22px;
+}
+.chapter-heading h2 {
+	font: 550 1.55rem / 1 var(--serif);
+	letter-spacing: -0.025em;
+	padding-top: 0.18em;
+}
+.chapter-heading span {
+	color: var(--muted);
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+}
+.chapter-menu button {
+	color: inherit;
+	border-radius: 14px;
+	min-height: 44px;
+	font-weight: 500;
+}
+.chapter-heading button {
+	margin-left: auto;
+	width: 44px;
+	border-radius: 50%;
+}
+.chapter-menu .chapter-restart {
+	flex: none;
+	margin: 0 10px 8px;
+	justify-content: flex-start;
+	padding-inline: 12px;
+	color: var(--accent);
+	font-weight: 600;
+}
+.chapter-restart svg {
+	width: 16px;
+}
+.chapter-menu ol {
+	min-height: 0;
+	overflow: auto;
+	padding: 8px 10px 12px;
+	border-top: 1px solid var(--line);
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+}
+.chapter-menu li button {
+	width: 100%;
+	padding: 10px 12px;
+	gap: 12px;
+	text-align: left;
+	justify-content: flex-start;
+	font: 500 1.13rem / 1.35 var(--serif);
+	overflow-wrap: anywhere;
+}
+.chapter-menu li span {
+	flex: none;
+	min-width: 2ch;
+	font:
+		500 0.75rem "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+.chapter-menu li button[aria-current] {
+	background: color-mix(in srgb, var(--accent) 13%, transparent);
+	color: var(--accent);
+	font-weight: 650;
+}
+.chapter-menu li svg {
+	margin-left: auto;
+	width: 17px;
+}
+@media (max-width: 680px), (max-height: 500px) {
+	.chapter-menu {
+		inset: auto 0 max(10px, env(safe-area-inset-bottom));
+		margin-inline: auto;
+		max-height: min(78dvh, 100dvh - 1.5rem);
 	}
 }

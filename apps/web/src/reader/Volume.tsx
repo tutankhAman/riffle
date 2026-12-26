@@ -12,7 +12,6 @@ import {
 	ArrowLeft,
 	ChevronLeft,
 	ChevronRight,
-	List,
 	Maximize,
 	Minimize,
 	Headphones,
@@ -31,6 +30,7 @@ import {
 	turnWidth,
 	type Location,
 } from "./pages";
+import { ChapterMenu } from "./ChapterMenu";
 import { BookPosition } from "./BookPosition";
 import { useChapterTimeline } from "./useChapterTimeline";
 import { useBook } from "./useBook";
@@ -436,31 +436,12 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					>
 						<ArrowLeft />
 					</button>
-					<label className="volume-contents">
-						<List />
-						<span>{chapter?.chapter ?? "Contents"}</span>
-						<select
-							aria-label="Go to chapter"
-							disabled={!data}
-							value={chapter?.ordinal ?? 0}
-							onChange={(e) =>
-								jump(
-									e.target.value === "restart"
-										? (chapter?.ordinal ?? 0)
-										: Number(e.target.value),
-								)
-							}
-						>
-							{fromCard && chapter && (
-								<option value="restart">Read from chapter start</option>
-							)}
-							{data?.contents.map((c) => (
-								<option key={c.ordinal} value={c.ordinal}>
-									{c.chapter}
-								</option>
-							))}
-						</select>
-					</label>
+					<ChapterMenu
+						contents={data?.contents}
+						current={chapter?.ordinal ?? 0}
+						fromCard={fromCard}
+						jump={jump}
+					/>
 					<a
 						className="volume-name"
 						onClick={openLink}
