@@ -15,7 +15,11 @@ export function setNarration(hindi: boolean) {
 export function switchText() {
 	update((data) => ({
 		...data,
-		taste: { ...data.taste, hindi: !data.taste.hindi },
+		taste: {
+			...data.taste,
+			discoverLocale: data.taste.hindi ? "en" : "hi",
+			hindi: !data.taste.hindi,
+		},
 	}));
 }
 type Props = { story: Story; layer: "hook" | "read" };

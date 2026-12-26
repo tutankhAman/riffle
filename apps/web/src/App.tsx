@@ -158,6 +158,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	function setHindi(value: boolean) {
 		setTaste({
 			...taste,
+			discoverLocale: value ? "hi" : "en",
 			hindi: value,
 			narrateHindi: prepared ? value : taste.narrateHindi,
 		});
