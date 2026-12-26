@@ -1,8 +1,7 @@
 import { FollowNarration, SpokenLine } from "../narration/Spoken";
 import { isPrepared, type Story, sourceLabel } from "@riffle/core/catalog";
 import { translations } from "@riffle/core/hindi";
-import { animate } from "motion/mini";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { BookLink } from "../feed/Card";
 import { Player } from "../narration/Player";
 import { openLink } from "../navigation";
@@ -25,20 +24,6 @@ export function Reader({
 	hindi: boolean;
 	toggle: () => void;
 }) {
-	const article = useRef<HTMLElement>(null);
-	useLayoutEffect(() => {
-		if (
-			!article.current ||
-			matchMedia("(prefers-reduced-motion: reduce)").matches
-		)
-			return;
-		const animation = animate(
-			article.current,
-			{ transform: ["translateX(-24px)", "translateX(0)"], opacity: [0.7, 1] },
-			{ duration: 0.18 },
-		);
-		return () => animation.stop();
-	}, []);
 	const prepared = isPrepared(story);
 	const translation = translations[story.id];
 	const translated = hindi && !prepared && !!translation?.passage.length;
@@ -47,7 +32,7 @@ export function Reader({
 	const hindiHook = prepared && hindi && !!story.hookHi;
 	return (
 		<FollowNarration>
-			<article ref={article}>
+			<article>
 				{continuation && (
 					<section className="continuation" lang="en">
 						<span className="label">{story.title} · English original</span>

@@ -1,0 +1,38 @@
+/* A single viewport of travel keeps both pages on the same moving edge. */
+@media (prefers-reduced-motion: no-preference) {
+	html[data-reader-push]::view-transition {
+		pointer-events: none;
+	}
+	html[data-reader-push]::view-transition-group(root) {
+		animation: none;
+	}
+	html[data-reader-push]::view-transition-old(root),
+	html[data-reader-push]::view-transition-new(root) {
+		mix-blend-mode: normal;
+		animation: reader-push 440ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+	}
+	html[data-reader-push="open"]::view-transition-old(root) {
+		--from: 0;
+		--to: -100%;
+	}
+	html[data-reader-push="open"]::view-transition-new(root) {
+		--from: 100%;
+		--to: 0;
+	}
+	html[data-reader-push="back"]::view-transition-old(root) {
+		--from: 0;
+		--to: 100%;
+	}
+	html[data-reader-push="back"]::view-transition-new(root) {
+		--from: -100%;
+		--to: 0;
+	}
+}
+@keyframes reader-push {
+	from {
+		transform: translateX(var(--from));
+	}
+	to {
+		transform: translateX(var(--to));
+	}
+}
