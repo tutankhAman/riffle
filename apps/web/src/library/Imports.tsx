@@ -40,8 +40,9 @@ export default function Imports({ id }: { id: string | undefined }) {
 		return (
 			<>
 				<h1>Add your own book</h1>
-				<p>
-					Sign in to import your own books. Only your account can open them.
+				<p className="privacy-note">
+					<LockKeyhole aria-hidden="true" /> Sign in to import books. Only you
+					can open them.
 				</p>
 				<Account />
 			</>

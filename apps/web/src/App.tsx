@@ -2,7 +2,17 @@ import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
 import { live, prepared } from "./account/port";
 
-import { ArrowLeft, Compass, Library, UserRound } from "lucide-react";
+import {
+	ArrowLeft,
+	Compass,
+	Library,
+	UserRound,
+	Type,
+	Languages,
+	AudioLines,
+	ChevronRight,
+	SlidersHorizontal,
+} from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
 import {
@@ -97,7 +107,7 @@ export function App() {
 	if (welcome) {
 		return (
 			<main className="welcome" tabIndex={-1}>
-				<div className="sheet">
+				<div className="sheet folio">
 					<Tastes
 						first
 						welcome
@@ -378,10 +388,41 @@ function Shell({ selection }: { selection?: Selection }) {
 			return (
 				<>
 					<h1>Account settings</h1>
-					<div className="actions">
-						<a className="primary" href="#/onboarding" onClick={openLink}>
-							Edit interests
-						</a>
+					<h2>Discovery</h2>
+					<a className="setting" href="#/onboarding" onClick={openLink}>
+						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
+						<ChevronRight aria-hidden="true" />
+					</a>
+					<h2>Reading</h2>
+					<button
+						className="setting"
+						type="button"
+						aria-pressed={large}
+						onClick={() => setLarge(!large)}
+					>
+						<Type aria-hidden="true" /> Large text
+					</button>
+					<button
+						className="setting"
+						type="button"
+						aria-pressed={hindi}
+						onClick={() => setHindi(!hindi)}
+					>
+						<Languages aria-hidden="true" /> Prefer Hindi
+					</button>
+					{!prepared && (
+						<button
+							type="button"
+							className="setting"
+							aria-pressed={taste.narrateHindi}
+							onClick={() =>
+								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
+							}
+						>
+							<AudioLines aria-hidden="true" /> Hindi narration
+						</button>
+					)}
+					<div className="reset-row">
 						<button
 							type="button"
 							className="pill"
@@ -393,36 +434,6 @@ function Shell({ selection }: { selection?: Selection }) {
 						>
 							Reset preferences
 						</button>
-					</div>
-					<div className="flex flex-wrap gap-3">
-						<button
-							className="pill"
-							type="button"
-							aria-pressed={large}
-							onClick={() => setLarge(!large)}
-						>
-							Large text
-						</button>
-						<button
-							className="pill"
-							type="button"
-							aria-pressed={hindi}
-							onClick={() => setHindi(!hindi)}
-						>
-							Prefer Hindi
-						</button>
-						{!prepared && (
-							<button
-								type="button"
-								className="pill"
-								aria-pressed={taste.narrateHindi}
-								onClick={() =>
-									setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
-								}
-							>
-								Hindi narration
-							</button>
-						)}
 					</div>
 				</>
 			);
@@ -515,7 +526,11 @@ function Shell({ selection }: { selection?: Selection }) {
 						/>
 					</>
 				) : (
-					<div className="sheet">
+					<div
+						className={
+							page === "source" || page === "read" ? "sheet" : "sheet folio"
+						}
+					>
 						{canGoBack && (
 							<button type="button" className="back" onClick={back}>
 								<ArrowLeft />

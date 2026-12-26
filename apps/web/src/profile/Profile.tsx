@@ -1,3 +1,4 @@
+import { Clock3, Flame, CircleCheck, UserRound, Settings2 } from "lucide-react";
 import { live } from "../account/port";
 import { lazy, Suspense } from "react";
 import { statistics } from "../recall/model";
@@ -110,31 +111,34 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 	);
 	return (
 		<>
-			<h1>
-				{owner === "guest"
-					? "Guest reader"
-					: live || owner === "account"
-						? "Your reading"
-						: "Local test account"}
-			</h1>
-			{live && (
-				<div className="actions">
-					<button
-						type="button"
-						className="pill"
-						onClick={() => {
-							const el = document.getElementById("account-heading");
-							el?.focus();
-							el?.scrollIntoView({ block: "start" });
-						}}
-					>
-						{owner === "guest" ? "Account access" : "Manage account"}
-					</button>
-					<a className="pill" href="#/preferences" onClick={openLink}>
-						Preferences
-					</a>
-				</div>
-			)}
+			<header className="profile-heading">
+				<h1>
+					{owner === "guest"
+						? "Guest reader"
+						: live || owner === "account"
+							? "Your reading"
+							: "Local test account"}
+				</h1>
+				{live && (
+					<div className="actions">
+						<button
+							type="button"
+							className="pill"
+							onClick={() => {
+								const el = document.getElementById("account-heading");
+								el?.focus();
+								el?.scrollIntoView({ block: "start" });
+							}}
+						>
+							<UserRound aria-hidden="true" />
+							{owner === "guest" ? "Account access" : "Manage account"}
+						</button>
+						<a className="pill" href="#/preferences" onClick={openLink}>
+							<Settings2 aria-hidden="true" /> Preferences
+						</a>
+					</div>
+				)}
+			</header>
 			<div className="stats">
 				{[
 					[books.length, "Discovered"],
@@ -144,9 +148,6 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 						stories.filter((story) => data.saved.includes(story.id)).length,
 						"Saved ideas",
 					],
-					[Math.floor(ms / 1000) + "s", "Reading time"],
-					[streak, "Day streak"],
-					[recall.assessed, "Assessed answers"],
 				].map(([value, label]) => (
 					<div key={label}>
 						<strong>{value}</strong>
@@ -154,23 +155,19 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 					</div>
 				))}
 			</div>
-			<h2>Delayed recall</h2>
-			<small>
-				Latest result per idea. A missed answer returns in 10 minutes, a partial
-				or uncertain answer in a day and a correct one in a week. Skip retires
-				the question.
-			</small>
-			{recall.groups.map(
-				(row) =>
-					row.assessed > 0 && (
-						<p key={row.label}>
-							{row.label} · {row.success} of {row.assessed} assessed answers
-							successful
-						</p>
-					),
-			)}
-			<div className="fine">
-				{recall.uncertain} unassessed · {recall.skipped} skipped
+			<div className="activity-line">
+				<span>
+					<Clock3 aria-hidden="true" />
+					Reading time <b>{Math.floor(ms / 1000)}s</b>
+				</span>
+				<span>
+					<Flame aria-hidden="true" />
+					Day streak <b>{streak}</b>
+				</span>
+				<span>
+					<CircleCheck aria-hidden="true" />
+					Assessed answers <b>{recall.assessed}</b>
+				</span>
 			</div>
 			<h2>Reading DNA</h2>
 			<div className="actions">
@@ -224,6 +221,24 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 			) : (
 				<p>Spend time with an original passage to see your genre mix.</p>
 			)}
+			<h2>Delayed recall</h2>
+			<small>
+				Latest result per idea. A missed answer returns in 10 minutes, a partial
+				or uncertain answer in a day and a correct one in a week. Skip retires
+				the question.
+			</small>
+			{recall.groups.map(
+				(row) =>
+					row.assessed > 0 && (
+						<p key={row.label}>
+							{row.label} · {row.success} of {row.assessed} assessed answers
+							successful
+						</p>
+					),
+			)}
+			<div className="fine">
+				{recall.uncertain} unassessed · {recall.skipped} skipped
+			</div>
 			<h2>Continue reading</h2>
 			{current.map((item) => (
 				<div className="actions" key={item.bookId}>
@@ -239,7 +254,7 @@ export function Profile({ stories }: { stories: readonly Story[] }) {
 				</a>
 				{!live && (
 					<a className="pill" href="#/preferences" onClick={openLink}>
-						Preferences
+						<Settings2 aria-hidden="true" /> Preferences
 					</a>
 				)}
 			</div>

@@ -1,3 +1,4 @@
+import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import type { Story } from "@riffle/core/catalog";
 import { genres, type Taste } from "@riffle/core/library";
@@ -30,8 +31,8 @@ export function Tastes({
 	return (
 		<>
 			<h1>{first ? "Choose your interests" : "Reading interests"}</h1>
-			<p>Pick any number of interests. These shape the next feed.</p>
-			<div className="actions">
+			<p>Choose as many as you like to shape your Discover feed.</p>
+			<div className="actions interests">
 				{genres.map((genre) => (
 					<button
 						type="button"
@@ -47,12 +48,17 @@ export function Tastes({
 							})
 						}
 					>
+						{draft.genres.includes(genre) ? (
+							<Check aria-hidden="true" />
+						) : (
+							<Plus aria-hidden="true" />
+						)}
 						{genre}
 					</button>
 				))}
 			</div>
 			<h2>Reading language</h2>
-			<div className="actions">
+			<div className="actions languages">
 				{["English", "Hindi"].map((language, i) => (
 					<button
 						className="pill"
