@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { test, expect } from "@playwright/test";
 test.skip(
 	process.env.RIFFLE_TEST_CARD_FIXTURE !== "true",
@@ -170,6 +171,30 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await button("My books").click();
 		await expect(card.locator(".cloth-cover")).toBeVisible();
 		await page.screenshot({ path: info.outputPath("fallback.png") });
+
+		// A pending recall and the first private idea both follow the first classic.
+		// Advancing must not bounce between the same two slides.
+		await page.clock.install();
+		await page.goto("/?review=1#/idea/pride-and-prejudice-v1-1");
+		await page.locator(".prepared-answer").waitFor();
+		const source = page.locator(
+			'[data-chapter="pride-and-prejudice-v1-1"][data-paragraph="1"]',
+		);
+		await source.evaluate((node) => node.scrollIntoView({ block: "center" }));
+		await expect(source).toBeInViewport({ ratio: 0.55 });
+		await page.clock.runFor(9500);
+		await button("Back").click();
+		await expect(button("For you")).toHaveAttribute("aria-pressed", "true");
+		await page.clock.fastForward(31000);
+		await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
+		const first = await active.locator("h1").innerText();
+		await nextStory(page);
+		await expect(active.locator(".recall")).toBeVisible();
+		await nextStory(page);
+		await expect(card).toBeVisible();
+		await nextStory(page);
+		await expect(active.locator(".card:not(.private-card)")).toBeVisible();
+		await expect(active.locator("h1")).not.toHaveText(first);
 	} finally {
 		const result = await page.request.post("/api/auth/delete-user", {
 			headers: { origin: new URL(baseURL!).origin },

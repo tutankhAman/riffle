@@ -85,25 +85,15 @@ export function Feed({
 		}, 350);
 		return () => window.clearTimeout(timer);
 	}, [anchor, review.active, coasting]);
-	const catalog = review.slot
-		? [
-				...stories.slice(0, anchorIndex + 1),
-				review.slot,
-				...stories.slice(anchorIndex + 1),
-			]
-		: stories;
 	const feed: (Story | RecallSlot | Slot)[] =
-		filter === "My books" ? slots.slice() : [...catalog];
+		filter === "My books" ? slots.slice() : [...stories];
 	if (filter === "For you") {
-		let insertion = 1;
-		for (const slot of slots) {
-			if (insertion >= feed.length) {
-				feed.push(slot);
-			} else {
-				feed.splice(insertion, 0, slot);
-				insertion += 4;
-			}
-		}
+		for (const [i, slot] of slots.entries()) feed.splice(i * 4 + 1, 0, slot);
+	}
+	// A recall is entered from its classic. Never put a private card between
+	// them: private cards don't have a catalog anchor for review.enter().
+	if (review.slot && anchor && filter !== "My books") {
+		feed.splice(feed.indexOf(anchor) + 1, 0, review.slot);
 	}
 	const index = feed.indexOf(
 		chosen ?? (review.active ? review.slot! : anchor!),
