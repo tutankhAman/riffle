@@ -119,7 +119,9 @@ i {
 }
 .hook {
 	text-wrap: balance;
-	font: 510 50px / 1.085 newsreader;
+	font:
+		510 50px / 1.085 newsreader,
+		serif;
 	letter-spacing: -0.041em;
 	margin: 27px 0 33px;
 }
@@ -156,7 +158,9 @@ i {
 	border-radius: 5px;
 }
 .book b {
-	font: 580 31px newsreader;
+	font:
+		580 31px newsreader,
+		serif;
 	color: var(--ink);
 }
 .book svg {
@@ -387,6 +391,8 @@ mark {
 	margin-bottom: 58px;
 }
 .recall h2 {
-	font: 550 57px / 1.13 dm-sans;
+	font:
+		550 57px / 1.13 dm-sans,
+		sans-serif;
 	letter-spacing: -0.044em;
 }

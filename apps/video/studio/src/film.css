@@ -338,7 +338,9 @@
 	bottom: 19px;
 }
 .reelBody p {
-	font: 350 22px / 1.2 newsreader;
+	font:
+		350 22px / 1.2 newsreader,
+		serif;
 	letter-spacing: -0.012em;
 	text-wrap: pretty;
 }
@@ -433,7 +435,9 @@
 	font-size: 12px;
 }
 .quiz h2 {
-	font: 450 26px / 1.14 newsreader;
+	font:
+		450 26px / 1.14 newsreader,
+		serif;
 	letter-spacing: -0.02em;
 	margin: 9px 0 14px;
 }
