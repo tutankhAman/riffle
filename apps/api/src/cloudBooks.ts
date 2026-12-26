@@ -1,5 +1,6 @@
 import { type Database, tables } from "@riffle/db";
 import { eq, sql, and } from "drizzle-orm";
+import { Buffer } from "node:buffer";
 import { PDFDocument } from "pdf-lib";
 import { epub } from "../../../packages/ingestion/src/epub";
 import {
@@ -95,7 +96,11 @@ export function readLocal(format: string, bytes: Uint8Array) {
 			book.add(chapter, lines.join(" "));
 		}
 	}
-	if (!book.blocks.length) throw Error("Empty book");
+	if (
+		!book.blocks.length ||
+		Buffer.byteLength(JSON.stringify(book.blocks)) > 4000000
+	)
+		throw Error("Empty or oversized book");
 	return book.blocks;
 }
 type Page = {
@@ -158,9 +163,14 @@ export async function consume(
 		again = () => new Response(null, { status: 202 });
 	if (!uuid.test(id) || !uuid.test(generation)) return done();
 	const [job] = await db.execute(
-		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.format,b.digest,j.provider_id,j.language,j.cursor_page`,
+		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page`,
 	);
-	if (!job) return done();
+	if (!job) {
+		const waiting = await db.execute(
+			sql`select 1 from import_jobs j join private_books b on b.id=j.book where j.book=${id} and j.generation=${generation} and b.stage='processing'`,
+		);
+		return waiting.length ? again() : done();
+	}
 	const current = and(
 		eq(books.id, id),
 		eq(books.stage, "processing"),
@@ -168,6 +178,8 @@ export async function consume(
 	);
 	const start = Number(job.cursor_page);
 	try {
+		if (Date.now() - new Date(String(job.updated)).getTime() > 1800000)
+			throw Error("Processing timeout");
 		if (!job.provider_id) {
 			const bytes = await storage.get("private/" + id + "/original");
 			if (!bytes || digest(bytes) !== job.digest) throw Error("Missing book");
@@ -196,8 +208,12 @@ export async function consume(
 		const marker = JSON.parse(String(job.provider_id));
 		const key = encodeURIComponent(marker.job);
 		const status = (await documentAI(key + "/status")).status;
-		if (["failed", "rejected", "partially_completed"].includes(status))
+		if (["failed", "rejected", "partially_completed"].includes(status)) {
+			await db.execute(
+				sql`update import_jobs set provider_id=null where book=${id} and generation=${generation}`,
+			);
 			throw Error("Incomplete OCR");
+		}
 		if (status !== "completed") {
 			await db.execute(
 				sql`update import_jobs set leased_until=null where book=${id} and generation=${generation}`,
@@ -222,7 +238,7 @@ export async function consume(
 			const [row] = await tx
 				.update(books)
 				.set({
-					blocks: sql`coalesce(blocks,'[]'::jsonb) || ${JSON.stringify(book.blocks)}::jsonb`,
+					blocks: sql`coalesce(blocks,'[]'::jsonb) || ${JSON.stringify(book.blocks)}::text::jsonb`,
 					stage: finished ? "review" : "processing",
 					updated: new Date(),
 				})
