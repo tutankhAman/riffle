@@ -125,7 +125,13 @@ export type Entry = z.infer<typeof historySchema>;
 // Older histories only recorded the last interaction outside the full reader.
 export function lastReadAt(entry: Entry | undefined) {
 	if (!entry) return 0;
-	return entry.readAt ?? entry.volume?.at ?? entry.at;
+	return (
+		entry.readAt ??
+		entry.volume?.at ??
+		(entry.seen.length || entry.completed || Object.keys(entry.finished).length
+			? entry.at
+			: 0)
+	);
 }
 export const schema = z.object({
 	taste: tasteSchema,

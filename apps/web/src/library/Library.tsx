@@ -218,16 +218,19 @@ function ReadingDesk({ book }: { book: LibraryBook }) {
 			? entry.volume
 			: undefined;
 	const base = "#/volume/" + story.id + "/";
-	const href = full
-		? base + (volume && !finished ? volume.position + "?resume" : "0")
-		: reading
-			? target.href
-			: "#/read/" + story.id;
+	const resumeSource =
+		reading && !finished && !volume && target.href.startsWith("#/source/");
+	const href =
+		full && !resumeSource
+			? base + (volume && !finished ? volume.position + "?resume" : "0")
+			: reading
+				? target.href
+				: "#/read/" + story.id;
 	const label = finished
 		? "Read again"
 		: volume
 			? "Resume book"
-			: reading && target.href.startsWith("#/source/")
+			: resumeSource
 				? target.label
 				: story.access === "excerpt"
 					? "Read excerpt"

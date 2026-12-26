@@ -5,6 +5,7 @@ import {
 	attempt,
 	clearHistory,
 	empty,
+	lastReadAt,
 	metrics,
 	rank,
 	record,
@@ -195,5 +196,10 @@ test("discovery and out-of-order activity do not move a book ahead of its latest
 	const visit = record(read, bell, { kind: "visit" }, 500);
 	const skipped = record(visit, bell, { kind: "skip" }, 600);
 	const delayed = record(skipped, bell, { ...exposure, blocks: [1] }, 200);
-	expect(delayed.history.ledger?.readAt).toBe(300);
+	expect(lastReadAt(delayed.history.ledger)).toBe(300);
+	for (const kind of ["visit", "skip"] as const) {
+		expect(
+			lastReadAt(record(empty(), bell, { kind }, 600).history.ledger),
+		).toBe(0);
+	}
 });

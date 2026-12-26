@@ -167,7 +167,7 @@ export function Bookshelf({
 		const active = node.querySelector<HTMLElement>('[aria-pressed="true"]');
 		if (active) centerBook(node, active, "auto");
 		measure();
-	}, [selected, measure]);
+	}, [selected, books.length, measure]);
 	function scroll(direction: number) {
 		const node = rail.current;
 		if (node) node.scrollBy({ left: direction * node.clientWidth * 0.72 });
