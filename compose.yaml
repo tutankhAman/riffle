@@ -59,6 +59,7 @@ services:
     environment:
       <<: *environment
       RIFFLE_IMPORTS: socket
+      RIFFLE_REHEARSAL: "true"
       HOST: 0.0.0.0
       PORT: 3000
       PUBLIC_ORIGIN: http://127.0.0.1:4280

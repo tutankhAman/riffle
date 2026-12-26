@@ -148,9 +148,11 @@ test("a session follows committed preferences and cannot be continued by a guest
 		);
 	}
 	try {
+		const password = crypto.randomUUID();
 		const auth = await post("/api/auth/sign-up/email", {
 			email,
-			password: crypto.randomUUID(),
+			password,
+			confirmPassword: password,
 			name: "Feed Tester",
 		});
 		expect(auth.status).toBe(200);

@@ -1,3 +1,4 @@
+import type { profilePhotos } from "./photos";
 import { privateShelf } from "./imports";
 import { Elysia, t } from "elysia";
 import { and, eq, gte, count } from "drizzle-orm";
@@ -19,6 +20,7 @@ export function privateRoutes(
 	db: Database,
 	auth: ReturnType<typeof createAuth>,
 	origin: string,
+	photos: ReturnType<typeof profilePhotos>,
 ) {
 	const shelf = privateShelf(db);
 	const { reports, editions, ideas } = tables;
@@ -54,6 +56,9 @@ export function privateRoutes(
 			},
 			{ parse: "none" },
 		)
+		.all("/me/photo", ({ userId, request }) => photos.handle(userId, request), {
+			parse: "none",
+		})
 		.get("/me/library", ({ userId }) => loadReader(db, userId))
 		.get(
 			"/me/profile",

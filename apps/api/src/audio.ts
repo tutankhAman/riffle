@@ -1,9 +1,11 @@
+import { speechLimit } from "@riffle/ai/budget";
 import { Buffer } from "node:buffer";
 import { Elysia, t } from "elysia";
 import { narrationStore, type Store } from "@riffle/infrastructure";
 import { eq, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import {
+	BudgetExhausted,
 	mp3,
 	speechKey,
 	streamFlux,
@@ -15,6 +17,7 @@ import { isActive } from "@riffle/media/release";
 import { narrationCache } from "./onDemand";
 import { resolveBookAudio } from "./bookAudio";
 
+class GenerationDisabled extends Error {}
 const path = "/v1/audio/:idea/:locale";
 const params = t.Object({
 	idea: t.String({ pattern: "^[a-z0-9-]+$", maxLength: 80 }),
@@ -74,8 +77,7 @@ export function audioRoutes(
 		(!env.CI &&
 			(development
 				? !!env.DEEPGRAM_API_KEY &&
-					Number.isSafeInteger(Number(env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT)) &&
-					Number(env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT) > 0
+					speechLimit(env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT) > 0
 				: env.RIFFLE_AUDIO_MODE === "release" &&
 					!!env.SARVAM_API_KEY &&
 					Number(env.RIFFLE_BULBUL_LIMIT_INR) > 0));
@@ -137,7 +139,7 @@ export function audioRoutes(
 						async () => asset((await resolve()).clip) === key,
 						async () => {
 							request.signal.throwIfAborted();
-							if (!enabled) throw Error("Generation disabled");
+							if (!enabled) throw new GenerationDisabled();
 							await reserve(db, key, current.editionId);
 							request.signal.throwIfAborted();
 							return speak(current.clip);
@@ -163,6 +165,10 @@ export function audioRoutes(
 				} catch (error) {
 					if (error instanceof Unavailable)
 						return status(404, { error: "missing" });
+					if (error instanceof BudgetExhausted)
+						return status(429, { error: "budget_exhausted" });
+					if (error instanceof GenerationDisabled)
+						return status(503, { error: "generation_disabled" });
 					return status(503, { error: "unavailable" });
 				}
 			},

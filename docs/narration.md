@@ -14,10 +14,11 @@ The card estimates the transition between the two lines using their relative len
 
 ## Local setup
 
-Use the root launcher with Bun 1.5, Node 22 and Docker. The default `bun run local` allows cached release playback with paid synthesis disabled. Set server credentials only in the ignored root .env. Use `RIFFLE_LOCAL_PORT=4298` if the usual port is occupied.
+Use the root launcher with Bun 1.5, Node 22 and Docker. Without configured budgets, `bun run local` allows cached release playback only. Set server credentials only in the ignored root .env. Use `RIFFLE_LOCAL_PORT=4298` if the usual port is occupied.
 
-- For Deepgram development, set DEEPGRAM_API_KEY, RIFFLE_DEEPGRAM_ENABLED=true and a finite RIFFLE_DEEPGRAM_CHARACTER_LIMIT for the direct API. The local launcher caps the configured limit at 850 cumulative characters. Run `bun run local --development-audio` on loopback. Production and CI reject Deepgram.
-- For the limited Sarvam trial, set SARVAM_API_KEY and run `bun run local --sarvam-audio`. The local trial uses a cumulative ₹45 Bulbul reservation ceiling within ₹50 of Sarvam test credits. Reserve ₹5 for all other Sarvam usage including previous tests. Keep the same .riffle ledgers across restarts. Deepgram is metered separately. The direct API reads RIFFLE_BULBUL_LIMIT_INR. Missing or zero disables spending. Never expose these credentials to Vite.
+- For Deepgram, run `bun run local --development-audio` on loopback. Set DEEPGRAM_API_KEY, RIFFLE_DEEPGRAM_ENABLED=true and RIFFLE_DEEPGRAM_CHARACTER_LIMIT to a positive character count or `unlimited`. This policy is independent of Sarvam. Production and CI reject Deepgram.
+- For local Sarvam narration, set SARVAM_API_KEY and both RIFFLE_LOCAL_LIMIT_INR and RIFFLE_BULBUL_LIMIT_INR in the ignored root .env. For example, setting both to 100 allows up to ₹100 in total across Bulbul, 105B and Prism, including historical reservations. Each service also respects its own lower limit and enable flags. The direct API requires RIFFLE_AUDIO_MODE=release. Without a shared ceiling, the launcher only enables generation with `--sarvam-audio` (₹45 trial). Keep provider keys out of Vite.
+- Local limits use estimated micro-rupees including pricing margins, not provider invoice totals. Keep all three SQLite ledgers in .riffle across restarts. A shared SQLite lock serializes reservations across processes. The shared limit only covers requests through this local installation.
 - Run a single API writer with a persistent .riffle directory. Preserve the flux.sqlite and bulbul.sqlite ledgers across restarts. Attempts count even if the connection fails. Sessions share the budget. Multiple hosts need centralized spending controls before deployment.
 
 ## Delivery and recovery

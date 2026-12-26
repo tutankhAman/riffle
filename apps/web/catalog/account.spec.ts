@@ -14,20 +14,26 @@ test("prepared reading and preferences sync across devices until account deletio
 
 	async function login(client: Page, create: boolean) {
 		await client.goto("/#/profile");
+		await client.getByRole("link", { name: "Log in or sign up" }).click();
 		await client.getByLabel("Email").waitFor();
 		if (create)
 			await client
-				.getByRole("button", { name: "Create account", exact: true })
+				.getByRole("button", { name: "Sign up", exact: true })
 				.click();
+		if (create) {
+			await client.getByLabel("Name", { exact: true }).fill("Mira Patel");
+			await client
+				.getByLabel("Confirm password", { exact: true })
+				.fill(password);
+		}
 		await client.getByLabel("Email").fill(email);
-		await client.getByLabel("Password").fill(password);
-		await client
-			.getByRole("button", {
-				name: create ? "Create account" : "Sign in",
-				exact: true,
-			})
-			.click();
-		await client.getByText("Keep separate").click();
+		await client.getByLabel("Password", { exact: true }).fill(password);
+		await client.locator('button[type="submit"]').click();
+		if (!create) {
+			await expect(client).toHaveURL(/#\/discover/);
+			await client.locator(".login-wipe").waitFor({ state: "detached" });
+			await client.goto("/#/profile");
+		}
 		if (create)
 			await client.getByRole("button", { name: "Skip", exact: true }).click();
 		await expect(client.getByText("Synced", { exact: true })).toBeVisible();
@@ -100,6 +106,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		await page.goto("/#/preferences");
 		await page.getByRole("button", { name: "Large text", exact: true }).click();
 		await page.goto("/#/profile");
+		await page.getByRole("button", { name: "Manage account" }).click();
 		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 
 		second = await browser.newPage({
@@ -148,7 +155,7 @@ test("prepared reading and preferences sync across devices until account deletio
 			).toHaveAttribute("aria-pressed", "true");
 
 		await page.getByText("Delete account", { exact: true }).click();
-		await page.getByLabel("Password").fill(password);
+		await page.getByLabel("Password", { exact: true }).fill(password);
 		await page.getByText("Permanently delete account").click();
 		await expect(
 			page.getByRole("heading", { name: "Guest reader" }),

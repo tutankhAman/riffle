@@ -37,6 +37,7 @@ test("integrated build serves only prepared content with same-origin authenticat
 	await page.reload();
 	await expect(page.getByText("Options", { exact: true })).toBeVisible();
 	await page.goto("/#/profile");
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
 	await expect(page.getByLabel("Email")).toBeVisible();
 	await expect(page.getByText(/test account/i)).toHaveCount(0);
 	expect(errors).toEqual([]);

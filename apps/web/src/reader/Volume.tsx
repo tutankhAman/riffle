@@ -1,3 +1,9 @@
+import { currentData } from "../library/session";
+import {
+	narrationLocales,
+	narrationLanguages,
+	isNarrationLocale,
+} from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
@@ -35,6 +41,7 @@ import { ChapterMenu } from "./ChapterMenu";
 import { BookPosition } from "./BookPosition";
 import { useChapterTimeline } from "./useChapterTimeline";
 import { useBook } from "./useBook";
+import { usePageGestures } from "./usePageGestures";
 import { useReading } from "./useReading";
 import "./volume.css";
 
@@ -66,6 +73,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [place, setPlace] = useState(opening);
 	const point = useRef(opening);
 	const audioPoint = useRef<Location | null>(null);
+	const [defaultLocale] = useState(
+		() => currentData().taste.narrationLocale ?? "en",
+	);
+	const [bookLocale, setLocale] = useState<typeof defaultLocale>();
+	const locale = bookLocale ?? defaultLocale;
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
@@ -117,7 +129,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	);
 	const scrollIntent = useRef(false);
 	const scrollAnchor = useRef(0);
-	const swipe = useRef<{ x: number; y: number } | undefined>(undefined);
+	const pageAnimation = useRef<Animation | null>(null);
 	const backward = useRef<number | null>(null);
 	function remember(at: Location) {
 		framing.current = false;
@@ -234,10 +246,11 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	function turn(dir: number) {
 		const el = text.current;
 		if (!el || first === undefined || !data) return;
-		if (playing) detach(true);
-		if (dir < 0 && atStart) {
+		const current = paged ? el.scrollLeft : el.scrollTop;
+		if (dir < 0 && current < 2) {
 			framing.current = false;
 			if (trim > 0) {
+				if (playing) detach(true);
 				setTrim(0);
 				point.current = { ordinal: first, offset: 0 };
 				setPlace(point.current);
@@ -245,17 +258,21 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 				return;
 			}
 			if (first > 0) {
+				if (playing) detach(true);
 				backward.current = first;
 				load({ start: Math.max(0, first - 12), append: false });
 			}
 			return;
 		}
 		if (dir > 0 && end) return;
+		pageAnimation.current?.cancel();
 		scrollIntent.current = false;
 		if (paged) {
 			const step = turnWidth(el);
-			el.scrollLeft = (Math.round(el.scrollLeft / step) + dir) * step;
-		} else el.scrollTop += dir * el.clientHeight * 0.9;
+			el.scrollLeft = (Math.round(current / step) + dir) * step;
+		} else el.scrollTop = current + dir * Math.round(el.clientHeight * 0.9);
+		if ((paged ? el.scrollLeft : el.scrollTop) === current) return;
+		if (playing) detach(true);
 		const at = firstPosition(el);
 		if (at) {
 			remember(at);
@@ -266,18 +283,18 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			prefs.animation !== "none" &&
 			!matchMedia("(prefers-reduced-motion: reduce)").matches
 		) {
-			el.animate(
+			const slide = prefs.animation === "slide";
+			pageAnimation.current = el.animate(
 				[
 					{
-						opacity: 0.55,
-						transform:
-							prefs.animation === "slide"
-								? "translateX(" + dir * 12 + "px)"
-								: "none",
+						opacity: slide ? 0.82 : 0.55,
+						transform: slide
+							? `translate${paged ? "X" : "Y"}(${dir * 8}px)`
+							: "none",
 					},
 					{ opacity: 1, transform: "none" },
 				],
-				{ duration: 170 },
+				{ duration: 150, easing: "ease-out" },
 			);
 		}
 	}
@@ -430,15 +447,25 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	function manual() {
 		scrollIntent.current = true;
 	}
+	const gestures = usePageGestures(paged, quiet, turn, () =>
+		hide((value) => !value),
+	);
 	return (
 		<FollowNarration
 			onWord={prefs.follow && !detached ? followWord : undefined}
 		>
-			<div className="volume" style={style} ref={root} data-quiet={quiet}>
+			<div
+				className="volume"
+				style={style}
+				ref={root}
+				data-quiet={quiet}
+				{...gestures}
+			>
 				<div
 					className="volume-bar"
-					onClick={() => {
-						if (quiet) hide(false);
+					onClick={(event) => {
+						// The expanded player remains interactive while the bars are hidden.
+						if (quiet && event.target !== event.currentTarget) hide(false);
 					}}
 				>
 					<button
@@ -475,6 +502,22 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 									</p>
 								)}
 								<label>
+									Book language
+									<select
+										value={locale}
+										onChange={(e) => {
+											if (isNarrationLocale(e.target.value))
+												setLocale(e.target.value);
+										}}
+									>
+										{narrationLocales.map((code) => (
+											<option value={code} key={code}>
+												{narrationLanguages[code]}
+											</option>
+										))}
+									</select>
+								</label>
+								<label>
 									<input
 										type="checkbox"
 										checked={consent}
@@ -491,7 +534,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 						(data || speech) && (
 							<BookPlayer
 								chapter={timeline}
-								{...("owner" in story ? { privateReader: story.owner } : {})}
+								{...("owner" in story
+									? { privateReader: story.owner, locale }
+									: {})}
 								key={session}
 								story={story}
 								firstBlock={initial}
@@ -541,27 +586,16 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					{data ? (
 						<article
 							className="volume-text"
-							lang="en"
+							lang={
+								"owner" in story
+									? bookLocale === "od"
+										? "or"
+										: bookLocale
+									: "en"
+							}
 							ref={text}
 							data-mode={prefs.mode}
 							aria-label={story.title}
-							onTouchStart={(e) => {
-								manual();
-								const t = e.touches[0];
-								swipe.current = t ? { x: t.clientX, y: t.clientY } : undefined;
-							}}
-							onTouchEnd={(e) => {
-								const a = swipe.current,
-									t = e.changedTouches[0];
-								if (!paged || !a || !t) return;
-								const dx = t.clientX - a.x;
-								if (
-									Math.abs(dx) > 50 &&
-									Math.abs(dx) > Math.abs(t.clientY - a.y) &&
-									!window.getSelection()?.toString()
-								)
-									turn(dx < 0 ? 1 : -1);
-							}}
 							onWheel={(event) => {
 								manual();
 								if (!paged && Math.abs(event.deltaY) >= 8 && phone)
@@ -571,13 +605,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 							onScroll={() => {
 								captureScroll();
 								check();
-							}}
-							onClick={(e) => {
-								if (window.getSelection()?.toString()) return;
-								const box = e.currentTarget.getBoundingClientRect(),
-									x = (e.clientX - box.left) / box.width;
-								if (paged && (x < 0.22 || x > 0.78)) turn(x < 0.22 ? -1 : 1);
-								else hide(!quiet);
 							}}
 						>
 							{paragraphs}

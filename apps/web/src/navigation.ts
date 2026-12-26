@@ -23,6 +23,7 @@ type Route =
 				| "preferences"
 				| "library"
 				| "room"
+				| "login"
 				| "profile"
 				| "missing";
 	  };
@@ -76,6 +77,7 @@ export function parseRoute(
 				: { kind: "missing" };
 		case "room":
 		case "library":
+		case "login":
 		case "profile":
 		case "onboarding":
 		case "preferences":

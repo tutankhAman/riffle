@@ -44,7 +44,16 @@ address=$(docker port "$name" 5432/tcp)
 export DATABASE_URL="postgres://postgres:$POSTGRES_PASSWORD@$address/riffle"
 unset POSTGRES_PASSWORD
 export DIRECT_DATABASE_URL="$DATABASE_URL" PUBLIC_ORIGIN=http://127.0.0.1:4176 PORT=4176 HOST=127.0.0.1
-export RIFFLE_SERVE_SITE=true RIFFLE_CLOUD=disabled RIFFLE_PRISM_ENABLED=false RIFFLE_BULBUL_LIMIT_INR=0 RIFFLE_105B_LIMIT_INR=0
+export RIFFLE_SERVE_SITE=true RIFFLE_CLOUD=disabled RIFFLE_PRISM_ENABLED=false RIFFLE_105B_LIMIT_INR=0
+# Bun loads .env inside the API process, not in this shell. Resolve just
+# the numeric speech policy here so a shell default cannot mask that value.
+RIFFLE_BULBUL_LIMIT_INR="$(bun -e '
+  const env = process.env;
+  console.log(env.RIFFLE_LOCAL_LIMIT_INR !== undefined
+    ? env.RIFFLE_BULBUL_LIMIT_INR ?? "0"
+    : process.argv[1] === "--sarvam-audio" ? "45" : "0")
+' -- "${1:-default}")"
+export RIFFLE_BULBUL_LIMIT_INR
 for attempt in {1..60}; do
   if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres -d riffle >/dev/null; then break; fi
   if [[ "$attempt" == 60 ]]; then echo "Local database unavailable" >&2; exit 1; fi
@@ -63,12 +72,6 @@ bun run build:site
 export RIFFLE_AUDIO_MODE=release
 if [[ "${1:-}" == "--development-audio" ]]; then
   export RIFFLE_AUDIO_MODE=development
-  cap=$(bun -e 'const raw=process.env.RIFFLE_DEEPGRAM_CHARACTER_LIMIT; console.log(raw==="unlimited"?850:Math.min(850,Number(raw??0)))')
-  export RIFFLE_DEEPGRAM_CHARACTER_LIMIT="$cap"
-elif [[ "${1:-}" == "--sarvam-audio" ]]; then
-  # Test ledger is cumulative, including failed attempts. Reserve ₹5 of the
-  # ₹50 Sarvam allowance for other models, including earlier usage.
-  export RIFFLE_BULBUL_LIMIT_INR=45
 fi
 if [[ -n "${RIFFLE_LOCAL_PORT:-}" ]]; then
   [[ "$RIFFLE_LOCAL_PORT" =~ ^[0-9]{4,5}$ ]] || exit 1

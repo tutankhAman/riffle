@@ -15,12 +15,14 @@ test("import private books, review scans, recover and delete", async ({
 	await page.getByRole("link", { name: "Add your own book" }).click();
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
-	await button("Create account").click();
+	await page.getByRole("link", { name: "Log in or sign up" }).click();
+	await button("Sign up").click();
+	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
+	await page.getByLabel("Confirm password", { exact: true }).fill(password);
 	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Password").fill(password);
+	await page.getByLabel("Password", { exact: true }).fill(password);
 	await button("Create account").click();
 	try {
-		await page.getByText("Keep separate").click();
 		await page.getByRole("button", { name: "Skip", exact: true }).click();
 		const file = page.getByLabel("Choose a book");
 		const add = async (name: string) => {

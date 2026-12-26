@@ -29,12 +29,41 @@ async function register() {
 		email,
 		name: "Reader",
 		password,
+		confirmPassword: password,
 	});
 	expect(result.status).toBe(200);
 	const cookie = result.headers.get("set-cookie")?.split(";")[0];
 	if (!cookie) throw new Error("Missing session");
 	return { cookie, password, email };
 }
+test("sign-up validates the name and confirmation before creating a user", async () => {
+	const path = "/api/auth/sign-up/email";
+	const password = crypto.randomUUID();
+	const details = {
+		email: crypto.randomUUID() + "@example.com",
+		password,
+		name: "  रिया Roy  ",
+		confirmPassword: password,
+	};
+	for (const fields of [
+		{ name: "  " },
+		{ name: undefined },
+		{ confirmPassword: undefined },
+		{ confirmPassword: password + " " },
+	]) {
+		const result = await call(path, "", { ...details, ...fields });
+		expect(result.status).toBe(400);
+		expect(result.headers.get("set-cookie")).toBeNull();
+	}
+	const result = await call(path, "", details);
+	expect(result.status).toBe(200);
+	const cookie = result.headers.get("set-cookie")?.split(";")[0];
+	if (!cookie) throw new Error("Missing session");
+	const session = await (await call("/api/auth/get-session", cookie)).json();
+	expect(session.user.name).toBe("रिया Roy");
+	expect(session.user).not.toHaveProperty("confirmPassword");
+	expect(session.user).not.toHaveProperty("password");
+});
 test("reader returns only permitted aligned paragraphs", async () => {
 	const book = await call("/v1/books/ledger");
 	expect(book.status).toBe(200);
@@ -358,18 +387,25 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		for (let i = 0; i < frames.length; i += 144)
 			frames.set([255, 243, 100, 196], i);
 		let calls = 0;
-		const play = privateSpeech(db, async () => {
+		const locales: string[] = [];
+		const play = privateSpeech(db, async (clip) => {
+			locales.push(clip.locale);
 			calls++;
 			return new Response(frames, {
 				headers: { "Content-Type": "audio/mpeg" },
 			});
 		});
-		const listen = (user: string) =>
+		const listen = (user: string, locale = "en") =>
 			play(
 				user,
 				id,
 				new URLSearchParams(),
-				new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+				new Request(origin, {
+					headers: {
+						"x-narration-consent": "sarvam",
+						"x-narration-language": locale,
+					},
+				}),
 			);
 		expect((await listen(userId)).status).toBe(404);
 		expect(
@@ -383,6 +419,11 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 			expect((await response.bytes()).length).toBe(frames.length);
 		}
 		expect(calls).toBe(1);
+		expect((await listen(userId, "or")).status).toBe(400);
+		const odia = await listen(userId, "od");
+		expect(odia.status).toBe(200);
+		await odia.bytes();
+		expect(locales).toEqual(["en", "od"]);
 		await call(path + id, a.cookie, undefined, "DELETE");
 		expect((await listen(userId)).status).toBe(404);
 		expect(
@@ -407,4 +448,140 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 	expect(
 		await db.$client`select 1 from private_books where id=${id}`,
 	).toHaveLength(0);
+});
+
+test("photos are private, normalized, replaceable, removable and tied to account deletion", async () => {
+	const { encode } = await import("jpeg-js");
+	const { LocalStore } = await import("@riffle/infrastructure");
+	const a = await register(),
+		b = await register();
+	const path = "/v1/me/photo";
+	const owner = (await (await call("/v1/me/library", a.cookie)).json()).userId;
+	const put = (body: Uint8Array, cookie = a.cookie, type = "image/jpeg") =>
+		app.handle(
+			new Request(origin + path, {
+				method: "PUT",
+				headers: {
+					cookie,
+					origin,
+					"x-riffle-owner": owner,
+					"Content-Type": type,
+					"Content-Length": String(body.byteLength),
+				},
+				body: new Uint8Array(body),
+			}),
+		);
+	const photo = (size: number, color: number) =>
+		encode({
+			width: size,
+			height: size,
+			data: new Uint8Array(size * size * 4).fill(color),
+		}).data;
+	const image = photo(384, 110);
+	try {
+		expect((await put(image, "")).status).toBe(401);
+		expect((await put(image, b.cookie)).status).toBe(403);
+		expect((await put(image, a.cookie, "image/svg+xml")).status).toBe(415);
+		expect((await put(new Uint8Array(262145))).status).toBe(413);
+		expect((await put(new Uint8Array(20))).status).toBe(400);
+		expect((await put(photo(64, 120))).status).toBe(400);
+		expect(
+			(
+				await call("/api/auth/update-user", a.cookie, {
+					image: "https://example.com/x",
+				})
+			).status,
+		).toBe(400);
+		const first = (
+			await (await put(Buffer.concat([image, Buffer.from("secret")]))).json()
+		).image;
+		expect(first).toStartWith(path + "?v=");
+		expect((await call(first, b.cookie)).status).toBe(404);
+		expect((await call(first)).status).toBe(401);
+		const download = await call(first, a.cookie);
+		expect(download.status).toBe(200);
+		expect(download.headers.get("content-type")).toBe("image/jpeg");
+		expect(Buffer.from(await download.bytes()).includes("secret")).toBe(false);
+		const second = (await (await put(photo(384, 230))).json()).image;
+		expect(second).not.toBe(first);
+		expect((await call(first, a.cookie)).status).toBe(404);
+		expect(
+			(await (await call("/api/auth/get-session", a.cookie)).json()).user.image,
+		).toBe(second);
+		const removed = await app.handle(
+			new Request(origin + path, {
+				method: "DELETE",
+				headers: { cookie: a.cookie, origin, "x-riffle-owner": owner },
+			}),
+		);
+		expect(removed.ok).toBe(true);
+		expect((await call(second, a.cookie)).status).toBe(404);
+		expect((await put(image)).ok).toBe(true);
+	} finally {
+		for (const client of [a, b])
+			await call("/api/auth/delete-user", client.cookie, {
+				password: client.password,
+			});
+	}
+	expect(
+		await new LocalStore(".riffle/profiles").get(owner + "/avatar.jpg"),
+	).toBeNull();
+});
+
+test("a failed photo replacement or removal restores the committed image", async () => {
+	const { profilePhotos } = await import("../src/photos");
+	const { encode } = await import("jpeg-js");
+	const client = await register();
+	const id = (await (await call("/v1/me/library", client.cookie)).json())
+		.userId;
+	let value: Uint8Array | null = null;
+	let interrupt = false;
+	function write(next: Uint8Array | null) {
+		value = next;
+		if (interrupt) {
+			interrupt = false;
+			throw Error("lost acknowledgement");
+		}
+	}
+	const storage = profilePhotos(db, {
+		get: async () => value,
+		put: async (_, bytes) => write(bytes),
+		remove: async () => write(null),
+	});
+	const upload = (color: number) =>
+		storage.handle(
+			id,
+			new Request(origin + "/v1/me/photo", {
+				method: "PUT",
+				headers: { "content-type": "image/jpeg", "x-riffle-owner": id },
+				body: new Uint8Array(
+					encode({
+						width: 384,
+						height: 384,
+						data: new Uint8Array(384 * 384 * 4).fill(color),
+					}).data,
+				),
+			}),
+		);
+	try {
+		interrupt = true;
+		await expect(upload(100)).rejects.toThrow("lost acknowledgement");
+		expect(value).toBeNull();
+		const { image } = await (await upload(100)).json();
+		const previous = value;
+		interrupt = true;
+		await expect(upload(220)).rejects.toThrow("lost acknowledgement");
+		expect(value).toEqual(previous);
+		interrupt = true;
+		await expect(storage.remove(id)).rejects.toThrow("lost acknowledgement");
+		expect(value).toEqual(previous);
+		expect((await storage.handle(id, new Request(origin + image))).status).toBe(
+			200,
+		);
+		await storage.remove(id);
+	} finally {
+		await call("/api/auth/delete-user", client.cookie, {
+			password: client.password,
+		});
+	}
 });

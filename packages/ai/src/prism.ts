@@ -1,3 +1,4 @@
+import { withLocalBudget, openLedger } from "./localBudget";
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -98,6 +99,7 @@ async function read(response: Response) {
 
 export class Prism {
 	#db?: Database;
+	#path: string;
 	#limit = 0;
 	#key = "";
 	#send: Send;
@@ -125,6 +127,7 @@ export class Prism {
 		}
 	}
 	constructor(options: Options) {
+		this.#path = options.path;
 		this.#send = options.fetch ?? fetch;
 		this.#limit = ceiling(options.limit);
 		if (
@@ -137,16 +140,16 @@ export class Prism {
 		this.#key = options.key;
 		if (options.path !== ":memory:")
 			mkdirSync(dirname(options.path), { recursive: true, mode: 0o700 });
-		const db = new Database(options.path, { create: true, strict: true });
 		try {
-			db.exec(`pragma busy_timeout=100;
+			this.#db = openLedger(
+				options.path,
+				`pragma busy_timeout=100;
     create table if not exists prism_calls(
      id integer primary key, requested_at integer not null default(unixepoch()),
      amount integer not null, tokens integer
-    );`);
-			this.#db = db;
+    );`,
+			);
 		} catch {
-			db.close();
 			throw new Error("Prism ledger unavailable");
 		}
 	}
@@ -182,24 +185,26 @@ export class Prism {
 		if (Buffer.byteLength(body) > 30000) return "uncertain";
 		try {
 			const id = db
-				? db
-						.transaction(() => {
-							const tally = db
-								.query<{ spent: number; recent: number }, []>(
-									"select coalesce(sum(amount),0) spent, count(*) filter(where requested_at>=unixepoch()-60) recent from prism_calls",
+				? withLocalBudget(this.#path, reserve, () =>
+						db
+							.transaction(() => {
+								const tally = db
+									.query<{ spent: number; recent: number }, []>(
+										"select coalesce(sum(amount),0) spent, count(*) filter(where requested_at>=unixepoch()-60) recent from prism_calls",
+									)
+									.get();
+								if (
+									!tally ||
+									tally.recent >= 120 ||
+									tally.spent + reserve > this.#limit
 								)
-								.get();
-							if (
-								!tally ||
-								tally.recent >= 120 ||
-								tally.spent + reserve > this.#limit
-							)
-								return;
-							return db.run("insert into prism_calls(amount) values(?)", [
-								reserve,
-							]).lastInsertRowid;
-						})
-						.immediate()
+									return;
+								return db.run("insert into prism_calls(amount) values(?)", [
+									reserve,
+								]).lastInsertRowid;
+							})
+							.immediate(),
+					)
 				: 0;
 			if (id === undefined) return "uncertain";
 			const result = await read(

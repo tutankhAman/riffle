@@ -48,7 +48,19 @@ async function library(owner: string) {
 	});
 }
 const updates = new BroadcastChannel("riffle-identity");
-updates.onmessage = () => location.reload();
+updates.onmessage = ({ data }) => {
+	if (data?.type !== "photo") return location.reload();
+	if (account instanceof Remote && account.owner === data.owner) {
+		if (
+			data.image !== null &&
+			(typeof data.image !== "string" ||
+				!/^\/v1\/me\/photo\?v=[a-f0-9-]+$/.test(data.image))
+		)
+			return;
+		account.image = data.image;
+		account.photoChanged();
+	}
+};
 export class Remote implements AccountPort {
 	private queue: Pending[] = [];
 	private timer: number | undefined;
@@ -71,10 +83,31 @@ export class Remote implements AccountPort {
 	constructor(
 		readonly owner: string,
 		readonly email: string,
+		readonly name: string,
 		initial: Snapshot,
+		public image: string | null,
 	) {
 		this.snapshot = initial;
 		this.confirmed = initial;
+	}
+	photoChanged() {
+		this.notify(this.queue.length ? "Saving changes…" : "");
+	}
+	async changePhoto(photo?: Blob) {
+		const response = await fetch("/v1/me/photo", {
+			method: photo ? "PUT" : "DELETE",
+			headers: { "x-riffle-owner": this.owner },
+			...(photo ? { body: photo } : {}),
+		});
+		await verifyIdentity(this.owner, response.status);
+		if (!response.ok) throw Error("Photo change failed");
+		this.image = (await response.json()).image;
+		updates.postMessage({
+			type: "photo",
+			owner: this.owner,
+			image: this.image,
+		});
+		if (account === this) this.photoChanged();
 	}
 	private key(id: string) {
 		return prefix(this.owner) + id;
@@ -94,7 +127,7 @@ export class Remote implements AccountPort {
 			this.confirmed,
 		);
 	}
-	async start(revalidate = false) {
+	async start(revalidate = false, beforePublish?: () => void) {
 		const saved = await getMany<Pending>(await pendingKeys(this.owner), db);
 		this.queue = saved
 			.filter((p): p is Pending => !!p && eventInput.safeParse(p.event).success)
@@ -105,6 +138,7 @@ export class Remote implements AccountPort {
 		await this.dropExpired();
 		this.replay();
 		this.conflict = this.choicePending;
+		beforePublish?.();
 		showAccount(
 			this,
 			this.conflict ? this.warning : this.queue.length ? "Saving changes…" : "",
@@ -349,8 +383,14 @@ export async function readGuest() {
 export async function identify() {
 	const result = await authClient.getSession();
 	if (!result.data) return;
-	const { id, email } = result.data.user;
-	return new Remote(id, email, await library(id));
+	const { id, email, name, image } = result.data.user;
+	return new Remote(
+		id,
+		email,
+		name,
+		await library(id),
+		image?.startsWith("/v1/me/photo?v=") ? image : null,
+	);
 }
 export async function restore() {
 	try {

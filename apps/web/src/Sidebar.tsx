@@ -327,11 +327,12 @@ export function Sidebar({
 				title="Profile"
 				aria-current={page === "profile" ? "page" : undefined}
 			>
-				<UserRound />
+				{account?.image ? <img src={account.image} alt="" /> : <UserRound />}
 				<span className="side-copy">
 					<span>Profile</span>
 					<small>
-						{account?.email ??
+						{account?.name ||
+							account?.email ||
 							(owner === "guest" ? "Guest reader" : "Test account")}
 					</small>
 				</span>

@@ -1,7 +1,6 @@
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole, FileUp } from "lucide-react";
 import { account } from "../account/port";
-import Account from "../account/Account";
 import { Remote } from "../account/remote";
 import Volume from "../reader/Volume";
 import { storePrivate, type PrivateBook } from "../reader/bookmark";
@@ -44,7 +43,9 @@ export default function Imports({ id }: { id: string | undefined }) {
 					<LockKeyhole aria-hidden="true" /> Sign in to import books. Only you
 					can open them.
 				</p>
-				<Account />
+				<a className="primary" href="#/login" onClick={openLink}>
+					Log in or sign up
+				</a>
 			</>
 		);
 	return (

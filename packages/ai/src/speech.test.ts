@@ -57,3 +57,26 @@ test("a partial stream ending on frame boundaries is still blocked", async () =>
 		),
 	).rejects.toThrow();
 });
+
+test("Bulbul v4 supports all eleven narration locales with separate cache entries", () => {
+	const locales = [
+		"en",
+		"hi",
+		"bn",
+		"ta",
+		"te",
+		"kn",
+		"ml",
+		"mr",
+		"gu",
+		"pa",
+		"od",
+	] as const;
+	const keys = new Set<string>();
+	for (const locale of locales) {
+		const value = { ...clip, locale };
+		expect(bulbulPayload(value).language_code).toBe(locale + "-IN");
+		keys.add(speechKey("bulbul", value));
+	}
+	expect(keys.size).toBe(11);
+});

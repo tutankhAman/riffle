@@ -6,7 +6,7 @@ const policy = [
 	"default-src 'self'",
 	"script-src 'self'",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data:",
+	"img-src 'self' data: https://riffle-art.tutankhaman.workers.dev",
 	"media-src 'self' blob:",
 	"object-src 'none'",
 	"frame-ancestors 'none'",

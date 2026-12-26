@@ -7,7 +7,9 @@ import {
 	family,
 	fonts,
 	palettes,
-	restoreStyles,
+	loadStyles as load,
+	styleKey as key,
+	storeStyles,
 	surfaces,
 	textures,
 	themes,
@@ -44,18 +46,6 @@ function useWakeLock(enabled: boolean) {
 	return error;
 }
 
-const key = (wide: boolean) =>
-	"riffle:reading-styles:v1:" + (wide ? "wide" : "compact");
-function load(wide: boolean) {
-	let raw = null;
-	try {
-		raw = localStorage.getItem(key(wide));
-	} catch {
-		/* Storage may be disabled. */
-	}
-	return restoreStyles(raw, wide);
-}
-
 export function usePreferences() {
 	const wide = useMedia("(min-width: 900px)");
 	const dark = useMedia("(prefers-color-scheme: dark)");
@@ -68,7 +58,7 @@ export function usePreferences() {
 	function update(next: Styles) {
 		(wide ? setWide : setCompact)(next);
 		try {
-			localStorage.setItem(key(wide), JSON.stringify(next));
+			storeStyles(wide, next);
 			setTemporary(false);
 		} catch {
 			setTemporary(true);

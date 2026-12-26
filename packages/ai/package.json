@@ -30,6 +30,7 @@
 		"check": "bun check src"
 	},
 	"dependencies": {
+		"@riffle/core": "workspace:*",
 		"zod": "4.6.7"
 	}
 }

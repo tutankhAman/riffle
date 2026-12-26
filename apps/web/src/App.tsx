@@ -1,6 +1,6 @@
 import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
-import { live, prepared } from "./account/port";
+import { account, live, prepared } from "./account/port";
 
 import {
 	ArrowLeft,
@@ -28,6 +28,7 @@ import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
 import { Profile } from "./profile/Profile";
+import { finishWelcome } from "./onboarding/enterDiscover";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
 import { useSession, update } from "./library/session";
@@ -42,6 +43,7 @@ import type { Selection } from "./feed/prepared";
 const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
 );
+const Login = lazy(() => import("./account/Login"));
 const Imports = lazy(() => import("./library/Imports"));
 const Volume = lazy(() => import("./reader/Volume"));
 const Room = lazy(() => import("./library/Room"));
@@ -107,15 +109,14 @@ export function App() {
 	if (welcome) {
 		return (
 			<main className="welcome" tabIndex={-1}>
-				<div className="sheet folio">
-					<Tastes
-						first
-						welcome
-						taste={data.taste}
-						stories={prepared ? [] : editorial}
-						apply={(taste) => update((current) => ({ ...current, taste }))}
-					/>
-				</div>
+				<Tastes
+					first
+					welcome
+					reader={account}
+					taste={data.taste}
+					stories={prepared ? [] : editorial}
+					apply={(taste, { skip }) => void finishWelcome(taste, skip)}
+				/>
 			</main>
 		);
 	}
@@ -230,6 +231,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
 					new Map([
+						["login", "Log in or sign up"],
 						["imports", "Add your own book"],
 						["room", "Reading room"],
 						["preferences", "Preferences"],
@@ -378,6 +380,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (page === "onboarding")
 			return (
 				<Tastes
+					reader={account}
 					taste={taste}
 					stories={selection?.stories ?? editorial}
 					apply={apply}
@@ -447,6 +450,20 @@ function Shell({ selection }: { selection?: Selection }) {
 		);
 	}
 
+	if (page === "onboarding")
+		return (
+			<main ref={main} data-page="onboarding" className="welcome" tabIndex={-1}>
+				{renderPage()}
+			</main>
+		);
+	if (page === "login")
+		return (
+			<main className="login-page" tabIndex={-1} ref={main}>
+				<Suspense fallback={<p role="status">Opening Riffle…</p>}>
+					<Login />
+				</Suspense>
+			</main>
+		);
 	if (fromCard || page === "volume")
 		return (
 			<main className="book-stage" tabIndex={-1} ref={main}>

@@ -16,6 +16,7 @@
 		"@riffle/media": "workspace:*",
 		"drizzle-orm": "0.45.4",
 		"elysia": "1.4.34",
+		"jpeg-js": "0.4.4",
 		"pdf-lib": "1.17.1"
 	},
 	"exports": {
