@@ -352,3 +352,49 @@ test("Discover switches both panels and sidebar without changing stories", async
 	await expect(page.getByRole("searchbox")).toBeFocused();
 	await expect(detailed).toHaveAttribute("aria-pressed", "true");
 });
+
+test("mode changes leave the previous story and neighboring details still", async ({
+	page,
+}, info) => {
+	test.skip(info.project.name === "phone", "Desktop layout switch");
+	await page.goto("/#/discover/crow");
+	await nextStory(page);
+	await expect(page).toHaveURL(/discover\/tide$/);
+	const active = page.locator('.slide[data-active="true"]');
+	await expect(active.locator(".book-details")).toBeVisible();
+	await expect(
+		page.locator(".slide[data-active=false] .book-details"),
+	).toHaveCount(2);
+	for (const mode of ["Zen", "Detailed"]) {
+		await page.getByRole("button", { name: mode, exact: true }).click();
+		const result = await active.evaluate((slide) => {
+			const previous = slide.previousElementSibling!;
+			const transitions = (el: Element) =>
+				el.getAnimations().filter((a) => a instanceof CSSTransition).length;
+			return {
+				current: transitions(slide.querySelector(".book-details")!),
+				previous: transitions(previous.querySelector(".card")!),
+				neighbors: Array.from(
+					document.querySelectorAll(
+						'.slide[data-active="false"] .book-details',
+					),
+					transitions,
+				),
+				clipBottom: previous
+					.querySelector(".book-margin")!
+					.getBoundingClientRect().bottom,
+			};
+		});
+		expect(result.current).toBeGreaterThan(0);
+		expect(result.previous).toBe(0);
+		expect(result.neighbors).toEqual([0, 0]);
+		expect(result.clipBottom).toBeLessThanOrEqual(1);
+		await active.evaluate(async (slide) => {
+			await Promise.all(
+				slide
+					.getAnimations({ subtree: true })
+					.map((animation) => animation.finished),
+			);
+		});
+	}
+});
