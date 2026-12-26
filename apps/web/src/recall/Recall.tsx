@@ -1,3 +1,4 @@
+import { account } from "../account/port";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import type { Outcome } from "@riffle/core/library";
 import {
@@ -95,7 +96,11 @@ function Answer({
 			<small>
 				{voice.available && "Your browser may process speech online. "}
 				{isPrepared(story)
-					? "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
+					? import.meta.env?.VITE_RIFFLE_CLOUD === "true"
+						? account
+							? "Sarvam Prism checks your submitted answer. Riffle saves only results and timing."
+							: "Sign in for AI feedback or review your answer yourself."
+						: "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
 					: "Sample feedback. Your text stays on this page."}
 			</small>
 			<div className="recall-actions">
@@ -222,6 +227,8 @@ export function Recall({ story, active }: Props) {
 	async function check(answer: string) {
 		if (pending.current) return;
 		if (!isPrepared(story)) return submit(assess(story, answer));
+		if (import.meta.env?.VITE_RIFFLE_CLOUD === "true" && !account)
+			return submit("uncertain");
 		const controller = new AbortController();
 		pending.current = controller;
 		setBusy(true);
