@@ -263,3 +263,87 @@ button.setting[aria-pressed="true"]:after {
 		}
 	}
 }
+.folio .edition {
+	display: grid;
+	grid-template-columns: clamp(4.6rem, 16vw, 8.5rem) minmax(0, 1fr);
+	gap: clamp(1rem, 3vw, 2rem);
+}
+.folio .edition .cover {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	height: auto;
+	box-shadow:
+		0 3px 6px #182e2521,
+		0 10px 23px #182e251a;
+}
+.folio .edition h1 {
+	font-size: clamp(1.65rem, 3.5vw, 2.8rem);
+	margin: 0.5rem 0;
+}
+.folio .edition p {
+	font: inherit;
+	color: var(--muted);
+	margin: 0;
+	font-size: 0.95rem;
+}
+.folio .edition .label {
+	font-size: 0.7rem;
+	color: var(--rust);
+}
+.folio .synopsis {
+	font-size: 1.25rem;
+	line-height: 1.48;
+	margin-bottom: 1rem;
+	text-wrap: pretty;
+}
+[data-page="book"] .folio .sample {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.7rem;
+	background: var(--wash);
+}
+[data-page="book"] .folio .sample .fine {
+	flex: 1 1 14rem;
+	margin: 0;
+}
+[data-page="book"] .folio .sample strong {
+	width: 100%;
+}
+[data-page="book"] .folio .sample .actions {
+	margin: 0;
+}
+.folio .chapters {
+	counter-reset: chapter;
+}
+.folio .chapters li {
+	counter-increment: chapter;
+	display: flex;
+	align-items: baseline;
+	gap: 1rem;
+}
+.folio .chapters li:before {
+	content: counter(chapter, decimal-leading-zero);
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+.folio .chapters a {
+	text-decoration: none;
+	justify-content: space-between;
+	flex: 1;
+	font-weight: 500;
+}
+.folio .chapters a:hover {
+	color: var(--rust);
+}
+.folio .chapters a:after {
+	content: "";
+	border: solid currentColor;
+	border-width: 1.5px 1.5px 0 0;
+	width: 7px;
+	height: 7px;
+	transform: rotate(45deg);
+	flex: none;
+}

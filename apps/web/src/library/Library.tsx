@@ -1,3 +1,4 @@
+import { coverUrl } from "../feed/covers";
 import { LibraryBig, BookPlus } from "lucide-react";
 import { CurrentBook } from "./ContinueShelf";
 import { prepared } from "../account/port";
@@ -230,7 +231,14 @@ export function LibraryView({
 				))}
 			</div>
 			{!books.length && (
-				<p>No books here yet. Open a story or save an idea in Discover.</p>
+				<div className="empty-shelf">
+					<LibraryBig aria-hidden="true" />
+					<h2>No books here yet</h2>
+					<p>Open a story or save an idea in Discover.</p>
+					<a className="primary" href="#/discover" onClick={openLink}>
+						Explore books
+					</a>
+				</div>
 			)}
 			{current.length > 0 && (
 				<>
@@ -260,19 +268,38 @@ export function LibraryView({
 				);
 				return (
 					<article className="shelf" key={book.bookId}>
-						<BookLink story={last} />
+						<BookLink
+							story={last}
+							print={isPrepared(last) ? coverUrl(last.bookId) : undefined}
+						/>
 						{entry && (
 							<>
 								<div className="fine">
 									{entry.completed ? "Completed" : "Last opened"}{" "}
-									{new Date(entry.completed ?? entry.at).toLocaleString()}
+									<time
+										title={new Date(
+											entry.completed ?? entry.at,
+										).toLocaleString()}
+									>
+										{new Date(entry.completed ?? entry.at).toLocaleDateString(
+											undefined,
+											{ month: "short", day: "numeric", year: "numeric" },
+										)}
+									</time>
 								</div>
 								<div>
 									{stats.count} / {stats.ideas} ideas explored ·{" "}
 									{stats.ideasPercent}%
 								</div>
 								{stats.sourcePercent !== null ? (
-									<div>{stats.sourcePercent}% of book read</div>
+									<div className="shelf-progress">
+										<progress
+											max={100}
+											value={stats.sourcePercent}
+											aria-label="Book progress"
+										/>
+										{stats.sourcePercent}% of book read
+									</div>
 								) : stats.available > 0 ? (
 									<div>
 										{stats.read} / {stats.available} available paragraphs read

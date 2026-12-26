@@ -33,6 +33,7 @@ export function BookLink({
 				<img
 					alt=""
 					src={print ?? story.cover}
+					loading="lazy"
 					width="38"
 					height="50"
 					onError={print ? () => setFailedPrint(print) : undefined}

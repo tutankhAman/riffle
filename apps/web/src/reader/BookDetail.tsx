@@ -1,3 +1,5 @@
+import { coverUrl } from "../feed/covers";
+import { synopses } from "../feed/synopses";
 import { update, useSession } from "../library/session";
 import { metrics, toggle } from "@riffle/core/library";
 import { useState, useEffect } from "react";
@@ -17,6 +19,9 @@ export function BookDetail({ story }: { story: Story }) {
 	const volume = data.history[story.bookId]?.volume;
 	const liked = data.likes.includes(story.bookId);
 	const chapters = bookOrder(story);
+	const art = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
+	const [artFailed, setArtFailed] = useState(false);
+	const synopsis = synopses[story.bookId];
 	const first = chapters[0] ?? story;
 	const [last, setLast] = useState<Position>();
 	const [mode, setMode] = useState<Story>();
@@ -46,10 +51,15 @@ export function BookDetail({ story }: { story: Story }) {
 	return (
 		<>
 			<div className="edition">
-				{isPrepared(story) ? (
+				{isPrepared(story) && (!art || artFailed) ? (
 					<PreparedCover story={story} size="cover" />
 				) : (
-					<img className="cover" alt="" src={story.cover} />
+					<img
+						className="cover"
+						alt=""
+						src={art}
+						onError={() => setArtFailed(true)}
+					/>
 				)}
 				<div>
 					<span className="label">{story.genre}</span>
@@ -64,6 +74,7 @@ export function BookDetail({ story }: { story: Story }) {
 					</p>
 				</div>
 			</div>
+			{synopsis && <p className="synopsis">{synopsis}</p>}
 			<div className="fine">
 				{progress.count} of {progress.ideas} ideas explored
 				{progress.sourcePercent !== null
