@@ -960,12 +960,14 @@ main[data-zen] .continue {
 		--view-duration: 500ms;
 		--view-motion: var(--view-duration) cubic-bezier(0.22, 0.8, 0.2, 1);
 	}
-	/* Include the next-card peek in the clipping area without moving the panels at rest. */
 	.book-margin,
 	.discover-margin {
+		overflow: clip;
+	}
+	/* Only the active panel can travel through the gap below its card. */
+	.slide[data-active="true"] :is(.book-margin, .discover-margin) {
 		bottom: calc(-1 * var(--peek));
 		padding-bottom: var(--peek);
-		overflow: clip;
 	}
 	main[data-zen] :is(.card, .desktop-actions, .pager) {
 		translate: calc((84px - var(--side-width)) / 2) 0;
@@ -976,10 +978,17 @@ main[data-zen] .continue {
 	}
 }
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-	[data-page="discover"] :is(.card, .desktop-actions, .pager) {
+	/* The next card peeks into view, but its details stay offscreen. */
+	[data-page="discover"] .pager,
+	[data-page="discover"]
+		.slide[data-active="true"]
+		:is(.card, .desktop-actions),
+	[data-page="discover"] .slide[data-active="true"] + .slide .card {
 		transition: translate var(--view-motion);
 	}
-	[data-page="discover"] :is(.book-details, .discover-aside) {
+	[data-page="discover"]
+		.slide[data-active="true"]
+		:is(.book-details, .discover-aside) {
 		transition:
 			translate var(--view-motion),
 			visibility var(--view-duration) linear;
