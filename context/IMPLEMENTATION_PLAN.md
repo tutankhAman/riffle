@@ -11,6 +11,7 @@ The required outcome is a polished, deployed web app that a guest can use on a p
 - Check the current branch, working tree, remote default branch, repository instructions, and required checks before changing files. Preserve unrelated work. If the remote is empty, establish its initial base with a minimal repository commit before opening the first feature PR. Never overwrite an existing default branch.
 - Start each phase from the latest accepted base. Keep each branch focused on one reviewable outcome. A phase may need several sequential PRs. Finish each PR before opening its dependent successor.
 - Commit regularly at coherent, working checkpoints. Keep commits in dependency order. Pair a behavior change with the tests that demonstrate it. Keep generated schema changes with the corresponding migration. Review the staged diff before each commit.
+- Use Lefthook to run Bun lint and Biome format checks on staged source files before each commit.
 - Use `chore[topic]: message` for every commit subject. Replace `topic` with the area changed and `message` with a short description starting with an action verb. Keep the square brackets and a single space after the colon.
 - For example, a reader change might start with `chore[reader]: define source anchors for edition blocks`, followed by `chore[reader]: open a passage at its cited paragraph` and `chore[feed]: restore the feed after browser Back`. Avoid end-of-phase dumps, arbitrary empty commits, and unrelated cleanup.
 - **Name each PR after the change delivered.** Use an action and a concrete result, such as `Restore the reader position after a language change`. Never include a phase number, "Codex", or an agent prefix in the title. The example titles below illustrate scope. Adjust each one to the actual diff.
@@ -18,7 +19,7 @@ The required outcome is a polished, deployed web app that a guest can use on a p
 
 ### PR monitoring and advancement
 
-1. Run applicable formatting, lint, type, test, and build checks locally. Record the exact commands and results. Fix failures before requesting review.
+1. Run applicable formatting, lint, type, test, and build checks locally. Run relevant Playwright tests locally for web changes and record their results in the PR. Fix failures before requesting review.
 2. Open the PR against the intended base. Immediately monitor the latest head commit until all applicable checks finish. Keep responsibility for the PR while checks are queued, pending, or running.
 3. Inspect failing logs, reproduce the problem where possible, fix the cause, and commit the correction on the same branch. Push and monitor the new head. Retry a transient infrastructure failure only after identifying it. Preserve required checks and assertions.
 4. Address actionable review feedback and resolve conflicts. After any new push or base update, confirm the checks belong to the new head. A canceled run, missing expected workflow, or skipped required job does not satisfy the gate.
@@ -35,18 +36,18 @@ Use a deterministic local data adapter through the same client-facing operations
 
 **Outcome.** A fresh checkout runs a responsive web shell and a repeatable quality suite.
 
-- Set up strict TypeScript, Bun Workspaces, Turborepo, Oxlint, Oxfmt, Bun Test, and Playwright. Add only the web app and shared packages that the shell needs.
+- Pin a Bun 1.5 release for local development and CI. Set up strict TypeScript, Bun Workspaces, Turborepo, `bun lint`, `bun check`, Biome formatting, Bun Test, and Lefthook. Set up Playwright for local browser verification. Add only the web app and shared packages that the shell needs.
 - Build React and Vite with Tailwind CSS. Establish typography, spacing, motion, focus, contrast, and responsive tokens. Check font fallback on Indian scripts and long book titles.
 - Define the browser routes and history behavior for discovery, book detail, reading, library, profile, and preferences. Design the desktop reading column and phone layout around the text.
 - Provide a rights-cleared sample catalog, local cover assets, one translated passage, and playable sample audio. Establish a visual reference for a hook and its expanded reading state.
-- Add CI for formatting, lint, type checks, unit tests, web production build, and browser smoke tests. Trigger it on pull requests. Keep private services optional for fixture checks.
+- Add pull-request CI for Biome format checks, `bun lint`, `bun check`, Bun unit tests, and the web production build. Keep browser checks local.
 
 **Deliverables**
 
-- A runnable web workspace, setup instructions, reproducible lockfile, fixture adapter, and CI workflow.
+- A runnable web workspace, setup instructions including Lefthook installation, reproducible lockfile, fixture adapter, and CI workflow.
 - Desktop and phone captures of the shell, card, and reader typography. Include enlarged text and a non-Latin script.
 
-**Exit check.** A clean checkout can install, run, test, and build the web app without production credentials. CI executes the same checks on the PR.
+**Exit check.** A clean checkout can install, run, test, and build the web app without production credentials. Lefthook catches lint and format errors before a commit. The PR shows passing CI results and a recorded local browser smoke test.
 
 **Example PR title:** Establish the responsive Riffle web shell and quality checks
 

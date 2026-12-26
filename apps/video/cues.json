@@ -1,0 +1,33 @@
+{
+	"fps": 60,
+	"frames": 2696,
+	"bpm": 112.5,
+	"shots": {
+		"intro": 0,
+		"feed": 128,
+		"languages": 288,
+		"secondSentence": 548,
+		"question": 725,
+		"answer": 928,
+		"page": 1152,
+		"browse": 1360,
+		"recall": 1568,
+		"library": 1840,
+		"shelf": 1940,
+		"landing": 2144,
+		"passage": 2260,
+		"complete": 2432,
+		"icon": 2516,
+		"brand": 2560,
+		"hold": 2606
+	},
+	"hits": {
+		"swipe": 224,
+		"listen": 302,
+		"expand": 928,
+		"tap": 1152,
+		"type": 1696,
+		"resolve": 2560
+	},
+	"voiceFrames": 580
+}

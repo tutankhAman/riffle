@@ -1,0 +1,8 @@
+reference/*.mp4
+reference/analysis/
+studio/node_modules/
+studio/dist/
+.venv/
+audio/*.wav
+
+audio/__pycache__/
