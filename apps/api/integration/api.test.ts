@@ -388,13 +388,18 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 			frames.set([255, 243, 100, 196], i);
 		let calls = 0;
 		const locales: string[] = [];
-		const play = privateSpeech(db, async (clip) => {
-			locales.push(clip.locale);
-			calls++;
-			return new Response(frames, {
-				headers: { "Content-Type": "audio/mpeg" },
-			});
-		});
+		const play = privateSpeech(
+			db,
+			async (clip) => {
+				locales.push(clip.locale);
+				if (clip.locale === "od") expect(clip.text).toBe("ଓଡ଼ିଆ");
+				calls++;
+				return new Response(frames, {
+					headers: { "Content-Type": "audio/mpeg" },
+				});
+			},
+			async () => ({ text: "ଓଡ଼ିଆ" }),
+		);
 		const listen = (user: string, locale = "en") =>
 			play(
 				user,
@@ -483,6 +488,8 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		expect((await listen(userId, "or")).status).toBe(400);
 		const odia = await listen(userId, "od");
 		expect(odia.status).toBe(200);
+		expect(decodeURIComponent(odia.headers.get("X-Translation")!)).toBe("ଓଡ଼ିଆ");
+		expect(odia.headers.get("X-Speech-Text")).toBe("Reviewed%20text.");
 		await odia.bytes();
 		expect(locales).toEqual(["en", "od"]);
 		await call(path + id, a.cookie, undefined, "DELETE");
