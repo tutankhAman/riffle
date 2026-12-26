@@ -62,7 +62,7 @@ export async function purge(db: Database) {
 }
 export async function usage(
 	db: Database,
-	service: "bulbul" | "prism" | "document",
+	service: "bulbul" | "prism" | "document" | "saaras",
 	units: number,
 ) {
 	await db.execute(

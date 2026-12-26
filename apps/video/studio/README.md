@@ -6,7 +6,7 @@ Run from apps/video/studio with Node 22.13+, npm ci, FFmpeg and the product depe
 2. Run sh draft.sh to synthesize Flip from the shared cues, mix the two cached English recordings, render Riffle and mux the 60 fps review at ../dist/Riffle-Flip-v4.mp4. Use npm run dev for Studio. Riffle-Style preserves earlier designs.
 3. Verify audio timing and loudness after export. The last 90 frames are static.
 
-The reading and recall scenes use The Adventures of Sherlock Holmes, idea the-adventures-of-sherlock-holmes-v1-1. The playback preview combines the English setup and question from Sarvam Bulbul v4 Flash. Rendering makes no live synthesis request. Five intervening feed cards compress the time before recall. The Dictate interaction simulates the Sarvam transcription described by the product owner. The checked-out web client still uses Web Speech.
+The reading and recall scenes use The Adventures of Sherlock Holmes, idea the-adventures-of-sherlock-holmes-v1-1. The playback preview combines the English setup and question from Sarvam Bulbul v4 Flash. Rendering makes no live synthesis request. Five intervening feed cards compress the time before recall. The Dictate interaction simulates the Sarvam transcription described by the product owner.
 
 The Library preview combines seven catalog titles with nine titles from the banner. The additional jackets come from Standard Ebooks, listed in ../assets/preview/sources.txt. Progress is illustrative. The Gatsby ending comes directly from the last block of the catalog edition.
 

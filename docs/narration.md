@@ -2,7 +2,7 @@
 
 [Discover hook](visuals/streaming/hook.png) · [Highlighted original](visuals/streaming/reading.png) · [Audiobook player](visuals/streaming/book.png)
 
-The speaker above the text toggles automatic narration across cards on this device. Use **Card settings** (•••) for language and playback speed. Language applies to card text, card speech and recall dictation. Changing speed uses local playback and keeps the same recording. English cards join the opening and hook into one request. Hindi cards use the complete localized passage.
+The speaker above the text toggles automatic narration across cards on this device. Use **Card settings** (•••) for language and playback speed. Language applies to card text and speech. Recall dictation detects the spoken language automatically. Changing speed uses local playback and keeps the same recording. English cards join the opening and hook into one request. Hindi cards use the complete localized passage.
 
 The active card waits 300 ms at 65% visibility before requesting English or Hindi speech. Mute stops playback, detaches requests and persists across cards, visits and tabs. A browser that denies autoplay leaves **Listen** available on the same recording. Automatic playback earns no recommendation credit.
 

@@ -1,3 +1,4 @@
+import { maxAudioBytes } from "./transcribe";
 import { profilePhotos } from "./photos";
 import { cloud, scoped, usage } from "./cloud";
 import { Prism } from "@riffle/ai/prism";
@@ -64,7 +65,8 @@ export function createApp(db: Database, origin: string, secret: string) {
 					new URL(request.url).pathname,
 				) &&
 				(request.headers.has("transfer-encoding") ||
-					Number(request.headers.get("content-length")) > 256 * 1024)
+					Number(request.headers.get("content-length")) >
+						(path === "/v1/recall/transcribe" ? maxAudioBytes : 256 * 1024))
 			)
 				return status(413, { error: "too_large" });
 		})

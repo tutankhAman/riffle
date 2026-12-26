@@ -37,11 +37,14 @@ function Answer({
 	skip: () => void;
 }) {
 	const [answer, setAnswer] = useState("");
-	const { data } = useSession();
-	const voice = useDictation(active, data.taste.hindi, (text) => {
+	const hosted = import.meta.env?.VITE_RIFFLE_CLOUD === "true";
+	const enabled = hosted
+		? Boolean(account)
+		: import.meta.env?.VITE_RIFFLE_TEST_DICTATION === "true";
+	const voice = useDictation(active && enabled, (text) => {
 		setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
 	});
-	const disabled = expired || busy || voice.listening || !active;
+	const disabled = expired || busy || voice.phase !== "idle" || !active;
 	const tooLong = answer.length > limit;
 	return (
 		<form
@@ -64,22 +67,22 @@ function Answer({
 					onChange={(event) => setAnswer(event.currentTarget.value)}
 				/>
 				<div className="recall-mic">
-					{voice.listening ? (
+					{voice.phase !== "idle" ? (
 						<>
 							<button type="button" onClick={voice.cancel}>
 								Cancel
 							</button>
-							<button type="button" onClick={voice.stop}>
-								<Square fill="currentColor" /> Stop
-							</button>
+							{voice.phase === "recording" && (
+								<button type="button" onClick={voice.stop}>
+									<Square fill="currentColor" /> Stop
+								</button>
+							)}
 						</>
-					) : voice.available ? (
+					) : enabled && voice.available ? (
 						<button type="button" disabled={disabled} onClick={voice.start}>
 							<Mic /> Dictate
 						</button>
-					) : (
-						<small>Use your keyboard mic to dictate.</small>
-					)}
+					) : null}
 				</div>
 			</div>
 			{expired && (
@@ -89,17 +92,25 @@ function Answer({
 				<p role="alert">Shorten your answer to {limit} characters.</p>
 			)}
 			<small role="status">
-				{voice.listening
-					? "Listening… Review your words before submitting."
-					: voice.notice}
+				{
+					{
+						idle: voice.notice,
+						requesting: "Waiting for microphone access…",
+						recording: "Recording… Stops after 28 seconds.",
+						transcribing: "Transcribing with Sarvam…",
+					}[voice.phase]
+				}
 			</small>
 			<small>
-				{voice.available && "Your browser may process speech online. "}
+				{enabled &&
+					(voice.available
+						? "Dictate sends audio to Sarvam for transcription. "
+						: "Recording unavailable in this browser. ")}
 				{isPrepared(story)
 					? import.meta.env?.VITE_RIFFLE_CLOUD === "true"
 						? account
 							? "Sarvam Prism checks your submitted answer. Riffle saves only results and timing."
-							: "Sign in for AI feedback or review your answer yourself."
+							: "Sign in for dictation and AI feedback, or review your answer yourself."
 						: "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
 					: "Sample feedback. Your text stays on this page."}
 			</small>

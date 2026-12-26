@@ -115,37 +115,60 @@ for (const outcome of ["partial", "offline"]) {
 	});
 }
 
+async function syntheticMic(page: Page) {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+			value: async () => {
+				sessionStorage.setItem("started", "yes");
+				const ctx = new AudioContext();
+				const destination = ctx.createMediaStreamDestination();
+				const tone = ctx.createOscillator();
+				tone.connect(destination);
+				tone.start();
+				const track = destination.stream.getAudioTracks()[0]!;
+				const stop = track.stop.bind(track);
+				track.stop = () => {
+					stop();
+					sessionStorage.setItem("released", track.readyState);
+					void ctx.close();
+				};
+				return destination.stream;
+			},
+		});
+	});
+}
+
 test("dictation is opt-in and editable, and an exact answer earns feedback", async ({
 	page,
 }) => {
-	await page.addInitScript(
-		(text) => {
-			class Recognition {
-				onresult?: (event: unknown) => void;
-				onend?: () => void;
-				start() {
-					sessionStorage.setItem("started", "yes");
-				}
-				stop() {
-					this.onresult?.({ results: [[{ transcript: text }]] });
-					this.onend?.();
-				}
-				abort() {}
-			}
-			Object.defineProperty(window, "SpeechRecognition", {
-				value: Recognition,
-			});
-		},
-		answer.slice(0, -1),
-	);
+	await syntheticMic(page);
+	let uploads = 0;
+	let checks = 0;
+	await page.route("**/v1/recall/transcribe", (route) => {
+		const request = route.request();
+		expect(request.method()).toBe("POST");
+		expect(request.headers()["content-type"]).toContain("audio/webm");
+		expect(request.postDataBuffer()?.length).toBeGreaterThan(0);
+		uploads++;
+		return route.fulfill({ json: { transcript: answer.slice(0, -1) } });
+	});
+	page.on("request", (request) => {
+		if (request.url().endsWith("/v1/recall")) checks++;
+	});
 	await openReview(page);
 	expect(
 		await page.evaluate(() => sessionStorage.getItem("started")),
 	).toBeNull();
 	await page.getByRole("button", { name: "Dictate" }).click();
-	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	await expect(page.getByText(/Recording…/)).toBeVisible();
+	await page.clock.fastForward(28000);
 	const field = page.getByLabel("Your answer");
 	await expect(field).toHaveValue(answer.slice(0, -1));
+	expect(uploads).toBe(1);
+	expect(checks).toBe(0);
+	expect(await page.evaluate(() => sessionStorage.getItem("released"))).toBe(
+		"ended",
+	);
 	await field.fill(answer);
 	await page.getByRole("button", { name: "Submit" }).click();
 	await expect(page.locator('[data-result="success"]')).toContainText(
@@ -156,18 +179,44 @@ test("dictation is opt-in and editable, and an exact answer earns feedback", asy
 	await expect(page.locator(".recall")).toHaveCount(0);
 });
 
+test("cancel discards audio and a transcription error preserves the draft", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	let uploads = 0;
+	await page.route("**/v1/recall/transcribe", (route) => {
+		uploads++;
+		return route.fulfill({ status: 502 });
+	});
+	await openReview(page);
+	const field = page.getByLabel("Your answer");
+	await field.fill("Draft");
+	const dictate = page.getByRole("button", { name: "Dictate" });
+	await dictate.click();
+	await expect(page.getByText(/Recording…/)).toBeVisible();
+	await page.getByRole("button", { name: "Cancel", exact: true }).click();
+	await expect(field).toBeEditable();
+	expect(await page.evaluate(() => sessionStorage.getItem("released"))).toBe(
+		"ended",
+	);
+	expect(uploads).toBe(0);
+	await dictate.click();
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	await expect(page.getByText(/Couldn’t transcribe/)).toBeVisible();
+	expect(uploads).toBe(1);
+	await expect(field).toHaveValue("Draft");
+	await expect(field).toBeEditable();
+});
+
 test("a denied microphone leaves typing available, and passing the question preserves the feed", async ({
 	page,
 }) => {
 	await page.addInitScript(() => {
-		class Recognition {
-			onerror?: (event: unknown) => void;
-			start() {
-				queueMicrotask(() => this.onerror?.({ error: "not-allowed" }));
-			}
-			abort() {}
-		}
-		Object.defineProperty(window, "SpeechRecognition", { value: Recognition });
+		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+			value: async () => {
+				throw new DOMException("Denied", "NotAllowedError");
+			},
+		});
 	});
 	await openReview(page);
 	await page.getByRole("button", { name: "Dictate" }).click();

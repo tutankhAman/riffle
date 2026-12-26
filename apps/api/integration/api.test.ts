@@ -498,6 +498,9 @@ test("photos are private, normalized, replaceable, removable and tied to account
 		expect(first).toStartWith(path + "?v=");
 		expect((await call(first, b.cookie)).status).toBe(404);
 		expect((await call(first)).status).toBe(401);
+		expect((await call(first + "&path=me%2Fphoto", a.cookie)).status).toBe(200);
+		expect((await call(first + "&v=other", a.cookie)).status).toBe(404);
+		expect((await call(path, a.cookie)).status).toBe(404);
 		const download = await call(first, a.cookie);
 		expect(download.status).toBe(200);
 		expect(download.headers.get("content-type")).toBe("image/jpeg");
@@ -583,5 +586,30 @@ test("a failed photo replacement or removal restores the committed image", async
 		await call("/api/auth/delete-user", client.cookie, {
 			password: client.password,
 		});
+	}
+});
+
+test("transcription requires an authenticated same-origin request and stays off locally", async () => {
+	const { cookie, password } = await register();
+	const post = (session: string, sender = origin, size = 400000) =>
+		app.handle(
+			new Request(origin + "/v1/recall/transcribe", {
+				method: "POST",
+				headers: {
+					cookie: session,
+					origin: sender,
+					"content-type": "audio/webm",
+					"content-length": String(size),
+				},
+				body: new Uint8Array(size),
+			}),
+		);
+	try {
+		expect((await post("")).status).toBe(401);
+		expect((await post(cookie, "https://other.example")).status).toBe(403);
+		expect((await post(cookie, origin, 1024 * 1024 + 1)).status).toBe(413);
+		expect((await post(cookie)).status).toBe(503);
+	} finally {
+		await call("/api/auth/delete-user", cookie, { password });
 	}
 });

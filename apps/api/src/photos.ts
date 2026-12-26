@@ -107,7 +107,13 @@ export function profilePhotos(db: Database, store = photoStore()) {
 					.from(user)
 					.where(eq(user.id, id));
 				const url = new URL(request.url);
-				if (!row?.image || row.image !== url.pathname + url.search)
+				// Hosting rewrites can add routing parameters. Only the version
+				// identifies the signed-in reader's current photo.
+				const versions = url.searchParams.getAll("v");
+				if (
+					versions.length !== 1 ||
+					row?.image !== url.pathname + "?v=" + versions[0]
+				)
 					return new Response(null, { status: 404 });
 				const bytes = await store.get(key(id));
 				if (!bytes) return new Response(null, { status: 404 });

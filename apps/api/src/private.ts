@@ -1,3 +1,5 @@
+import { transcription } from "./transcribe";
+import { cloud, usage } from "./cloud";
 import type { profilePhotos } from "./photos";
 import { privateShelf } from "./imports";
 import { Elysia, t } from "elysia";
@@ -23,6 +25,10 @@ export function privateRoutes(
 	photos: ReturnType<typeof profilePhotos>,
 ) {
 	const shelf = privateShelf(db);
+	const transcribe = transcription(
+		cloud ? process.env.SARVAM_API_KEY : undefined,
+		(bytes) => usage(db, "saaras", bytes),
+	);
 	const { reports, editions, ideas } = tables;
 	return new Elysia({ prefix: "/v1" })
 		.resolve(async ({ request, status, set }) => {
@@ -45,6 +51,11 @@ export function privateRoutes(
 			}
 			return { userId, sync };
 		})
+		.post(
+			"/recall/transcribe",
+			({ userId, request }) => transcribe(userId, request),
+			{ parse: "none" },
+		)
 		.all(
 			"/me/imports/*",
 			async ({ request, userId, status }) => {

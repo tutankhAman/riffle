@@ -27,6 +27,7 @@ export default defineConfig({
 				"bunx vite build --outDir node_modules/.cache/riffle-preview && bunx vite preview --outDir node_modules/.cache/riffle-preview --host 127.0.0.1 --port 4175 --strictPort",
 			env: {
 				VITE_RIFFLE_LIVE: "true",
+				VITE_RIFFLE_TEST_DICTATION: process.env.RIFFLE_TEST_CATALOG ?? "false",
 				VITE_RIFFLE_CATALOG:
 					process.env.RIFFLE_TEST_CATALOG === "true" ? "true" : "false",
 				DATABASE_URL: "",

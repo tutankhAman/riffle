@@ -4,11 +4,13 @@ After you finish a passage, the next question becomes eligible after 30 seconds.
 
 A correct response returns after a week. A partial or uncertain response returns in a day. A contradiction returns in ten minutes. Skip retires the question. The profile counts the latest result for each idea. Sync rejects older replays.
 
-Dictate starts speech recognition only on request in supported browsers. The browser may send audio to its speech service. Riffle receives no microphone audio. You can edit the transcript before submitting or type with microphone access blocked.
+Signed-in readers on the hosted site can choose Dictate to start recording. Stop or the 28-second timer sends the clip through Riffle to [Sarvam Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) for automatic language detection and transcription. Cancel during recording discards the clip. Cancel during transcription discards the result but cannot recall audio already sent. Riffle keeps neither audio nor transcripts in storage. Review and edit the draft before submitting, or type without using the microphone.
 
 The web reader sends a reflection only when the reader submits it. Skip and cancel make no assessment request. The client determines which ideas are due and uses the reviewed answer for self-review.
 
 ## API contract
+
+`POST /v1/recall/transcribe` requires a session and the configured origin. It accepts a raw WebM, MP4 or Ogg audio body up to 1 MiB and returns a non-cacheable JSON object with a `transcript` string. Each API instance allows ten attempts per reader per minute. The hosted usage table counts Saaras requests and uploaded bytes. Local and rehearsal servers leave paid transcription disabled.
 
 `POST /v1/recall` requires the configured web origin and a JSON body with an idea ID and a nonblank answer of at most 2,000 characters. For example, a request body can be
 
