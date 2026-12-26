@@ -1,3 +1,4 @@
+import { coverUrl } from "../feed/covers";
 import { useState } from "react";
 import { allStories } from "@riffle/core/catalog";
 import { BookLink } from "../feed/Card";
@@ -57,16 +58,18 @@ export default function Room() {
 	);
 	return (
 		<div className="room">
-			<h1>Reading room</h1>
-			<button
-				type="button"
-				className="pill"
-				onClick={() => {
-					document.getElementById("titles")?.focus();
-				}}
-			>
-				Browse all books ↓
-			</button>
+			<header>
+				<h1>Reading room</h1>
+				<button
+					type="button"
+					className="pill"
+					onClick={() => {
+						document.getElementById("titles")?.focus();
+					}}
+				>
+					Browse all books ↓
+				</button>
+			</header>
 			<article className="debate">
 				<small>Dilemma · Imagined conversation</small>
 				<h2>Can a good leader use fear?</h2>
@@ -112,17 +115,19 @@ export default function Room() {
 			</article>
 			<h2>Four ways into a book</h2>
 			<small>AI-written prompts · Follow each link to the original text.</small>
-			{prompts.map(
-				(p) =>
-					source(p.id) && (
-						<article className="shelf" key={p.id}>
-							<small>{p.format}</small>
-							<h3>{p.title}</h3>
-							<p>{p.body}</p>
-							{source(p.id)}
-						</article>
-					),
-			)}
+			<div className="room-prompts">
+				{prompts.map(
+					(p) =>
+						source(p.id) && (
+							<article className="shelf" key={p.id}>
+								<small>{p.format}</small>
+								<h3>{p.title}</h3>
+								<p>{p.body}</p>
+								{source(p.id)}
+							</article>
+						),
+				)}
+			</div>
 			<h2>Browse all books</h2>
 			<label>
 				Title or author
@@ -138,11 +143,13 @@ export default function Room() {
 					? "No matches. Try another title or author."
 					: books.length + " available"}
 			</div>
-			{books.map((b) => (
-				<article className="shelf" key={b.bookId}>
-					<BookLink story={b} />
-				</article>
-			))}
+			<div className="room-books">
+				{books.map((b) => (
+					<article className="shelf" key={b.bookId}>
+						<BookLink story={b} print={coverUrl(b.bookId)} />
+					</article>
+				))}
+			</div>
 		</div>
 	);
 }

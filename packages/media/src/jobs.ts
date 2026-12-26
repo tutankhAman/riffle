@@ -1,6 +1,6 @@
 import { type Clip, speechKey } from "@riffle/ai/speech";
 import { type Database, tables } from "@riffle/db";
-import { editorialCopy } from "@riffle/db/editorial";
+import { editorialCopy, opening } from "@riffle/db/editorial";
 import { enqueue } from "@riffle/db/jobs";
 import type { Store } from "@riffle/infrastructure";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -37,6 +37,12 @@ function decode(job: Claimed): Input {
 	return { ideaId: input.ideaId, locale: input.locale };
 }
 
+// Hindi has a single localized passage. English displays an opening above the hook.
+function cardText(id: string, locale: Clip["locale"], hook: string) {
+	const setup = locale === "en" && opening(id);
+	return setup ? setup + " " + hook : hook;
+}
+
 async function approved(tx: Tx, { ideaId, locale }: Input) {
 	if (locale !== "en" && locale !== "hi") throw new Unavailable();
 	// Keep the edition locked through enqueue or accounting. Withdrawal obtains
@@ -62,7 +68,8 @@ async function approved(tx: Tx, { ideaId, locale }: Input) {
 		.for("share");
 	const rights = row?.metadata?.rights;
 	const field = locale === "en" ? "hook" : "hookHi";
-	const text = editorialCopy(ideaId)?.[field] ?? row?.text;
+	const hook = editorialCopy(ideaId)?.[field] ?? row?.text;
+	const text = hook?.trim() && cardText(ideaId, locale, hook);
 	if (
 		!row ||
 		row.metadata?.id !== row.editionId ||
@@ -215,7 +222,11 @@ export async function withdraw(
 			...new Set(
 				content.flatMap((row) => {
 					const clips = variants(row);
-					if (editorialCopy(row.id)) clips.push(...variants(row, false));
+					// Include pre-opening keys when withdrawing older releases.
+					clips.push(
+						...variants(row, true, false),
+						...variants(row, false, false),
+					);
 					return clips.map((clip) => speechKey("bulbul", clip));
 				}),
 			),
@@ -250,11 +261,17 @@ export function developmentAudio(
 function variants(
 	row: Pick<typeof ideas.$inferSelect, "id" | "hook" | "hookHi" | "editionId">,
 	current = true,
+	includeOpening = true,
 ): Clip[] {
 	const edit = current ? editorialCopy(row.id) : undefined;
+	const hook = edit?.hook ?? row.hook;
 	const base = { idea: row.id, scope: "public/" + row.editionId };
 	return [
-		{ ...base, locale: "en", text: edit?.hook ?? row.hook },
+		{
+			...base,
+			locale: "en",
+			text: includeOpening ? cardText(row.id, "en", hook) : hook,
+		},
 		{ ...base, locale: "hi", text: edit?.hookHi ?? row.hookHi },
 	];
 }

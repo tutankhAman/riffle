@@ -9,6 +9,7 @@ import {
 import {
 	schema,
 	tasteSchema,
+	volumeOffset,
 	attempt,
 	reviewAt,
 	record,
@@ -62,6 +63,7 @@ export const eventInput = z.discriminatedUnion("kind", [
 		volume: z
 			.strictObject({
 				position: z.int().min(0).max(49999),
+				offset: volumeOffset,
 				read: z
 					.array(
 						z.tuple([z.int().min(0).max(49999), z.int().min(1).max(96000)]),
@@ -109,7 +111,7 @@ export function allowsEvent(
 		return event.volume
 			? isPrepared(story) &&
 					story.access === "complete" &&
-					!event.context &&
+					(!event.context || event.volume.read.length > 0) &&
 					!event.blocks.length
 			: event.blocks.every((i) => i < blockCount(story));
 	return true;

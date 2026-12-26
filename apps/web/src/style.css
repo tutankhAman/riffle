@@ -11,6 +11,22 @@
 	color: var(--ink);
 	font-family: "DM Sans Variable", system-ui, sans-serif;
 }
+#root::before {
+	content: "";
+	position: fixed;
+	inset: -90px;
+	z-index: -1;
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom,
+		rgb(26 57 111 / 32%) 9%,
+		rgb(53 78 125 / 18%) 34%,
+		rgb(116 90 125 / 9%) 52%,
+		rgb(195 119 52 / 16%) 72%,
+		rgb(203 145 19 / 34%) 94%
+	);
+	filter: blur(30px);
+}
 button,
 a {
 	cursor: pointer;
@@ -41,47 +57,25 @@ svg {
 	flex: none;
 	stroke-width: 1.75;
 }
-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 1rem 5vw;
-	border-bottom: 1px solid var(--line);
-}
-.logo {
-	font: 650 2rem / 1 var(--serif);
+.logo,
+.sidebar a.logo {
+	font:
+		600 1.3125rem / 1 "DM Sans Variable",
+		system-ui,
+		sans-serif;
 	letter-spacing: -0.055em;
-	padding-top: 0.25rem;
+	color: #393735;
+	gap: 0.45rem;
 }
-.logo svg {
-	color: var(--rust);
-	width: 1.75rem;
-	height: 1.75rem;
-	margin-top: -0.3rem;
-}
-nav {
-	display: flex;
-	gap: 0.5rem;
-	position: absolute;
-	left: 50%;
-	transform: translateX(-50%);
-}
-nav a,
 .pill,
 .listen {
 	padding: 0.5rem 1.1rem;
 	border-radius: 3rem;
 	font-size: 0.95rem;
 }
-nav a {
-	color: var(--muted);
-}
-nav [aria-current],
 button[aria-pressed="true"],
 .pill:hover,
-nav a:hover,
-.circle:enabled:hover,
-header .circle:hover {
+.circle:enabled:hover {
 	background: #e2e7dc;
 	color: #1a4839;
 }
@@ -213,27 +207,6 @@ em {
 	font-size: 1.95rem;
 }
 @media (max-width: 760px) {
-	header {
-		padding: 0.5rem 5vw;
-	}
-	nav {
-		position: fixed;
-		bottom: 0;
-		z-index: 1;
-		background: var(--paper);
-		width: 100%;
-		justify-content: space-evenly;
-		padding: 0.4rem 0 max(0.4rem, env(safe-area-inset-bottom));
-		border-top: 1px solid var(--line);
-		gap: 0;
-	}
-	nav a {
-		flex-direction: column;
-		font-size: 0.78rem;
-		gap: 0.1rem;
-		border-radius: 1rem;
-		padding: 0.3rem 0.85rem;
-	}
 	main {
 		padding: 1rem 4vw calc(6rem + env(safe-area-inset-bottom));
 	}
@@ -262,26 +235,6 @@ em {
 @media (prefers-reduced-motion: reduce) {
 	* {
 		transition: none;
-	}
-}
-@media (max-width: 760px) {
-	:is(
-			[data-page="read"],
-			[data-page="book"],
-			[data-page="source"],
-			[data-page="volume"]
-		)
-		nav {
-		display: none;
-	}
-	:is(
-			[data-page="read"],
-			[data-page="book"],
-			[data-page="source"],
-			[data-page="volume"]
-		)
-		main {
-		padding-bottom: 1rem;
 	}
 }
 .retry-art {
@@ -402,12 +355,6 @@ mark {
 		text-align: right;
 	}
 }
-.taste-link {
-	font-size: 0.86rem;
-	color: var(--rust);
-	text-decoration: underline;
-	text-underline-offset: 0.25rem;
-}
 .sample,
 .stats > div {
 	background: #f4f3eb;
@@ -450,23 +397,6 @@ small {
 }
 .fine {
 	margin-block: 0.7rem;
-}
-@media (max-width: 940px) and (min-width: 761px) {
-	nav {
-		gap: 0;
-	}
-	nav a {
-		padding-inline: 0.45rem;
-	}
-	.taste-link {
-		max-width: 5rem;
-	}
-}
-@media (max-width: 370px) {
-	.taste-link {
-		max-width: 5rem;
-		font-size: 0.8rem;
-	}
 }
 .shelf .book {
 	margin-bottom: 0.75rem;
@@ -630,4 +560,32 @@ textarea {
 	) {
 		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 	}
+}
+[data-page="source"] .reader-tools a {
+	text-decoration: none;
+	justify-content: flex-start;
+}
+.reader-tools > a:hover {
+	color: var(--rust);
+}
+.reader-tools > span {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.reader-tools .pill {
+	padding-inline: 0.8rem;
+}
+.reader-tools[data-pinned] {
+	box-shadow: 0 10px 12px -14px #192f2a66;
+}
+[data-page="read"] .sheet .label {
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+}
+[data-page="read"] .prepared-answer {
+	padding-left: 1rem;
+	border-left: 2px solid #ebaa8c;
+}
+[data-page="read"] .prepared-source {
+	border-color: #daddd5;
 }

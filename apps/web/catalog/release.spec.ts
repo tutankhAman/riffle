@@ -24,9 +24,14 @@ test("integrated build serves only prepared content with same-origin authenticat
 				.evaluate((image: HTMLImageElement) => image.naturalWidth),
 		)
 		.toBeGreaterThan(0);
-	await active.getByRole("button", { name: "Switch text language" }).click();
+	await active.getByRole("button", { name: "Card settings" }).click();
+	await active.getByLabel("Card language").selectOption("hi");
+	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 	await active.locator('[href^="#/read/"]').click();
+	await expect(page.locator(".volume-text")).toBeVisible();
+	await page.locator(".volume-name").click();
+	await page.getByRole("link", { name: "Explore this idea" }).click();
 	await expect(page.locator(".prepared-answer")).toBeVisible();
 	await page.getByRole("link", { name: "Read the passage" }).click();
 	await page.reload();

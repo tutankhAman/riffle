@@ -12,7 +12,7 @@ type Provider = "flux" | "bulbul";
 
 const voices = {
 	flux: { en: "flux-haley-en", hi: "flux-divya-hi" },
-	bulbul: { en: "shubh_enhi_ads", hi: "shubh_enhi_ads" },
+	bulbul: { en: "girish_en_documentary", hi: "girish_en_documentary" },
 };
 export function speechKey(
 	provider: Provider,

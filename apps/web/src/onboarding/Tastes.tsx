@@ -1,6 +1,7 @@
+import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import type { Story } from "@riffle/core/catalog";
-import { defaults, genres, type Taste } from "@riffle/core/library";
+import { genres, type Taste } from "@riffle/core/library";
 import { openLink } from "../navigation";
 
 export function Tastes({
@@ -8,11 +9,13 @@ export function Tastes({
 	stories,
 	apply,
 	first,
+	welcome = false,
 }: {
 	taste: Taste;
 	stories: readonly Story[];
 	apply: (taste: Taste) => void;
 	first: boolean;
+	welcome?: boolean;
 }) {
 	const [draft, edit] = useState(taste);
 	const [sample, next] = useState(-1);
@@ -27,9 +30,9 @@ export function Tastes({
 	}
 	return (
 		<>
-			<h1>{first ? "What draws you in?" : "Reading interests"}</h1>
-			<p>Pick any number of interests. These shape the next feed.</p>
-			<div className="actions">
+			<h1>{first ? "Choose your interests" : "Reading interests"}</h1>
+			<p>Choose as many as you like to shape your Discover feed.</p>
+			<div className="actions interests">
 				{genres.map((genre) => (
 					<button
 						type="button"
@@ -45,12 +48,17 @@ export function Tastes({
 							})
 						}
 					>
+						{draft.genres.includes(genre) ? (
+							<Check aria-hidden="true" />
+						) : (
+							<Plus aria-hidden="true" />
+						)}
 						{genre}
 					</button>
 				))}
 			</div>
 			<h2>Reading language</h2>
-			<div className="actions">
+			<div className="actions languages">
 				{["English", "Hindi"].map((language, i) => (
 					<button
 						className="pill"
@@ -69,51 +77,66 @@ export function Tastes({
 					</button>
 				))}
 			</div>
-			<h2>Try a sample</h2>
-			<small>Optional. These choices tune topics without liking a book.</small>
-			{sample < 0 && (
-				<div className="actions">
-					<button className="pill" type="button" onClick={() => next(0)}>
-						Show samples
-					</button>
-				</div>
+			{examples.length > 0 && (
+				<>
+					{" "}
+					<h2>Try a sample</h2>
+					<small>
+						Optional. These choices tune topics without liking a book.
+					</small>
+					{sample < 0 && (
+						<div className="actions">
+							<button className="pill" type="button" onClick={() => next(0)}>
+								Show samples
+							</button>
+						</div>
+					)}
+					{current && (
+						<div className="sample">
+							<span className="label">
+								Sample {sample + 1} of {examples.length}
+							</span>
+							<p>
+								{"prepared" in current
+									? draft.hindi
+										? current.hookHi
+										: [current.setup, current.hook].filter(Boolean).join(" ")
+									: current.passage.en[0]}
+							</p>
+							<div className="actions">
+								<button
+									type="button"
+									className="pill"
+									onClick={() => rate(true)}
+								>
+									More like this
+								</button>
+								<button
+									type="button"
+									className="pill"
+									onClick={() => rate(false)}
+								>
+									Pass
+								</button>
+							</div>
+						</div>
+					)}
+					{sample === examples.length && <p role="status">Samples complete</p>}
+				</>
 			)}
-			{current && (
-				<div className="sample">
-					<span className="label">
-						Sample {sample + 1} of {examples.length}
-					</span>
-					<p>
-						{"prepared" in current
-							? draft.hindi
-								? current.hookHi
-								: current.hook
-							: current.passage.en[0]}
-					</p>
-					<div className="actions">
-						<button type="button" className="pill" onClick={() => rate(true)}>
-							More like this
-						</button>
-						<button type="button" className="pill" onClick={() => rate(false)}>
-							Pass
-						</button>
-					</div>
-				</div>
-			)}
-			{sample === examples.length && <p role="status">Samples complete</p>}
 			<div className="actions">
 				<button
 					type="button"
 					className="primary"
 					onClick={() => apply({ ...draft, introduced: true })}
 				>
-					{first ? "Show my feed" : "Save interests"}
+					{welcome ? "Continue" : first ? "Show my feed" : "Save interests"}
 				</button>
 				{first ? (
 					<button
 						className="pill"
 						type="button"
-						onClick={() => apply({ ...defaults(), introduced: true })}
+						onClick={() => apply({ ...taste, introduced: true })}
 					>
 						Skip
 					</button>

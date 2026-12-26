@@ -1,20 +1,20 @@
 import { expect, test } from "bun:test";
-import { generatePalettes, contrast, overWhite } from "../../generate-palettes";
+import { contrast, overWhite } from "../../generate-palettes";
+import art from "./art.json";
 import { coverPalette } from "./palette";
 
-test("each local jacket has a current and legible reel palette", () => {
-	const entries = Object.entries(generatePalettes());
+test("each published jacket has a current and legible reel palette", () => {
+	const entries = Object.entries(art);
 	const catalog = import.meta.dir + "/../../../../catalog";
 	const books = Array.from(
 		new Bun.Glob("*/*/edition.json").scanSync(catalog),
 		(path) => path.split("/")[1]!,
 	).sort();
 	expect(entries.map(([id]) => id).sort()).toEqual(books);
-	for (const [id, colors] of entries) {
-		expect(coverPalette(id)).toEqual(colors);
-		expect(
-			Bun.file(import.meta.dir + "/prints/" + id + ".webp").size,
-		).toBeGreaterThan(0);
+	for (const [id, keys] of entries) {
+		expect(keys.covers).toMatch(/^art\/[a-f0-9]{64}\.jpg$/);
+		expect(keys.prints).toMatch(/^art\/[a-f0-9]{64}\.webp$/);
+		const colors = coverPalette(id)!;
 		const { shade, ink, muted, accent } = colors;
 		for (const text of [ink, muted, accent]) {
 			expect(contrast(text, overWhite(shade, 0.78))).toBeGreaterThanOrEqual(

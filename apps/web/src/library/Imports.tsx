@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole, FileUp } from "lucide-react";
 import { account } from "../account/port";
 import Account from "../account/Account";
 import { Remote } from "../account/remote";
-import { BookPlayer } from "../narration/BookPlayer";
-import { FollowNarration, SpokenLine } from "../narration/Spoken";
+import Volume from "../reader/Volume";
+import { storePrivate, type PrivateBook } from "../reader/bookmark";
+import { createPortal } from "react-dom";
 import { openLink } from "../navigation";
 import "./imports.css";
 
@@ -38,9 +39,10 @@ export default function Imports({ id }: { id: string | undefined }) {
 	if (!(account instanceof Remote))
 		return (
 			<>
-				<h1>Private books</h1>
-				<p>
-					Sign in to import your own books. Only your account can open them.
+				<h1>Add your own book</h1>
+				<p className="privacy-note">
+					<LockKeyhole aria-hidden="true" /> Sign in to import books. Only you
+					can open them.
 				</p>
 				<Account />
 			</>
@@ -51,7 +53,7 @@ export default function Imports({ id }: { id: string | undefined }) {
 				<LockKeyhole size={16} /> Only you
 			</small>
 			{id ? (
-				<Edition owner={account.owner} id={id} />
+				<Edition key={id} owner={account.owner} id={id} />
 			) : (
 				<Collection owner={account.owner} />
 			)}
@@ -90,6 +92,7 @@ function Collection({ owner }: { owner: string }) {
 		setBusy(true);
 		try {
 			await request(owner, path, init);
+			if (init.method === "DELETE") storePrivate(owner, path);
 			form?.reset();
 			setRemove("");
 			refresh((n) => n + 1);
@@ -105,7 +108,7 @@ function Collection({ owner }: { owner: string }) {
 	}
 	return (
 		<>
-			<h1>Private books</h1>
+			<h1>Add your own book</h1>
 			{shelf?.enabled ? (
 				<form
 					className="sample"
@@ -244,13 +247,6 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 	const [book, setBook] = useState<Book>();
 	const [failed, setFailed] = useState(false);
 	const [error, setError] = useState(false);
-	const [page, setPage] = useState(0);
-	const [listen, setListen] = useState(false);
-	const size = 25;
-	const follow = useCallback(
-		(block: number) => setPage(Math.floor(block / size)),
-		[],
-	);
 	useEffect(() => {
 		let active = true;
 		request(owner, id)
@@ -270,7 +266,7 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 			<p role="alert">
 				This book is unavailable.{" "}
 				<a href="#/imports" onClick={openLink}>
-					Private books
+					Add your own book
 				</a>
 			</p>
 		);
@@ -313,84 +309,38 @@ function Edition({ owner, id }: { owner: string; id: string }) {
 				</button>
 			</form>
 		);
-	const start = page * size;
-	return (
-		<FollowNarration follow>
-			<h1>{book.title}</h1>
-			<details
-				onToggle={(e) => {
-					if (!e.currentTarget.open) setListen(false);
-				}}
-			>
-				<summary>Listen with AI</summary>
-				{!book.canGenerate && (
-					<div className="fine">
-						This server can only play previously generated recordings.
-					</div>
-				)}
-				<label>
-					<input
-						type="checkbox"
-						checked={listen}
-						onChange={(e) => setListen(e.target.checked)}
-					/>{" "}
-					I have narration rights and agree to send requested passages to
-					Sarvam. Audio stays in my private library.
-				</label>
-				{listen && (
-					<BookPlayer
-						story={{ id, bookId: id, editionId: id }}
-						privateReader={owner}
-						firstBlock={start}
-						onBlock={follow}
-					/>
-				)}
-			</details>
-			{book.blocks.length > size && (
-				<div className="actions">
-					<button
-						className="pill"
-						type="button"
-						disabled={!page}
-						onClick={() => setPage(page - 1)}
-					>
-						Previous
-					</button>
-					<span>
-						Section {page + 1} of {Math.ceil(book.blocks.length / size)}
-					</span>
-					<button
-						type="button"
-						className="pill"
-						disabled={start + size >= book.blocks.length}
-						onClick={() => setPage(page + 1)}
-					>
-						Next
-					</button>
-				</div>
-			)}
-			{book.blocks.slice(start, start + size).map((b, i) => (
-				<div key={start + i}>
-					{(!i || b.chapter !== book.blocks[start + i - 1]?.chapter) && (
-						<h2>{b.chapter}</h2>
-					)}
-					<p>
-						<SpokenLine block={start + i} line={b.text} />
-					</p>
-				</div>
-			))}
-			{start + size < book.blocks.length && (
-				<button
-					type="button"
-					className="primary"
-					onClick={() => {
-						setPage(page + 1);
-						window.scrollTo(0, 0);
-					}}
-				>
-					Next section
-				</button>
-			)}
-		</FollowNarration>
+	return <PrivateVolume id={id} book={book} owner={owner} />;
+}
+function PrivateVolume({
+	owner,
+	id,
+	book,
+}: {
+	owner: string;
+	id: string;
+	book: Book;
+}) {
+	const [source] = useState<PrivateBook>(() => ({
+		id,
+		bookId: id,
+		editionId: id,
+		title: book.title,
+		blocks: book.blocks,
+		canGenerate: book.canGenerate,
+		owner,
+	}));
+	useLayoutEffect(() => {
+		const app = document.querySelector<HTMLElement>('[data-page="imports"]');
+		if (!app) return;
+		app.inert = true;
+		return () => {
+			app.inert = false;
+		};
+	}, []);
+	return createPortal(
+		<div className="private-volume">
+			<Volume story={source} initial={0} />
+		</div>,
+		document.body,
 	);
 }

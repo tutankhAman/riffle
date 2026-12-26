@@ -27,3 +27,15 @@ test("a stale, partial, or repeating cursor cannot grow the audio queue", () => 
 	h.set("X-Next-Segment", "-1");
 	expect(() => parsePosition(h)).toThrow();
 });
+
+import { segmentAt } from "@riffle/core/speechSegments";
+test("reading positions select the same segment boundaries as book speech", () => {
+	const sentence =
+		"🌻 The clock struck twelve, and suddenly all the birds in the trees fell silent.";
+	const text = "   " + sentence + "   " + sentence + " " + sentence;
+	const second = 6 + sentence.length;
+	expect(segmentAt(text, 0)).toBe(0);
+	expect(segmentAt(text, second - 1)).toBe(0);
+	expect(segmentAt(text, second)).toBe(1);
+	expect(segmentAt(text, text.length)).toBe(1);
+});

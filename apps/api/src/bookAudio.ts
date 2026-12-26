@@ -1,3 +1,4 @@
+import { speechSegments as split } from "@riffle/core/speechSegments";
 import type { Clip } from "@riffle/ai/speech";
 import { type Database, tables } from "@riffle/db";
 import { Unavailable } from "@riffle/media/jobs";
@@ -5,59 +6,13 @@ import { and, asc, eq, gte, sql } from "drizzle-orm";
 
 const { ideas, editions, manifests, supports, segments } = tables;
 
-const limit = 450;
-const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
-
-function boundary(text: string, first: boolean) {
-	const target = first ? 140 : limit;
-	if (text.length <= target) return text.length;
-	let sentence = 0,
-		clause = 0,
-		word = 0;
-	let quoted = false;
-	for (const match of text.slice(0, limit + 1).matchAll(/\S+(?=\s)/gu)) {
-		const token = match[0];
-		const end = match.index + token.length;
-		for (const mark of token.match(/[“”"]/g) ?? [])
-			quoted = mark === "“" || (mark === '"' && !quoted);
-		if ((end > target && (sentence || clause)) || text.length - end < 32) break;
-		word = end;
-		if (
-			end < 40 ||
-			quoted ||
-			/^(?:Mr|Mrs|Ms|Dr|Prof|Rev|Sr|Jr|St|Capt|[A-Z]|(?:[A-Z]\.)+[A-Z])\.$/u.test(
-				token,
-			)
-		)
-			continue;
-		if (
-			/[.?!।…][”’"')\]]*$/u.test(token) &&
-			!/^[a-z]/.test(text[end + 1] ?? "")
-		)
-			sentence = end;
-		else if (/[,;:—][”’"')\]]*$/u.test(token) && end >= 50) clause = end;
+export function speechSegments(text: string) {
+	try {
+		return split(text);
+	} catch (error) {
+		if (error instanceof RangeError) throw new Unavailable();
+		throw error;
 	}
-	if (text.length <= limit && !sentence && !clause) return text.length;
-	if (sentence || clause || word) return sentence || clause || word;
-	// A single unusually long token has no whitespace boundary.
-	let end = 0;
-	for (const part of graphemes.segment(text)) {
-		if (part.index + part.segment.length > limit) break;
-		end = part.index + part.segment.length;
-	}
-	if (!end) throw new Unavailable();
-	return end;
-}
-
-export function speechSegments(source: string) {
-	const result: string[] = [];
-	let text = source.trim();
-	while (text) {
-		const end = boundary(text, result.length === 0);
-		result.push(text.slice(0, end));
-		text = text.slice(end).trimStart();
-	}
-	return result;
 }
 
 type Position = { block: number; segment: number };

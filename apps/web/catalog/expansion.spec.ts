@@ -17,7 +17,7 @@ async function firstCard(page: Page) {
 	return {
 		reveal,
 		answer: page.locator(".prepared-answer"),
-		original: page.locator(`[data-chapter="${id}"][data-paragraph="1"]`),
+		original: page.locator("[data-volume]").first(),
 		expand: async () => {
 			await page.locator("main").press("ArrowRight");
 			await expect(page).toHaveURL(new RegExp("#/read/" + id + "$"));
@@ -46,10 +46,10 @@ test("offline expansion keeps the delivered answer and retry opens the same idea
 	}
 	await page.getByRole("button", { name: "Retry passage" }).click();
 	await expect(card.original).toHaveText(/\S/);
-	await expect(card.answer).toHaveText(card.reveal);
+	await expect(card.answer).toHaveCount(0);
 });
 
-test("a slow edition cannot block the answer or grant premature reading credit", async ({
+test("a slow edition cannot spoil the continuation or grant premature reading credit", async ({
 	page,
 }) => {
 	const card = await firstCard(page);
@@ -85,8 +85,8 @@ test("a slow edition cannot block the answer or grant premature reading credit",
 	try {
 		await card.expand();
 		await requested;
-		await expect(card.answer).toHaveText(card.reveal);
-		await expect(card.answer).toBeVisible();
+		await expect(card.answer).toHaveCount(0);
+		await expect(page.getByText("Opening book…")).toBeVisible();
 		await expect(page.locator("[data-paragraph]")).toHaveCount(0);
 		expect(await guestHistory()).toEqual(before);
 	} finally {
@@ -143,7 +143,7 @@ test("Book Mode also keeps an answer offline without serving the last authorized
 	context,
 }) => {
 	await firstCard(page);
-	await page.locator('[data-active="true"] a[href^="#/book/"]').click();
+	await page.locator('[data-active="true"] a[href^="#/book/"]:visible').click();
 	await page.locator(".chapters a").nth(20).click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
 	const read = page.locator('[data-active="true"] a[href^="#/read/"]');

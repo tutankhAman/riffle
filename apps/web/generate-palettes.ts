@@ -1,11 +1,14 @@
-// Extract once at build time so the feed never waits for image decoding or canvas work.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+// Extract when publishing new covers so the feed never waits for image decoding or canvas work.
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { extractColorsFromImageData } from "extract-colors";
 import { decode } from "jpeg-js";
 
+import art from "./src/feed/art.json";
+import { artUrl } from "./src/feed/art";
+import { createHash } from "node:crypto";
+
 const feed = join(import.meta.dir, "src/feed");
-const covers = join(feed, "covers");
 const generated = join(feed, "palette.generated.json");
 const channels = (hex: string) =>
 	[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -41,8 +44,8 @@ export function contrast(a: string, b: string) {
 	return Math.max(x, y) / Math.min(x, y);
 }
 
-function palette(file: string) {
-	const { width, height, data } = decode(readFileSync(file), {
+function palette(file: string, bytes: Uint8Array) {
+	const { width, height, data } = decode(bytes, {
 		useTArray: true,
 		maxResolutionInMP: 4,
 	});
@@ -98,19 +101,32 @@ function palette(file: string) {
 	};
 }
 
-export function generatePalettes() {
-	return Object.fromEntries(
-		readdirSync(covers)
-			.filter((name) => name.endsWith(".jpg"))
-			.sort()
-			.map((name) => [name.slice(0, -4), palette(join(covers, name))] as const),
-	);
+async function generatePalettes() {
+	const result: Record<string, ReturnType<typeof palette>> = {};
+	for (const [id, entry] of Object.entries(art)) {
+		const response = await fetch(artUrl(id, "covers")!, {
+			signal: AbortSignal.timeout(20000),
+		});
+		const bytes = await response.bytes();
+		const hash = createHash("sha256").update(bytes).digest("hex");
+		if (!response.ok || entry.covers !== "art/" + hash + ".jpg")
+			throw Error("Invalid cover " + id);
+		result[id] = palette(id, bytes);
+	}
+	return result;
 }
 
 if (import.meta.main) {
-	const content = JSON.stringify(generatePalettes(), null, "\t") + "\n";
 	if (process.argv.includes("--check")) {
-		if (readFileSync(generated, "utf8") !== content)
-			throw Error("Cover colors changed. Run bun --cwd apps/web run palettes.");
-	} else writeFileSync(generated, content);
+		const colors = JSON.parse(readFileSync(generated, "utf8"));
+		if (
+			JSON.stringify(Object.keys(colors).sort()) !==
+			JSON.stringify(Object.keys(art).sort())
+		)
+			throw Error("Run bun --cwd apps/web run palettes");
+	} else
+		writeFileSync(
+			generated,
+			JSON.stringify(await generatePalettes(), null, "\t") + "\n",
+		);
 }

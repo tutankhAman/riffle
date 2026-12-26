@@ -9,3 +9,5 @@ playwright-report/
 !/.env.example
 
 /.riffle/
+/.vercel/
+/api/server.js

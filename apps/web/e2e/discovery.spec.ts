@@ -1,3 +1,4 @@
+import { nextStory } from "./navigation";
 import { test, expect } from "@playwright/test";
 
 test("book likes are shared across Greene stories without sharing bookmarks", async ({
@@ -12,11 +13,11 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 	await expect(page.getByText("Capone gave him $5,000.")).toBeVisible();
 	await expect(page.getByText(/Source text unavailable/)).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(
 		page.getByRole("link", { name: "Meet the passengers" }),
 	).toBeVisible();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(like).toHaveAttribute("aria-pressed", "true");
 	await expect(save).toHaveAttribute("aria-pressed", "false");
 	await like.click();
@@ -24,7 +25,7 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 	await page.getByRole("link", { name: "Watch the trick" }).click();
 	await expect(page.getByText("The critic moved.")).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByRole("link", { name: "Step inside the party" }).click();
 	await expect(page.getByText(/Fouquet meant/)).toBeVisible();
 });
@@ -78,11 +79,11 @@ test("prepared stories survive a failed page and an unavailable illustration", a
 	await expect(page.getByRole("button", { name: "Retry artwork" })).toHaveCount(
 		0,
 	);
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(page.getByLabel("Next story")).toBeDisabled();
 	await page.getByRole("button", { name: "Retry feed" }).click();
 	await expect(page.getByLabel("Next story")).toBeEnabled();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await expect(
 		page.getByRole("link", { name: "Meet the passengers" }),
 	).toBeVisible();
@@ -116,7 +117,8 @@ test("vertical swipes snap once without expanding, then swipe right opens offlin
 			await page.mouse.up();
 		}
 	}
-	const x = info.project.name === "phone" ? 120 : 370;
+	// Start in the gap beside the card, clear of the linked book cover.
+	const x = info.project.name === "phone" ? 120 : 580;
 	await swipe(x, 210, 19, 4);
 	await expect(page).toHaveURL(/\/$/);
 	for (const id of ["tide", "bell", "capone", "station", "david", "party"]) {
@@ -153,7 +155,7 @@ test("discovery walkthrough", async ({ page }, info) => {
 	await page.getByRole("link", { name: "Open the ledger" }).click();
 	await expect(page.locator("mark")).toBeVisible();
 	await page.goBack();
-	await page.getByLabel("Next story").click();
+	await nextStory(page);
 	await page.getByRole("link", { name: "Follow the money" }).click();
 	await expect(page.getByText("Capone gave him $5,000.")).toBeVisible();
 });
@@ -178,4 +180,248 @@ test("a delayed page leaves its predecessor usable", async ({ page }) => {
 	await expect(
 		page.getByRole("link", { name: "Follow the money" }),
 	).toBeVisible();
+});
+
+test("book details follow the active story when there is room", async ({
+	page,
+}, testInfo) => {
+	await page.goto("/#/discover/crow");
+	const details = page.locator('[data-active="true"] .book-details');
+	const row = page.locator('[data-active="true"] .copy .book');
+	await expect(details).toHaveCount(1);
+	if (testInfo.project.name === "phone") {
+		await expect(details).toBeHidden();
+		await expect(row).toBeVisible();
+		return;
+	}
+	await expect(details).toBeVisible();
+	await expect(row).toBeHidden();
+	await expect(details.getByRole("link")).toHaveAttribute(
+		"href",
+		"#/book/crow",
+	);
+	await expect(details.locator("strong")).toHaveText(
+		"The Crow and the Pitcher",
+	);
+	await expect(details.locator("img")).toHaveAttribute("src", "/crow.svg");
+	await expect(details).toContainText("Aesop");
+	await expect(details).toContainText("Fable");
+	await expect(details.locator("p")).toContainText("pebbles");
+	await nextStory(page);
+	await expect(details.locator("strong")).toContainText("A Field Guide");
+	await expect(details.locator("p")).toContainText("shoe");
+	await page.setViewportSize({ width: 1100, height: 900 });
+	await expect(details).toBeVisible();
+	await expect(page.locator(".discover-aside")).toBeVisible();
+	await page.setViewportSize({ width: 900, height: 900 });
+	await expect(details).toBeHidden();
+	await expect(row).toBeVisible();
+});
+
+test("Discover keeps navigation centered and actions at the card edge", async ({
+	page,
+}, info) => {
+	await page.goto("/#/discover/crow");
+	const slide = page.locator('[data-active="true"]');
+	const aside = slide.locator(".discover-aside");
+	const card = slide.locator(".card");
+	const save = page.getByRole("button", { name: "Save idea" });
+	await expect(save).toBeVisible();
+	await expect(page.locator(".pager")).not.toContainText(/\d/);
+	if (info.project.name === "phone") {
+		await expect(aside).toBeHidden();
+		await expect(card.getByLabel("Save idea")).toBeVisible();
+		await expect(card.getByRole("button", { name: "Listen" })).toBeVisible();
+		return;
+	}
+	await expect(aside).toBeVisible();
+	const bounds = await card.boundingBox();
+	const nav = await page.locator(".pager").boundingBox();
+	const actions = await slide.locator(".desktop-actions").boundingBox();
+	if (!bounds || !nav || !actions) throw Error("Missing desktop controls");
+	expect(actions.x).toBeGreaterThan(bounds.x + bounds.width);
+	expect(actions.x).toBeCloseTo(nav.x, 0);
+	expect(actions.y + actions.height).toBeCloseTo(bounds.y + bounds.height, 0);
+	expect(nav.y + nav.height / 2).toBeCloseTo(bounds.y + bounds.height / 2, 0);
+	await save.click();
+	await expect(
+		aside.getByText("Saved ideas").locator("..").locator("dd"),
+	).toHaveText("1");
+	const stats = aside.locator(".reading-stats");
+	await expect(stats.locator("dd")).toHaveText(["0", "0", "1"]);
+	for (const text of ["Minutes read today", "Day streak", "Saved ideas"]) {
+		const label = stats.getByText(text);
+		await expect(label).toHaveCSS("opacity", "0");
+		await label.locator("..").hover();
+		await expect(label).toHaveCSS("opacity", "1");
+	}
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await aside.getByRole("button", { name: /Jump to The Lightkeeper/ }).click();
+	await expect(page).toHaveURL(/discover\/bell$/);
+	await expect(aside).toBeVisible();
+	expect(
+		await aside.evaluate((el) => el.getAnimations({ subtree: true }).length),
+	).toBe(0);
+});
+
+test("Up next covers rise and fan out independently after a scroll", async ({
+	page,
+}, info) => {
+	test.skip(info.project.name === "phone", "Desktop preview");
+	await page.goto("/#/discover/crow");
+	// Freeze the incoming covers so the motion check is independent of frame rate.
+	await page.addStyleTag({
+		content:
+			".upcoming-books button { animation-play-state: paused !important }",
+	});
+	await page.locator(".rail").hover();
+	await page.mouse.wheel(0, 720);
+	await expect(page).toHaveURL(/discover\/tide$/);
+	const covers = page.locator(".upcoming-books button");
+	await expect(covers).toHaveCount(3);
+	const frames = await covers.evaluateAll((buttons) => {
+		return [0, 235, 600].map((time) => {
+			for (const button of buttons) {
+				for (const animation of button.getAnimations())
+					animation.currentTime = time;
+			}
+			return buttons.map((button) => {
+				const box = button.getBoundingClientRect();
+				return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+			});
+		});
+	});
+	const [start, middle, end] = frames;
+	if (!start || !middle || !end) throw Error("Missing frames");
+	expect(Math.abs(start[2]!.x - start[0]!.x)).toBeLessThan(5);
+	expect(middle[1]!.y).toBeLessThan(end[1]!.y - 8);
+	expect(middle[1]!.y).toBeLessThan(middle[2]!.y);
+	expect(end[2]!.x - end[0]!.x).toBeGreaterThan(60);
+});
+
+test("Discover switches both panels and sidebar without changing stories", async ({
+	page,
+}, info) => {
+	await page.goto("/#/discover/crow");
+	const views = page.getByRole("group", { name: "Discover layout" });
+	if (info.project.name === "phone") {
+		await expect(views).toHaveCount(0);
+		return;
+	}
+	const zen = views.getByRole("button", { name: "Zen" });
+	const detailed = views.getByRole("button", { name: "Detailed" });
+	const sidebar = page.getByLabel("Sidebar", { exact: true });
+	const left = page.locator('[data-active="true"] .book-details');
+	const right = page.locator(".discover-aside");
+	await expect(detailed).toHaveAttribute("aria-pressed", "true");
+	// The card ends above the viewport to expose the next story. Its
+	// side panels must travel through that gap before they are clipped.
+	for (const panel of [left, right]) {
+		expect(
+			await panel.evaluate(
+				(el) =>
+					el.parentElement!.getBoundingClientRect().bottom >= innerHeight - 1,
+			),
+		).toBe(true);
+	}
+	await zen.click();
+	await expect(sidebar).toHaveAttribute("data-compact", "true");
+	await expect(left).toBeHidden();
+	await expect(right).toBeHidden();
+	for (const panel of [left, right]) {
+		expect(
+			await panel.evaluate(
+				(el) => el.getBoundingClientRect().top > innerHeight,
+			),
+		).toBe(true);
+	}
+	await expect(page.getByLabel("Save idea")).toBeVisible();
+	await expect(page).toHaveURL(/discover\/crow$/);
+	await page.reload();
+	await expect(zen).toHaveAttribute("aria-pressed", "true");
+	await expect(left).toBeHidden();
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await detailed.click();
+	await expect(sidebar).toHaveAttribute("data-compact", "false");
+	await expect(left).toBeVisible();
+	await expect(right).toBeVisible();
+	expect(await left.evaluate((el) => el.getAnimations().length)).toBe(0);
+	await page.getByLabel("Collapse sidebar").click();
+	await expect(zen).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("button", { name: "Search books" }).click();
+	await expect(page.getByRole("searchbox")).toBeFocused();
+	await expect(detailed).toHaveAttribute("aria-pressed", "true");
+});
+
+test("mode changes leave the previous story and neighboring details still", async ({
+	page,
+}, info) => {
+	test.skip(info.project.name === "phone", "Desktop layout switch");
+	await page.goto("/#/discover/crow");
+	await nextStory(page);
+	await expect(page).toHaveURL(/discover\/tide$/);
+	const active = page.locator('.slide[data-active="true"]');
+	await expect(active.locator(".book-details")).toBeVisible();
+	await expect(
+		page.locator(".slide[data-active=false] .book-details"),
+	).toHaveCount(2);
+	for (const mode of ["Zen", "Detailed"]) {
+		await page.getByRole("button", { name: mode, exact: true }).click();
+		const result = await active.evaluate((slide) => {
+			const previous = slide.previousElementSibling!;
+			const transitions = (el: Element) =>
+				el.getAnimations().filter((a) => a instanceof CSSTransition).length;
+			return {
+				current: transitions(slide.querySelector(".book-details")!),
+				previous: transitions(previous.querySelector(".card")!),
+				neighbors: Array.from(
+					document.querySelectorAll(
+						'.slide[data-active="false"] .book-details',
+					),
+					transitions,
+				),
+				clipBottom: previous
+					.querySelector(".book-margin")!
+					.getBoundingClientRect().bottom,
+			};
+		});
+		expect(result.current).toBeGreaterThan(0);
+		expect(result.previous).toBe(0);
+		expect(result.neighbors).toEqual([0, 0]);
+		expect(result.clipBottom).toBeLessThanOrEqual(1);
+		await active.evaluate(async (slide) => {
+			await Promise.all(
+				slide
+					.getAnimations({ subtree: true })
+					.map((animation) => animation.finished),
+			);
+		});
+	}
+});
+
+test("mobile previews continue behind the navigation without obscuring actions", async ({
+	page,
+}, info) => {
+	test.skip(info.project.name !== "phone", "Mobile navigation");
+	await page.setViewportSize({ width: 401, height: 894 });
+	await page.goto("/#/discover/crow");
+	const rail = page.locator(".rail");
+	const active = rail.locator('[data-active="true"]');
+	const preview = rail.locator('[data-active="true"] + .slide .card');
+	const nav = page.locator(".mobile-pill");
+	for (const id of ["crow", "tide"]) {
+		await expect(page).toHaveURL(new RegExp("discover/" + id + "$"));
+		await expect(preview).toBeInViewport();
+		const bar = await nav.boundingBox();
+		const card = await active.locator(".card").boundingBox();
+		const next = await preview.boundingBox();
+		if (!bar || !card || !next) throw Error("Missing mobile layout");
+		expect(card.y + card.height).toBeLessThan(bar.y);
+		expect(next.y).toBeLessThan(bar.y);
+		expect(await rail.evaluate((el) => el.getBoundingClientRect().bottom)).toBe(
+			894,
+		);
+		await expect(active.locator(".continue")).toBeInViewport({ ratio: 1 });
+		if (id === "crow") await nextStory(page);
+	}
 });

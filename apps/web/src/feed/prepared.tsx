@@ -1,3 +1,4 @@
+import { ReaderLoader } from "../reader/ReaderLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient, createQueries } from "@riffle/api-client";
 import {
@@ -52,8 +53,10 @@ export async function openEdition(
 	story: PreparedStory,
 	signal: AbortSignal,
 	includeSource = false,
+	after?: string,
 ) {
 	const response = await client.editions({ id: story.editionId }).text.get({
+		query: after ? { after } : {},
 		fetch: { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) },
 	});
 	signal.throwIfAborted();
@@ -75,9 +78,10 @@ export async function openEdition(
 	}
 	if (!items || revoked.has(story.editionId))
 		throw Error("Edition unavailable");
-	for (const { en, ...card } of items) {
+	for (const { en, continuation, ...card } of items) {
 		const item = hydrate(card);
-		if (includeSource) item.passage = { en };
+		if (includeSource)
+			item.passage = continuation ? { en, continuation } : { en };
 	}
 }
 function Unavailable() {
@@ -159,11 +163,13 @@ function Failure({ retry }: { retry: () => void }) {
 	);
 }
 function EditionGate({
+	after,
 	story,
 	preview,
 	children,
 }: {
 	story: PreparedStory;
+	after: string | undefined;
 	preview?: (notice: ReactNode) => ReactNode;
 	children: ReactNode;
 }) {
@@ -172,7 +178,7 @@ function EditionGate({
 	useEffect(() => {
 		const controller = new AbortController();
 		setState("loading");
-		openEdition(story, controller.signal, true)
+		openEdition(story, controller.signal, true, after)
 			.then(() => {
 				if (!controller.signal.aborted) setState("ready");
 			})
@@ -188,37 +194,27 @@ function EditionGate({
 					entry.passage = { en: Array<string>(entry.blockCount).fill("") };
 			}
 		};
-	}, [story, attempt]);
+	}, [story, attempt, after]);
 	if (revoked.has(story.editionId)) return <Unavailable />;
-	if (preview && state !== "ready") {
+	if (preview && state === "error") {
 		return preview(
-			state === "error" ? (
-				<div role="status">
-					<p>
-						The original passage couldn’t load. Check your connection and try
-						again.
-					</p>
-					<button
-						className="primary"
-						type="button"
-						onClick={() => retry((n) => n + 1)}
-					>
-						Retry passage
-					</button>
-				</div>
-			) : (
-				<p role="status">Opening the original passage…</p>
-			),
+			<div role="status">
+				<p>
+					The original passage couldn’t load. Check your connection and try
+					again.
+				</p>
+				<button
+					className="primary"
+					type="button"
+					onClick={() => retry((n) => n + 1)}
+				>
+					Retry passage
+				</button>
+			</div>,
 		);
 	}
 	if (state === "error") return <Failure retry={() => retry((n) => n + 1)} />;
-	return state === "ready" ? (
-		children
-	) : (
-		<main className="sheet" role="status">
-			Opening book…
-		</main>
-	);
+	return state === "ready" ? children : <ReaderLoader />;
 }
 function request(cursor?: string): Request {
 	return {
@@ -359,10 +355,11 @@ export function PreparedFeed({
 	const content = children(selection);
 
 	const entry = directory.get(id ?? "");
-	if (entry && ["source", "read", "book", "mode"].includes(page ?? ""))
+	if (entry && ["source", "idea", "read", "book", "mode"].includes(page ?? ""))
 		return (
 			<EditionGate
-				key={entry.editionId + page}
+				after={page === "read" ? entry.id : undefined}
+				key={(page === "read" ? entry.id : entry.editionId) + page}
 				{...(page === "read" && entry.reveal
 					? {
 							preview: (passageNotice: ReactNode) =>

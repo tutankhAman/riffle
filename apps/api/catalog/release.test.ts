@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Clip, speechKey } from "@riffle/ai/speech";
 import { connect } from "@riffle/db";
-import { editorialCopy } from "@riffle/db/editorial";
+import { editorialCopy, opening } from "@riffle/db/editorial";
 import { LocalStore } from "@riffle/infrastructure";
 import { catalogClips, resolveClip } from "@riffle/media/jobs";
 import { release } from "@riffle/media/release";
@@ -32,7 +32,11 @@ test("all reviewed variants survive a batch restart and reach only their release
 		for (const clip of clips) {
 			const edit = editorialCopy(clip.idea);
 			const expected = clip.locale === "en" ? edit?.hook : edit?.hookHi;
-			if (expected) expect(clip.text).toBe(expected);
+			if (clip.locale === "en") {
+				expect(clip.text.startsWith(opening(clip.idea) + " ")).toBe(true);
+				if (expected)
+					expect(clip.text).toBe(opening(clip.idea) + " " + expected);
+			} else if (expected) expect(clip.text).toBe(expected);
 		}
 		expect(new Set(clips.map((c) => c.idea)).size).toBe(720);
 		const origin = "http://127.0.0.1:4175";

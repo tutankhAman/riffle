@@ -1,0 +1,354 @@
+/* Secondary pages share Discover's paper and ink. Leave the reading surface alone. */
+#root:has(
+	.folio,
+	[data-page="read"],
+	[data-page="source"],
+	[data-page="mode"]
+)::before {
+	background: linear-gradient(#dfe2e2, #f5f4ee 55%, #f2ebdc);
+	filter: none;
+}
+.sheet.folio {
+	--line: #e3e6df;
+	--muted: #586761;
+	--wash: #eef2ec;
+	max-width: 46rem;
+	padding: clamp(1.2rem, 4vw, 3rem);
+	background: #fffefa;
+	border: 1px solid #ffffffa6;
+	box-shadow:
+		0 12px 36px #423c2409,
+		0 2px 6px #423c2405;
+}
+.folio .back {
+	color: var(--muted);
+	font-size: 0.9rem;
+	margin: -0.6rem 0 1rem;
+}
+.folio h1 {
+	margin: 0;
+	letter-spacing: -0.04em;
+}
+.folio h2 {
+	letter-spacing: -0.025em;
+	margin: 1.8rem 0 0.7rem;
+	font-size: 1.65rem;
+}
+.folio .actions {
+	gap: 0.55rem;
+}
+.folio .pill {
+	border-color: var(--line);
+	font-size: 0.91rem;
+	padding-inline: 1rem;
+}
+.folio :is(.pill, .primary):active {
+	transform: scale(0.98);
+}
+.folio .pill[aria-pressed="true"] {
+	background: #20483c;
+	color: white;
+	border-color: transparent;
+}
+.folio :is(.account, .sample) {
+	background: #f4f5ef;
+	padding: clamp(1rem, 3vw, 1.6rem);
+}
+.folio .account input,
+.folio .room input {
+	border-color: #d7ddd5;
+	background: white;
+	border-radius: 12px;
+}
+.folio .account input {
+	margin-top: 0.45rem;
+}
+.folio .account label {
+	font-size: 0.92rem;
+	font-weight: 550;
+}
+.folio .account input {
+	font-size: 1rem;
+	font-weight: 400;
+}
+.folio .account .actions {
+	margin-top: 1.4rem;
+}
+.folio .account form {
+	min-width: 0;
+}
+.folio :is(.account, .actions) > * {
+	max-width: 100%;
+}
+.folio > h1 + p,
+[data-page="profile"] .folio > p {
+	font: inherit;
+	line-height: 1.55;
+	color: var(--muted);
+	margin: 0.75rem 0 1.35rem;
+}
+.folio .privacy-note {
+	display: flex;
+	align-items: baseline;
+	gap: 0.55rem;
+}
+.privacy-note svg {
+	align-self: flex-start;
+	margin-top: 3px;
+	width: 1rem;
+}
+.folio .setting {
+	display: flex;
+	width: 100%;
+	min-height: 64px;
+	justify-content: start;
+	gap: 0.85rem;
+	border-bottom: 1px solid var(--line);
+	font-weight: 550;
+}
+.setting svg {
+	color: var(--muted);
+}
+a.setting svg:last-child {
+	margin-left: auto;
+}
+button.setting[aria-pressed] {
+	background: transparent;
+	color: var(--ink);
+}
+button.setting:after {
+	content: "";
+	margin-left: auto;
+	width: 42px;
+	height: 25px;
+	flex: none;
+	border-radius: 24px;
+	background: radial-gradient(circle at 29.5px, white 9px, transparent 10px)
+		#c2c9c4;
+	background-size: 59px 100%;
+	background-position: right;
+}
+button.setting[aria-pressed="true"]:after {
+	background-position: left;
+	background-color: #225743;
+}
+.setting:hover svg:first-child {
+	color: var(--rust);
+}
+.reset-row,
+.folio .interests ~ .actions:last-child {
+	margin-top: 1.75rem;
+}
+.reset-row .pill {
+	color: var(--rust);
+}
+.folio .interests {
+	margin-top: 1.6rem;
+}
+.interests svg {
+	width: 1rem;
+}
+.folio .languages {
+	width: fit-content;
+	background: var(--wash);
+	padding: 4px;
+	border-radius: 30px;
+	gap: 0;
+}
+.folio .languages .pill {
+	border: 0;
+	padding-inline: 1.45rem;
+}
+.profile-heading,
+.activity-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.7rem;
+	justify-content: space-between;
+}
+.profile-heading .actions {
+	margin: 0;
+}
+.profile-heading svg,
+.activity-line svg {
+	width: 1rem;
+}
+.folio .stats {
+	grid-template-columns: repeat(4, 1fr);
+	gap: 0;
+	margin-top: 2rem;
+	padding: 1.5rem 0;
+	background: var(--wash);
+	border-radius: 18px;
+}
+.folio .stats > div {
+	background: none;
+	border-radius: 0;
+	text-align: center;
+	padding: 0;
+	color: var(--muted);
+	font-size: clamp(0.72rem, 1.45vw, 0.9rem);
+}
+.folio .stats > div + div {
+	border-left: 1px solid #d8dfd6;
+}
+.folio .stats strong {
+	color: var(--ink);
+	font-size: clamp(1.7rem, 3vw, 2.35rem);
+}
+.activity-line {
+	color: var(--muted);
+	font-size: 0.84rem;
+	padding-block: 1.2rem;
+	border-bottom: 1px solid var(--line);
+}
+.activity-line span {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+.activity-line b {
+	color: var(--ink);
+}
+[data-page="profile"] .folio > h2:not(:first-of-type) {
+	padding-top: 1.7rem;
+	border-top: 1px solid var(--line);
+}
+[data-page="profile"] .folio > .actions + small {
+	display: block;
+	margin-top: 1rem;
+}
+@media (max-width: 540px) {
+	.folio .activity-line {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+	.folio .activity-line b {
+		margin-left: auto;
+	}
+	.folio .stats {
+		grid-template-columns: repeat(2, 1fr);
+		row-gap: 1rem;
+		padding-block: 1.2rem;
+	}
+	.folio .stats > div {
+		font-size: 0.84rem;
+	}
+	.folio .stats > div:nth-child(odd) {
+		border: 0;
+	}
+	.folio .pill {
+		padding-inline: 0.8rem;
+	}
+	.profile-heading .pill {
+		font-size: 0.84rem;
+		gap: 0.35rem;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.setting:after {
+		transition:
+			background-position 0.28s cubic-bezier(0.22, 0.8, 0.24, 1),
+			background-color 0.2s;
+	}
+	.folio :is(.pill, .primary) {
+		transition:
+			transform 0.2s ease,
+			background-color 0.2s,
+			color 0.2s;
+	}
+	.folio:not(:has(.private-volume)) {
+		animation: folio-enter 420ms cubic-bezier(0.22, 0.75, 0.25, 1);
+	}
+	@keyframes folio-enter {
+		from {
+			opacity: 0.6;
+			translate: 0 9px;
+		}
+	}
+}
+.folio .edition {
+	display: grid;
+	grid-template-columns: clamp(4.6rem, 16vw, 8.5rem) minmax(0, 1fr);
+	gap: clamp(1rem, 3vw, 2rem);
+}
+.folio .edition .cover {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	height: auto;
+	box-shadow:
+		0 3px 6px #182e2521,
+		0 10px 23px #182e251a;
+}
+.folio .edition h1 {
+	font-size: clamp(1.65rem, 3.5vw, 2.8rem);
+	margin: 0.5rem 0;
+}
+.folio .edition p {
+	font: inherit;
+	color: var(--muted);
+	margin: 0;
+	font-size: 0.95rem;
+}
+.folio .edition .label {
+	font-size: 0.7rem;
+	color: var(--rust);
+}
+.folio .synopsis {
+	font-size: 1.25rem;
+	line-height: 1.48;
+	margin-bottom: 1rem;
+	text-wrap: pretty;
+}
+[data-page="book"] .folio .sample {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.7rem;
+	background: var(--wash);
+}
+[data-page="book"] .folio .sample .fine {
+	flex: 1 1 14rem;
+	margin: 0;
+}
+[data-page="book"] .folio .sample strong {
+	width: 100%;
+}
+[data-page="book"] .folio .sample .actions {
+	margin: 0;
+}
+.folio .chapters {
+	counter-reset: chapter;
+}
+.folio .chapters li {
+	counter-increment: chapter;
+	display: flex;
+	align-items: baseline;
+	gap: 1rem;
+}
+.folio .chapters li:before {
+	content: counter(chapter, decimal-leading-zero);
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+.folio .chapters a {
+	text-decoration: none;
+	justify-content: space-between;
+	flex: 1;
+	font-weight: 500;
+}
+.folio .chapters a:hover {
+	color: var(--rust);
+}
+.folio .chapters a:after {
+	content: "";
+	border: solid currentColor;
+	border-width: 1.5px 1.5px 0 0;
+	width: 7px;
+	height: 7px;
+	transform: rotate(45deg);
+	flex: none;
+}

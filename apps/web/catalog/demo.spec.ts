@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { expect, test } from "@playwright/test";
 
 test.skip(
@@ -40,12 +41,17 @@ test("From a ride in the rain to a remembered detail", async ({
 		"Why did Mrs. Bennet want Jane caught in the rain?",
 	);
 	await hold("01-curiosity", 2700);
-	await active.getByRole("button", { name: "Switch text language" }).click();
+	await active.getByRole("button", { name: "Card settings" }).click();
+	await active.getByLabel("Card language").selectOption("hi");
+	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveText(
 		"मिसेज़ बेनेट क्यों चाहती थीं कि जेन बारिश में फँस जाए?",
 	);
 	await hold("02-hindi", 2900);
 	await active.locator(`a[href="#/read/${idea}"]`).click();
+	await expect(page.locator(".volume-text")).toBeVisible();
+	await page.locator(".volume-name").click();
+	await page.getByRole("link", { name: "Explore this idea" }).click();
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"Mrs. Bennet wants Jane to ride because rain might prevent her from coming home after dinner.",
 	);
@@ -70,7 +76,7 @@ test("From a ride in the rain to a remembered detail", async ({
 	await page.clock.fastForward(31000);
 	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
 	await hold("06-due", 1500);
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect(
 		active.getByRole("heading", {
 			name: "Why does Mrs. Bennet send Jane on horseback?",

@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 const idea = "pride-and-prejudice-v1-1";
@@ -7,7 +8,7 @@ const paragraph = `[data-chapter="${idea}"][data-paragraph="1"]`;
 async function openReview(page: Page) {
 	const source = page.locator(paragraph);
 	await page.clock.install();
-	await page.goto("/#/read/" + idea);
+	await page.goto("/#/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -21,7 +22,7 @@ async function openReview(page: Page) {
 	await expect(review).toHaveCount(0);
 	await page.clock.fastForward(31000);
 	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect(page).toHaveURL(/#\/discover/);
 	await expect(page.locator('[data-active="true"] img').first()).toBeVisible();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -72,7 +73,7 @@ test("a direct edition link stays readable during a mixed feed outage", async ({
 	await page.route("**/v1/feed", (route) =>
 		route.fulfill({ status: 503, json: { error: "feed unavailable" } }),
 	);
-	await page.goto("/#/read/" + idea);
+	await page.goto("/#/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -150,7 +151,7 @@ test("dictation is opt-in and editable, and an exact answer earns feedback", asy
 	await expect(page.locator('[data-result="success"]')).toContainText(
 		"The neighboring families",
 	);
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect(page.locator('[data-active="true"] .copy')).toBeVisible();
 	await expect(page.locator(".recall")).toHaveCount(0);
 });
@@ -175,7 +176,7 @@ test("a denied microphone leaves typing available, and passing the question pres
 	const next = await page
 		.locator('[data-active="true"] + .slide a.primary')
 		.getAttribute("href");
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect(page.locator('[data-active="true"] a.primary')).toHaveAttribute(
 		"href",
 		next!,
@@ -207,7 +208,7 @@ test("a paragraph taller than the phone can earn recall after full dwell", async
 }) => {
 	await page.setViewportSize({ width: 360, height: 640 });
 	await page.clock.install();
-	await page.goto("/#/read/beyond-good-and-evil-v1-1");
+	await page.goto("/#/idea/beyond-good-and-evil-v1-1");
 	const source = page.locator(
 		'[data-chapter="beyond-good-and-evil-v1-1"][data-paragraph="1"]',
 	);

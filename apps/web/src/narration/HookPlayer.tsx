@@ -1,14 +1,25 @@
 import type { Story } from "@riffle/core/catalog";
 import { useListen, usePlayback } from "./usePlayback";
-import { Headphones, Pause, Volume2, VolumeX, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+	Ellipsis,
+	Headphones,
+	Pause,
+	Play,
+	RotateCcw,
+	Volume2,
+	VolumeX,
+	X,
+} from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
 import { streamAudio } from "./stream";
-import { setNarration } from "./Player";
+import { update } from "../library/session";
 
 type Locale = "en" | "hi";
-type State = "idle" | "waiting" | "playing" | "paused" | "failed";
+type State = "blocked" | "idle" | "waiting" | "playing" | "paused" | "failed";
 const labels = {
+	blocked: "Listen",
 	idle: "Listen",
 	waiting: "Cancel",
 	playing: "Pause",
@@ -27,15 +38,55 @@ function readMute() {
 	}
 }
 
+const speeds = [0.75, 1, 1.25, 1.5, 2];
+const speedKey = "riffle:card-speed";
+let sessionSpeed: number | undefined;
+function readSpeed() {
+	if (sessionSpeed !== undefined) return sessionSpeed;
+	try {
+		const value = Number(localStorage.getItem(speedKey));
+		return speeds.includes(value) ? value : 1;
+	} catch {
+		return 1;
+	}
+}
+
 export function HookPlayer({
 	story,
 	locale,
+	speaker,
 }: {
 	story: Story;
 	locale: Locale;
+	speaker: HTMLDivElement;
 }) {
 	const onListen = useListen(story);
 	const [muted, setMuted] = useState(readMute);
+	const [speed, setSpeed] = useState(readSpeed);
+	const [open, setOpen] = useState(false);
+	const menu = useRef<HTMLDivElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+	useLayoutEffect(() => {
+		if (!open) return;
+		function outside(e: Event) {
+			if (e.target instanceof Node && !menu.current?.contains(e.target))
+				setOpen(false);
+		}
+		function escape(e: KeyboardEvent) {
+			if (e.key !== "Escape") return;
+			e.preventDefault();
+			setOpen(false);
+			trigger.current?.focus();
+		}
+		document.addEventListener("pointerdown", outside);
+		document.addEventListener("focusin", outside);
+		document.addEventListener("keydown", escape);
+		return () => {
+			document.removeEventListener("pointerdown", outside);
+			document.removeEventListener("focusin", outside);
+			document.removeEventListener("keydown", escape);
+		};
+	}, [open]);
 	const Volume = muted ? VolumeX : Volume2;
 	const label = muted ? "Unmute hooks" : "Mute hooks";
 	function toggleMute() {
@@ -57,30 +108,102 @@ export function HookPlayer({
 	}, []);
 	const url = "/v1/audio/" + encodeURIComponent(story.id) + "/" + locale;
 	return (
-		<div className="hook-player" role="group" aria-label="Hook narration">
-			<select
-				aria-label="Narration language"
-				value={locale}
-				onChange={(event) => setNarration(event.target.value === "hi")}
-			>
-				<option value="en">English</option>
-				<option value="hi">Hindi</option>
-			</select>
+		<div className="hook-player" ref={menu}>
+			{createPortal(
+				<button
+					type="button"
+					className="hook-mute"
+					aria-label={label}
+					title={label}
+					onClick={toggleMute}
+				>
+					<Volume aria-hidden="true" />
+				</button>,
+				speaker,
+			)}
 			<button
+				ref={trigger}
 				type="button"
-				className="hook-mute"
-				aria-label={label}
-				title={label}
-				onClick={toggleMute}
+				className="card-options"
+				aria-label="Card settings"
+				aria-expanded={open}
+				onClick={() => setOpen(!open)}
 			>
-				<Volume aria-hidden="true" />
+				<Ellipsis aria-hidden="true" />
 			</button>
-			{!muted && <Recording key={url} url={url} onListen={onListen} />}
+			<div
+				className="card-menu"
+				role="group"
+				aria-label="Card playback"
+				hidden={!open}
+			>
+				<label>
+					Language
+					<select
+						aria-label="Card language"
+						value={locale}
+						onChange={(event) => {
+							const hindi = event.target.value === "hi";
+							update((data) => ({
+								...data,
+								taste: { ...data.taste, hindi, narrateHindi: hindi },
+							}));
+						}}
+					>
+						<option value="en">English</option>
+						<option value="hi" lang="hi">
+							हिन्दी
+						</option>
+					</select>
+				</label>
+				<label>
+					Speed
+					<select
+						aria-label="Playback speed"
+						value={speed}
+						onChange={(event) => {
+							const value = Number(event.target.value);
+							setSpeed(value);
+							sessionSpeed = value;
+							try {
+								localStorage.setItem(speedKey, String(value));
+							} catch {
+								/* Session fallback above. */
+							}
+						}}
+					>
+						{speeds.map((value) => (
+							<option key={value} value={value}>
+								{value}×
+							</option>
+						))}
+					</select>
+				</label>
+				{!muted && (
+					<Recording
+						key={url}
+						url={url}
+						speed={speed}
+						speaker={speaker}
+						onListen={onListen}
+					/>
+				)}
+			</div>
 		</div>
 	);
 }
 
-function Recording({ url, onListen }: { url: string; onListen: () => void }) {
+function Recording({
+	url,
+	onListen,
+	speed,
+	speaker,
+}: {
+	url: string;
+	onListen: () => void;
+	speed: number;
+	speaker: HTMLDivElement;
+}) {
 	const audio = useRef<HTMLAudioElement>(null);
 	const playback = usePlayback(audio, onListen);
 	const pending = useRef<AbortController | null>(null);
@@ -88,7 +211,11 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 	const [state, setState] = useState<State>("idle");
 	const [duration, setDuration] = useState(0);
 	const [elapsed, setElapsed] = useState(0);
-	const [speed, setSpeed] = useState(1);
+	const rate = useRef(speed);
+	useLayoutEffect(() => {
+		rate.current = speed;
+		if (audio.current) audio.current.playbackRate = speed;
+	}, [speed]);
 
 	const autoplay = useEffectEvent(() => {
 		if (!document.hidden && state === "idle" && !pending.current)
@@ -129,6 +256,28 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 			player.load();
 		};
 	}, [url]);
+
+	const retryAutoplay = useEffectEvent((event: Event) => {
+		if (!event.isTrusted || event.defaultPrevented || document.hidden) return;
+		if (!navigator.userActivation?.isActive) return;
+		// A playback control already handles its own gesture.
+		if (
+			event.target instanceof Element &&
+			event.target.closest(".speaker-slot, .hook-player")
+		)
+			return;
+		void toggle(true);
+	});
+	useLayoutEffect(() => {
+		if (state !== "blocked") return;
+		const retry = (event: Event) => retryAutoplay(event);
+		window.addEventListener("click", retry);
+		window.addEventListener("keydown", retry);
+		return () => {
+			window.removeEventListener("click", retry);
+			window.removeEventListener("keydown", retry);
+		};
+	}, [state]);
 
 	async function toggle(automatic = false) {
 		const player = audio.current;
@@ -178,14 +327,14 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 				else player.src = URL.createObjectURL(recording);
 				signal.throwIfAborted();
 			}
-			player.playbackRate = speed;
+			player.playbackRate = rate.current;
 			await player.play();
 		} catch (error) {
 			if (signal.aborted) return;
 			playback.current?.cancel();
 			setState(
 				error instanceof DOMException && error.name === "NotAllowedError"
-					? "paused"
+					? "blocked"
 					: "failed",
 			);
 		}
@@ -194,6 +343,23 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 	const Icon = playing ? Pause : state === "waiting" ? X : Headphones;
 	return (
 		<>
+			{(state === "failed" || state === "blocked") &&
+				createPortal(
+					<button
+						type="button"
+						className="audio-recover"
+						title={state === "failed" ? "Retry audio" : "Play audio"}
+						onClick={() => void toggle()}
+					>
+						{state === "failed" ? (
+							<RotateCcw aria-hidden="true" />
+						) : (
+							<Play aria-hidden="true" />
+						)}
+						<span>{state === "failed" ? "Retry audio" : "Play audio"}</span>
+					</button>,
+					speaker,
+				)}
 			<audio
 				ref={audio}
 				data-speaking={playing || undefined}
@@ -217,7 +383,9 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 				onClick={() => void toggle()}
 			>
 				<Icon aria-hidden="true" />
-				{state === "failed" ? "Retry" : labels[state]}
+				<span className={duration > 0 ? "sr-only" : undefined}>
+					{state === "failed" ? "Retry" : labels[state]}
+				</span>
 			</button>
 			<span role="status">
 				{state === "waiting"
@@ -245,21 +413,6 @@ function Recording({ url, onListen }: { url: string; onListen: () => void }) {
 						}}
 					/>
 					<span>{Math.floor(elapsed)}s</span>
-					<select
-						aria-label="Playback speed"
-						value={speed}
-						onChange={(event) => {
-							const value = Number(event.target.value);
-							if (audio.current) audio.current.playbackRate = value;
-							setSpeed(value);
-						}}
-					>
-						{[0.75, 1, 1.25, 1.5, 2].map((value) => (
-							<option key={value} value={value}>
-								{value}×
-							</option>
-						))}
-					</select>
 				</div>
 			)}
 		</>

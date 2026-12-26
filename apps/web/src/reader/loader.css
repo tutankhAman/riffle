@@ -1,0 +1,41 @@
+.reader-loader {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 16px;
+	padding: 24px;
+	background: var(--paper);
+	color: var(--ink);
+	text-align: center;
+	text-wrap: balance;
+	font: 450 1.15rem / 1.4 var(--serif);
+}
+.reader-loader svg {
+	width: 28px;
+	height: 28px;
+	stroke-width: 1.5;
+}
+.reader-loader > span:last-child {
+	max-width: 32ch;
+}
+.volume-paper .reader-loader {
+	position: absolute;
+	background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.reader-loader svg {
+		animation: opening-book 1.2s ease-in-out infinite alternate;
+	}
+	@keyframes opening-book {
+		from {
+			transform: translateY(2px);
+			opacity: 0.55;
+		}
+		to {
+			transform: translateY(-2px);
+			opacity: 1;
+		}
+	}
+}

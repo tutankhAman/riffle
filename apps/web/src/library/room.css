@@ -54,3 +54,69 @@
 	border-radius: 0.7rem;
 	margin: 0.35rem 0 1rem;
 }
+.room header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.room .debate h2 {
+	font-size: clamp(1.8rem, 3vw, 2.35rem);
+	margin-top: 1rem;
+	text-wrap: balance;
+}
+.room .debate strong {
+	font-family: inherit;
+	font-size: 0.95rem;
+	color: #ffbf9d;
+}
+.room .debate .room-source {
+	font-size: 0.86rem;
+	color: #dae5dc;
+}
+.room .debate .pill[aria-pressed="true"] {
+	background: #ffae8a;
+	color: var(--ink);
+	box-shadow: none;
+}
+.room-prompts,
+.room-books {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	column-gap: 1.75rem;
+}
+.room-prompts .shelf,
+.room-books .shelf {
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+}
+.room-prompts .shelf {
+	display: flex;
+	flex-direction: column;
+}
+.room-prompts .shelf p {
+	font: inherit;
+	color: var(--muted);
+	line-height: 1.55;
+}
+.room-prompts .room-source {
+	margin-top: auto;
+}
+.room-prompts small {
+	font-weight: 650;
+	color: var(--rust);
+}
+.room-books .shelf {
+	margin-top: 1rem;
+}
+.folio .room-books .book strong {
+	font-size: 1.15rem;
+}
+.folio .room-books .book :is(img, .thumbnail) {
+	width: 3rem;
+}
+.room [role="status"] {
+	font-size: 0.9rem;
+	color: var(--muted);
+}

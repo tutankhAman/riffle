@@ -1,3 +1,4 @@
+import { ReaderLoader } from "./ReaderLoader";
 import { useQuery } from "@tanstack/react-query";
 import { createClient, createQueries } from "@riffle/api-client";
 import { bookOrder, storyEdition, type Story } from "@riffle/core/catalog";
@@ -55,7 +56,7 @@ export default function LiveEdition(props: Props) {
 		},
 		queries,
 	);
-	if (isPending) return <p role="status">Opening book…</p>;
+	if (isPending) return <ReaderLoader />;
 	if (isError)
 		return (
 			<>

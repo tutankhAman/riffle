@@ -21,10 +21,13 @@ test("voices, text, owners and providers never share storage keys", () => {
 test("provider requests select the correct language and opt out of training", () => {
 	expect(fluxURL("hi")).toContain("flux-divya-hi");
 	expect(fluxURL("en")).toContain("mip_opt_out=true");
-	expect(bulbulPayload(clip)).toMatchObject({
-		language_code: "hi-IN",
-		model: "bulbul:v4-flash",
-	});
+	for (const locale of ["en", "hi"] as const) {
+		expect(bulbulPayload({ ...clip, locale })).toMatchObject({
+			language_code: locale + "-IN",
+			model: "bulbul:v4-flash",
+			speaker: "girish_en_documentary",
+		});
+	}
 });
 test("credit exhaustion and corrupt audio stop synthesis", async () => {
 	await expect(

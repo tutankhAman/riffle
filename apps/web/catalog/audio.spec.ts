@@ -1,3 +1,4 @@
+import { nextStory } from "../e2e/navigation";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Route } from "@playwright/test";
 
@@ -10,7 +11,7 @@ function clip(route: Route) {
 	return route.fulfill({ status: 200, contentType: "audio/mpeg", path });
 }
 
-test("only the settled hook autoplays and playback language stays independent of text", async ({
+test("card text and narration switch together and speed carries across cards", async ({
 	page,
 }) => {
 	const requests: string[] = [];
@@ -23,38 +24,58 @@ test("only the settled hook autoplays and playback language stays independent of
 	const active = page.locator('[data-active="true"]');
 	const listen = active.getByRole("button", { name: "Listen" });
 	const pause = active.getByRole("button", { name: "Pause" });
-	await expect(pause).toBeVisible();
-	const hook = active.locator(".spoken-hook");
-	await expect(hook).toHaveCSS("background-color", "rgb(255, 227, 172)");
+	const settings = active.getByRole("button", { name: "Card settings" });
+	const audio = active.locator("audio");
+	await expect(audio).toHaveAttribute("data-speaking", "true");
+	await expect(active.locator(".setup")).toHaveCSS(
+		"background-color",
+		"rgba(0, 0, 0, 0)",
+	);
+	await expect(active.getByLabel("Card language")).toBeHidden();
+	const speaker = active.getByRole("button", {
+		name: "Mute hooks",
+		exact: true,
+	});
+	const rect = (await speaker.boundingBox())!;
+	const setup = (await active.locator(".setup").boundingBox())!;
+	expect(rect.y + rect.height).toBeLessThan(setup.y);
+	expect(rect.x).toBeGreaterThan(setup.x + setup.width * 0.7);
 	const href = await active.locator('[href^="#/read/"]').getAttribute("href");
 	const prefix = "GET /v1/audio/" + href?.split("/").at(-1);
 	await expect.poll(() => requests).toEqual([prefix + "/en"]);
-	await active.getByRole("button", { name: "Switch text language" }).click();
-	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
-	const language = active.getByLabel("Narration language");
-	await expect(language).toHaveValue("en");
+	await settings.click();
 	await pause.click();
-	await expect(hook).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 	await active.getByLabel("Playback speed").selectOption("1.25");
 	await active.getByLabel("Seek narration").press("Home");
-	const original = await active.locator("audio").elementHandle();
+	const original = await audio.elementHandle();
 	await listen.click();
 	await expect(pause).toBeVisible();
-	await language.selectOption("hi");
+	await audio.evaluate((node: HTMLAudioElement) => {
+		node.currentTime = node.duration * 0.85;
+	});
+	await expect(active.locator("h1")).toHaveCSS(
+		"background-color",
+		"rgba(0, 0, 0, 0)",
+	);
+	await active.getByLabel("Card language").selectOption("hi");
+	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
+	await page.keyboard.press("Escape");
+	await expect(settings).toBeFocused();
 	await expect.poll(() => requests).toEqual([prefix + "/en", prefix + "/hi"]);
 	expect(
 		await original.evaluate((node) => (node as HTMLAudioElement).paused),
 	).toBe(true);
-	await expect(pause).toBeVisible();
-	await page.getByRole("button", { name: "Next story" }).click();
+	await expect(audio).toHaveAttribute("data-speaking", "true");
+	await nextStory(page);
 	await expect.poll(() => requests.length).toBe(3);
 	expect(requests[2]).toMatch(/^GET \/v1\/audio\/[^/]+\/hi$/);
 	expect(requests[2]).not.toBe(prefix + "/hi");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
-	await expect(pause).toBeVisible();
+	await expect(audio).toHaveAttribute("data-speaking", "true");
+	await expect(audio).toHaveJSProperty("playbackRate", 1.25);
 	const latest = await active.locator("audio").elementHandle();
 	await active.locator('[href^="#/read/"]').click();
-	await expect(page.locator(".prepared-answer")).toBeVisible();
+	await expect(page.locator(".volume-text")).toBeVisible();
 	await expect(page.locator(".hook-player")).toHaveCount(0);
 	expect(
 		await latest.evaluate((node) => (node as HTMLAudioElement).paused),
@@ -79,11 +100,10 @@ test("a failed automatic request can be retried, queued, and played without dupl
 	});
 	await page.goto("/");
 	await expect.poll(() => calls).toEqual(["GET", "POST"]);
-	await expect(
-		page.getByText("Audio unavailable", { exact: true }),
-	).toBeVisible();
+	await expect(page.getByRole("button", { name: "Retry audio" })).toBeVisible();
 	await expect(page.locator('[data-active="true"] h1')).toBeVisible();
 	await page.getByRole("button", { name: "Retry audio" }).click();
+	await page.getByRole("button", { name: "Card settings" }).click();
 	await expect(page.getByText("Preparing audio…")).toBeVisible();
 	await page.getByRole("button", { name: "Pause" }).click();
 	expect(calls).toEqual(["GET", "POST", "GET", "POST", "GET"]);
@@ -104,9 +124,11 @@ test("leaving a card cancels pending playback before a queued clip can arrive", 
 	});
 	await page.goto("/");
 	await expect.poll(() => requests.length).toBe(2);
+	await page.getByRole("button", { name: "Card settings" }).click();
 	await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
-	await page.getByRole("button", { name: "Next story" }).click();
+	await nextStory(page);
 	await expect.poll(() => requests.length).toBe(3);
+	await page.getByRole("button", { name: "Card settings" }).click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 	await page.getByRole("button", { name: "Pause" }).click();
 	await page.clock.runFor(3500);
@@ -130,16 +152,16 @@ test("automatic misses stream once and mute stops the clip across rapid swipes a
 	});
 	await page.clock.install();
 	await page.goto("/");
-	const pause = page.getByRole("button", { name: "Pause", exact: true });
-	await expect(pause).toBeVisible();
+	const playing = page.locator("audio[data-speaking]");
+	await expect(playing).toHaveCount(1);
 	expect(calls).toEqual(["GET", "POST"]);
 	const old = await page.locator(".hook-player audio").elementHandle();
 	await page.getByRole("button", { name: "Mute hooks", exact: true }).click();
 	expect(await old.evaluate((node) => (node as HTMLAudioElement).paused)).toBe(
 		true,
 	);
-	const next = page.getByRole("button", { name: "Next story" });
-	for (let step = 0; step < 4; step++) await next.click();
+
+	for (let step = 0; step < 4; step++) await nextStory(page);
 	await page.clock.runFor(900);
 	await page.reload();
 	const unmute = page.getByRole("button", { name: "Unmute hooks" });
@@ -147,7 +169,7 @@ test("automatic misses stream once and mute stops the clip across rapid swipes a
 	await page.clock.runFor(900);
 	expect(calls).toEqual(["GET", "POST"]);
 	await unmute.click();
-	await expect(pause).toBeVisible();
+	await expect(playing).toHaveCount(1);
 	expect(calls).toEqual(["GET", "POST", "GET", "POST"]);
 });
 test("muting a queued hook cancels polls and does not request another language", async ({
@@ -163,7 +185,8 @@ test("muting a queued hook cancels polls and does not request another language",
 	await page.goto("/");
 	await expect.poll(() => calls).toEqual(["GET", "POST"]);
 	await page.getByRole("button", { name: "Mute hooks", exact: true }).click();
-	await page.getByLabel("Narration language").selectOption("hi");
+	await page.getByRole("button", { name: "Card settings" }).click();
+	await page.getByLabel("Card language").selectOption("hi");
 	await page.clock.runFor(3500);
 	expect(calls).toEqual(["GET", "POST"]);
 	await expect(page.locator(".hook-player audio")).toHaveCount(0);
@@ -188,10 +211,33 @@ test("a blocked autoplay can be started by gesture without refetching", async ({
 	});
 	await page.goto("/");
 	await expect(page.locator("audio")).toHaveAttribute("data-denied", "true");
-	await page.getByRole("button", { name: "Listen", exact: true }).click();
-	await expect(
-		page.getByRole("button", { name: "Pause", exact: true }),
-	).toBeVisible();
+	await page.getByRole("button", { name: "Play audio" }).click();
+	await expect(page.locator("audio[data-speaking]")).toHaveCount(1);
+	expect(requests).toBe(1);
+});
+
+test("a blocked autoplay retries on ordinary keyboard interaction without refetching", async ({
+	page,
+}) => {
+	let requests = 0;
+	await page.route(endpoint, (route) => {
+		requests++;
+		return clip(route);
+	});
+	await page.addInitScript(() => {
+		const original = HTMLMediaElement.prototype.play;
+		HTMLMediaElement.prototype.play = function () {
+			HTMLMediaElement.prototype.play = original;
+			this.dataset.denied = "true";
+			return Promise.reject(
+				new DOMException("Gesture required", "NotAllowedError"),
+			);
+		};
+	});
+	await page.goto("/");
+	await expect(page.locator("audio")).toHaveAttribute("data-denied", "true");
+	await page.keyboard.press("a");
+	await expect(page.locator("audio[data-speaking]")).toHaveCount(1);
 	expect(requests).toBe(1);
 });
 
@@ -211,7 +257,7 @@ test("hooks stay silent while hidden, then request only the card that settles", 
 		});
 	});
 	await page.goto("/");
-	const next = page.getByRole("button", { name: "Next story" });
+	const next = page.getByLabel("Next story");
 	const active = page.locator('[data-active="true"]');
 	await expect(active.locator(".hook-player")).toBeVisible();
 	await page.clock.runFor(600);
@@ -223,7 +269,7 @@ test("hooks stay silent while hidden, then request only the card that settles", 
 	const original = await active.locator("h1").textContent();
 	await next.evaluate((node) => (node as HTMLButtonElement).click());
 	await expect(active.locator("h1")).not.toHaveText(original!);
-	await expect(active.getByRole("button", { name: "Pause" })).toBeVisible();
+	await expect(active.locator("audio[data-speaking]")).toHaveCount(1);
 	const id = (await active.locator('[href^="#/read/"]').getAttribute("href"))
 		?.split("/")
 		.at(-1);

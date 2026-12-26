@@ -1,3 +1,4 @@
+import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
 import { live, prepared } from "./account/port";
 
@@ -6,13 +7,24 @@ import {
 	Compass,
 	Library,
 	UserRound,
-	Settings2,
-	BookOpen,
+	Type,
+	Languages,
+	AudioLines,
+	ChevronRight,
+	SlidersHorizontal,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
-import { createCatalog, bookOrder, allStories } from "@riffle/core/catalog";
+import {
+	createCatalog,
+	isPrepared,
+	bookOrder,
+	allStories,
+} from "@riffle/core/catalog";
+import { MobileSidebar, Sidebar } from "./Sidebar";
+import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
+import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
 import { Profile } from "./profile/Profile";
@@ -41,8 +53,72 @@ const tabs = [
 	{ label: "Library", icon: Library, path: "library" },
 	{ label: "Profile", icon: UserRound, path: "profile" },
 ];
+function isPlainKey(event: KeyboardEvent) {
+	return !(
+		event.defaultPrevented ||
+		event.repeat ||
+		event.altKey ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey
+	);
+}
+function usesArrowKeys(target: EventTarget | null) {
+	return (
+		target instanceof HTMLElement &&
+		(target.isContentEditable ||
+			target.closest(
+				"input,textarea,select,audio,video,[role=slider],[role=listbox],.card-menu,[aria-expanded=true]",
+			))
+	);
+}
 export function App() {
-	const { owner, error } = useSession();
+	// The feed shell unmounts while a requested passage is being authorized.
+	useEffect(() => {
+		function leavePassage(event: KeyboardEvent) {
+			if (
+				document.querySelector(".volume, .welcome") ||
+				!/^#\/(read|idea)\//.test(location.hash) ||
+				!isPlainKey(event)
+			)
+				return;
+			if (
+				event.key === "Escape" ||
+				(event.key === "ArrowLeft" &&
+					!usesArrowKeys(event.target) &&
+					!window.getSelection()?.toString())
+			) {
+				event.preventDefault();
+				back();
+			}
+		}
+		window.addEventListener("keydown", leavePassage);
+		return () => window.removeEventListener("keydown", leavePassage);
+	}, []);
+	const { owner, error, data } = useSession();
+	const welcome = owner !== "guest" && !data.taste.introduced;
+	useLayoutEffect(() => {
+		if (welcome) {
+			document.title = "Choose your interests · Riffle";
+			window.scrollTo(0, 0);
+			document.querySelector<HTMLElement>(".welcome")?.focus();
+		}
+	}, [welcome]);
+	if (welcome) {
+		return (
+			<main className="welcome" tabIndex={-1}>
+				<div className="sheet folio">
+					<Tastes
+						first
+						welcome
+						taste={data.taste}
+						stories={prepared ? [] : editorial}
+						apply={(taste) => update((current) => ({ ...current, taste }))}
+					/>
+				</div>
+			</main>
+		);
+	}
 	return (
 		<>
 			{error && (
@@ -62,6 +138,7 @@ export function App() {
 }
 function Shell({ selection }: { selection?: Selection }) {
 	const hash = useHash();
+	const desktop = useMedia("(min-width: 960px)");
 	const { data } = useSession();
 	const { likes, taste } = data;
 	const { large, hindi } = taste;
@@ -77,7 +154,11 @@ function Shell({ selection }: { selection?: Selection }) {
 		setTaste({ ...taste, large: value });
 	}
 	function setHindi(value: boolean) {
-		setTaste({ ...taste, hindi: value });
+		setTaste({
+			...taste,
+			hindi: value,
+			narrateHindi: prepared ? value : taste.narrateHindi,
+		});
 	}
 	function apply(next: Taste) {
 		setTaste(next);
@@ -99,6 +180,8 @@ function Shell({ selection }: { selection?: Selection }) {
 	const main = useRef<HTMLElement>(null);
 	const route = parseRoute(hash, stories, catalog.book);
 	const page = route.kind;
+	const { zen, setZen } = useZenMode();
+	const canSwitchView = desktop && page === "discover";
 	const story = "story" in route ? route.story : undefined;
 
 	const mixedIndex = stories.findIndex((item) => item === story);
@@ -147,7 +230,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
 					new Map([
-						["imports", "Private books"],
+						["imports", "Add your own book"],
 						["room", "Reading room"],
 						["preferences", "Preferences"],
 						["onboarding", "Interests"],
@@ -164,30 +247,49 @@ function Shell({ selection }: { selection?: Selection }) {
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
 			if (
-				event.defaultPrevented ||
-				event.repeat ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey
+				document.querySelector(".volume") ||
+				!isPlainKey(event) ||
+				page === "read" ||
+				page === "volume"
 			)
 				return;
-			if (canGoBack && event.key === "Escape") back();
-			if (!discover || window.getSelection()?.toString()) return;
+			if (canGoBack && event.key === "Escape") {
+				back();
+				return;
+			}
 			if (
-				event.target instanceof HTMLElement &&
-				(event.target.isContentEditable ||
-					event.target.closest("button,a,input,textarea,select,audio"))
+				!discover ||
+				window.getSelection()?.toString() ||
+				usesArrowKeys(event.target)
 			)
 				return;
-			if (event.key === "ArrowRight")
-				main.current
-					?.querySelector<HTMLAnchorElement>(
-						'[data-active="true"] a[href^="#/read/"]',
+			const target = event.target;
+			if (target instanceof HTMLElement) {
+				// Focus stays on the speaker, closed menu or restored reading link.
+				// These controls use Enter/Space, so arrows still belong to the feed.
+				if (
+					target.closest("button,a") &&
+					!(
+						prepared &&
+						target.closest(
+							'[data-active="true"] :is(.card, .desktop-actions), .pager',
+						)
 					)
-					?.click();
-			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-				const direction = event.key === "ArrowDown" ? "next" : "previous";
+				)
+					return;
+			}
+			if (event.key === "ArrowRight") {
+				const link = main.current?.querySelector<HTMLAnchorElement>(
+					'[data-active="true"] a[href^="#/read/"]',
+				);
+				if (link) {
+					event.preventDefault();
+					link.click();
+				}
+			}
+			const next = event.key === "ArrowDown" || event.key === "PageDown";
+			if (next || event.key === "ArrowUp" || event.key === "PageUp") {
+				const direction = next ? "next" : "previous";
 				const button = main.current?.querySelector<HTMLButtonElement>(
 					`[data-step="${direction}"]`,
 				);
@@ -200,16 +302,38 @@ function Shell({ selection }: { selection?: Selection }) {
 		window.addEventListener("keydown", keyboard);
 		return () => window.removeEventListener("keydown", keyboard);
 	});
+	const fromCard =
+		page === "read" &&
+		hash.startsWith("#/read/") &&
+		story &&
+		isPrepared(story) &&
+		story.access === "complete" &&
+		!selection?.passageNotice
+			? story
+			: undefined;
 	function renderPage() {
+		if (fromCard) {
+			const point = fromCard.passage.continuation?.start;
+			return (
+				<Suspense fallback={<ReaderLoader />}>
+					<Volume
+						key={hash}
+						story={fromCard}
+						initial={point?.block ?? fromCard.sourceOrdinal ?? 0}
+						offset={point?.offset ?? 0}
+						intent="card"
+					/>
+				</Suspense>
+			);
+		}
 		if (route.kind === "volume" && prepared)
 			return (
-				<Suspense fallback={<p role="status">Opening book…</p>}>
+				<Suspense fallback={<ReaderLoader />}>
 					<Volume
-						key={route.story.id}
+						key={hash}
 						story={route.story}
 						initial={route.start}
-						large={large}
-						toggleSize={() => setLarge(!large)}
+						intent={route.intent}
 					/>
 				</Suspense>
 			);
@@ -263,49 +387,52 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (page === "preferences")
 			return (
 				<>
-					<h1>Preferences</h1>
-					<div className="actions">
-						<a className="primary" href="#/onboarding" onClick={openLink}>
-							Edit interests
-						</a>
+					<h1>Account settings</h1>
+					<h2>Discovery</h2>
+					<a className="setting" href="#/onboarding" onClick={openLink}>
+						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
+						<ChevronRight aria-hidden="true" />
+					</a>
+					<h2>Reading</h2>
+					<button
+						className="setting"
+						type="button"
+						aria-pressed={large}
+						onClick={() => setLarge(!large)}
+					>
+						<Type aria-hidden="true" /> Large text
+					</button>
+					<button
+						className="setting"
+						type="button"
+						aria-pressed={hindi}
+						onClick={() => setHindi(!hindi)}
+					>
+						<Languages aria-hidden="true" /> Prefer Hindi
+					</button>
+					{!prepared && (
 						<button
 							type="button"
-							className="pill"
-							onClick={() => {
-								setTaste(defaults());
-								if (selection) selection.restart();
-								else setStories([...editorial]);
-							}}
-						>
-							Reset preferences
-						</button>
-					</div>
-					<div className="flex flex-wrap gap-3">
-						<button
-							className="pill"
-							type="button"
-							aria-pressed={large}
-							onClick={() => setLarge(!large)}
-						>
-							Large text
-						</button>
-						<button
-							className="pill"
-							type="button"
-							aria-pressed={hindi}
-							onClick={() => setHindi(!hindi)}
-						>
-							Prefer Hindi
-						</button>
-						<button
-							type="button"
-							className="pill"
+							className="setting"
 							aria-pressed={taste.narrateHindi}
 							onClick={() =>
 								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
 							}
 						>
-							Hindi narration
+							<AudioLines aria-hidden="true" /> Hindi narration
+						</button>
+					)}
+					<div className="reset-row">
+						<button
+							type="button"
+							className="pill"
+							onClick={() => {
+								setTaste({ ...defaults(), introduced: taste.introduced });
+								if (selection) selection.restart();
+								else setStories([...editorial]);
+							}}
+						>
+							Reset preferences
 						</button>
 					</div>
 				</>
@@ -320,14 +447,25 @@ function Shell({ selection }: { selection?: Selection }) {
 		);
 	}
 
+	if (fromCard || page === "volume")
+		return (
+			<main className="book-stage" tabIndex={-1} ref={main}>
+				{renderPage()}
+			</main>
+		);
 	return (
 		<div className={large ? "large" : ""} data-page={page}>
-			<header>
-				<a onClick={openLink} className="logo" href="#/discover">
-					<BookOpen />
-					Riffle
-				</a>
-				<nav>
+			{desktop ? (
+				<Sidebar
+					page={page}
+					mixedLink={mixedLink}
+					discoverView={
+						canSwitchView ? { collapsed: zen, setCollapsed: setZen } : undefined
+					}
+				/>
+			) : (
+				<nav className="mobile-pill" aria-label="Main">
+					<MobileSidebar page={page} mixedLink={mixedLink} />
 					{tabs.map(({ path, label, icon: Icon }) => (
 						<a
 							onClick={openLink}
@@ -344,23 +482,12 @@ function Shell({ selection }: { selection?: Selection }) {
 						</a>
 					))}
 				</nav>
-				<div className="flex items-center gap-2">
-					{page === "discover" && !taste.introduced && (
-						<a className="taste-link" href="#/onboarding" onClick={openLink}>
-							Choose interests
-						</a>
-					)}
-					<a
-						onClick={openLink}
-						aria-label="Preferences"
-						className="circle"
-						href="#/preferences"
-					>
-						<Settings2 />
-					</a>
-				</div>
-			</header>
-			<main tabIndex={-1} ref={main}>
+			)}
+			<main
+				tabIndex={-1}
+				ref={main}
+				data-zen={(canSwitchView && zen) || undefined}
+			>
 				{discover ? (
 					<>
 						{mode && (
@@ -374,6 +501,7 @@ function Shell({ selection }: { selection?: Selection }) {
 								</a>
 							</div>
 						)}
+						{canSwitchView && <ViewToggle zen={zen} setZen={setZen} />}
 						<Feed
 							key={page}
 							discovery={page === "discover"}
@@ -398,7 +526,11 @@ function Shell({ selection }: { selection?: Selection }) {
 						/>
 					</>
 				) : (
-					<div className="sheet">
+					<div
+						className={
+							page === "source" || page === "read" ? "sheet" : "sheet folio"
+						}
+					>
 						{canGoBack && (
 							<button type="button" className="back" onClick={back}>
 								<ArrowLeft />
@@ -406,7 +538,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							</button>
 						)}
 						{requiresFixtureCheck && story ? (
-							<Suspense fallback={<p role="status">Opening book…</p>}>
+							<Suspense fallback={<ReaderLoader />}>
 								<LiveEdition key={hash} page={page} story={story}>
 									{renderPage()}
 								</LiveEdition>

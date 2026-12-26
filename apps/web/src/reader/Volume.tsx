@@ -1,287 +1,649 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { PreparedStory } from "@riffle/core/catalog";
-import { createClient } from "@riffle/api-client";
-import { activity } from "../library/session";
+import { ReaderLoader } from "./ReaderLoader";
+import { phoneQuery, useMedia } from "../useMedia";
+import {
+	useCallback,
+	useMemo,
+	useState,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useEffectEvent,
+} from "react";
+import {
+	ArrowLeft,
+	ChevronLeft,
+	ChevronRight,
+	Maximize,
+	Minimize,
+	Headphones,
+	BookOpen,
+} from "lucide-react";
+
 import { BookPlayer } from "../narration/BookPlayer";
 import { FollowNarration, SpokenLine } from "../narration/Spoken";
-import { openLink } from "../navigation";
+import { back, openLink } from "../navigation";
+import { getBookmark, privatePosition, type ReadingBook } from "./bookmark";
+import { usePreferences } from "./Preferences";
+import {
+	frameExcerpt,
+	firstPosition,
+	reveal,
+	turnWidth,
+	type Location,
+} from "./pages";
+import { ChapterMenu } from "./ChapterMenu";
+import { BookPosition } from "./BookPosition";
+import { useChapterTimeline } from "./useChapterTimeline";
+import { useBook } from "./useBook";
+import { useReading } from "./useReading";
 import "./volume.css";
 
-type Section = { ordinal: number; chapter: string };
-type WindowData = {
-	contents: Section[];
-	blocks: (Section & { text: string })[];
-	next: number | null;
-};
-const client = createClient(location.origin);
-function useReading(story: PreparedStory, data: WindowData | undefined) {
-	const position = useRef(0);
-	useEffect(() => {
-		if (!data) return;
-		position.current = data.blocks[0]?.ordinal ?? 0;
-		const nodes = Array.from(
-			document.querySelectorAll<HTMLElement>("[data-volume]"),
-		);
-		const visible = new Set<HTMLElement>();
-		const observer = new IntersectionObserver((entries) => {
-			for (const e of entries)
-				if (e.target instanceof HTMLElement) {
-					if (e.isIntersecting) visible.add(e.target);
-					else visible.delete(e.target);
-				}
-		});
-		for (const node of nodes) observer.observe(node);
-		let last = performance.now(),
-			input = last;
-		const active = () => {
-			input = performance.now();
-		};
-		const events = ["scroll", "keydown", "pointerdown", "focus"];
-		for (const name of events)
-			window.addEventListener(name, active, { passive: true });
-		const dwell = new Map<number, number>();
-		const timer = setInterval(() => {
-			const now = performance.now(),
-				ms = Math.min(1000, Math.round(now - last));
-			last = now;
-			if (
-				ms <= 0 ||
-				document.hidden ||
-				!document.hasFocus() ||
-				now - input > 60000
-			)
-				return;
-			const read: [number, number][] = [];
-			const cover = document
-				.querySelector(".volume .book-audio")
-				?.getBoundingClientRect();
-			const top = cover && cover.top < 10 ? cover.bottom : 0;
-			let first = Infinity;
-			for (const node of visible) {
-				const rect = node.getBoundingClientRect();
-				const shown =
-					Math.min(innerHeight - 64, rect.bottom) - Math.max(top, rect.top);
-				if (
-					rect.height <= 0 ||
-					shown < 0.55 * Math.min(innerHeight - 64 - top, rect.height)
-				)
-					continue;
-				const ordinal = Number(node.dataset.volume);
-				first = Math.min(first, ordinal);
-				const weight = Array.from(node.textContent ?? "").length;
-				const before = dwell.get(ordinal) ?? 0,
-					needed = Math.max(1400, weight * 30);
-				dwell.set(ordinal, before + ms);
-				if (before < needed && before + ms >= needed)
-					read.push([ordinal, weight]);
-			}
-			if (Number.isFinite(first)) {
-				position.current = first;
-				activity(story, {
-					kind: "exposure",
-					context: false,
-					ms,
-					blocks: [],
-					volume: { position: first, read },
-				});
-			}
-		}, 750);
-		return () => {
-			clearInterval(timer);
-			observer.disconnect();
-			for (const name of events) window.removeEventListener(name, active);
-		};
-	}, [story, data]);
-	return position;
-}
-
-export default function Volume({
-	story,
-	initial,
-	large,
-	toggleSize,
-}: {
-	story: PreparedStory;
+type Props = {
+	story: ReadingBook;
 	initial: number;
-	large: boolean;
-	toggleSize: () => void;
-}) {
-	const [start, setStart] = useState(initial);
-	const [data, setData] = useState<WindowData>();
-	const [failed, setFailed] = useState(false);
-	const [attempt, retry] = useState(0);
+	offset?: number;
+	intent?: "resume" | "listen" | "card" | undefined;
+};
+export default function Volume({ story, initial, offset = 0, intent }: Props) {
+	const { prefs, style, panel } = usePreferences();
+	const phone = useMedia(phoneQuery);
+	const paged = prefs.mode === "page";
+	const [opening] = useState(() => {
+		if ("owner" in story)
+			return privatePosition(story) ?? { ordinal: 0, offset: 0 };
+		const saved =
+			intent === "listen" || intent === "resume"
+				? getBookmark(story)
+				: undefined;
+		return {
+			ordinal: initial,
+			offset: saved?.ordinal === initial ? saved.offset : offset,
+		};
+	});
+	const fromCard = intent === "card";
+	const framing = useRef(fromCard);
+	const [trim, setTrim] = useState(fromCard ? 0 : opening.offset);
+	const [place, setPlace] = useState(opening);
+	const point = useRef(opening);
+	const audioPoint = useRef<Location | null>(null);
+	const [consent, allow] = useState(false);
+	const [paused, pause] = useState(false);
+	const [playing, play] = useState(false);
+	const [detached, detach] = useState(false);
 	const [session, reset] = useState(0);
-	const [spoken, setSpoken] = useState<number>();
-	const position = useReading(story, data);
-	const windowData = useRef(data);
-	windowData.current = data;
-	const heard = useCallback(
-		(block: number, ms: number) => {
-			const line = windowData.current?.blocks.find(
-				(row) => row.ordinal === block,
-			);
-			if (line)
-				activity(story, {
-					kind: "exposure",
-					context: false,
-					ms,
-					blocks: [],
-					volume: {
-						position: block,
-						read: [[block, Array.from(line.text).length]],
-					},
-				});
-		},
-		[story],
+	const [quiet, hide] = useState(false);
+	const [full, fullscreen] = useState(false);
+	const text = useRef<HTMLElement>(null);
+	const root = useRef<HTMLDivElement>(null);
+	const { data, load, failed, retry } = useBook(
+		story,
+		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
-	const follow = useCallback((ordinal: number) => setSpoken(ordinal), []);
-	useEffect(() => {
-		const controller = new AbortController();
-		setFailed(false);
-		setData(undefined);
-		async function load() {
-			const result = await client.editions({ id: story.editionId }).volume.get({
-				query: { idea: story.id, start },
-				fetch: {
-					signal: AbortSignal.any([
-						controller.signal,
-						AbortSignal.timeout(12000),
-					]),
-				},
-			});
-			if (!result.data?.blocks.length) throw Error();
-			if (!controller.signal.aborted) setData(result.data);
+	const { moved, heard } = useReading(
+		story,
+		data,
+		point,
+		text,
+		intent === "card" ? initial : undefined,
+	);
+	const [end, setEnd] = useState(false);
+	const [atStart, setStart] = useState(true);
+
+	const pending = useRef(false);
+	const first = data?.blocks[0]?.ordinal;
+	const chapter = data?.contents
+		.filter((c) => c.ordinal <= place.ordinal)
+		.at(-1);
+	const more =
+		data?.contents.find((c) => c.ordinal > place.ordinal)?.ordinal ??
+		data?.total ??
+		0;
+	const next = data?.next;
+	const [speech, speak] = useState<Location>();
+	const timeline = useChapterTimeline(story, data, speech?.ordinal);
+	const onBlock = useCallback((ordinal: number, offset: number) => {
+		const at = { ordinal, offset };
+		point.current = at;
+		audioPoint.current = at;
+		speak(at);
+	}, []);
+	const followWord = useCallback(
+		(ordinal: number, offset: number) => {
+			const el = text.current;
+			if (el && !scrollIntent.current)
+				reveal(el, { ordinal, offset }, paged, true);
+		},
+		[paged],
+	);
+	const scrollIntent = useRef(false);
+	const scrollAnchor = useRef(0);
+	const swipe = useRef<{ x: number; y: number } | undefined>(undefined);
+	const backward = useRef<number | null>(null);
+	function remember(at: Location) {
+		framing.current = false;
+		if (at.ordinal !== place.ordinal || at.offset !== place.offset)
+			setPlace(at);
+		if (!playing || paused) point.current = at;
+	}
+	function check() {
+		const el = text.current;
+		if (!el || !data) return;
+		const remain = paged
+			? el.scrollWidth - el.clientWidth - el.scrollLeft
+			: el.scrollHeight - el.clientHeight - el.scrollTop;
+		setEnd(remain < 2 && next === null);
+		setStart((paged ? el.scrollLeft : el.scrollTop) < 2);
+		if (
+			next != null &&
+			!failed &&
+			!pending.current &&
+			remain < (paged ? turnWidth(el) : el.clientHeight) * 2.1
+		) {
+			pending.current = true;
+			load({ start: next, append: true });
 		}
-		load().catch(() => {
-			if (!controller.signal.aborted) setFailed(true);
+	}
+	const measure = useEffectEvent(() => {
+		const el = text.current;
+		if (!el) return;
+		scrollIntent.current = false;
+		const anchor =
+			detached || (playing && !prefs.follow) ? place : point.current;
+		if (
+			backward.current !== null &&
+			first !== undefined &&
+			first < backward.current
+		) {
+			reveal(el, { ordinal: backward.current, offset: 0 }, paged);
+			if (paged) el.scrollLeft = Math.max(0, el.scrollLeft - turnWidth(el));
+			else el.scrollTop = Math.max(0, el.scrollTop - el.clientHeight * 0.88);
+			backward.current = null;
+			moved();
+			remember(firstPosition(el) ?? anchor);
+		} else if (framing.current && el.querySelector(".card-excerpt")) {
+			frameExcerpt(el, paged);
+			if (paged) reveal(el, opening, true);
+		} else reveal(el, anchor, paged);
+		check();
+	});
+	useLayoutEffect(() => {
+		if (first === undefined) return;
+		const el = text.current;
+		if (!el) return;
+		measure();
+		const observer = new ResizeObserver(() => {
+			measure();
 		});
-		return () => controller.abort();
-	}, [story, start, attempt]);
-	useEffect(() => {
-		if (!data || spoken === undefined) return;
-		const node = document.querySelector('[data-volume="' + spoken + '"]');
-		if (!node) {
-			setData(undefined);
-			setStart(spoken);
+		observer.observe(el);
+		const fonts = () => measure();
+		document.fonts.addEventListener("loadingdone", fonts);
+		return () => {
+			observer.disconnect();
+			document.fonts.removeEventListener("loadingdone", fonts);
+		};
+	}, [first, prefs, trim]);
+	const checkLoadedWindow = useEffectEvent(check);
+	useLayoutEffect(() => {
+		pending.current = false;
+		if (!text.current || !data) return;
+		checkLoadedWindow();
+	}, [data]);
+	function show(at: Location) {
+		framing.current = false;
+		const el = text.current;
+		if (!el) return;
+		if (!data?.blocks.some((b) => b.ordinal === at.ordinal)) {
+			setTrim(0);
+			load({ start: at.ordinal, append: false });
+		} else {
+			if (at.ordinal === first && at.offset < trim) setTrim(at.offset);
+			scrollIntent.current = false;
+			reveal(el, at, paged, true);
+		}
+		setPlace(at);
+	}
+	const showSpeech = useEffectEvent(show);
+	useLayoutEffect(() => {
+		if (speech && prefs.follow && !detached) showSpeech(speech);
+	}, [speech, prefs.follow, detached]);
+	function jump(ordinal: number, returnToStory = false) {
+		framing.current = returnToStory;
+		reset((n) => n + 1);
+		speak(undefined);
+		play(false);
+		detach(false);
+		audioPoint.current = null;
+		point.current = returnToStory ? opening : { ordinal, offset: 0 };
+		setPlace(point.current);
+		setTrim(0);
+		moved();
+		if (returnToStory) {
+			if (first === ordinal && text.current) {
+				scrollIntent.current = false;
+				frameExcerpt(text.current, paged);
+				if (paged) reveal(text.current, opening, true);
+				check();
+			} else load({ start: ordinal, append: false });
 			return;
 		}
-		const mark = node.querySelector("mark.spoken") ?? node;
-		const rect = mark.getBoundingClientRect();
-		if (rect.top < 160 || rect.bottom > innerHeight - 76)
-			mark.scrollIntoView({ block: "center" });
-	}, [spoken, data]);
-	function jump(ordinal: number) {
-		reset((n) => n + 1);
-		setSpoken(undefined);
-		history.replaceState(
-			history.state,
-			"",
-			"#/volume/" + story.id + "/" + ordinal,
-		);
-		setStart(ordinal);
-		window.scrollTo(0, 0);
+		if (ordinal === first && text.current) {
+			text.current.scrollTo(0, 0);
+			check();
+		} else load({ start: ordinal, append: false });
 	}
-	const chapter = data?.contents.filter((c) => c.ordinal <= start).at(-1);
+	function turn(dir: number) {
+		const el = text.current;
+		if (!el || first === undefined || !data) return;
+		if (playing) detach(true);
+		if (dir < 0 && atStart) {
+			framing.current = false;
+			if (trim > 0) {
+				setTrim(0);
+				point.current = { ordinal: first, offset: 0 };
+				setPlace(point.current);
+				moved();
+				return;
+			}
+			if (first > 0) {
+				backward.current = first;
+				load({ start: Math.max(0, first - 12), append: false });
+			}
+			return;
+		}
+		if (dir > 0 && end) return;
+		scrollIntent.current = false;
+		if (paged) {
+			const step = turnWidth(el);
+			el.scrollLeft = (Math.round(el.scrollLeft / step) + dir) * step;
+		} else el.scrollTop += dir * el.clientHeight * 0.9;
+		const at = firstPosition(el);
+		if (at) {
+			remember(at);
+			moved();
+		}
+		check();
+		if (
+			prefs.animation !== "none" &&
+			!matchMedia("(prefers-reduced-motion: reduce)").matches
+		) {
+			el.animate(
+				[
+					{
+						opacity: 0.55,
+						transform:
+							prefs.animation === "slide"
+								? "translateX(" + dir * 12 + "px)"
+								: "none",
+					},
+					{ opacity: 1, transform: "none" },
+				],
+				{ duration: 170 },
+			);
+		}
+	}
+	function captureScroll() {
+		if (!text.current || paged) return;
+		if (!scrollIntent.current) {
+			scrollAnchor.current = text.current.scrollTop;
+			return;
+		}
+		const el = text.current;
+		if (phone) {
+			const top = Math.max(
+				0,
+				Math.min(el.scrollTop, el.scrollHeight - el.clientHeight),
+			);
+			const delta = top - scrollAnchor.current;
+			if (Math.abs(delta) >= 8 || top === 0) {
+				hide(delta > 0);
+				scrollAnchor.current = top;
+			}
+		}
+		const at = firstPosition(text.current);
+		if (at) {
+			remember(at);
+			moved();
+			if (playing) detach(true);
+		}
+	}
+	const key = useEffectEvent((e: KeyboardEvent) => {
+		if (
+			e.defaultPrevented ||
+			e.altKey ||
+			e.metaKey ||
+			e.ctrlKey ||
+			document.querySelector("dialog[open],.volume [aria-expanded=true]")
+		)
+			return;
+		if (e.key === "Escape") {
+			const prompt = document.querySelector<HTMLDetailsElement>(
+				".private-audio[open]:not([hidden])",
+			);
+			if (prompt) prompt.open = false;
+			else back();
+			return;
+		}
+		if (
+			e.target instanceof HTMLElement &&
+			e.target.closest("input,select,textarea,button,a") &&
+			e.key !== "ArrowRight" &&
+			e.key !== "ArrowLeft"
+		)
+			return;
+		if (
+			e.target instanceof HTMLElement &&
+			e.target.closest("input,select,textarea")
+		)
+			return;
+		if (!paged && ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+			e.preventDefault();
+			manual();
+			const el = text.current;
+			if (el)
+				el.scrollTop =
+					e.key === "Home"
+						? 0
+						: e.key === "End"
+							? el.scrollHeight
+							: el.scrollTop +
+								(e.key === "ArrowDown" ? 1 : -1) * prefs.size * prefs.line * 2;
+			// The reader can close before the browser dispatches the scroll event.
+			captureScroll();
+			check();
+			return;
+		}
+		if (
+			["ArrowLeft", "PageUp", "ArrowRight", "PageDown", " "].includes(e.key)
+		) {
+			e.preventDefault();
+			turn(["ArrowLeft", "PageUp"].includes(e.key) || e.shiftKey ? -1 : 1);
+		}
+	});
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => key(e);
+		const onFull = () => fullscreen(!!document.fullscreenElement);
+		window.addEventListener("keydown", onKey);
+		document.addEventListener("fullscreenchange", onFull);
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			document.removeEventListener("fullscreenchange", onFull);
+		};
+	}, []);
+	const excerpt =
+		intent === "card" && !("owner" in story)
+			? story.passage.continuation
+			: undefined;
+	// Reuse the laid-out text when controls or the visible position change.
+	const paragraphs = useMemo(
+		() =>
+			data?.blocks.flatMap((b, i) => {
+				const cut =
+					i === 0 ? Math.min(trim, Math.max(0, b.text.length - 1)) : 0;
+				const heading =
+					!cut &&
+					(i === 0
+						? data.contents.some((c) => c.ordinal === b.ordinal)
+						: data.blocks[i - 1]?.chapter !== b.chapter);
+				return [
+					heading ? <h2 key={"chapter" + b.ordinal}>{b.chapter}</h2> : null,
+					<p key={b.ordinal} data-volume={b.ordinal} data-trim={cut}>
+						<SpokenLine
+							line={b.text}
+							block={b.ordinal}
+							trimStart={cut}
+							excerpt={
+								excerpt?.start &&
+								excerpt.block !== undefined &&
+								b.ordinal >= initial &&
+								b.ordinal <= excerpt.block
+									? {
+											from: b.ordinal === initial ? opening.offset : 0,
+											to:
+												b.ordinal === excerpt.block
+													? Math.max(0, (excerpt.offset ?? 0) - 1)
+													: b.text.length,
+										}
+									: undefined
+							}
+						/>
+					</p>,
+				];
+			}),
+		[data, trim, excerpt, initial, opening.offset],
+	);
+	// Estimate the unread part of this chapter even when its last window has not loaded.
+	const minutes =
+		data && chapter
+			? Math.max(
+					1,
+					Math.ceil(
+						(data.next !== null && more > data.next && chapter.characters
+							? (chapter.characters * (more - place.ordinal)) /
+								Math.max(1, more - chapter.ordinal)
+							: data.blocks
+									.filter((b) => b.ordinal >= place.ordinal && b.ordinal < more)
+									.reduce((sum, b) => sum + b.text.length, 0) - place.offset) /
+							1250,
+					),
+				)
+			: 0;
+	function manual() {
+		scrollIntent.current = true;
+	}
 	return (
-		<FollowNarration follow>
-			<div className="volume">
-				<a className="label" href={"#/book/" + story.id} onClick={openLink}>
-					{story.author} · English original
-				</a>
-				<h1>{story.title}</h1>
-				{failed ? (
-					<div role="alert">
-						This section is unavailable. Check your connection or return to the
-						book.{" "}
-						<button
-							className="pill"
-							type="button"
-							onClick={() => retry((n) => n + 1)}
-						>
-							Retry
-						</button>
-					</div>
-				) : (
-					<>
-						<div className="volume-tools">
-							<select
-								disabled={!data}
-								aria-label="Go to chapter"
-								value={chapter?.ordinal ?? 0}
-								onChange={(e) => jump(Number(e.target.value))}
-							>
-								{data?.contents.map((c) => (
-									<option key={c.ordinal} value={c.ordinal}>
-										{c.chapter}
-									</option>
-								))}
-							</select>
-							<button
-								type="button"
-								className="pill"
-								aria-label="Large text"
-								aria-pressed={large}
-								onClick={toggleSize}
-							>
-								Aa
-							</button>
-						</div>
-						{(data || spoken !== undefined) && (
+		<FollowNarration
+			onWord={prefs.follow && !detached ? followWord : undefined}
+		>
+			<div className="volume" style={style} ref={root} data-quiet={quiet}>
+				<div
+					className="volume-bar"
+					onClick={() => {
+						if (quiet) hide(false);
+					}}
+				>
+					<button
+						type="button"
+						className="volume-icon"
+						aria-label="Back"
+						onClick={back}
+					>
+						<ArrowLeft />
+					</button>
+					<ChapterMenu
+						contents={data?.contents}
+						current={chapter?.ordinal ?? 0}
+						fromCard={fromCard}
+						jump={jump}
+					/>
+					<a
+						className="volume-name"
+						onClick={openLink}
+						href={"owner" in story ? "#/imports" : "#/book/" + story.id}
+						aria-label={story.title}
+					>
+						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
+					</a>
+					{"owner" in story && (
+						<details className="private-audio" hidden={consent}>
+							<summary>
+								<Headphones /> <span>Listen with AI</span>
+							</summary>
+							<div>
+								{!story.canGenerate && (
+									<p>
+										This server can only play previously generated recordings.
+									</p>
+								)}
+								<label>
+									<input
+										type="checkbox"
+										checked={consent}
+										onChange={(e) => allow(e.target.checked)}
+									/>{" "}
+									I have narration rights and agree to send requested passages
+									to Sarvam. Audio stays in my private library.
+								</label>
+							</div>
+						</details>
+					)}
+					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+						(!("owner" in story) || consent) &&
+						(data || speech) && (
 							<BookPlayer
+								chapter={timeline}
+								{...("owner" in story ? { privateReader: story.owner } : {})}
 								key={session}
 								story={story}
-								firstBlock={start}
-								onBlock={follow}
+								firstBlock={initial}
+								autoPlay={intent === "listen" && !session}
+								currentBlock={() => point.current.ordinal}
+								currentOffset={() => point.current.offset}
+								currentText={() =>
+									data?.blocks.find((b) => b.ordinal === point.current.ordinal)
+										?.text ?? ""
+								}
+								onActiveChange={(active, isPaused) => {
+									play(active);
+									pause(isPaused);
+									if (!active) {
+										detach(false);
+										speak(undefined);
+									}
+								}}
 								onHeard={heard}
-								currentBlock={() => position.current}
+								onBlock={onBlock}
+								onProgress={(ordinal, offset) => {
+									point.current = { ordinal, offset };
+									audioPoint.current = point.current;
+									moved();
+								}}
 							/>
 						)}
-						{!data ? (
-							<p role="status">Opening section…</p>
-						) : (
-							<>
-								<div className="actions">
-									<button
-										type="button"
-										disabled={!start}
-										onClick={() => jump(Math.max(0, start - 24))}
-									>
-										Previous section
-									</button>
-									<small>
-										¶ {start + 1}–{start + data.blocks.length}
-									</small>
-									{data.next !== null && (
-										<button type="button" onClick={() => jump(data.next!)}>
-											Next section
-										</button>
-									)}
-								</div>
-								{data.blocks.map((row, i) => (
-									<div key={row.ordinal}>
-										{row.chapter !== data.blocks[i - 1]?.chapter && (
-											<h2>{row.chapter}</h2>
-										)}
-										<p lang="en" data-volume={row.ordinal}>
-											<SpokenLine block={row.ordinal} line={row.text} />
-										</p>
-									</div>
-								))}
-								{data.next !== null ? (
-									<button
-										type="button"
-										className="primary"
-										onClick={() => jump(data.next!)}
-									>
-										Continue reading
-									</button>
-								) : (
-									<h2>End of book</h2>
-								)}
-							</>
-						)}
-					</>
-				)}
+					{panel}
+					{document.fullscreenEnabled && (
+						<button
+							type="button"
+							className="volume-icon volume-full"
+							aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+							onClick={() => {
+								void (
+									full
+										? document.exitFullscreen()
+										: root.current?.requestFullscreen()
+								)?.catch(() => {});
+							}}
+						>
+							{full ? <Minimize /> : <Maximize />}
+						</button>
+					)}
+				</div>
+				<div className="volume-paper">
+					{data ? (
+						<article
+							className="volume-text"
+							lang="en"
+							ref={text}
+							data-mode={prefs.mode}
+							aria-label={story.title}
+							onTouchStart={(e) => {
+								manual();
+								const t = e.touches[0];
+								swipe.current = t ? { x: t.clientX, y: t.clientY } : undefined;
+							}}
+							onTouchEnd={(e) => {
+								const a = swipe.current,
+									t = e.changedTouches[0];
+								if (!paged || !a || !t) return;
+								const dx = t.clientX - a.x;
+								if (
+									Math.abs(dx) > 50 &&
+									Math.abs(dx) > Math.abs(t.clientY - a.y) &&
+									!window.getSelection()?.toString()
+								)
+									turn(dx < 0 ? 1 : -1);
+							}}
+							onWheel={(event) => {
+								manual();
+								if (!paged && Math.abs(event.deltaY) >= 8 && phone)
+									hide(event.deltaY > 0);
+							}}
+							onPointerDown={manual}
+							onScroll={() => {
+								captureScroll();
+								check();
+							}}
+							onClick={(e) => {
+								if (window.getSelection()?.toString()) return;
+								const box = e.currentTarget.getBoundingClientRect(),
+									x = (e.clientX - box.left) / box.width;
+								if (paged && (x < 0.22 || x > 0.78)) turn(x < 0.22 ? -1 : 1);
+								else hide(!quiet);
+							}}
+						>
+							{paragraphs}
+							{next === null && (
+								<div className="volume-finish">End of book</div>
+							)}
+						</article>
+					) : (
+						!failed && <ReaderLoader />
+					)}
+					{failed && (
+						<div className="volume-error" role="alert">
+							This section is unavailable.{" "}
+							<button type="button" onClick={retry}>
+								Retry
+							</button>
+						</div>
+					)}
+					{playing && speech && (detached || !prefs.follow) && (
+						<button
+							type="button"
+							className="volume-return"
+							onClick={() => {
+								detach(false);
+								show(audioPoint.current ?? speech);
+							}}
+						>
+							<Headphones />
+							Return to narration
+						</button>
+					)}
+				</div>
+				<div className="volume-footer" inert={quiet}>
+					<button
+						type="button"
+						aria-label="Previous page"
+						className="volume-icon"
+						disabled={!data || (!first && !trim && atStart)}
+						onClick={() => turn(-1)}
+					>
+						<ChevronLeft />
+					</button>
+					<BookPosition
+						data={data}
+						place={place}
+						prefs={prefs}
+						minutes={minutes}
+						end={end}
+						storyStart={fromCard ? opening : undefined}
+						storyEnd={
+							excerpt?.block === undefined
+								? undefined
+								: { ordinal: excerpt.block, offset: excerpt.offset ?? 0 }
+						}
+						onReturn={() => jump(Math.max(0, opening.ordinal - 6), true)}
+					/>
+					<button
+						type="button"
+						aria-label="Next page"
+						className="volume-icon"
+						disabled={!data || end}
+						onClick={() => turn(1)}
+					>
+						<ChevronRight />
+					</button>
+				</div>
 			</div>
 		</FollowNarration>
 	);

@@ -1,36 +1,59 @@
+import { SpokenWords } from "./SpokenWords";
+import type { ChapterTimeline } from "./chapterTimeline";
+import { VolumeAudio, type AudioState } from "./VolumeAudio";
+import { segmentAt } from "@riffle/core/speechSegments";
 import type { PreparedStory } from "@riffle/core/catalog";
 import { Headphones, Pause, Play, Square } from "lucide-react";
 import { SpokenDispatch, type Passage } from "./Spoken";
-import { useContext, useLayoutEffect, useRef, useState } from "react";
+import {
+	useEffectEvent,
+	useContext,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { account } from "../account/port";
 import { bookmarks, type Bookmark } from "./bookmark";
 import { prepare, type Cursor } from "./bookAudio";
 import "./book.css";
 
 type Clip = ReturnType<typeof prepare>;
-type State = "idle" | "loading" | "playing" | "paused" | "failed" | "ended";
+type Stamp = Cursor & { duration: number };
 const speeds = [0.75, 1, 1.25, 1.5, 2];
 
 export function BookPlayer({
 	story,
+	chapter,
 	privateReader,
 	firstBlock,
+	currentOffset,
+	currentText,
+	onProgress,
+	autoPlay,
+	onActiveChange,
 	currentBlock,
 	onHeard,
 	onBlock,
 }: {
-	story: Pick<PreparedStory, "editionId" | "bookId" | "id">;
+	story: Pick<PreparedStory, "editionId" | "bookId" | "id"> &
+		Partial<Pick<PreparedStory, "title" | "author">>;
+	chapter?: ChapterTimeline | undefined;
+	autoPlay?: boolean;
+	currentOffset?: () => number;
+	currentText?: () => string;
+	onProgress?: (block: number, offset: number) => void;
+	onActiveChange?: (active: boolean, paused: boolean) => void;
 	privateReader?: string;
 	firstBlock?: number;
 	currentBlock?: () => number;
 	onHeard?: (block: number, ms: number) => void;
-	onBlock?: (block: number) => void;
+	onBlock?: (block: number, offset: number) => void;
 }) {
 	const highlight = useContext(SpokenDispatch);
 	const [passage, setPassage] = useState<Passage | null>(null);
 	const [marks] = useState(() => bookmarks(story, account));
 	const [saved, setSaved] = useState<Bookmark | null>(null);
-	const [state, setState] = useState<State>("idle");
+	const [state, setState] = useState<AudioState>("idle");
 	const [elapsed, setElapsed] = useState(0);
 	const [duration, setDuration] = useState(0);
 	const [cursor, setCursor] = useState<Cursor>();
@@ -44,6 +67,14 @@ export function BookPlayer({
 	const uninterrupted = useRef(false);
 	const last = useRef<Bookmark | null>(null);
 
+	const history = useRef<Stamp[]>([]);
+	const nextClip = useRef<Cursor | null>(null);
+	const persistTime = useRef<(() => void) | null>(null);
+	const volume = !!onProgress;
+	const listeners = useRef({ onProgress, onBlock, onHeard });
+	useLayoutEffect(() => {
+		listeners.current = { onProgress, onBlock, onHeard };
+	}, [onProgress, onBlock, onHeard]);
 	function save(mark: Bookmark | null) {
 		last.current = mark;
 		setSaved(mark);
@@ -51,21 +82,40 @@ export function BookPlayer({
 	}
 
 	function release() {
+		persistTime.current = null;
 		current.current?.dispose();
 		ahead.current?.dispose();
 		current.current = null;
 		ahead.current = null;
 	}
 
+	function listen(bookmark = saved) {
+		history.current = [];
+		const block = currentBlock?.() ?? firstBlock ?? 0;
+		const segment = segmentAt(currentText?.() ?? "", currentOffset?.() ?? 0);
+		const seconds =
+			bookmark?.block === block && bookmark.segment === segment
+				? bookmark.seconds
+				: 0;
+		void start({ block, segment }, seconds);
+	}
+	const startOnOpen = useEffectEvent((mark: Bookmark | null) => {
+		if (began.current) return;
+		setSaved(mark);
+		if (autoPlay && volume) listen(mark);
+	});
 	useLayoutEffect(() => {
 		let active = true;
 		void marks
 			.load()
 			.then((point) => {
-				if (active && !began.current) setSaved(point);
+				if (active) startOnOpen(point);
 			})
-			.catch(() => {});
+			.catch(() => {
+				if (active) startOnOpen(null);
+			});
 		const leave = () => {
+			persistTime.current?.();
 			release();
 			setState("idle");
 		};
@@ -73,6 +123,7 @@ export function BookPlayer({
 		return () => {
 			active = false;
 			window.removeEventListener("pagehide", leave);
+			persistTime.current?.();
 			release();
 		};
 	}, [marks]);
@@ -80,9 +131,9 @@ export function BookPlayer({
 	useLayoutEffect(() => {
 		if (!cursor || (state !== "playing" && state !== "paused")) return;
 		highlight(passage?.text ? passage : null);
-		onBlock?.(cursor.block);
+		listeners.current.onBlock?.(cursor.block, passage?.offset ?? 0);
 		return () => highlight(null);
-	}, [state, cursor, highlight, passage, onBlock]);
+	}, [state, cursor, highlight, passage]);
 
 	function stop() {
 		const player = current.current?.player;
@@ -114,7 +165,28 @@ export function BookPlayer({
 		});
 	}
 
-	async function start(point?: Cursor, offset = 0, prepared?: Clip) {
+	function advance(
+		position: Cursor,
+		duration: number,
+		next: Cursor,
+		offset = 0,
+		hold = false,
+		depth = 0,
+	) {
+		if (volume && Number.isFinite(duration))
+			history.current.push({ ...position, duration });
+		const queued = ahead.current;
+		ahead.current = null;
+		save({ edition: story.editionId, ...next, seconds: offset });
+		void start(next, offset, queued ?? undefined, hold, depth);
+	}
+	async function start(
+		point?: Cursor,
+		target: number | { fraction: number } = 0,
+		prepared?: Clip,
+		hold = false,
+		depth = 0,
+	) {
 		began.current = true;
 		retry.current = point;
 		release();
@@ -128,10 +200,11 @@ export function BookPlayer({
 		const result = await clip.ready;
 		if (signal.aborted) return;
 		if (!result || player.error) return fail();
-		const { position, next } = result;
-		if (!prepared || position.segment === 0)
-			uninterrupted.current = position.segment === 0 && offset === 0;
-		setPassage(result.passage);
+		const { position, next, passage: source } = result;
+		nextClip.current = next;
+		if (!prepared || position.segment === 0 || target !== 0)
+			uninterrupted.current = position.segment === 0 && target === 0;
+		setPassage({ ...source, player });
 		setCursor(position);
 		retry.current = position;
 		const options = { signal };
@@ -142,6 +215,7 @@ export function BookPlayer({
 			if (player.ended) return;
 			const seconds = player.currentTime;
 			retry.current = position;
+			listeners.current.onProgress?.(position.block, source.offset);
 			save({ edition: story.editionId, ...position, seconds });
 		}
 		function updateTime() {
@@ -158,6 +232,16 @@ export function BookPlayer({
 			"playing",
 			() => {
 				setState("playing");
+				persistTime.current = () => {
+					if (!player.ended)
+						void marks
+							.save({
+								edition: story.editionId,
+								...position,
+								seconds: player.currentTime,
+							})
+							.catch(() => {});
+				};
 				remember();
 				updateTime();
 			},
@@ -189,7 +273,7 @@ export function BookPlayer({
 					Number.isFinite(player.duration) &&
 					player.duration > 0
 				) {
-					onHeard?.(
+					listeners.current.onHeard?.(
 						position.block,
 						Math.max(1, Math.min(1000, Math.round(player.duration * 1000))),
 					);
@@ -200,19 +284,171 @@ export function BookPlayer({
 					setState("ended");
 					return;
 				}
-				const queued = ahead.current;
-				ahead.current = null;
-				save({ edition: story.editionId, ...next, seconds: 0 });
-				void start(next, 0, queued ?? undefined);
+				advance(position, player.duration, next);
 			},
 			options,
 		);
 		updateDuration();
-		if (offset > 0) player.currentTime = offset;
-		play(clip);
+		function launch() {
+			// A streamed MP3 can still have infinite duration at loadedmetadata.
+			// Only a chapter seek needs the final duration before playback can start.
+			if (
+				typeof target !== "number" &&
+				target.fraction > 0 &&
+				(!Number.isFinite(player.duration) || player.duration <= 0)
+			) {
+				player.addEventListener("durationchange", launch, {
+					signal,
+					once: true,
+				});
+				return;
+			}
+			const offset =
+				typeof target === "number"
+					? target
+					: target.fraction > 0
+						? target.fraction * player.duration
+						: 0;
+			if (
+				offset > 0 &&
+				Number.isFinite(player.duration) &&
+				player.duration > 0
+			) {
+				// Carry a forward skip across short clips, bounding work for pathological audio.
+				if (offset >= player.duration && next && depth > 0 && depth < 8) {
+					advance(
+						position,
+						player.duration,
+						next,
+						offset - player.duration,
+						hold,
+						depth + 1,
+					);
+					return;
+				}
+				player.currentTime = Math.min(
+					offset,
+					Math.max(0, player.duration - 0.1),
+				);
+			} else if (offset > 0) player.currentTime = offset;
+			if (offset > 0) setElapsed(player.currentTime);
+			if (hold) {
+				paused.current = true;
+				setState("paused");
+				remember();
+			} else play(clip);
+		}
+		if (target !== 0 && !player.readyState)
+			player.addEventListener("loadedmetadata", launch, { signal, once: true });
+		else launch();
 	}
 
 	const active = state === "playing" || state === "paused";
+	const engaged = active || state === "loading";
+	const isPaused = state === "paused";
+	const notifyState = useEffectEvent(() => onActiveChange?.(engaged, isPaused));
+	useLayoutEffect(() => {
+		notifyState();
+	}, [engaged, isPaused]);
+
+	function toggle() {
+		const clip = current.current;
+		if (!clip) return;
+		if (state === "paused") play(clip);
+		else {
+			paused.current = true;
+			clip.player.pause();
+		}
+	}
+	function changeRate(value: number) {
+		speed.current = value;
+		setRate(value);
+		if (current.current) current.current.player.playbackRate = value;
+	}
+	function seek(time: number) {
+		const player = current.current?.player;
+		if (!player || !cursor) return;
+		uninterrupted.current = false;
+		player.currentTime = time;
+		setElapsed(player.currentTime);
+		listeners.current.onProgress?.(cursor.block, passage?.offset ?? 0);
+		save({ edition: story.editionId, ...cursor, seconds: player.currentTime });
+	}
+	const timeline =
+		engaged && cursor && chapter
+			? chapter.locate(cursor.block, cursor.segment, elapsed, duration)
+			: undefined;
+	function seekChapter(time: number) {
+		if (!cursor || !chapter || !timeline) return;
+		const { block, segment, fraction } = chapter.target(time);
+		if (block === cursor.block && segment === cursor.segment && duration > 0) {
+			seek(Math.min(fraction * duration, Math.max(0, duration - 0.1)));
+			return;
+		}
+		history.current = [];
+		void start({ block, segment }, { fraction }, undefined, isPaused);
+	}
+	function skip(seconds: number) {
+		const player = current.current?.player;
+		if (!active || !player || !cursor || !duration) return;
+		const hold = state === "paused";
+		let target = player.currentTime + seconds;
+		if (target < 0 && history.current.length) {
+			let previous: Stamp | undefined;
+			while (target < 0 && history.current.length) {
+				previous = history.current.pop();
+				target += previous?.duration ?? 0;
+			}
+			if (previous)
+				void start(
+					{ block: previous.block, segment: previous.segment },
+					Math.max(0, target),
+					undefined,
+					hold,
+				);
+		} else if (target >= duration && nextClip.current) {
+			advance(cursor, duration, nextClip.current, target - duration, hold, 1);
+		} else seek(Math.max(0, Math.min(target, duration - 0.1)));
+	}
+	const status =
+		state === "loading"
+			? "Preparing audio…"
+			: state === "failed"
+				? "Audio unavailable"
+				: state === "ended"
+					? "End of audiobook"
+					: active && cursor
+						? (volume ? "" : "English · ") +
+							"¶ " +
+							(cursor.block + 1) +
+							" · Part " +
+							(cursor.segment + 1)
+						: "AI narration · English";
+	if (volume)
+		return (
+			<VolumeAudio
+				title={story.title ?? "Riffle"}
+				author={story.author ?? ""}
+				state={state}
+				stop={stop}
+				toggle={toggle}
+				skip={skip}
+				chapterTitle={timeline ? chapter?.title : undefined}
+				elapsed={timeline?.elapsed ?? elapsed}
+				duration={timeline?.duration ?? duration}
+				rate={rate}
+				speeds={speeds}
+				setRate={changeRate}
+				seek={timeline ? seekChapter : seek}
+				begin={() => {
+					history.current = [];
+					void start({ block: 0, segment: 0 });
+				}}
+				listen={() => listen()}
+				retry={() => void start(retry.current)}
+				status={status}
+			/>
+		);
 	return (
 		<div
 			className="book-audio"
@@ -221,19 +457,7 @@ export function BookPlayer({
 		>
 			{active ? (
 				<>
-					<button
-						type="button"
-						className="pill"
-						onClick={() => {
-							const clip = current.current;
-							if (!clip) return;
-							if (state === "paused") play(clip);
-							else {
-								paused.current = true;
-								clip.player.pause();
-							}
-						}}
-					>
+					<button type="button" className="pill" onClick={toggle}>
 						{state === "paused" ? <Play /> : <Pause />}
 						{state === "paused" ? "Resume" : "Pause"}
 					</button>
@@ -254,32 +478,13 @@ export function BookPlayer({
 							step={0.1}
 							disabled={!duration}
 							value={Math.min(duration, elapsed)}
-							onChange={(event) => {
-								const player = current.current?.player;
-								if (player) {
-									uninterrupted.current = false;
-									player.currentTime = event.target.valueAsNumber;
-									setElapsed(player.currentTime);
-									if (cursor)
-										save({
-											edition: story.editionId,
-											...cursor,
-											seconds: player.currentTime,
-										});
-								}
-							}}
+							onChange={(e) => seek(e.target.valueAsNumber)}
 						/>
 						<span>{Math.floor(elapsed)}s</span>
 						<select
 							aria-label="Audiobook speed"
 							value={rate}
-							onChange={(event) => {
-								const value = Number(event.target.value);
-								speed.current = value;
-								setRate(value);
-								if (current.current)
-									current.current.player.playbackRate = value;
-							}}
+							onChange={(e) => changeRate(Number(e.target.value))}
 						>
 							{speeds.map((value) => (
 								<option key={value} value={value}>
@@ -341,23 +546,10 @@ export function BookPlayer({
 					className="spoken-caption"
 					lang="en"
 				>
-					<mark className="spoken">{passage.text}</mark>
+					<SpokenWords passage={passage} />
 				</div>
 			)}
-			<span role="status">
-				{state === "loading"
-					? "Preparing audio…"
-					: state === "failed"
-						? "Audio unavailable"
-						: state === "ended"
-							? "End of audiobook"
-							: active && cursor
-								? "English · ¶ " +
-									(cursor.block + 1) +
-									" · Part " +
-									(cursor.segment + 1)
-								: "AI narration · English"}
-			</span>
+			<span role="status">{status}</span>
 		</div>
 	);
 }

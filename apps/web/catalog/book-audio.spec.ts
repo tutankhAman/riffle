@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 		preloaded.push(route.request().url());
 		return route.abort();
 	});
-	await page.goto("/#/read/" + idea);
+	await page.goto("/#/idea/" + idea);
 	await expect(
 		page.getByRole("button", { name: "Listen from here" }),
 	).toBeVisible();
@@ -155,7 +155,8 @@ test("leaving the reader immediately retires the current audio and pending looka
 	});
 	try {
 		await page.getByRole("button", { name: "Listen from here" }).click();
-		await expect(source.locator("mark.spoken")).toHaveText(text);
+		await expect(source.locator("mark.spoken")).toHaveText(/^\S+$/u);
+		await expect(source).toHaveText(text);
 		await expect(page.locator("html")).toHaveAttribute(
 			"data-book-sound",
 			"playing",
@@ -205,10 +206,12 @@ test("the exact spoken span advances within a paragraph and clears on stop", asy
 	});
 	await page.getByRole("button", { name: "Listen from here" }).click();
 	const highlight = line.locator("mark.spoken");
-	await expect(highlight).toHaveText(head);
+	await expect(highlight).toHaveText(/^\S+$/u);
+	await expect(page.locator(".spoken-caption")).toHaveText(head);
 	await expect(line).toHaveText(original);
 	await page.getByLabel("Audiobook speed").selectOption("2");
-	await expect(highlight).toHaveText(tail);
+	await expect(page.locator(".spoken-caption")).toHaveText(tail);
+	await expect(highlight).toHaveText(/^\S+$/u);
 	await page.getByRole("button", { name: "Stop audiobook" }).click();
 	await expect(highlight).toHaveCount(0);
 	await expect(line).toHaveText(original);
@@ -220,13 +223,263 @@ test("full-book playback follows the spoken text across sections and clears it o
 	await page.goto("/#/volume/" + idea + "/24");
 	await expect(page.locator('[data-volume="24"]')).toBeVisible();
 	await page.route(endpoint, (route) =>
-		recording(route, 0, false, "It is a truth universally acknowledged"),
+		recording(
+			route,
+			Number(new URL(route.request().url()).searchParams.get("block")),
+			false,
+			"It is a truth universally acknowledged",
+		),
 	);
+	await page
+		.getByRole("button", { name: /Listen from here|Start listening/ })
+		.click();
 	await page.getByRole("button", { name: "From beginning" }).click();
 	const mark = page.locator('[data-volume="0"] mark.spoken');
 	await expect(mark).toBeInViewport();
 	await page.getByRole("button", { name: "Pause", exact: true }).click();
-	await expect(mark).toHaveText("It is a truth universally acknowledged");
+	await expect(mark).toHaveText(/^\S+$/u);
+	const pausedWord = await mark.innerText();
+	await page.getByLabel("Audiobook speed").selectOption("2");
+	await expect(mark).toHaveText(pausedWord);
+	await page.getByRole("button", { name: "Resume", exact: true }).click();
+	await expect(mark).not.toHaveText(pausedWord);
+	await expect(mark).toHaveText(/^\S+$/u);
+	await expect(page.locator('[data-volume="0"]')).toContainText(
+		"It is a truth universally acknowledged",
+	);
+	await expect(page.locator(".volume-text mark.spoken")).toHaveCount(1);
 	await page.getByRole("button", { name: "Stop audiobook" }).click();
 	await expect(mark).toHaveCount(0);
+});
+
+test("reader controls skip across clips and Library resumes at the paused time", async ({
+	page,
+}) => {
+	await page.goto("/#/volume/" + idea + "/0");
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	const requests: number[] = [];
+	await page.route(endpoint, (route) => {
+		const block = Number(
+			new URL(route.request().url()).searchParams.get("block"),
+		);
+		requests.push(block);
+		return recording(
+			route,
+			block,
+			true,
+			"It is a truth universally acknowledged",
+		);
+	});
+	await button(
+		page.viewportSize()!.width <= 600 ? "Start listening" : "Listen from here",
+	).click();
+	await button("Pause").click();
+	await expect(button("Resume")).toBeVisible();
+	const firstMark = page.locator('[data-volume="0"] mark.spoken');
+	await expect(firstMark).toBeInViewport();
+	await page.getByLabel("Audiobook speed").selectOption("1.5");
+	await page.getByLabel("Sleep timer").selectOption("15");
+	await button("Forward 15 seconds").click();
+	await expect(button("Resume")).toBeVisible();
+	expect(requests.at(-1)).toBeGreaterThan(0);
+	await button("Back 15 seconds").click();
+	await expect(button("Resume")).toBeVisible();
+	await expect(firstMark).toBeInViewport();
+	await expect(page.getByLabel("Sleep timer")).toHaveValue("15");
+	await expect(page.getByLabel("Audiobook speed")).toHaveValue("1.5");
+	const seek = page.getByLabel("Seek within chapter");
+	await expect(seek).toBeEnabled();
+	expect(Number(await seek.getAttribute("max"))).toBeGreaterThan(60);
+	const player = page.getByRole("region", { name: "Audiobook controls" });
+	const text = await page.locator(".volume-text").boundingBox();
+	const box = (await player.boundingBox())!;
+	const grip = button("Move audiobook player");
+	const handle = (await grip.boundingBox())!;
+	await page.mouse.move(handle.x + 12, handle.y + 12);
+	await page.mouse.down();
+	await page.mouse.move(handle.x + 12, handle.y - 188, { steps: 8 });
+	await page.mouse.up();
+	const moved = (await player.boundingBox())!;
+	expect(moved.y).toBeCloseTo(box.y - 200, 0);
+	await page.keyboard.press("Escape");
+	await expect(player).toBeVisible();
+	await page.locator(".volume-text").click({ position: { x: 150, y: 100 } });
+	await expect(player).toBeVisible();
+	await button("Collapse audiobook").click();
+	await expect(page.locator(".audio-popover")).toBeHidden();
+	const compact = button("Resume");
+	await expect(compact).toBeVisible();
+	expect(await page.locator(".volume-text").boundingBox()).toEqual(text);
+	await compact.click();
+	await player.getByRole("button", { name: "Pause", exact: true }).click();
+	await grip.hover();
+	expect((await player.boundingBox())!.y).toBeCloseTo(moved.y, 0);
+	await expect(page.getByLabel("Sleep timer")).toHaveValue("15");
+	await seek.press("Home");
+	for (let i = 0; i < 16; i++) await seek.press("ArrowRight");
+	const paused = Number(await seek.inputValue());
+	expect(paused).toBeGreaterThan(1);
+	await button("Collapse audiobook").click();
+	await expect(player).toBeHidden();
+	await page.goto("/#/library");
+	await page
+		.locator(".current-book")
+		.getByRole("link", { name: "Listen" })
+		.first()
+		.click();
+	await expect(firstMark).toBeInViewport();
+	await button("Audiobook controls").click();
+	await button("Pause").click();
+	await expect(button("Resume")).toBeVisible();
+	expect(Number(await seek.inputValue())).toBeGreaterThanOrEqual(paused);
+	await button("Stop audiobook").click();
+	await expect(firstMark).toHaveCount(0);
+});
+
+test("manual reading after pausing becomes the shared bookmark", async ({
+	page,
+}) => {
+	await page.goto("/#/volume/" + idea + "/0");
+	await page.route(endpoint, (route) =>
+		recording(route, 0, true, "It is a truth universally acknowledged"),
+	);
+	await page
+		.getByRole("button", { name: /Listen from here|Start listening/ })
+		.click();
+	await page.getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(
+		page.getByRole("button", { name: "Resume", exact: true }),
+	).toBeVisible();
+	await page.getByRole("button", { name: "Next page" }).click();
+	await expect(
+		page.getByRole("button", { name: "Return to narration" }),
+	).toBeVisible();
+	await page.goto("/#/library");
+	await expect(page.getByRole("link", { name: "Resume book" })).toHaveAttribute(
+		"href",
+		/\/[1-9]\d*\?resume$/,
+	);
+});
+
+test("chapter slider seeks across paragraphs without playing while paused", async ({
+	page,
+}) => {
+	await page.goto("/#/volume/" + idea + "/0");
+	const requests: number[] = [];
+	await page.route(endpoint, (route) => {
+		const params = new URL(route.request().url()).searchParams;
+		const block = Number(params.get("block"));
+		requests.push(block);
+		return route.fulfill({
+			path,
+			status: 200,
+			contentType: "audio/mpeg",
+			headers: {
+				"X-Speech-Text": "Test",
+				"X-Block": String(block),
+				"X-Segment": params.get("segment") ?? "0",
+			},
+		});
+	});
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	await button(
+		page.viewportSize()!.width <= 600 ? "Start listening" : "Listen from here",
+	).click();
+	await button("Pause").click();
+	const seek = page.getByLabel("Seek within chapter");
+	await expect(seek).toBeEnabled();
+	const total = Number(await seek.getAttribute("max"));
+	const bounds = (await seek.boundingBox())!;
+	await seek.click({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
+	await expect.poll(() => requests.at(-1)).toBeGreaterThan(0);
+	await expect(button("Resume")).toBeVisible();
+	await expect(seek).toBeEnabled();
+	expect(Number(await seek.inputValue()) / total).toBeCloseTo(0.5, 1);
+	const count = requests.length;
+	await page.mouse.move(
+		bounds.x + bounds.width / 2,
+		bounds.y + bounds.height / 2,
+	);
+	await page.mouse.down();
+	await page.mouse.move(
+		bounds.x + bounds.width * 0.75,
+		bounds.y + bounds.height / 2,
+		{ steps: 8 },
+	);
+	expect(requests).toHaveLength(count);
+	await page.mouse.up();
+	await expect.poll(() => requests.length).toBe(count + 1);
+	await expect(button("Resume")).toBeVisible();
+	expect(Number(await seek.inputValue()) / total).toBeCloseTo(0.75, 1);
+	await seek.press("Home");
+	await expect.poll(() => requests.at(-1)).toBe(0);
+	await expect(button("Resume")).toBeVisible();
+	await expect(seek).toHaveValue("0");
+});
+test("phone listening button follows scroll direction with both bars", async ({
+	page,
+}) => {
+	test.skip(page.viewportSize()!.width > 600);
+	await page.goto("/#/volume/" + idea + "/0");
+	await page.route(endpoint, (route) =>
+		recording(route, 0, true, "It is a truth universally acknowledged"),
+	);
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	const start = button("Start listening");
+	await expect(start).toBeVisible();
+	expect((await start.boundingBox())!.y).toBeGreaterThan(
+		page.viewportSize()!.height * 0.75,
+	);
+	await expect(page.locator(".audio-launcher")).toHaveCount(0);
+	const readingArea = page.locator(".volume-text");
+	const lines = (await readingArea.boundingBox())!;
+	expect(lines.y + lines.height).toBeLessThan((await start.boundingBox())!.y);
+	if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
+		const portrait = page.viewportSize()!;
+		await page.setViewportSize({
+			width: portrait.height,
+			height: portrait.width,
+		});
+		await expect(start).toBeVisible();
+		expect((await start.boundingBox())!.y).toBeGreaterThan(portrait.width / 2);
+		await page.setViewportSize(portrait);
+	}
+	await start.click();
+	await expect(start).toBeHidden();
+	await expect(button("Pause")).toBeVisible();
+	await button("Collapse audiobook").click();
+	const dock = page.locator(".audio-dock");
+	await expect(
+		dock.getByRole("button", { name: "Pause", exact: true }),
+	).toBeVisible();
+	await expect(button("Start listening")).toHaveCount(0);
+	await dock.getByRole("button", { name: "Pause", exact: true }).click();
+	await expect(
+		dock.getByRole("button", { name: "Resume", exact: true }),
+	).toBeVisible();
+	const title = page.locator(".volume-name");
+	const footer = page.locator(".volume-footer");
+	await expect(dock).toBeVisible();
+	await expect(page.locator(".audio-popover")).toBeHidden();
+	const box = (await dock.boundingBox())!;
+	expect(box.x + box.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
+	expect(box.y).toBeGreaterThan(page.viewportSize()!.height * 0.75);
+	await page.mouse.move(160, 360);
+	await page.mouse.wheel(0, 350);
+	for (const control of [dock, title, footer])
+		await expect(control).toBeHidden();
+	await page.mouse.wheel(0, -180);
+	for (const control of [dock, title, footer])
+		await expect(control).toBeVisible();
+	await expect(button("Return to narration")).toBeHidden();
+	await button("Audiobook controls").click();
+	await expect(
+		page.getByRole("region", { name: "Audiobook controls" }),
+	).toBeVisible();
+	await expect(button("Resume")).toBeVisible();
+	await button("Resume").click();
+	await expect(button("Pause")).toBeVisible();
 });

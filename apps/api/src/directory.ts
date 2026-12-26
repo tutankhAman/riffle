@@ -2,6 +2,11 @@ import { tables, type Database } from "@riffle/db";
 import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
 import { Elysia, t } from "elysia";
+import {
+	continuation,
+	continuationPosition,
+	excerptStart,
+} from "./openings/continuation";
 import { withSetup } from "./openings";
 
 const { books, editions, ideas, manifests, supports, segments } = tables;
@@ -185,9 +190,11 @@ export function directoryRoutes(db: Database) {
 						ordinal: segments.ordinal,
 						chapter: segments.chapter,
 						text: segments.content,
+						before: sql<number>`(select coalesce(sum(char_length(content)),0)::int from source_segments where edition_id=${params.id} and ordinal<${query.start})`,
+						total: sql<number>`(select count(*)::int from source_segments where edition_id=${params.id})`,
 						contents: sql<
-							{ chapter: string; ordinal: number }[]
-						>`(select json_agg(c order by c.ordinal) from (select chapter,min(ordinal) as ordinal from source_segments where edition_id=${params.id} group by chapter)c)`,
+							{ chapter: string; ordinal: number; characters: number }[]
+						>`(select json_agg(c order by c.ordinal) from (select chapter,min(ordinal) as ordinal,sum(char_length(content)) as characters from source_segments where edition_id=${params.id} group by chapter)c)`,
 					})
 					.from(editions)
 					.innerJoin(manifests, eq(manifests.editionId, editions.id))
@@ -209,6 +216,8 @@ export function directoryRoutes(db: Database) {
 					return status(404, { error: "missing" });
 				return {
 					contents: rows[0].contents,
+					total: rows[0].total,
+					before: rows[0].before,
 					blocks: rows
 						.slice(0, 24)
 						.map(({ ordinal, chapter, text }) => ({ ordinal, chapter, text })),
@@ -225,7 +234,11 @@ export function directoryRoutes(db: Database) {
 		)
 		.get(
 			"/v1/editions/:id/text",
-			async ({ params, status }) => {
+			async ({ params, query, status }) => {
+				const after = query.after ?? "";
+				const point = continuationPosition(after);
+				// Read only the requested card's continuation, under the same
+				// publication and full-text permissions as the selected passage.
 				const chapters = await db
 					.select({
 						id: ideas.id,
@@ -236,6 +249,15 @@ export function directoryRoutes(db: Database) {
 						prompt: supports.prompt,
 						answer: supports.answer,
 						en: ideas.paragraphs,
+						lines: point
+							? sql<
+									string[]
+								>`case when ${ideas.id} = ${after} and ${editions.depth} = 'complete'
+                            then array(select s.content from source_segments s
+                                where s.edition_id = ${editions.id} and s.ordinal >= ${Math.max(0, point.block - 2)}
+                                order by s.ordinal limit 8)
+                            else array[]::text[] end`
+							: sql<string[]>`array[]::text[]`,
 					})
 					.from(editions)
 					.innerJoin(manifests, eq(manifests.editionId, editions.id))
@@ -244,8 +266,28 @@ export function directoryRoutes(db: Database) {
 					.where(and(eligible, eq(editions.id, params.id)))
 					.orderBy(...sourceOrder);
 				if (!chapters.length) return status(404, { error: "missing" });
-				return chapters.map(withSetup);
+				return chapters.map(({ lines, ...row }) => {
+					const card = withSetup(row);
+					if (!point || !lines.length)
+						return { ...card, continuation: undefined };
+					const next = continuation(
+						row.id,
+						lines.slice(Math.min(2, point.block)),
+					);
+					const start = excerptStart(
+						row.id,
+						card.setup + " " + card.hook,
+						lines,
+					);
+					return {
+						...card,
+						continuation: next ? { ...next, start } : undefined,
+					};
+				});
 			},
-			{ params: t.Object({ id: t.String({ maxLength: 80 }) }) },
+			{
+				params: t.Object({ id: t.String({ maxLength: 80 }) }),
+				query: t.Object({ after: t.Optional(t.String({ maxLength: 100 })) }),
+			},
 		);
 }

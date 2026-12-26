@@ -33,19 +33,13 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 	await expect(card.locator("h1")).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => true));
 	await expect(card).toHaveCSS("color-scheme", "light");
-	await expect(page.locator("header")).toHaveCSS(
-		"background-color",
-		"rgb(255, 253, 246)",
-	);
+	await expect(page.locator("header")).toHaveCount(0);
+	await expect(page.locator(phone ? ".mobile-pill" : ".sidebar")).toBeVisible();
 	await expect(card.locator(".setup")).toHaveCSS("font-weight", "350");
 	await expect(card.locator(".setup")).toHaveCSS("font-family", /Newsreader/);
 	await expect(card.locator(".byline, .time")).toHaveCount(0);
-	await expect(
-		card.locator(".continue").getByRole("button", { name: "Like book" }),
-	).toBeVisible();
-	await expect(
-		card.locator(".continue").getByRole("button", { name: "Save idea" }),
-	).toBeVisible();
+	await expect(active.getByRole("button", { name: "Like book" })).toBeVisible();
+	await expect(active.getByRole("button", { name: "Save idea" })).toBeVisible();
 
 	async function checkLayout() {
 		const poster = card.locator(".art .print.panel");
@@ -78,8 +72,8 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		const heading = await bounds(card.locator("h1"));
 		expect(intro.bottom).toBeLessThanOrEqual(heading.top + 1);
 		await checkAction(card.locator("a.primary"));
-		await checkAction(card.locator("a.book"));
-		const cover = card.locator(".book img");
+		await checkAction(active.locator('a[href^="#/book/"]:visible'));
+		const cover = active.locator('a[href^="#/book/"]:visible img');
 		await expect(cover).toBeVisible();
 		expect(await cover.getAttribute("src")).not.toBe(
 			await poster.getAttribute("src"),
@@ -100,10 +94,12 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		// The preview is inert. Measure it in place without scrolling it into view.
 		const preview = await bounds(next);
 		const clip = await bounds(rail);
-		const nav = await bounds(page.locator("nav"));
+
 		const lowerEdge = Math.min(
 			clip.bottom,
-			phone ? nav.top : page.viewportSize()!.height,
+			phone
+				? (await bounds(page.locator(".mobile-pill"))).top
+				: page.viewportSize()!.height,
 		);
 		expect(preview.top).toBeGreaterThanOrEqual(current.bottom - 1);
 		expect(lowerEdge - preview.top).toBeGreaterThanOrEqual(8);
@@ -162,18 +158,16 @@ test("a fast wheel fling crosses multiple stories, snaps and reverses", async ({
 	await page.mouse.wheel(0, -distance * 2);
 	await expect(link).toHaveAttribute("href", first);
 	await checkSnap();
-	await expect(
-		page.getByRole("button", { name: "Previous story" }),
-	).toBeDisabled();
+	await expect(page.getByLabel("Previous story")).toBeDisabled();
 });
 
-test("a tall tablet keeps both navigation buttons on screen", async ({
+test("a tall tablet uses the bottom pill without scroll buttons", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 800, height: 1600 });
 	await page.goto("/");
-	await checkAction(page.getByRole("button", { name: "Next story" }));
-	await checkAction(page.getByRole("button", { name: "Previous story" }));
+	await checkAction(page.getByRole("button", { name: "Open sidebar" }));
+	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
 });
 
 test("a failed illustration leaves the book cover intact", async ({ page }) => {

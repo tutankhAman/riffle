@@ -28,6 +28,8 @@ test("prepared reading and preferences sync across devices until account deletio
 			})
 			.click();
 		await client.getByText("Keep separate").click();
+		if (create)
+			await client.getByRole("button", { name: "Skip", exact: true }).click();
 		await expect(client.getByText("Synced", { exact: true })).toBeVisible();
 	}
 
@@ -56,15 +58,14 @@ test("prepared reading and preferences sync across devices until account deletio
 			.toEqual([]);
 		await active.getByRole("button", { name: "Save idea" }).click();
 		await active.getByRole("button", { name: "Like book" }).click();
-		await active.getByRole("button", { name: "Switch text language" }).click();
+		await active.getByRole("button", { name: "Card settings" }).click();
+		await active.getByLabel("Card language").selectOption("hi");
+		await page.keyboard.press("Escape");
 		await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 		await read.click();
-		await expect(page.locator(".prepared-answer")).toBeVisible();
-		const paragraph = page.locator(
-			`[data-chapter="${idea}"][data-paragraph="1"]`,
-		);
-		await paragraph.evaluate((node) =>
-			node.scrollIntoView({ block: "center" }),
+		const paragraph = page.locator('[data-volume="0"]');
+		await expect(paragraph).toContainText(
+			"It is a truth universally acknowledged",
 		);
 		await expect(paragraph).toBeInViewport({ ratio: 0.55 });
 		// Keep the passage focused until a real exposure reaches the server.
@@ -136,7 +137,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		).toHaveAttribute(
 			"href",
 			new RegExp(
-				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}$`,
+				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}\\?resume$`,
 			),
 		);
 		expect(data.likes).toHaveLength(1);

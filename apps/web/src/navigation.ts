@@ -1,3 +1,5 @@
+import { nextOpening } from "./reader/opening";
+import { flushSync } from "react-dom";
 import { useSyncExternalStore, type MouseEvent } from "react";
 import {
 	isPrepared,
@@ -6,7 +8,12 @@ import {
 } from "@riffle/core/catalog";
 
 type Route =
-	| { kind: "volume"; story: PreparedStory; start: number }
+	| {
+			kind: "volume";
+			story: PreparedStory;
+			start: number;
+			intent?: "listen" | "resume" | undefined;
+	  }
 	| { kind: "imports"; id: string | undefined }
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
@@ -25,7 +32,8 @@ export function parseRoute(
 	feed: readonly Story[],
 	book: (id: string) => Story | undefined,
 ): Route {
-	const [, page, id, extra, tail] = hash.split("/");
+	const [, page, id, raw, tail] = hash.split("/");
+	const [extra, intent, ...invalid] = raw?.split("?") ?? [];
 	if (!hash)
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
 	if (page === "volume" && hash.startsWith("#/") && id && tail === undefined) {
@@ -38,11 +46,14 @@ export function parseRoute(
 			Number.isInteger(start) &&
 			start >= 0 &&
 			start < 50000 &&
-			String(start) === extra
+			String(start) === extra &&
+			!invalid.length &&
+			(intent === undefined || intent === "resume" || intent === "listen")
 		)
-			return { kind: "volume", story, start };
+			return { kind: "volume", story, start, intent };
 		return { kind: "missing" };
 	}
+	if (raw !== extra) return { kind: "missing" };
 	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
 		const story = book(id);
 		const paragraph = Number(extra);
@@ -72,11 +83,12 @@ export function parseRoute(
 		case "discover":
 		case "mode":
 		case "book":
+		case "idea":
 		case "read": {
 			const story =
 				id === undefined && page === "discover" ? feed[0] : book(id ?? "");
 			return story && (page !== "discover" || feed.includes(story))
-				? { kind: page, story }
+				? { kind: page === "idea" ? "read" : page, story }
 				: { kind: "missing" };
 		}
 		default:
@@ -84,18 +96,74 @@ export function parseRoute(
 	}
 }
 
+// The feed and shell subscribe separately. Commit them together so a route
+// change produces one pair of snapshots, even while the edition is loading.
+const listeners = new Set<() => void>();
+let rendered: string | undefined;
+let requested: string | undefined;
+let transition: ViewTransition | undefined;
+const isFeed = (hash: string) =>
+	!hash || /^#\/(discover|mode)(\/|$)/.test(hash);
+const isReader = (hash: string) => /^#\/(read|idea)\//.test(hash);
+
+function navigate(event: Event) {
+	const next = location.hash;
+	if (requested === next) return;
+	requested = next;
+	transition?.skipTransition();
+	const previous = rendered ?? "";
+	const direction =
+		isFeed(previous) && isReader(next)
+			? "open"
+			: isReader(previous) && isFeed(next)
+				? "back"
+				: undefined;
+	function commit() {
+		if (next !== requested) return;
+		if (/^#\/(read|idea|volume|book|source|mode)\//.test(next)) nextOpening();
+		rendered = next;
+		for (const notify of listeners) notify();
+	}
+	if (
+		!direction ||
+		!document.startViewTransition ||
+		document.hidden ||
+		matchMedia("(prefers-reduced-motion: reduce)").matches ||
+		("hasUAVisualTransition" in event && event.hasUAVisualTransition)
+	) {
+		commit();
+		return;
+	}
+	document.documentElement.dataset.readerPush = direction;
+	const push = document.startViewTransition(() => flushSync(commit));
+	transition = push;
+	// Fast Back/Forward gestures can skip a snapshot before it is ready.
+	void push.ready.catch(() => {});
+	void push.finished.finally(() => {
+		if (transition !== push) return;
+		transition = undefined;
+		delete document.documentElement.dataset.readerPush;
+	});
+}
+
+const navigationEvents = ["popstate", "hashchange", "riffle-navigation"];
 function subscribe(update: () => void) {
-	window.addEventListener("popstate", update);
-	window.addEventListener("hashchange", update);
-	window.addEventListener("riffle-navigation", update);
+	if (!listeners.size) {
+		requested = rendered = location.hash;
+		for (const name of navigationEvents)
+			window.addEventListener(name, navigate);
+	}
+	listeners.add(update);
 	return () => {
-		window.removeEventListener("popstate", update);
-		window.removeEventListener("hashchange", update);
-		window.removeEventListener("riffle-navigation", update);
+		listeners.delete(update);
+		if (listeners.size) return;
+		for (const name of navigationEvents)
+			window.removeEventListener(name, navigate);
+		requested = rendered = undefined;
 	};
 }
 export function useHash() {
-	return useSyncExternalStore(subscribe, () => location.hash);
+	return useSyncExternalStore(subscribe, () => rendered ?? location.hash);
 }
 export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 	if (

@@ -199,7 +199,16 @@ export type PreparedStory = DirectoryEntry &
 		format: "Curiosity";
 		question: string;
 		action: string;
-		passage: { en: string[] };
+		passage: {
+			en: string[];
+			continuation?: {
+				start?: { block: number; offset: number } | undefined;
+				block?: number;
+				offset?: number;
+				paragraphs: string[];
+				next: number | null;
+			};
+		};
 	};
 export type FixtureStory = (typeof stories)[number] | (typeof chapters)[number];
 export type Story = FixtureStory | PreparedStory;

@@ -1,3 +1,5 @@
+import { coverUrl } from "../feed/covers";
+import { synopses } from "../feed/synopses";
 import { update, useSession } from "../library/session";
 import { metrics, toggle } from "@riffle/core/library";
 import { useState, useEffect } from "react";
@@ -17,6 +19,9 @@ export function BookDetail({ story }: { story: Story }) {
 	const volume = data.history[story.bookId]?.volume;
 	const liked = data.likes.includes(story.bookId);
 	const chapters = bookOrder(story);
+	const art = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
+	const [artFailed, setArtFailed] = useState(false);
+	const synopsis = synopses[story.bookId];
 	const first = chapters[0] ?? story;
 	const [last, setLast] = useState<Position>();
 	const [mode, setMode] = useState<Story>();
@@ -46,10 +51,15 @@ export function BookDetail({ story }: { story: Story }) {
 	return (
 		<>
 			<div className="edition">
-				{isPrepared(story) ? (
+				{isPrepared(story) && (!art || artFailed) ? (
 					<PreparedCover story={story} size="cover" />
 				) : (
-					<img className="cover" alt="" src={story.cover} />
+					<img
+						className="cover"
+						alt=""
+						src={art}
+						onError={() => setArtFailed(true)}
+					/>
 				)}
 				<div>
 					<span className="label">{story.genre}</span>
@@ -64,6 +74,7 @@ export function BookDetail({ story }: { story: Story }) {
 					</p>
 				</div>
 			</div>
+			{synopsis && <p className="synopsis">{synopsis}</p>}
 			<div className="fine">
 				{progress.count} of {progress.ideas} ideas explored
 				{progress.sourcePercent !== null
@@ -84,10 +95,12 @@ export function BookDetail({ story }: { story: Story }) {
 						the beginning.
 					</div>
 					<div className="actions">
-						{volume?.edition === story.editionId && volume.position > 0 && (
+						{volume?.edition === story.editionId && (
 							<a
 								className="primary"
-								href={"#/volume/" + story.id + "/" + volume.position}
+								href={
+									"#/volume/" + story.id + "/" + volume.position + "?resume"
+								}
 								onClick={openLink}
 							>
 								Resume book · ¶ {volume.position + 1}
@@ -98,7 +111,9 @@ export function BookDetail({ story }: { story: Story }) {
 							href={"#/volume/" + story.id + "/0"}
 							onClick={openLink}
 						>
-							Read or listen
+							{import.meta.env?.VITE_RIFFLE_READER_ONLY === "true"
+								? "Read book"
+								: "Read or listen"}
 						</a>
 					</div>
 				</div>
@@ -120,7 +135,7 @@ export function BookDetail({ story }: { story: Story }) {
 				<a
 					onClick={openLink}
 					className={isPrepared(story) ? "pill" : "primary"}
-					href={"#/read/" + story.id}
+					href={(isPrepared(story) ? "#/idea/" : "#/read/") + story.id}
 				>
 					{isPrepared(story) ? "Explore this idea" : action}
 				</a>

@@ -23,19 +23,19 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 					r.headers()["transfer-encoding"],
 				);
 		});
-		await page.goto("/#/read/alices-adventures-in-wonderland-v1-1");
+		await page.goto("/#/idea/alices-adventures-in-wonderland-v1-1");
 		const audio = page.getByRole("group", { name: "AI audiobook in English" });
 		const button = (name: string) =>
 			audio.getByRole("button", { name, exact: true });
 		await button("From beginning").click();
 		await expect(button("Pause")).toBeVisible({ timeout: 20000 });
-		await expect(audio.locator("mark.spoken")).toContainText(
+		await expect(audio.locator(".spoken-caption")).toContainText(
 			"Alice was beginning",
 		);
 		await expect(audio.getByRole("status")).toContainText("Part 2", {
 			timeout: 30000,
 		});
-		await expect(audio.locator("mark.spoken")).not.toContainText(
+		await expect(audio.locator(".spoken-caption")).not.toContainText(
 			"Alice was beginning",
 		);
 		await button("Pause").click();

@@ -37,14 +37,15 @@ test("each genre supplies three complete public-domain books with distinct bilin
 		);
 });
 
-test("editorial edits are paired, scoped to live cards and keep a mix of openings", async () => {
+test("editorial edits are paired, scoped to live cards and cover every excerpt", async () => {
 	const rows = await loadCatalog();
 	const remaining = new Set(Object.keys(edits));
 	const allowed = new Set(["hook", "hookHi", "prompt", "answer", "reveal"]);
 	for (const row of rows) {
-		const cards = row.ideas.map((idea) => {
+		for (const idea of row.ideas) {
 			const edit = editorialCopy(idea.id);
-			if (!edit) return idea;
+			if (!edit?.hook || !edit.hookHi)
+				throw Error("Missing excerpt for " + idea.id);
 			remaining.delete(idea.id);
 			expect(Boolean(edit.hook)).toBe(Boolean(edit.hookHi));
 			if (edit.hookHi) expect(edit.hookHi).toMatch(/\p{Script=Devanagari}/u);
@@ -52,14 +53,6 @@ test("editorial edits are paired, scoped to live cards and keep a mix of opening
 				expect(allowed.has(field)).toBe(true);
 				expect(text).toMatch(/\S/);
 			}
-			return { ...idea, ...edit };
-		});
-		for (const field of ["hook", "hookHi"] as const) {
-			const questions = cards.filter((card) =>
-				card[field].trim().endsWith("?"),
-			);
-			expect(questions.length).toBeGreaterThan(0);
-			expect(questions.length).toBeLessThan(cards.length);
 		}
 	}
 	expect([...remaining]).toEqual([]);

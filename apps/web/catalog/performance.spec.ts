@@ -61,6 +61,7 @@ function feedTimes() {
 
 async function preloadedPlayback(page: Page) {
 	const active = page.locator('[data-active="true"]');
+	await active.getByRole("button", { name: "Card settings" }).click();
 	await active.getByRole("button", { name: "Pause", exact: true }).click();
 	const listen = active.getByRole("button", { name: "Listen", exact: true });
 	await listen.evaluate((button) => {
