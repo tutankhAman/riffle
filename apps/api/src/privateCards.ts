@@ -26,9 +26,18 @@ export function passages(
 	start: number,
 	fiction: boolean,
 ) {
-	const candidates = blocks.flatMap((b, block) =>
-		b.text.trim().length >= 30 ? [block] : [],
+	const prose = blocks.flatMap((b, block) =>
+		b.text.trim().length >= 140 &&
+		!/project gutenberg|all rights reserved|copyright ©/i.test(b.text)
+			? [block]
+			: [],
 	);
+	const candidates =
+		prose.length >= target
+			? prose
+			: blocks.flatMap((b, block) =>
+					b.text.trim().length >= 30 ? [block] : [],
+				);
 	const ids = candidates.length ? candidates : blocks.map((_, i) => i);
 	const length = fiction ? Math.ceil(ids.length * 0.8) : ids.length;
 	const rounds = Math.ceil(target / 5);
@@ -36,16 +45,21 @@ export function passages(
 		const slot = i * rounds + Math.floor(start / 5);
 		const pos = (slot * length) / target;
 		const block = ids[Math.floor(pos)]!;
-		const text = blocks[block]!.text;
-		const offset = Math.min(
-			Math.max(0, text.length - 3500),
-			Math.floor((pos % 1) * text.length),
+		const original = blocks[block]!.text;
+		// Skip widely letter-spaced running headers without changing the source.
+		const text =
+			original.replace(/^(?:[A-Z] ){12,}(?=[A-Z].{99})/u, "") || original;
+		const sentences = Array.from(
+			new Intl.Segmenter("en", { granularity: "sentence" }).segment(text),
 		);
-		return {
-			block,
-			text:
-				text.slice(offset, offset + 3500).trim() || text.trim().slice(0, 3500),
-		};
+		const startAt = Math.floor((pos % 1) * Math.max(0, text.length - 500));
+		const begin =
+			sentences.find((s) => s.index >= startAt && text.length - s.index >= 140)
+				?.index ?? 0;
+		const end =
+			sentences.find((s) => s.index >= begin + 250)?.index ?? text.length;
+		const excerpt = text.slice(begin, Math.min(end, begin + 550)).trim();
+		return { block, text: excerpt || text.trim().slice(0, 550) };
 	});
 }
 const cost = (u: { input: number; output: number }) =>
@@ -146,7 +160,9 @@ export async function consumeCards(
 		cards.reason =
 			e instanceof Error && /budget|limit|spend/i.test(e.message)
 				? "Spending limit reached."
-				: "Couldn’t verify this batch.";
+				: e instanceof AnalysisError && e.usage
+					? "Sarvam returned incomplete or invalid cards."
+					: "Card generation failed. Try again.";
 	}
 	const more = cards.status === "working";
 	const changed = await db

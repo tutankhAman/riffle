@@ -84,3 +84,20 @@ test("only Sarvam 105B receives selected passages and every quote maps to the or
 	).toBe(true);
 	await expect(run(true)).rejects.toThrow("Invalid or incomplete");
 });
+
+test("skip front matter and preserve exact PDF text without the running header", () => {
+	const pages = [
+		{ chapter: "Title", text: "Project Gutenberg ".repeat(20), page: 1 },
+		...blocks.slice(0, 6).map((b, i) => ({
+			...b,
+			page: i + 2,
+			text: "C O N S T I T U T I O N O F T H E U S " + b.text.repeat(8),
+		})),
+	];
+	for (const { text, block } of passages(pages, 5, 0, false)) {
+		expect(block).toBeGreaterThan(0);
+		expect(text.startsWith("A small bird")).toBe(true);
+		expect(pages[block]!.text).toContain(text);
+		expect(text.length).toBeLessThanOrEqual(550);
+	}
+});

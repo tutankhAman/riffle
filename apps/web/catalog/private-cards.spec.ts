@@ -58,6 +58,12 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		const art = await page.locator(".book-proof img").getAttribute("src");
 		await button("Continue").click();
 		await page.getByRole("button", { name: /Read with Riffle/ }).click();
+		await expect(
+			page.getByText(/0 of 5 cards.*incomplete or invalid/),
+		).toBeVisible({ timeout: 12000 });
+		await page.getByRole("link", { name: "Retry cards" }).click();
+		await button("Continue").click();
+		await page.getByRole("button", { name: /Retry cards/ }).click();
 		await expect(page.getByText(/5 of 5 cards/)).toBeVisible({
 			timeout: 12000,
 		});

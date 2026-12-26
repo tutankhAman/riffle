@@ -5,17 +5,28 @@ if (
 )
 	throw Error("Requires an isolated local API with a dummy key");
 const original = globalThis.fetch;
+let rejectNext = true;
 globalThis.fetch = async (url, init) => {
 	if (String(url) === "https://api.sarvam.ai/v2/chat/completions") {
 		const { model, messages } = JSON.parse(init.body);
 		if (model !== "sarvam-105b") throw Error();
+		// Exercise the same failed first batch and explicit retry on each platform.
+		if (messages[0].content.includes("Include an overview")) {
+			rejectNext = !rejectNext;
+			if (!rejectNext)
+				return Response.json({
+					usage: { prompt_tokens: 600, completion_tokens: 17 },
+					choices: [
+						{ finish_reason: "stop", message: { content: '{"ideas":[]}' } },
+					],
+				});
+		}
 		const ideas = messages[1].content
 			.split("\n")
 			.filter((l) => /^\[\d+\] /.test(l))
-			.map((s, block) => ({
+			.map((_, block) => ({
 				block,
-				quote: s.slice(4),
-				hook: JSON.parse(messages[1].content.split("\n")[0]).avoidHooks.length
+				hook: messages[1].content.includes("Avoid previous hooks:")
 					? "What happened next in part " + (block + 1) + "?"
 					: [
 							"What stopped at the garden gate?",
