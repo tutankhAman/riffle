@@ -1,3 +1,4 @@
+import { account as signedIn } from "../account/port";
 import { SpokenWords } from "./SpokenWords";
 import type { ChapterTimeline } from "./chapterTimeline";
 import { VolumeAudio, type AudioState } from "./VolumeAudio";
@@ -424,6 +425,12 @@ export function BookPlayer({
 							" · Part " +
 							(cursor.segment + 1)
 						: "AI narration · English";
+	if (import.meta.env?.VITE_RIFFLE_CLOUD === "true" && !signedIn)
+		return (
+			<a className="pill" href="#/profile">
+				Sign in to listen
+			</a>
+		);
 	if (volume)
 		return (
 			<VolumeAudio

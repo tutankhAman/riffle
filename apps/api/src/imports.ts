@@ -1,3 +1,5 @@
+import { cloud } from "./cloud";
+import { readUpload, startCloud, storeChunk } from "./cloudBooks";
 import { Buffer } from "node:buffer";
 import { and, eq, sql, or, lt, desc, count } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -21,7 +23,7 @@ const metadata = {
 const owned = (user: string, id: string) =>
 	and(eq(books.userId, user), eq(books.id, id));
 const limit = 16 * 1024 * 1024;
-const stale = () => new Date(Date.now() - 90000);
+const stale = () => new Date(Date.now() - (cloud ? 1800000 : 90000));
 const invalid = (status: number) =>
 	Response.json({ error: "unavailable" }, { status });
 
@@ -145,7 +147,10 @@ function launch(db: Database, job: Job) {
 export function privateShelf(db: Database) {
 	const audio = privateSpeech(db);
 	async function upload(userId: string, request: Request) {
-		if (!["socket", "docker"].includes(process.env.RIFFLE_IMPORTS ?? ""))
+		if (
+			!cloud &&
+			!["socket", "docker"].includes(process.env.RIFFLE_IMPORTS ?? "")
+		)
 			return invalid(503);
 		const format = request.headers.get("x-format") ?? "";
 		const title = decodeURIComponent(
@@ -159,16 +164,25 @@ export function privateShelf(db: Database) {
 			request.headers.get("x-rights") !== "confirmed"
 		)
 			return invalid(400);
-		const data = await request.bytes();
+		if (
+			cloud &&
+			format === "pdf" &&
+			request.headers.get("x-document-consent") !== "sarvam"
+		)
+			return invalid(400);
+		const data = cloud
+			? await readUpload(userId, request)
+			: await request.bytes();
 		if (!data.length || data.length > limit) return invalid(413);
 		const digest = new Bun.CryptoHasher("sha256").update(data).digest("hex");
+		const id = crypto.randomUUID();
 		const job = {
-			id: crypto.randomUUID(),
+			id,
 			userId,
 			title,
 			format,
 			digest,
-			original: Buffer.from(data).toString("base64"),
+			original: cloud ? "r2:" + id : Buffer.from(data).toString("base64"),
 			stage: "processing",
 			updated: new Date(),
 		};
@@ -187,7 +201,14 @@ export function privateShelf(db: Database) {
 			return row;
 		});
 		if (!inserted) return invalid(409);
-		launch(db, job);
+		if (cloud)
+			await startCloud(
+				db,
+				job.id,
+				data,
+				request.headers.get("x-language") === "hi-IN" ? "hi-IN" : "en-IN",
+			);
+		else launch(db, job);
 		return Response.json(inserted, { status: 202 });
 	}
 	return async (userId: string, request: Request) => {
@@ -198,6 +219,8 @@ export function privateShelf(db: Database) {
 			.slice("/v1/me/imports/".length)
 			.split("/");
 		const method = request.method;
+		if (cloud && id === "chunk" && method === "POST")
+			return storeChunk(userId, request);
 		if (id === "shelf" && !action) {
 			if (method === "POST") return upload(userId, request);
 			if (method === "GET") {
@@ -207,9 +230,10 @@ export function privateShelf(db: Database) {
 					.where(eq(books.userId, userId))
 					.orderBy(desc(books.updated));
 				return Response.json({
-					enabled: ["socket", "docker"].includes(
-						process.env.RIFFLE_IMPORTS ?? "",
-					),
+					cloud,
+					enabled:
+						cloud ||
+						["socket", "docker"].includes(process.env.RIFFLE_IMPORTS ?? ""),
 					items: rows.map((r) =>
 						r.stage === "processing" && r.updated < stale()
 							? { ...r, stage: "failed" }
@@ -240,7 +264,8 @@ export function privateShelf(db: Database) {
 				)
 				.returning();
 			if (!job) return invalid(409);
-			launch(db, job);
+			if (cloud) await startCloud(db, job.id);
+			else launch(db, job);
 			return Response.json({ id }, { status: 202 });
 		}
 		if (method === "POST" && action === "audio")
@@ -249,17 +274,23 @@ export function privateShelf(db: Database) {
 			.select({ ...metadata, blocks: books.blocks })
 			.from(books)
 			.where(match);
-		if (!item || !Array.isArray(item.blocks)) return invalid(404);
+		if (
+			!item ||
+			!["ready", "review"].includes(item.stage) ||
+			!Array.isArray(item.blocks)
+		)
+			return invalid(404);
 		const blocks = item.blocks as Block[];
 		if (method === "GET" && !action)
 			return Response.json({
 				...item,
 				blocks,
 				canGenerate:
-					!!process.env.SARVAM_API_KEY &&
-					!process.env.CI &&
-					process.env.RIFFLE_AUDIO_MODE === "release" &&
-					Number(process.env.RIFFLE_BULBUL_LIMIT_INR) > 0,
+					cloud ||
+					(!!process.env.SARVAM_API_KEY &&
+						!process.env.CI &&
+						process.env.RIFFLE_AUDIO_MODE === "release" &&
+						Number(process.env.RIFFLE_BULBUL_LIMIT_INR) > 0),
 			});
 		if (method === "POST" && action === "approve" && item.stage === "review") {
 			const edits: unknown = await request.json();

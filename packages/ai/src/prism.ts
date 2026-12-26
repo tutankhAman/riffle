@@ -101,6 +101,15 @@ export class Prism {
 	#limit = 0;
 	#key = "";
 	#send: Send;
+	#record?: (tokens: number) => Promise<void>;
+	static hosted(key: string, record: (tokens: number) => Promise<void>) {
+		const p = new Prism({ enabled: false, key, limit: "0", path: ":memory:" });
+		if (key && !process.env.CI) {
+			p.#key = key;
+			p.#record = record;
+		}
+		return p;
+	}
 	static fromEnvironment() {
 		const settings = {
 			enabled: process.env.RIFFLE_PRISM_ENABLED === "true" && !process.env.CI,
@@ -156,7 +165,7 @@ export class Prism {
 	async assess(input: Reflection): Promise<Assessment> {
 		const db = this.#db;
 		if (
-			!db ||
+			(!db && !this.#record) ||
 			!input.answer.trim() ||
 			input.answer.length > 2000 ||
 			!input.source.trim() ||
@@ -173,22 +182,25 @@ export class Prism {
 		if (Buffer.byteLength(body) > 30000) return "uncertain";
 		try {
 			const id = db
-				.transaction(() => {
-					const tally = db
-						.query<{ spent: number; recent: number }, []>(
-							"select coalesce(sum(amount),0) spent, count(*) filter(where requested_at>=unixepoch()-60) recent from prism_calls",
-						)
-						.get();
-					if (
-						!tally ||
-						tally.recent >= 120 ||
-						tally.spent + reserve > this.#limit
-					)
-						return;
-					return db.run("insert into prism_calls(amount) values(?)", [reserve])
-						.lastInsertRowid;
-				})
-				.immediate();
+				? db
+						.transaction(() => {
+							const tally = db
+								.query<{ spent: number; recent: number }, []>(
+									"select coalesce(sum(amount),0) spent, count(*) filter(where requested_at>=unixepoch()-60) recent from prism_calls",
+								)
+								.get();
+							if (
+								!tally ||
+								tally.recent >= 120 ||
+								tally.spent + reserve > this.#limit
+							)
+								return;
+							return db.run("insert into prism_calls(amount) values(?)", [
+								reserve,
+							]).lastInsertRowid;
+						})
+						.immediate()
+				: 0;
 			if (id === undefined) return "uncertain";
 			const result = await read(
 				await this.#send("https://api.sarvam.ai/v2/systemone", {
@@ -205,11 +217,14 @@ export class Prism {
 			const billed = billedResponse.safeParse(result);
 			if (!billed.success) return "uncertain";
 			const tokens = billed.data.usage.input_tokens;
-			const changed = db.run(
-				"update prism_calls set amount=?, tokens=? where id=? and tokens is null",
-				[tokens * unitsPerToken, tokens, id],
-			);
-			if (changed.changes !== 1) return "uncertain";
+			if (this.#record) await this.#record(tokens);
+			else if (db) {
+				const changed = db.run(
+					"update prism_calls set amount=?, tokens=? where id=? and tokens is null",
+					[tokens * unitsPerToken, tokens, id],
+				);
+				if (changed.changes !== 1) return "uncertain";
+			}
 			const parsed = decision.safeParse(result);
 			if (!parsed.success) return "uncertain";
 			const {
