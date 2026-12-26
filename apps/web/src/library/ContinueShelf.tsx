@@ -49,9 +49,11 @@ export function CurrentBook({
 				<a className="primary" href={href + "?resume"} onClick={openLink}>
 					<BookOpen aria-hidden="true" /> Resume book
 				</a>
-				<a className="pill" href={href + "?listen"} onClick={openLink}>
-					<Headphones aria-hidden="true" /> Listen
-				</a>
+				{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" && (
+					<a className="pill" href={href + "?listen"} onClick={openLink}>
+						<Headphones aria-hidden="true" /> Listen
+					</a>
+				)}
 			</div>
 			<details>
 				<summary>Reading history</summary>

@@ -210,10 +210,12 @@ export function LibraryView({
 							<LibraryBig aria-hidden="true" />
 							Reading room
 						</a>
-						<a href="#/imports" onClick={openLink}>
-							<BookPlus aria-hidden="true" />
-							Add your own book
-						</a>
+						{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" && (
+							<a href="#/imports" onClick={openLink}>
+								<BookPlus aria-hidden="true" />
+								Add your own book
+							</a>
+						)}
 					</div>
 				)}
 			</div>

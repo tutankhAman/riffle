@@ -1,9 +1,4 @@
-const prints = import.meta.glob<string>("./prints/*.webp", {
-	eager: true,
-	query: "?url",
-	import: "default",
-});
-
+import { artUrl } from "./art";
 export function illustration(bookId: string) {
-	return prints[`./prints/${bookId}.webp`];
+	return artUrl(bookId, "prints");
 }

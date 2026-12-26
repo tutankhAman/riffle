@@ -21,7 +21,8 @@ export function switchText() {
 type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
 	if (isPrepared(story))
-		return layer === "hook" ? null : (
+		return import.meta.env?.VITE_RIFFLE_READER_ONLY === "true" ||
+			layer === "hook" ? null : (
 			<BookPlayer
 				story={story}
 				key={story.editionId + ":" + (account?.snapshot.epoch ?? "guest")}

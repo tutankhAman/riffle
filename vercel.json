@@ -1,0 +1,41 @@
+{
+	"framework": null,
+	"bunVersion": "1.4.x",
+	"regions": ["sin1"],
+	"outputDirectory": "apps/web/dist",
+	"rewrites": [
+		{
+			"source": "/v1/:path*",
+			"destination": "/api/server"
+		},
+		{
+			"source": "/api/auth/:path*",
+			"destination": "/api/server"
+		}
+	],
+	"headers": [
+		{
+			"source": "/(.*)",
+			"headers": [
+				{
+					"key": "X-Content-Type-Options",
+					"value": "nosniff"
+				},
+				{
+					"key": "Referrer-Policy",
+					"value": "no-referrer"
+				},
+				{
+					"key": "Permissions-Policy",
+					"value": "camera=(), microphone=(self), geolocation=()"
+				},
+				{
+					"key": "Content-Security-Policy",
+					"value": "default-src 'self'; script-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://riffle-art.tutankhaman.workers.dev; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+				}
+			]
+		}
+	],
+	"installCommand": "bun install --frozen-lockfile",
+	"buildCommand": "bash scripts/build-vercel.sh"
+}

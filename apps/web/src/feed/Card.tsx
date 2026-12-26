@@ -129,9 +129,9 @@ export function Card({
 			</button>
 		</div>
 	);
-	const speakerSlot = active && isPrepared(story) && (
-		<div className="speaker-slot" ref={setSpeaker} />
-	);
+	const speakerSlot = import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+		active &&
+		isPrepared(story) && <div className="speaker-slot" ref={setSpeaker} />;
 	return (
 		<>
 			<article className="card" style={cardTheme(story.bookId)}>

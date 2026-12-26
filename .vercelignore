@@ -1,0 +1,10 @@
+.riffle
+.env*
+docs
+context
+apps/video
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/.turbo

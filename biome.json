@@ -4,6 +4,7 @@
 			"**",
 			"!!context",
 			"!!.riffle",
+			"!!.vercel",
 			"!!**/dist",
 			"!!**/node_modules",
 			"!!**/test-results",

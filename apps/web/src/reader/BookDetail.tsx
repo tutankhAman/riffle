@@ -111,7 +111,9 @@ export function BookDetail({ story }: { story: Story }) {
 							href={"#/volume/" + story.id + "/0"}
 							onClick={openLink}
 						>
-							Read or listen
+							{import.meta.env?.VITE_RIFFLE_READER_ONLY === "true"
+								? "Read book"
+								: "Read or listen"}
 						</a>
 					</div>
 				</div>

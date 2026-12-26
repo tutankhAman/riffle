@@ -486,37 +486,39 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 							</div>
 						</details>
 					)}
-					{(!("owner" in story) || consent) && (data || speech) && (
-						<BookPlayer
-							chapter={timeline}
-							{...("owner" in story ? { privateReader: story.owner } : {})}
-							key={session}
-							story={story}
-							firstBlock={initial}
-							autoPlay={intent === "listen" && !session}
-							currentBlock={() => point.current.ordinal}
-							currentOffset={() => point.current.offset}
-							currentText={() =>
-								data?.blocks.find((b) => b.ordinal === point.current.ordinal)
-									?.text ?? ""
-							}
-							onActiveChange={(active, isPaused) => {
-								play(active);
-								pause(isPaused);
-								if (!active) {
-									detach(false);
-									speak(undefined);
+					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+						(!("owner" in story) || consent) &&
+						(data || speech) && (
+							<BookPlayer
+								chapter={timeline}
+								{...("owner" in story ? { privateReader: story.owner } : {})}
+								key={session}
+								story={story}
+								firstBlock={initial}
+								autoPlay={intent === "listen" && !session}
+								currentBlock={() => point.current.ordinal}
+								currentOffset={() => point.current.offset}
+								currentText={() =>
+									data?.blocks.find((b) => b.ordinal === point.current.ordinal)
+										?.text ?? ""
 								}
-							}}
-							onHeard={heard}
-							onBlock={onBlock}
-							onProgress={(ordinal, offset) => {
-								point.current = { ordinal, offset };
-								audioPoint.current = point.current;
-								moved();
-							}}
-						/>
-					)}
+								onActiveChange={(active, isPaused) => {
+									play(active);
+									pause(isPaused);
+									if (!active) {
+										detach(false);
+										speak(undefined);
+									}
+								}}
+								onHeard={heard}
+								onBlock={onBlock}
+								onProgress={(ordinal, offset) => {
+									point.current = { ordinal, offset };
+									audioPoint.current = point.current;
+									moved();
+								}}
+							/>
+						)}
 					{panel}
 					{document.fullscreenEnabled && (
 						<button
