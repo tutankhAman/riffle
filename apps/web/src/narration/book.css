@@ -56,14 +56,6 @@
 	.spoken-caption {
 	display: none;
 }
-.card:has(audio[data-speaking="opening"]) .spoken-opening,
-.card:has(audio[data-speaking="hook"]) .spoken-hook {
-	background: #ffe3ac;
-	color: #452716;
-	border-radius: 0.14em;
-	box-decoration-break: clone;
-	-webkit-box-decoration-break: clone;
-}
 @media (max-width: 500px) {
 	.book-audio {
 		gap: 0.125rem 0.5rem;

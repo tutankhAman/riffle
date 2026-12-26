@@ -127,7 +127,6 @@ export function Card({
 					story={story}
 					locale={translated ? "hi" : "en"}
 					speaker={speaker}
-					opening={setup ? setup.length / (setup.length + hook.length) : 0}
 				/>
 			)}
 			<div className="copy">
@@ -136,7 +135,7 @@ export function Card({
 				)}
 				{setup && (
 					<p className="setup" lang={translated ? "hi" : "en"}>
-						<span className="spoken-opening">{setup}</span>
+						{setup}
 					</p>
 				)}
 				<h1
@@ -145,7 +144,7 @@ export function Card({
 					lang={translated ? "hi" : "en"}
 				>
 					{isPrepared(story) ? (
-						<span className="spoken-hook">{hook}</span>
+						hook
 					) : story.format === "Quote" ? (
 						<q>{copy.hook}</q>
 					) : (

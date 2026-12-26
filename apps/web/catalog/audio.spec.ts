@@ -25,10 +25,10 @@ test("card text and narration switch together and speed carries across cards", a
 	const pause = active.getByRole("button", { name: "Pause" });
 	const settings = active.getByRole("button", { name: "Card settings" });
 	const audio = active.locator("audio");
-	await expect(audio).toHaveAttribute("data-speaking", "opening");
-	await expect(active.locator(".spoken-opening")).toHaveCSS(
+	await expect(audio).toHaveAttribute("data-speaking", "true");
+	await expect(active.locator(".setup")).toHaveCSS(
 		"background-color",
-		"rgb(255, 227, 172)",
+		"rgba(0, 0, 0, 0)",
 	);
 	await expect(active.getByLabel("Card language")).toBeHidden();
 	const speaker = active.getByRole("button", {
@@ -52,9 +52,9 @@ test("card text and narration switch together and speed carries across cards", a
 	await audio.evaluate((node: HTMLAudioElement) => {
 		node.currentTime = node.duration * 0.85;
 	});
-	await expect(active.locator(".spoken-hook")).toHaveCSS(
+	await expect(active.locator("h1")).toHaveCSS(
 		"background-color",
-		"rgb(255, 227, 172)",
+		"rgba(0, 0, 0, 0)",
 	);
 	await active.getByLabel("Card language").selectOption("hi");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
@@ -64,13 +64,13 @@ test("card text and narration switch together and speed carries across cards", a
 	expect(
 		await original.evaluate((node) => (node as HTMLAudioElement).paused),
 	).toBe(true);
-	await expect(audio).toHaveAttribute("data-speaking", /opening|hook/);
+	await expect(audio).toHaveAttribute("data-speaking", "true");
 	await page.getByRole("button", { name: "Next story" }).click();
 	await expect.poll(() => requests.length).toBe(3);
 	expect(requests[2]).toMatch(/^GET \/v1\/audio\/[^/]+\/hi$/);
 	expect(requests[2]).not.toBe(prefix + "/hi");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
-	await expect(audio).toHaveAttribute("data-speaking", /opening|hook/);
+	await expect(audio).toHaveAttribute("data-speaking", "true");
 	await expect(audio).toHaveJSProperty("playbackRate", 1.25);
 	const latest = await active.locator("audio").elementHandle();
 	await active.locator('[href^="#/read/"]').click();

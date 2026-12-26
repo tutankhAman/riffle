@@ -45,12 +45,10 @@ function readSpeed() {
 export function HookPlayer({
 	story,
 	locale,
-	opening,
 	speaker,
 }: {
 	story: Story;
 	locale: Locale;
-	opening: number;
 	speaker: HTMLDivElement;
 }) {
 	const onListen = useListen(story);
@@ -178,7 +176,6 @@ export function HookPlayer({
 						url={url}
 						speed={speed}
 						speaker={speaker}
-						opening={opening}
 						onListen={onListen}
 					/>
 				)}
@@ -192,9 +189,7 @@ function Recording({
 	onListen,
 	speed,
 	speaker,
-	opening,
 }: {
-	opening: number;
 	url: string;
 	onListen: () => void;
 	speed: number;
@@ -335,7 +330,6 @@ function Recording({
 			);
 		}
 	}
-	// One streamed clip covers the card. Estimate the line transition once duration is known.
 	const playing = state === "playing";
 	const Icon = playing ? Pause : state === "waiting" ? X : Headphones;
 	return (
@@ -353,13 +347,7 @@ function Recording({
 				)}
 			<audio
 				ref={audio}
-				data-speaking={
-					playing
-						? opening && (!duration || elapsed < duration * opening)
-							? "opening"
-							: "hook"
-						: undefined
-				}
+				data-speaking={playing || undefined}
 				preload="none"
 				onPlaying={() => setState("playing")}
 				onPause={() =>
