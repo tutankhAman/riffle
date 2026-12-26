@@ -190,6 +190,7 @@ export function directoryRoutes(db: Database) {
 						ordinal: segments.ordinal,
 						chapter: segments.chapter,
 						text: segments.content,
+						before: sql<number>`(select coalesce(sum(char_length(content)),0)::int from source_segments where edition_id=${params.id} and ordinal<${query.start})`,
 						total: sql<number>`(select count(*)::int from source_segments where edition_id=${params.id})`,
 						contents: sql<
 							{ chapter: string; ordinal: number; characters: number }[]
@@ -216,6 +217,7 @@ export function directoryRoutes(db: Database) {
 				return {
 					contents: rows[0].contents,
 					total: rows[0].total,
+					before: rows[0].before,
 					blocks: rows
 						.slice(0, 24)
 						.map(({ ordinal, chapter, text }) => ({ ordinal, chapter, text })),

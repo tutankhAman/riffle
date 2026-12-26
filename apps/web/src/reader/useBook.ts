@@ -8,6 +8,7 @@ export type WindowData = {
 	blocks: (Section & { text: string })[];
 	next: number | null;
 	total: number;
+	before: number;
 };
 const client = createClient(location.origin);
 
@@ -30,14 +31,18 @@ export function useBook(story: ReadingBook, start: number) {
 					}));
 				const total = story.blocks.length;
 				const contents: Section[] = [];
+				let before = 0;
 				story.blocks.forEach(({ chapter, text }, ordinal) => {
+					const length = Array.from(text).length;
+					if (ordinal < request.start) before += length;
 					const last = contents.at(-1);
 					if (last?.chapter === chapter)
-						last.characters = (last.characters ?? 0) + text.length;
-					else contents.push({ ordinal, chapter, characters: text.length });
+						last.characters = (last.characters ?? 0) + length;
+					else contents.push({ ordinal, chapter, characters: length });
 				});
 				return {
 					blocks,
+					before,
 					total,
 					contents,
 					next: request.start + 24 < total ? request.start + 24 : null,
@@ -60,7 +65,11 @@ export function useBook(story: ReadingBook, start: number) {
 				if (!controller.signal.aborted)
 					set((old) =>
 						old && request.append && old.next === request.start
-							? { ...page, blocks: [...old.blocks, ...page.blocks] }
+							? {
+									...page,
+									before: old.before,
+									blocks: [...old.blocks, ...page.blocks],
+								}
 							: page,
 					);
 			})

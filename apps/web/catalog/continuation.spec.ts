@@ -141,3 +141,30 @@ test("the chapter menu returns to the full opening before the card", async ({
 	);
 	await expect(beginning).toBeInViewport();
 });
+
+test("book-wide progress and story marker survive a chapter jump", async ({
+	page,
+}) => {
+	await page.goto("/#/read/pride-and-prejudice-v1-20");
+	const bar = page.getByRole("progressbar", { name: "Book position" });
+	const marker = page.getByRole("button", {
+		name: "Return to highlighted story",
+	});
+	await expect(marker).toBeInViewport();
+	const position = Number(await bar.getAttribute("value"));
+	expect(position).toBeGreaterThan(10);
+	const originalMarker = await marker.getAttribute("style");
+	const quote = await page.locator("mark.card-excerpt").first().innerText();
+	await page.getByLabel("Go to chapter").selectOption({ label: "Chapter 1" });
+	await expect(bar).toHaveAttribute("value", "0");
+	await expect(marker).toHaveAttribute("style", originalMarker!);
+	await marker.click();
+	await expect(page.locator("mark.card-excerpt").first()).toBeInViewport();
+	await expect(page.locator("mark.card-excerpt").first()).toHaveText(quote);
+	await expect(bar).toHaveAttribute("value", String(position));
+	await page.getByRole("button", { name: "Next page" }).click();
+	await expect
+		.poll(async () => Number(await bar.getAttribute("value")))
+		.toBeGreaterThan(position);
+	await expect(marker).toHaveAttribute("style", originalMarker!);
+});

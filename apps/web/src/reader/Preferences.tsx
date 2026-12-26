@@ -476,7 +476,7 @@ function Panel({
 								<legend>On the page</legend>
 								{toggle("Reading progress", "progress")}
 								{toggle("Show titles", "titles")}
-								{p.mode === "page" && toggle("Page numbers", "pageNumbers")}
+								{toggle("Book location", "pageNumbers")}
 								{toggle("Time remaining", "time")}
 								{toggle("Highlight narration", "highlight")}
 								{toggle("Follow narration", "follow")}

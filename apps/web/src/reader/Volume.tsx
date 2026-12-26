@@ -30,6 +30,7 @@ import {
 	turnWidth,
 	type Location,
 } from "./pages";
+import { BookPosition } from "./BookPosition";
 import { useBook } from "./useBook";
 import { useReading } from "./useReading";
 import "./volume.css";
@@ -83,7 +84,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	);
 	const [end, setEnd] = useState(false);
 	const [atStart, setStart] = useState(true);
-	const [page, setPage] = useState(1);
+
 	const pending = useRef(false);
 	const first = data?.blocks[0]?.ordinal;
 	const chapter = data?.contents
@@ -118,11 +119,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			: el.scrollHeight - el.clientHeight - el.scrollTop;
 		setEnd(remain < 2 && next === null);
 		setStart((paged ? el.scrollLeft : el.scrollTop) < 2);
-		setPage(
-			paged
-				? Math.round(el.scrollLeft / turnWidth(el)) + 1
-				: Math.floor(el.scrollTop / el.clientHeight) + 1,
-		);
 		if (
 			next != null &&
 			!failed &&
@@ -194,17 +190,26 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	useLayoutEffect(() => {
 		if (speech && prefs.follow && !detached) show(speech);
 	}, [speech, prefs.follow, detached]);
-	function jump(ordinal: number) {
-		framing.current = false;
+	function jump(ordinal: number, returnToStory = false) {
+		framing.current = returnToStory;
 		reset((n) => n + 1);
 		speak(undefined);
 		play(false);
 		detach(false);
 		audioPoint.current = null;
-		point.current = { ordinal, offset: 0 };
+		point.current = returnToStory ? opening : { ordinal, offset: 0 };
 		setPlace(point.current);
 		setTrim(0);
 		moved();
+		if (returnToStory) {
+			if (first === ordinal && text.current) {
+				scrollIntent.current = false;
+				frameExcerpt(text.current, paged);
+				if (paged) reveal(text.current, opening, true);
+				check();
+			} else load({ start: ordinal, append: false });
+			return;
+		}
 		if (ordinal === first && text.current) {
 			text.current.scrollTo(0, 0);
 			check();
@@ -375,11 +380,6 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			}),
 		[data, trim, excerpt, initial, opening.offset],
 	);
-	const percent = data
-		? end
-			? 100
-			: Math.floor((100 * place.ordinal) / data.total)
-		: 0;
 	// Estimate the unread part of this chapter even when its last window has not loaded.
 	const minutes =
 		data && chapter
@@ -594,19 +594,20 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					>
 						<ChevronLeft />
 					</button>
-					<span>
-						{prefs.progress && percent + "%"}
-						{prefs.pageNumbers && paged && (
-							<span className="volume-count">Page {page}</span>
-						)}
-					</span>
-					{prefs.progress && (
-						<progress aria-label="Book position" value={percent} max={100} />
-					)}
-					<span>
-						{prefs.time &&
-							(end ? "End of book" : minutes + " min left in chapter")}
-					</span>
+					<BookPosition
+						data={data}
+						place={place}
+						prefs={prefs}
+						minutes={minutes}
+						end={end}
+						storyStart={fromCard ? opening : undefined}
+						storyEnd={
+							excerpt?.block === undefined
+								? undefined
+								: { ordinal: excerpt.block, offset: excerpt.offset ?? 0 }
+						}
+						onReturn={() => jump(Math.max(0, opening.ordinal - 6), true)}
+					/>
 					<button
 						type="button"
 						aria-label="Next page"
