@@ -1,3 +1,4 @@
+import { account } from "../account/port";
 import type { Story } from "@riffle/core/catalog";
 import { useListen, usePlayback } from "./usePlayback";
 import { createPortal } from "react-dom";
@@ -106,21 +107,23 @@ export function HookPlayer({
 		window.addEventListener("storage", sync);
 		return () => window.removeEventListener("storage", sync);
 	}, []);
+	const canListen = import.meta.env?.VITE_RIFFLE_CLOUD !== "true" || !!account;
 	const url = "/v1/audio/" + encodeURIComponent(story.id) + "/" + locale;
 	return (
 		<div className="hook-player" ref={menu}>
-			{createPortal(
-				<button
-					type="button"
-					className="hook-mute"
-					aria-label={label}
-					title={label}
-					onClick={toggleMute}
-				>
-					<Volume aria-hidden="true" />
-				</button>,
-				speaker,
-			)}
+			{canListen &&
+				createPortal(
+					<button
+						type="button"
+						className="hook-mute"
+						aria-label={label}
+						title={label}
+						onClick={toggleMute}
+					>
+						<Volume aria-hidden="true" />
+					</button>,
+					speaker,
+				)}
 			<button
 				ref={trigger}
 				type="button"
@@ -156,30 +159,36 @@ export function HookPlayer({
 						</option>
 					</select>
 				</label>
-				<label>
-					Speed
-					<select
-						aria-label="Playback speed"
-						value={speed}
-						onChange={(event) => {
-							const value = Number(event.target.value);
-							setSpeed(value);
-							sessionSpeed = value;
-							try {
-								localStorage.setItem(speedKey, String(value));
-							} catch {
-								/* Session fallback above. */
-							}
-						}}
-					>
-						{speeds.map((value) => (
-							<option key={value} value={value}>
-								{value}×
-							</option>
-						))}
-					</select>
-				</label>
-				{!muted && (
+				{canListen ? (
+					<label>
+						Speed
+						<select
+							aria-label="Playback speed"
+							value={speed}
+							onChange={(event) => {
+								const value = Number(event.target.value);
+								setSpeed(value);
+								sessionSpeed = value;
+								try {
+									localStorage.setItem(speedKey, String(value));
+								} catch {
+									/* Session fallback above. */
+								}
+							}}
+						>
+							{speeds.map((value) => (
+								<option key={value} value={value}>
+									{value}×
+								</option>
+							))}
+						</select>
+					</label>
+				) : (
+					<a href="#/profile" className="pill">
+						Sign in to listen
+					</a>
+				)}
+				{canListen && !muted && (
 					<Recording
 						key={url}
 						url={url}
