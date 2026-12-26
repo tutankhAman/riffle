@@ -10,6 +10,7 @@ import {
 export type Passage = {
 	block: number;
 	text: string;
+	translation?: string;
 	offset: number;
 	player: HTMLAudioElement;
 };
@@ -81,10 +82,16 @@ export function SpokenLine({
 	return (
 		<>
 			{slice(trimStart, passage.offset)}
-			<SpokenWords
-				passage={passage}
-				trim={Math.max(0, trimStart - passage.offset)}
-			/>
+			{passage.translation ? (
+				<mark className="spoken" aria-current="true">
+					{passage.text.slice(Math.max(0, trimStart - passage.offset))}
+				</mark>
+			) : (
+				<SpokenWords
+					passage={passage}
+					trim={Math.max(0, trimStart - passage.offset)}
+				/>
+			)}
 			{slice(passage.offset + passage.text.length)}
 		</>
 	);

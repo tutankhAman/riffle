@@ -56,7 +56,7 @@ export function prepare(
 		const response = await fetch(
 			privateReader
 				? "/v1/me/imports/" + encodeURIComponent(idea) + "/audio?" + query
-				: "/v1/audio/" + encodeURIComponent(idea) + "/en?" + query,
+				: "/v1/audio/" + encodeURIComponent(idea) + "/" + locale + "?" + query,
 			{
 				method: "POST",
 				...(privateReader
@@ -96,7 +96,13 @@ export function prepare(
 			response.headers.get("X-Speech-Text") ?? "",
 		);
 		const offset = Number(response.headers.get("X-Speech-Offset"));
-		return { ...point, passage: { block: point.position.block, text, offset } };
+		const translation = decodeURIComponent(
+			response.headers.get("X-Translation") ?? "",
+		);
+		return {
+			...point,
+			passage: { block: point.position.block, text, offset, translation },
+		};
 	}
 	// A failed lookahead must not interrupt the current clip or start retries.
 	const ready = load().catch(() => null);

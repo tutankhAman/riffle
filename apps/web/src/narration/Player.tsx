@@ -4,7 +4,7 @@ import { useListen, usePlayback } from "./usePlayback";
 import { Headphones, Pause } from "lucide-react";
 import { useRef, useLayoutEffect, useState } from "react";
 import { isPrepared, type Story } from "@riffle/core/catalog";
-import { update, useSession } from "../library/session";
+import { currentData, update, useSession } from "../library/session";
 
 export function setNarration(hindi: boolean) {
 	update((data) => ({
@@ -20,12 +20,20 @@ export function switchText() {
 }
 type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
+	const locale = currentData().taste.narrationLocale ?? "en";
 	if (isPrepared(story))
 		return import.meta.env?.VITE_RIFFLE_READER_ONLY === "true" ||
 			layer === "hook" ? null : (
 			<BookPlayer
 				story={story}
-				key={story.editionId + ":" + (account?.snapshot.epoch ?? "guest")}
+				locale={locale}
+				key={
+					story.editionId +
+					":" +
+					locale +
+					":" +
+					(account?.snapshot.epoch ?? "guest")
+				}
 			/>
 		);
 	return <SamplePlayer story={story} layer={layer} />;

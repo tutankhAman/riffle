@@ -563,7 +563,7 @@ export function BookPlayer({
 					className="spoken-caption"
 					lang={locale === "od" ? "or" : locale}
 				>
-					<SpokenWords passage={passage} />
+					{passage.translation || <SpokenWords passage={passage} />}
 				</div>
 			)}
 			<span role="status">{status}</span>

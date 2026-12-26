@@ -82,13 +82,11 @@ export default function Volume({
 	const [place, setPlace] = useState(opening);
 	const point = useRef(opening);
 	const audioPoint = useRef<Location | null>(null);
-	const [defaultLocale] = useState(
-		() => currentData().taste.narrationLocale ?? "en",
+	const bookLocale =
+		"owner" in story && story.language !== "other" ? story.language : undefined;
+	const [locale, setLocale] = useState(
+		() => currentData().taste.narrationLocale ?? bookLocale ?? "en",
 	);
-	const [bookLocale, setLocale] = useState<typeof defaultLocale | undefined>(
-		"owner" in story && story.language !== "other" ? story.language : undefined,
-	);
-	const locale = bookLocale ?? defaultLocale;
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
@@ -519,7 +517,7 @@ export default function Volume({
 									</p>
 								)}
 								<label>
-									Book language
+									Listen in
 									<select
 										value={locale}
 										onChange={(e) => {
@@ -541,20 +539,40 @@ export default function Volume({
 										onChange={(e) => allow(e.target.checked)}
 									/>{" "}
 									I have narration rights and agree to send requested passages
-									to Sarvam. Audio stays in my private library.
+									to Sarvam for narration and translation when needed. Audio
+									stays in my private library.
 								</label>
 							</div>
 						</details>
 					)}
 					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
 						(!("owner" in story) || consent) &&
+						!playing && (
+							<select
+								aria-label="Listen in"
+								title="Listen in · Sarvam translates passages as needed"
+								className="listen-language"
+								value={locale}
+								onChange={(e) => {
+									if (isNarrationLocale(e.target.value))
+										setLocale(e.target.value);
+								}}
+							>
+								{narrationLocales.map((code) => (
+									<option key={code} value={code}>
+										{narrationLanguages[code]}
+									</option>
+								))}
+							</select>
+						)}
+					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+						(!("owner" in story) || consent) &&
 						(data || speech) && (
 							<BookPlayer
 								chapter={timeline}
-								{...("owner" in story
-									? { privateReader: story.owner, locale }
-									: {})}
-								key={session}
+								{...("owner" in story ? { privateReader: story.owner } : {})}
+								locale={locale}
+								key={locale + ":" + session}
 								story={story}
 								firstBlock={initial}
 								autoPlay={intent === "listen" && !session}

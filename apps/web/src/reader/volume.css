@@ -513,3 +513,13 @@ main.book-stage {
 	border-radius: 8px;
 	margin: 4px 0 12px;
 }
+.volume-bar .listen-language {
+	max-width: min(22vw, 110px);
+	min-height: 36px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	padding: 0 6px;
+	font-size: 0.82rem;
+	color: var(--ink);
+	background: var(--paper);
+}
