@@ -957,18 +957,21 @@ main[data-zen] .continue {
 }
 @media (min-width: 960px) {
 	[data-page="discover"]:has(> .sidebar) {
-		--view-motion: 440ms cubic-bezier(0.22, 0.8, 0.2, 1);
+		--view-duration: 500ms;
+		--view-motion: var(--view-duration) cubic-bezier(0.22, 0.8, 0.2, 1);
 	}
+	/* Include the next-card peek in the clipping area without moving the panels at rest. */
 	.book-margin,
 	.discover-margin {
+		bottom: calc(-1 * var(--peek));
+		padding-bottom: var(--peek);
 		overflow: clip;
 	}
 	main[data-zen] :is(.card, .desktop-actions, .pager) {
 		translate: calc((84px - var(--side-width)) / 2) 0;
 	}
 	main[data-zen] :is(.book-details, .discover-aside) {
-		translate: 0 calc(100% + 2rem);
-		opacity: 0;
+		translate: 0 calc(100% + 2rem + var(--peek) + 16px);
 		visibility: hidden;
 	}
 }
@@ -979,8 +982,7 @@ main[data-zen] .continue {
 	[data-page="discover"] :is(.book-details, .discover-aside) {
 		transition:
 			translate var(--view-motion),
-			opacity var(--view-motion),
-			visibility var(--view-motion);
+			visibility var(--view-duration) linear;
 	}
 	[data-page="discover"] > .sidebar {
 		transition:
@@ -989,5 +991,31 @@ main[data-zen] .continue {
 	}
 	.view-toggle::before {
 		transition: transform var(--view-motion);
+	}
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+	/* Motion spring, 500ms with 0.3 bounce. Share the same progress across the layout. */
+	[data-page="discover"]:has(> .sidebar) {
+		--view-motion: var(--view-duration)
+			linear(
+				0,
+				0.1405,
+				0.4112,
+				0.6703,
+				0.8609,
+				0.9756,
+				1.0301,
+				1.0458,
+				1.0411,
+				1.0291,
+				1.0168,
+				1.0075,
+				1.0017,
+				0.9989,
+				0.9979,
+				0.998,
+				1
+			);
 	}
 }
