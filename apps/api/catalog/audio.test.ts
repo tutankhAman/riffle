@@ -25,10 +25,20 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 	for (let i = 0; i < bytes.length; i += 144)
 		bytes.set([255, 243, 100, 196], i);
 	let calls = 0;
-	const dev = audioRoutes(db, origin, store, true, async () => {
+	const generate = async () => {
 		calls++;
 		return new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
-	});
+	};
+	const dev = audioRoutes(db, origin, store, true, generate);
+	const guest = audioRoutes(
+		db,
+		origin,
+		store,
+		true,
+		generate,
+		undefined,
+		async () => false,
+	);
 	const disabled = async () => {
 		throw Error("Disabled");
 	};
@@ -49,9 +59,14 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 			(await dev.handle(request("/en?part=book&block=900000"))).status,
 		).toBe(404);
 		expect(calls).toBe(0);
+		expect((await guest.handle(request("/en?part=book"))).status).toBe(401);
+		expect(
+			(await guest.handle(request("/hi?part=translation&block=0"))).status,
+		).toBe(401);
+		expect((await guest.handle(request("/hi?part=card"))).status).toBe(200);
 		const results = await Promise.all([
-			dev.handle(request()),
-			dev.handle(request()),
+			guest.handle(request()),
+			guest.handle(request()),
 		]);
 		for (const response of results) {
 			expect(response.status).toBe(200);

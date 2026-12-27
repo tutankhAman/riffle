@@ -75,6 +75,7 @@ export function audioRoutes(
 	development = developmentAudio(origin, process.env),
 	generate?: (clip: BulbulClip) => Promise<Response>,
 	localize = translate,
+	canReadBook?: (headers: Headers) => Promise<boolean>,
 ) {
 	const provider = development ? "flux" : "bulbul";
 	// Keep streamed objects separate from unreviewed legacy batch output.
@@ -148,6 +149,8 @@ export function audioRoutes(
 					return status(403, { error: "origin" });
 				const reading = part === "translation";
 				const book = part === "book" || reading;
+				if (book && canReadBook && !(await canReadBook(request.headers)))
+					return status(401, { error: "sign_in" });
 				if (
 					(heading && !reading) ||
 					(reading && (locale === "en" || block === undefined)) ||

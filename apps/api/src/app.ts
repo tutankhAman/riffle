@@ -54,11 +54,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 			set.headers["x-request-id"] = crypto.randomUUID();
 			set.headers["cache-control"] = "no-store";
 			const path = new URL(request.url).pathname;
-			if (
-				cloud &&
-				request.method === "POST" &&
-				(path.startsWith("/v1/audio/") || path === "/v1/recall")
-			) {
+			if (cloud && request.method === "POST" && path === "/v1/recall") {
 				if (request.headers.get("origin") !== origin)
 					return status(403, { error: "origin" });
 				if (!(await auth.api.getSession({ headers: request.headers })))
@@ -153,6 +149,10 @@ export function createApp(db: Database, origin: string, secret: string) {
 				cloud ? scoped("narration/") : undefined,
 				undefined,
 				speak,
+				undefined,
+				cloud
+					? async (headers) => !!(await auth.api.getSession({ headers }))
+					: undefined,
 			),
 		)
 		.use(
