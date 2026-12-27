@@ -1,4 +1,5 @@
 import type { createAuth } from "@riffle/auth/server";
+import { comparisonClip } from "@riffle/ai/speech";
 import {
 	isNarrationLocale,
 	type NarrationLocale,
@@ -162,8 +163,14 @@ export function comparisonRoutes(
 						item.block === block &&
 						item.source === text,
 				);
-				if (sample && target !== "en")
-					return { text: sample.translations[target], reviewed: true };
+				if (sample && target !== "en") {
+					const translation = sample.translations[target];
+					return {
+						text: translation,
+						reviewed: true,
+						recording: comparisonClip(edition, target, translation).file,
+					};
+				}
 				const [hit] = await db
 					.select({ value: translations.content })
 					.from(translations)

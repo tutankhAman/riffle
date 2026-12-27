@@ -93,7 +93,11 @@ test("public comparisons resolve a published range in all ten languages without 
 	for (const [target, text] of Object.entries(sample.translations)) {
 		const response = await call(path, { ...body, target });
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ reviewed: true, text });
+		const result = await response.json();
+		expect(result).toMatchObject({ reviewed: true, text });
+		expect(result.recording).toMatch(
+			new RegExp("^" + target + "-[0-9a-f]{16}\\.mp3$"),
+		);
 	}
 	expect(Object.keys(sample.translations)).toHaveLength(10);
 	expect(
