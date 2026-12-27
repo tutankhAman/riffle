@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useState, type RefObject } from "react";
+import {
+	useEffect,
+	useEffectEvent,
+	useRef,
+	useState,
+	type RefObject,
+} from "react";
 import { readingSegments } from "@riffle/core/speechSegments";
 import {
 	isNarrationLocale,
@@ -59,10 +65,16 @@ export function useTranslation(
 	data: WindowData | undefined,
 	article: RefObject<HTMLElement | null>,
 	source: NarrationLocale | undefined,
+	preferred: NarrationLocale | undefined,
+	onChange: () => void,
 ) {
-	const [target, choose] = useState<NarrationLocale>();
+	const [language, choose] = useState(
+		"owner" in story ? source : (preferred ?? source),
+	);
+	const locale = language === source ? undefined : language;
 	const [consent, allow] = useState(false);
-	const locale = "owner" in story && !consent ? undefined : target;
+	const [requested, request] = useState<NarrationLocale>();
+	const permission = useRef<HTMLDialogElement>(null);
 	const [lines, setLines] = useState(new Map<number | string, string>());
 	const [status, setStatus] = useState<"loading" | "failed" | "idle">("idle");
 	const [attempt, retry] = useState(0);
@@ -130,61 +142,82 @@ export function useTranslation(
 			clearTimeout(timer);
 		};
 	}, [story, data, article, locale, attempt]);
+	function apply(next: NarrationLocale | undefined) {
+		onChange();
+		setLines(new Map());
+		setStatus(next === source ? "idle" : "loading");
+		choose(next);
+	}
+	const picker = (
+		<select
+			aria-label="Read and listen in"
+			title="Read and listen in"
+			value={language ?? ""}
+			onChange={(event) => {
+				const value = event.currentTarget.value;
+				const next = isNarrationLocale(value) ? value : undefined;
+				event.currentTarget.closest("dialog")?.close();
+				if ("owner" in story && next && next !== source && !consent) {
+					request(next);
+					permission.current?.showModal();
+					return;
+				}
+				apply(next);
+			}}
+		>
+			{!source && <option value="">Original</option>}
+			{narrationLocales.map((code) => (
+				<option key={code} value={code}>
+					{narrationLanguages[code]}
+				</option>
+			))}
+		</select>
+	);
 	return {
+		language,
 		locale,
 		lines,
-		control: (
-			<>
-				<label className="aa-toggle">
-					Read in
-					<select
-						value={target ?? ""}
-						onChange={(event) => {
-							const value = event.currentTarget.value;
-							setLines(new Map());
-							setStatus("idle");
-							choose(isNarrationLocale(value) ? value : undefined);
+		picker,
+		control: <label className="aa-toggle">Read and listen in{picker}</label>,
+		permission: "owner" in story && (
+			<dialog
+				className="translation-permission"
+				ref={permission}
+				aria-label="Translate private book"
+				onKeyDown={(e) => e.stopPropagation()}
+			>
+				<form method="dialog">
+					<strong>
+						Read and listen in {requested && narrationLanguages[requested]}?
+					</strong>
+					<p>
+						I have translation rights and agree to send visible passages to
+						Sarvam for AI translation.
+					</p>
+					<button type="submit">Cancel</button>
+					<button
+						type="submit"
+						className="primary"
+						onClick={() => {
+							allow(true);
+							apply(requested);
 						}}
 					>
-						<option value="">
-							Original{source ? " · " + narrationLanguages[source] : ""}
-						</option>
-						{narrationLocales
-							.filter((code) => code !== source)
-							.map((code) => (
-								<option key={code} value={code}>
-									{narrationLanguages[code]}
-								</option>
-							))}
-					</select>
-				</label>
-				{target &&
-					("owner" in story ? (
-						<label>
-							<input
-								type="checkbox"
-								checked={consent}
-								onChange={(e) => {
-									allow(e.currentTarget.checked);
-									setLines(new Map());
-									setStatus("idle");
-								}}
-							/>{" "}
-							I have translation rights and agree to send visible passages to
-							Sarvam for AI translation.
-						</label>
-					) : (
-						<small>
-							Sarvam translates visible paragraphs. The original stays visible
-							until each translation is ready.
-						</small>
-					))}
-			</>
+						Agree and translate
+					</button>
+				</form>
+			</dialog>
 		),
 		notice: locale && status !== "idle" && (
 			<div role="status" className="reading-translation">
 				{status === "failed" ? (
-					<button type="button" onClick={() => retry((n) => n + 1)}>
+					<button
+						type="button"
+						onClick={() => {
+							setStatus("loading");
+							retry((n) => n + 1);
+						}}
+					>
 						{narrationLanguages[locale]} unavailable · Retry
 					</button>
 				) : (

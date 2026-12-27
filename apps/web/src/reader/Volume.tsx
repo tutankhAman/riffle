@@ -1,10 +1,5 @@
 import { currentData } from "../library/session";
-import {
-	languageTag,
-	narrationLocales,
-	narrationLanguages,
-	isNarrationLocale,
-} from "@riffle/core/languages";
+import { languageTag, narrationLanguages } from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
@@ -85,9 +80,7 @@ export default function Volume({
 	const audioPoint = useRef<Location | null>(null);
 	const bookLocale =
 		"owner" in story && story.language !== "other" ? story.language : undefined;
-	const [locale, setLocale] = useState(
-		() => currentData().taste.narrationLocale ?? bookLocale ?? "en",
-	);
+	const [resumeAudio, setResumeAudio] = useState(intent === "listen");
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
@@ -105,9 +98,16 @@ export default function Volume({
 		story,
 		data,
 		text,
-		"owner" in story ? bookLocale : "en",
+		"owner" in story && story.language === "other"
+			? undefined
+			: (bookLocale ?? "en"),
+		currentData().taste.narrationLocale,
+		() => {
+			setResumeAudio(playing && !paused);
+			audioPoint.current = null;
+		},
 	);
-	const { lines } = translation;
+	const { lines, language: locale } = translation;
 	const { prefs, style, panel } = usePreferences(translation.control);
 	const paged = prefs.mode === "page";
 	const { moved, heard } = useReading(
@@ -239,6 +239,7 @@ export default function Volume({
 	}, [speech, prefs.follow, detached]);
 	function jump(ordinal: number, returnToStory = false) {
 		framing.current = returnToStory;
+		setResumeAudio(false);
 		reset((n) => n + 1);
 		speak(undefined);
 		play(false);
@@ -554,7 +555,9 @@ export default function Volume({
 					>
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
 					</a>
-					{"owner" in story && (
+					{translation.picker}
+					{translation.permission}
+					{locale && "owner" in story && (
 						<details
 							className="private-audio"
 							open={(intent === "listen" && !consent) || undefined}
@@ -569,22 +572,7 @@ export default function Volume({
 										This server can only play previously generated recordings.
 									</p>
 								)}
-								<label>
-									Listen in
-									<select
-										value={locale}
-										onChange={(e) => {
-											if (isNarrationLocale(e.target.value))
-												setLocale(e.target.value);
-										}}
-									>
-										{narrationLocales.map((code) => (
-											<option value={code} key={code}>
-												{narrationLanguages[code]}
-											</option>
-										))}
-									</select>
-								</label>
+								<p>Listen in {narrationLanguages[locale]}</p>
 								<label>
 									<input
 										type="checkbox"
@@ -598,27 +586,8 @@ export default function Volume({
 							</div>
 						</details>
 					)}
-					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
-						(!("owner" in story) || consent) &&
-						!playing && (
-							<select
-								aria-label="Listen in"
-								title="Listen in · Sarvam translates passages as needed"
-								className="listen-language"
-								value={locale}
-								onChange={(e) => {
-									if (isNarrationLocale(e.target.value))
-										setLocale(e.target.value);
-								}}
-							>
-								{narrationLocales.map((code) => (
-									<option key={code} value={code}>
-										{narrationLanguages[code]}
-									</option>
-								))}
-							</select>
-						)}
-					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+					{locale &&
+						import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
 						(!("owner" in story) || consent) &&
 						(data || speech) && (
 							<BookPlayer
@@ -628,7 +597,7 @@ export default function Volume({
 								key={locale + ":" + session}
 								story={story}
 								firstBlock={initial}
-								autoPlay={intent === "listen" && !session}
+								autoPlay={resumeAudio}
 								currentBlock={() => point.current.ordinal}
 								currentOffset={() => point.current.offset}
 								currentText={() =>

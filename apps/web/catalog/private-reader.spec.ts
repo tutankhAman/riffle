@@ -57,9 +57,9 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),
 		).toHaveCount(0);
-		const language = page.getByRole("combobox", { name: "Listen in" });
+		const language = page.locator(".volume-bar > select");
 		await expect(language.locator("option")).toHaveCount(11);
-		await expect(language).toHaveValue("ta");
+		await expect(language).toHaveValue("en");
 		await expect(page.locator(".volume-text")).not.toHaveAttribute(
 			"lang",
 			"ta",
@@ -72,11 +72,15 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		});
 		await page.locator(".private-audio summary").click();
 		await page.locator(".aa-trigger").click();
-		const read = page.getByRole("combobox", { name: "Read in" });
+		const read = page
+			.locator(".aa-panel")
+			.getByRole("combobox", { name: "Read and listen in" });
 		await read.selectOption("od");
-		await page.waitForTimeout(400);
+		await expect(
+			page.getByRole("dialog", { name: "Translate private book" }),
+		).toBeVisible();
 		expect(requests).toBe(0);
-		await page.getByLabel(/translation rights/).check();
+		await page.getByRole("button", { name: "Agree and translate" }).click();
 		const paragraph = page.locator('[data-volume="30"]');
 		await expect(paragraph).toHaveAttribute("lang", "or");
 		await expect(page.locator(".volume-text h2").first()).toHaveAttribute(
@@ -84,16 +88,12 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 			"or",
 		);
 		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
-		await expect(page.locator(".private-audio select")).toHaveValue("ta");
-		await read.selectOption("");
+		await expect(language).toHaveValue("od");
+		await language.selectOption("en");
 		await expect(paragraph).toContainText("Entry 30");
-		await page.getByLabel("Close preferences").click();
-		await page.locator(".private-audio summary").click();
 		await language.selectOption("od");
-		await expect(page.locator(".volume-text")).not.toHaveAttribute(
-			"lang",
-			"or",
-		);
+		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
+		await page.locator(".private-audio summary").click();
 		await page.locator(".private-audio input").check();
 		await expect(
 			page
