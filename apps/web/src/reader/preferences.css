@@ -498,3 +498,7 @@
 		padding-block: 0.25rem;
 	}
 }
+.volume-text .spoken-phrase {
+	background: color-mix(in srgb, var(--reader-highlight) 35%, transparent);
+	border-radius: 0.14em;
+}

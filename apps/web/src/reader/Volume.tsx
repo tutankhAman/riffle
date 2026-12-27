@@ -22,7 +22,11 @@ import {
 } from "lucide-react";
 
 import { BookPlayer } from "../narration/BookPlayer";
-import { FollowNarration, SpokenLine } from "../narration/Spoken";
+import {
+	FollowNarration,
+	SpokenLine,
+	TranslatedLine,
+} from "../narration/Spoken";
 import { back, openLink } from "../navigation";
 import { getBookmark, privatePosition, type ReadingBook } from "./bookmark";
 import { usePreferences } from "./Preferences";
@@ -131,7 +135,12 @@ export default function Volume({
 		0;
 	const next = data?.next;
 	const [speech, speak] = useState<Location>();
-	const timeline = useChapterTimeline(story, data, speech?.ordinal);
+	const timeline = useChapterTimeline(
+		story,
+		data,
+		speech?.ordinal,
+		!!translation.locale,
+	);
 	const onBlock = useCallback((ordinal: number, offset: number) => {
 		const at = { ordinal, offset };
 		point.current = at;
@@ -142,7 +151,7 @@ export default function Volume({
 		(ordinal: number, offset: number) => {
 			const el = text.current;
 			if (el && !scrollIntent.current)
-				reveal(el, { ordinal, offset }, paged, true);
+				reveal(el, { ordinal, offset }, paged, true, true);
 		},
 		[paged],
 	);
@@ -435,7 +444,7 @@ export default function Volume({
 							}
 							key={"chapter" + b.ordinal}
 						>
-							{lines.get(b.chapter) ?? b.chapter}
+							{lines.get(b.chapter)?.text ?? b.chapter}
 						</h2>
 					) : null,
 					<p
@@ -449,7 +458,9 @@ export default function Volume({
 								: undefined
 						}
 					>
-						{translated ?? (
+						{translated ? (
+							<TranslatedLine line={translated.text} block={b.ordinal} />
+						) : (
 							<SpokenLine
 								line={b.text}
 								block={b.ordinal}
@@ -539,7 +550,7 @@ export default function Volume({
 							translation.locale
 								? data?.contents.map((c) => ({
 										...c,
-										chapter: lines.get(c.chapter) ?? c.chapter,
+										chapter: lines.get(c.chapter)?.text ?? c.chapter,
 									}))
 								: data?.contents
 						}
@@ -592,6 +603,8 @@ export default function Volume({
 						(data || speech) && (
 							<BookPlayer
 								chapter={timeline}
+								translated={!!translation.locale}
+								locateSpeech={translation.locateSpeech}
 								{...("owner" in story ? { privateReader: story.owner } : {})}
 								locale={locale}
 								key={locale + ":" + session}

@@ -39,3 +39,15 @@ test("reading positions select the same segment boundaries as book speech", () =
 	expect(segmentAt(text, second)).toBe(1);
 	expect(segmentAt(text, text.length)).toBe(1);
 });
+
+test("translated audio exhausts the current segment's phrases before advancing", () => {
+	const h = headers();
+	h.set("X-Phrase", "0");
+	h.set("X-Phrase-Count", "2");
+	h.set("X-Next-Block", "1");
+	h.set("X-Next-Segment", "0");
+	expect(parsePosition(h).next).toEqual({ block: 0, segment: 3, phrase: 1 });
+	h.set("X-Phrase", "1");
+	expect(parsePosition(h).next).toEqual({ block: 1, segment: 0 });
+	expect(() => parsePosition(h, { block: 0, segment: 3, phrase: 0 })).toThrow();
+});

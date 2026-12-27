@@ -1,11 +1,11 @@
 // Positions use source UTF-16 offsets, independent of font, viewport and narration markup.
 export type Location = { ordinal: number; offset: number };
-export function charRect(p: HTMLElement, index: number) {
+export function charRect(p: HTMLElement, index: number, displayOffset = false) {
 	const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
 	// Translations preserve paragraph identity, but word boundaries can move.
 	// Approximate within-paragraph positions in the original UTF-16 coordinates.
 	const source = Number(p.dataset.sourceLength);
-	if (source)
+	if (source && !displayOffset)
 		index = Math.floor((index * (p.textContent?.length ?? 0)) / source);
 	let i = Math.max(0, index - Number(p.dataset.trim ?? 0));
 	for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
@@ -92,12 +92,13 @@ export function reveal(
 	point: Location,
 	paged: boolean,
 	onlyIfHidden = false,
+	displayOffset = false,
 ) {
 	const p = el.querySelector<HTMLElement>(
 		'[data-volume="' + point.ordinal + '"]',
 	);
 	if (!p) return;
-	const rect = charRect(p, point.offset);
+	const rect = charRect(p, point.offset, displayOffset);
 	if (!rect) return;
 	const box = el.getBoundingClientRect();
 	if (

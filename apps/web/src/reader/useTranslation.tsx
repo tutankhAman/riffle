@@ -13,7 +13,8 @@ import {
 	type NarrationLocale,
 } from "@riffle/core/languages";
 import type { ReadingBook } from "./bookmark";
-import type { WindowData } from "./useBook";
+import { volumeWindow, type WindowData } from "./useBook";
+import type { Passage } from "../narration/Spoken";
 import { visibleParagraphs } from "./pages";
 
 async function translateParagraph(
@@ -60,7 +61,7 @@ async function translateParagraph(
 			throw Error("Empty translation");
 		result.push(text);
 	}
-	return result.join(" ");
+	return { text: result.join(" "), parts: result };
 }
 
 export function useTranslation(
@@ -78,7 +79,9 @@ export function useTranslation(
 	const [consent, allow] = useState(false);
 	const [requested, request] = useState<NarrationLocale>();
 	const permission = useRef<HTMLDialogElement>(null);
-	const [lines, setLines] = useState(new Map<number | string, string>());
+	const [lines, setLines] = useState(
+		new Map<number | string, Awaited<ReturnType<typeof translateParagraph>>>(),
+	);
 	const [status, setStatus] = useState<"loading" | "failed" | "idle">("idle");
 	const [attempt, retry] = useState(0);
 	const loaded = useEffectEvent(() => new Set(lines.keys()));
@@ -145,6 +148,52 @@ export function useTranslation(
 			clearTimeout(timer);
 		};
 	}, [story, data, article, locale, attempt]);
+	// Playback can reach the next paragraph before it enters the viewport.
+	async function locateSpeech(
+		passage: Omit<Passage, "player">,
+		signal: AbortSignal,
+	) {
+		const { block, segment, translation, translationOffset } = passage;
+		if (
+			!locale ||
+			segment === undefined ||
+			!translation ||
+			translationOffset === undefined
+		)
+			throw Error("Missing translated audio");
+		let line = lines.get(block);
+		const original = data?.blocks.find((b) => b.ordinal === block)?.text;
+		if (!line) {
+			const source =
+				original ??
+				("owner" in story
+					? story.blocks[block]?.text
+					: (await volumeWindow(story, block, signal))?.blocks[0]?.text);
+			if (!source) throw Error("Missing paragraph");
+			line = await translateParagraph(
+				false,
+				story,
+				block,
+				source,
+				locale,
+				signal,
+			);
+			signal.throwIfAborted();
+			const loaded = line;
+			setLines((old) => new Map(old).set(block, loaded));
+		}
+		if (!line.parts[segment]?.startsWith(translation, translationOffset))
+			throw Error("Audio does not match the page");
+		const displayOffset = line.parts
+			.slice(0, segment)
+			.reduce((n, part) => n + part.length + 1, translationOffset);
+		return {
+			displayOffset,
+			offset: original
+				? Math.floor((displayOffset * original.length) / line.text.length)
+				: passage.offset,
+		};
+	}
 	function apply(next: NarrationLocale | undefined) {
 		onChange();
 		setLines(new Map());
@@ -178,6 +227,7 @@ export function useTranslation(
 	);
 	return {
 		language,
+		locateSpeech,
 		locale,
 		lines,
 		picker,

@@ -1,7 +1,11 @@
 import type { NarrationLocale } from "@riffle/core/languages";
 import { streamAudio } from "./stream";
 
-export type Cursor = { block: number; segment: number };
+export type Cursor = {
+	block: number;
+	segment: number;
+	phrase?: number | undefined;
+};
 function field(headers: Headers, key: string) {
 	const raw = headers.get(key);
 	if (!raw || !/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
@@ -9,16 +13,31 @@ function field(headers: Headers, key: string) {
 	return Number(raw);
 }
 
-export function parsePosition(headers: Headers, expected?: Cursor) {
+export function parsePosition(
+	headers: Headers,
+	expected?: Cursor,
+	seeking = false,
+) {
+	const translated = headers.has("X-Phrase");
+	const phrase = translated ? field(headers, "X-Phrase") : 0;
+	const count = translated ? field(headers, "X-Phrase-Count") : 1;
+	if (
+		phrase >= count ||
+		(!seeking && expected && (expected.phrase ?? 0) !== phrase)
+	)
+		throw Error("Wrong audio phrase");
 	const position = {
 		block: field(headers, "X-Block"),
 		segment: field(headers, "X-Segment"),
+		...(translated ? { phrase } : {}),
 	};
 	if (
 		expected &&
 		(expected.block !== position.block || expected.segment !== position.segment)
 	)
 		throw Error("Wrong audio segment");
+	if (phrase + 1 < count)
+		return { position, next: { ...position, phrase: phrase + 1 } };
 	if (!headers.has("X-Next-Block") && !headers.has("X-Next-Segment"))
 		return { position, next: null };
 	const next = {
@@ -38,6 +57,7 @@ export function prepare(
 	start?: Cursor,
 	privateReader?: string,
 	locale: NarrationLocale = "en",
+	fraction?: number,
 ) {
 	let failure = "Audio unavailable";
 	const player = new Audio();
@@ -51,6 +71,8 @@ export function prepare(
 	if (start) {
 		query.set("block", String(start.block));
 		query.set("segment", String(start.segment));
+		if (start.phrase !== undefined) query.set("phrase", String(start.phrase));
+		if (fraction !== undefined) query.set("fraction", String(fraction));
 	}
 	async function load() {
 		const response = await fetch(
@@ -89,7 +111,11 @@ export function prepare(
 			!/^audio\/mpeg\b/i.test(response.headers.get("Content-Type") ?? "")
 		)
 			throw Error("Audio unavailable");
-		const point = parsePosition(response.headers, start);
+		const point = parsePosition(
+			response.headers,
+			start,
+			fraction !== undefined,
+		);
 		await streamAudio(player, response, signal);
 		signal.throwIfAborted();
 		const text = decodeURIComponent(
@@ -101,7 +127,22 @@ export function prepare(
 		);
 		return {
 			...point,
-			passage: { block: point.position.block, text, offset, translation },
+			passage: {
+				block: point.position.block,
+				text,
+				offset,
+				translation,
+				...(point.position.phrase !== undefined
+					? {
+							segment: point.position.segment,
+							translationOffset: field(
+								response.headers,
+								"X-Translation-Offset",
+							),
+							phraseCount: field(response.headers, "X-Phrase-Count"),
+						}
+					: {}),
+			},
 		};
 	}
 	// A failed lookahead must not interrupt the current clip or start retries.

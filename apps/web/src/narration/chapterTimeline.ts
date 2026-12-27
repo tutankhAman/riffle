@@ -1,4 +1,4 @@
-import { speechSegments } from "@riffle/core/speechSegments";
+import { speechSegments, readingSegments } from "@riffle/core/speechSegments";
 
 // Narration is synthesized on demand. Keep a stable chapter scale at
 // ~150 words/minute and interpolate within each clip using its media clock.
@@ -7,16 +7,19 @@ export function chapterTimeline(
 	start: number,
 	texts: string[],
 	privateBook = false,
+	translated = false,
 ) {
 	let duration = 0;
 	const clips = texts.flatMap((text, index) => {
 		if (!privateBook && !/[\p{L}\p{N}]/u.test(text)) return [];
-		return speechSegments(text).map((part, segment) => {
-			const length = part.split(/\s+/u).length / 2.5;
-			const clip = { block: start + index, segment, start: duration, length };
-			duration += length;
-			return clip;
-		});
+		return (translated ? readingSegments(text) : speechSegments(text)).map(
+			(part, segment) => {
+				const length = part.split(/\s+/u).length / 2.5;
+				const clip = { block: start + index, segment, start: duration, length };
+				duration += length;
+				return clip;
+			},
+		);
 	});
 	if (!clips.length) throw new Error("No spoken text");
 	const byBlock = new Map<number, number>();

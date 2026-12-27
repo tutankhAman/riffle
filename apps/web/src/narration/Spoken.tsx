@@ -11,6 +11,10 @@ export type Passage = {
 	block: number;
 	text: string;
 	translation?: string;
+	displayOffset?: number;
+	segment?: number;
+	translationOffset?: number;
+	phraseCount?: number;
 	offset: number;
 	player: HTMLAudioElement;
 };
@@ -43,6 +47,34 @@ export function FollowNarration({
 				<WordFollow.Provider value={onWord}>{children}</WordFollow.Provider>
 			</SpokenPassage.Provider>
 		</SpokenDispatch.Provider>
+	);
+}
+
+export function TranslatedLine({
+	line,
+	block,
+}: {
+	line: string;
+	block: number;
+}) {
+	const passage = useContext(SpokenPassage);
+	if (
+		!passage ||
+		passage.block !== block ||
+		!passage.translation ||
+		passage.displayOffset === undefined
+	)
+		return line;
+	const { displayOffset: offset, translation: text } = passage;
+	if (!line.startsWith(text, offset)) return line;
+	return (
+		<>
+			{line.slice(0, offset)}
+			<span className="spoken-phrase">
+				<SpokenWords passage={{ ...passage, text, offset }} />
+			</span>
+			{line.slice(offset + text.length)}
+		</>
 	);
 }
 
