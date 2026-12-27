@@ -54,8 +54,9 @@ export function Feed({
 	} | null>(null);
 	const anchor = stories[anchorIndex];
 	const { slots, available, failed } = useCards(discovery);
-	const [filter, select] = useState("For you");
-	const [personal, pick] = useState("");
+	const startBook = discovery && history.state?.privateBook;
+	const [filter, select] = useState(startBook ? "My books" : "For you");
+	const [personal, pick] = useState(startBook ? startBook + ":0" : "");
 	const chosen =
 		filter === "Classics"
 			? undefined

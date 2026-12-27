@@ -87,11 +87,15 @@ export function PrivateDesk({
 						</a>
 					</div>
 					{item.cardInfo && <span role="status">{status(item)}</span>}
-					{item.cardInfo?.status !== "working" && (
-						<a href={base + "/edit"} onClick={openLink}>
-							{item.cardInfo?.status === "failed"
+					{item.cardInfo && item.cardInfo.status !== "ready" ? (
+						<a href={base + "/cards"} onClick={openLink}>
+							{item.cardInfo.status === "failed"
 								? "Retry cards"
-								: "Edit details & cards"}
+								: "View progress"}
+						</a>
+					) : (
+						<a href={base + "/edit"} onClick={openLink}>
+							Edit details &amp; cards
 						</a>
 					)}
 					<details className="book-record">

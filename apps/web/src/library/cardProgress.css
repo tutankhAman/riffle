@@ -1,0 +1,140 @@
+.imports .card-progress {
+	text-align: center;
+	color: #1c2421;
+}
+.card-progress .progress-book {
+	position: relative;
+	width: clamp(82px, 18dvh, 127px);
+	margin: auto;
+}
+.card-progress .jacket {
+	transform: rotate(-5deg);
+	box-shadow:
+		0 2px #efece0,
+		0 3px #8a7f68,
+		0 16px 22px -9px #39241061;
+}
+.card-progress .progress-seal {
+	position: absolute;
+	width: 43%;
+	right: -18%;
+	bottom: -8%;
+}
+.card-progress .progress-title {
+	font:
+		400 21px / 1.22 "Newsreader Variable",
+		Georgia,
+		serif;
+	letter-spacing: -0.025em;
+	margin: 30px auto 24px;
+	overflow-wrap: anywhere;
+}
+.imports .card-progress h1 {
+	font-size: clamp(21px, 6.6vw, 39px);
+	font-weight: 790;
+	letter-spacing: -0.052em;
+	line-height: 1.5;
+	height: 1.5em;
+	margin: 0 auto;
+	overflow: hidden;
+	mask-image: linear-gradient(transparent, black 18%, black 82%, transparent);
+}
+.card-progress {
+	min-height: clamp(360px, 58dvh, 550px);
+}
+.card-progress h1::before {
+	display: block;
+	content: attr(data-previous);
+	height: 0;
+	visibility: hidden;
+}
+.card-progress .progress-track {
+	display: flex;
+	gap: 4px;
+	max-width: 302px;
+	margin: 23px auto 13px;
+}
+.card-progress .progress-track > span {
+	flex: 1;
+	height: 5px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: #182d2419;
+}
+.card-progress .progress-track span span {
+	display: block;
+	height: 100%;
+	background: #217454;
+	transform-origin: left;
+}
+.card-progress .progress-caption {
+	margin-top: 13px;
+	font-weight: 550;
+	color: #58625b;
+}
+.card-progress .progress-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 22px;
+}
+.imports .card-progress .primary {
+	margin: 0;
+	width: auto;
+	padding-inline: 25px;
+}
+.card-progress .progress-actions a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	color: #183f32;
+	font-weight: 650;
+	padding: 14px 16px;
+}
+.card-progress .progress-actions a:only-child {
+	margin-top: 16px;
+	font-size: 14px;
+	color: #45554f;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.card-progress h1:not([data-previous=""])::before {
+		visibility: visible;
+		animation: step-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	@keyframes step-up {
+		from {
+			height: 1.5em;
+			transform: translateY(0);
+		}
+		to {
+			height: 0;
+			transform: translateY(-1.5em);
+		}
+	}
+
+	.card-progress .progress-track span span {
+		transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.card-progress .progress-seal {
+		animation: card-seal 0.33s ease-out both;
+	}
+	.card-progress .progress-seal path {
+		animation: card-check 0.4s 0.19s ease-out both;
+	}
+}
+@keyframes card-seal {
+	from {
+		transform: scale(0);
+	}
+}
+@keyframes card-check {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}

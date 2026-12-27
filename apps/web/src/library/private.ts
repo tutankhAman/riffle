@@ -92,6 +92,7 @@ export function usePrivateShelf(enabled = true) {
 	return {
 		owner,
 		shelf: data?.owner === owner ? data.shelf : undefined,
+		refreshing: data?.revision !== revision,
 		failed,
 		reload: () => refresh((n) => n + 1),
 	};

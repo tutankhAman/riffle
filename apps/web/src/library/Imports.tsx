@@ -5,7 +5,7 @@ import { account } from "../account/port";
 import Volume from "../reader/Volume";
 import { storePrivate, type PrivateBook } from "../reader/bookmark";
 import { createPortal } from "react-dom";
-import { openLink } from "../navigation";
+import { exploreImport, openLink } from "../navigation";
 import "./imports.css";
 import { ImportFlow, ChooseBook } from "./ImportFlow";
 
@@ -20,6 +20,7 @@ import {
 import type { Details, CardSet } from "@riffle/core/imports";
 import { inspect } from "./artwork";
 import { SavedIdea } from "../feed/PrivateCard";
+import { CardProgress } from "./CardProgress";
 import { BookSetup } from "./BookSetup";
 type Book = Item & {
 	cards: CardSet | null;
@@ -59,6 +60,12 @@ export default function Imports({
 				index={Number(action.slice(5))}
 			/>
 		);
+	if (id && action === "cards")
+		return (
+			<ImportFlow>
+				<CardJob id={id} owner={account.owner} />
+			</ImportFlow>
+		);
 	if (id && action !== "edit") {
 		const edition = (
 			<Edition key={id} owner={account.owner} id={id} action={action} />
@@ -73,6 +80,58 @@ export default function Imports({
 		<ImportFlow>
 			<Collection owner={account.owner} edit={id} />
 		</ImportFlow>
+	);
+}
+
+function CardJob({ owner, id }: { owner: string; id: string }) {
+	const { shelf, reload, failed, refreshing } = usePrivateShelf();
+	const item = shelf?.items.find((i) => i.id === id);
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState(false);
+	async function retry(details: Details) {
+		setBusy(true);
+		setError(false);
+		try {
+			await request(owner, id + "/details", {
+				method: "POST",
+				headers: { "x-card-consent": "sarvam" },
+				body: JSON.stringify(details),
+			});
+			reload();
+		} catch {
+			setError(true);
+		} finally {
+			setBusy(false);
+		}
+	}
+	if (!shelf && !failed) return <p role="status">Checking your cards…</p>;
+	if (!item?.cardInfo || failed)
+		return (
+			<div role="alert">
+				Couldn’t check card progress.{" "}
+				<button type="button" onClick={reload}>
+					Check again
+				</button>
+			</div>
+		);
+	const details = item.details;
+	return (
+		<>
+			<CardProgress
+				item={item}
+				retry={() => {
+					if (details) void retry(details);
+				}}
+				busy={busy || refreshing}
+				canAnalyze={!!details && !!shelf?.canAnalyze}
+				explore={() => exploreImport(id)}
+			/>
+			{error && (
+				<p role="alert">
+					Couldn’t restart card creation. Check your connection and try again.
+				</p>
+			)}
+		</>
 	);
 }
 
@@ -176,7 +235,7 @@ function Collection({
 				owner={owner}
 				canAnalyze={!!shelf?.canAnalyze}
 				onCards={() => {
-					location.hash = "#/library/" + item.id;
+					location.hash = "#/imports/" + item.id + "/cards";
 				}}
 				close={() => {
 					editBook(undefined);
@@ -276,7 +335,11 @@ function Collection({
 					<article className="shelf" key={item.id}>
 						<small>{item.format.toUpperCase()}</small>
 						<h2>{item.title}</h2>
-						{item.cardInfo && <p>{status(item)}</p>}
+						{item.cardInfo && (
+							<a href={"#/imports/" + item.id + "/cards"} onClick={openLink}>
+								{status(item)} · View progress
+							</a>
+						)}
 						{item.stage === "ready" && item.cardInfo?.status !== "working" && (
 							<button type="button" onClick={() => editBook(item.id)}>
 								Edit details &amp; cards

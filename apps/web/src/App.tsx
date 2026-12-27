@@ -370,6 +370,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				<Suspense fallback={<p role="status">Opening private books…</p>}>
 					{(!route.id ||
 						route.action === "edit" ||
+						route.action === "cards" ||
 						route.action === "review") && (
 						<div inert className="import-background">
 							<LibraryView backdrop data={data} stories={allStories} />

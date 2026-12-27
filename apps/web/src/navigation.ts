@@ -61,7 +61,7 @@ export function parseRoute(
 		id &&
 		/^[a-f0-9-]{36}$/.test(id) &&
 		raw &&
-		/^(edit|listen|review|idea-\d{1,2}|source-\d{1,2})$/.test(raw) &&
+		/^(edit|cards|listen|review|idea-\d{1,2}|source-\d{1,2})$/.test(raw) &&
 		tail === undefined
 	)
 		return { kind: "imports", id, action: raw };
@@ -208,6 +208,10 @@ export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 		"",
 		link.hash,
 	);
+	window.dispatchEvent(new Event("riffle-navigation"));
+}
+export function exploreImport(id: string) {
+	history.pushState({ riffle: true, privateBook: id }, "", "#/discover");
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 export function changeCard(story: Story | undefined) {

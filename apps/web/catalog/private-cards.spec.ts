@@ -63,15 +63,19 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(
 			page.getByText(/0 of 5 cards.*incomplete or invalid/),
 		).toBeVisible({ timeout: 12000 });
-		await page.getByRole("link", { name: "Retry cards" }).click();
-		await button("Continue").click();
+		await expect(page.locator(".progress-seal")).toHaveCount(0);
 		await page.getByRole("button", { name: /Retry cards/ }).click();
 		await expect(page.getByText(/5 of 5 cards/)).toBeVisible({
 			timeout: 12000,
 		});
-		await expect(page.locator(".desk img")).toHaveAttribute("src", art!);
-		await page.goto("/#/discover");
-		await button("My books").click();
+		await expect(page.locator(".progress-seal")).toBeVisible();
+		await expect(page.locator(".progress-book img")).toHaveAttribute(
+			"src",
+			art!,
+		);
+		await page.screenshot({ path: info.outputPath("complete.png") });
+		await button("Explore cards").click();
+		await expect(button("My books")).toHaveAttribute("aria-pressed", "true");
 		const card = page.locator(".slide[data-active=true] .private-card");
 		await expect(card.locator("img")).toHaveAttribute("src", art!);
 		const active = page.locator(".slide[data-active=true]");
