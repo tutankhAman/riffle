@@ -26,7 +26,14 @@ export function startSession(options: Options) {
 	const responses: string[] = [];
 	const asked = new Set<string>();
 	let lastTurn = "";
-	let heardAudio = false;
+	let spokenTurns = 0;
+	let receivingAudio = false;
+	let practice = false;
+	function markPractice() {
+		if (practice) return;
+		practice = true;
+		options.practice();
+	}
 	function interrupt() {
 		for (const src of sources) src.stop();
 		sources.clear();
@@ -65,10 +72,10 @@ export function startSession(options: Options) {
 				socket.close();
 			}
 		}
-		if (!silent) {
-			if (heardAudio && !asked.size) options.practice();
-			options.done(notice);
-		}
+		// Even closing the panel cannot turn an unverified prompt into a scored answer.
+		if (spokenTurns > asked.size || responses.length > asked.size)
+			markPractice();
+		if (!silent) options.done(notice);
 	}
 	const failed = () =>
 		stop("Call interrupted. Review your draft or type your answer.");
@@ -105,7 +112,8 @@ export function startSession(options: Options) {
 		cursor = Math.max(audio.currentTime, cursor);
 		source.start(cursor);
 		cursor += buffer.duration;
-		heardAudio = true;
+		if (!receivingAudio) spokenTurns++;
+		receivingAudio = true;
 	}
 
 	function incoming(event: MessageEvent) {
@@ -118,20 +126,31 @@ export function startSession(options: Options) {
 				case "server.system.ping":
 					return send("client.system.pong", { event_id: data.event_id });
 				case "server.event.user_interrupt":
+					receivingAudio = false;
 					return interrupt();
 				case "server.action.interaction_end":
 					return stop();
 				case "server.media.audio_chunk":
 					if (data.sample_rate && data.sample_rate !== 16000) throw Error();
-					return play(data.audio_base64);
+					if (data.status === "failed") return failed();
+					play(data.audio_base64);
+					if (data.status === "completed") receivingAudio = false;
+					return;
 				case "server.event.transcription": {
 					const text =
 						typeof data.content === "string" ? data.content.trim() : "";
 					if (!text) return;
+					if (text.length > 4000) {
+						markPractice();
+						return failed();
+					}
 					const turn = data.role + " " + text;
 					if (turn === lastTurn) return;
 					lastTurn = turn;
 					if (data.role === "user") {
+						receivingAudio = false;
+						if (asked.size <= responses.length || spokenTurns > asked.size)
+							markPractice();
 						responses.push(text);
 						options.words(responses.join(" "));
 						if (responses.length >= 2) stop();
@@ -141,11 +160,14 @@ export function startSession(options: Options) {
 					// A hint or ambiguous speaker attribution can never become an answer.
 					if (
 						data.role !== "bot" ||
-						(text !== options.question &&
-							text !== followUp[options.language]) ||
+						asked.size !== responses.length ||
+						text !==
+							(asked.size === 0
+								? options.question
+								: followUp[options.language]) ||
 						asked.has(text)
 					) {
-						options.practice();
+						markPractice();
 						return stop(
 							"The conversation moved beyond the question. This is practice only.",
 						);
@@ -206,6 +228,7 @@ export function startSession(options: Options) {
 				url.username ||
 				url.password ||
 				url.port ||
+				url.hash ||
 				session.question !== options.question ||
 				session.followUp !== followUp[options.language] ||
 				session.language !== options.language

@@ -47,7 +47,7 @@ function Answer({
 	busy: boolean;
 	expired: boolean;
 	check: (text: string, practice: boolean) => void;
-	skip: () => void;
+	skip: (practice: boolean) => void;
 }) {
 	const [answer, setAnswer] = useState("");
 	const [talk, open] = useState(false);
@@ -187,7 +187,7 @@ function Answer({
 					className="pill"
 					type="button"
 					disabled={disabled}
-					onClick={skip}
+					onClick={() => skip(practice)}
 				>
 					Skip
 				</button>
@@ -437,7 +437,11 @@ export function Recall({ story, active }: Props) {
 						busy={busy}
 						expired={expired}
 						check={check}
-						skip={() => submit("skip")}
+						skip={(assisted) => {
+							if (!assisted) return submit("skip");
+							setPractice(true);
+							setResult("skip");
+						}}
 					/>
 				)}
 			</div>
