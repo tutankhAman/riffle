@@ -56,7 +56,11 @@ export function privateSpeech(
 		const part = query.get("part");
 		if (
 			part !== "card" &&
-			request.headers.get("x-narration-consent") !== "sarvam"
+			request.headers.get(
+				part === "translation"
+					? "x-translation-consent"
+					: "x-narration-consent",
+			) !== "sarvam"
 		)
 			return unavailable();
 		const locale = request.headers.get("x-narration-language") ?? "en";
@@ -134,6 +138,11 @@ export function privateSpeech(
 						: (await localize(db, { book: id }, { text: source }, locale))
 								.text!;
 			}
+			if (part === "translation")
+				return Response.json(
+					{ text: spoken },
+					{ headers: { "Cache-Control": "private, no-store" } },
+				);
 			const clip: BulbulClip = {
 				text: spoken,
 				locale,

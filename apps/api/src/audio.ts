@@ -28,7 +28,9 @@ const params = t.Object({
 });
 const index = t.Optional(t.Integer({ minimum: 0, maximum: 2147483647 }));
 const query = t.Object({
-	part: t.Optional(t.Union([t.Literal("book"), t.Literal("card")])),
+	part: t.Optional(
+		t.Union([t.Literal("book"), t.Literal("card"), t.Literal("translation")]),
+	),
 	block: index,
 	segment: index,
 });
@@ -136,10 +138,14 @@ export function audioRoutes(
 			}) => {
 				if (request.headers.get("origin") !== origin)
 					return status(403, { error: "origin" });
+				const reading = part === "translation";
+				const book = part === "book" || reading;
 				if (
+					(reading && (locale === "en" || block === undefined)) ||
 					!isNarrationLocale(locale) ||
-					(part !== "book" && (block !== undefined || segment !== undefined)) ||
+					(!book && (block !== undefined || segment !== undefined)) ||
 					(development &&
+						!reading &&
 						part !== "card" &&
 						(part === "book"
 							? locale !== "en"
@@ -147,11 +153,20 @@ export function audioRoutes(
 				)
 					return status(400, { error: "invalid_request" });
 				try {
-					const book = part === "book";
 					const translated = locale !== "en" && (book || locale !== "hi");
 					const resolve = () =>
 						book
-							? resolveBookAudio(db, idea, block, segment, translated)
+							? resolveBookAudio(
+									db,
+									idea,
+									block,
+									segment,
+									reading
+										? "translation"
+										: translated
+											? "translatedAudio"
+											: "audio",
+								)
 							: resolveClip(
 									db,
 									idea,
@@ -159,13 +174,15 @@ export function audioRoutes(
 									translated,
 								);
 					const current = await resolve();
+					if (reading && (!("block" in current) || current.block !== block))
+						throw new Unavailable();
 					const source = current.clip;
 					const setup = book ? undefined : opening(idea);
 					const fields: Record<string, string> =
 						setup && source.text.startsWith(setup + " ")
 							? { setup, hook: source.text.slice(setup.length + 1) }
 							: { hook: source.text };
-					if (translated && !enabled && part !== "card")
+					if (translated && !reading && !enabled && part !== "card")
 						throw new GenerationDisabled();
 					const copy = translated
 						? await localize(
@@ -182,7 +199,7 @@ export function audioRoutes(
 							fresh.clip.text === source.text
 						);
 					};
-					if (part === "card") {
+					if (part === "card" || reading) {
 						if (!(await allowed())) throw new Unavailable();
 						return Response.json(copy);
 					}

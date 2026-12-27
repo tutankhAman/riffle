@@ -434,6 +434,26 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		expect(await (await call(path + id + "/ideas", a.cookie)).json()).toEqual(
 			[],
 		);
+		const readTranslation = (owner: string, consent: string) =>
+			play(
+				owner,
+				id,
+				new URLSearchParams("part=translation&block=0"),
+				new Request(origin, {
+					headers: { [consent]: "sarvam", "x-narration-language": "od" },
+				}),
+			);
+		expect((await readTranslation(userId, "x-narration-consent")).status).toBe(
+			404,
+		);
+		expect(
+			(await readTranslation(crypto.randomUUID(), "x-translation-consent"))
+				.status,
+		).toBe(404);
+		expect(
+			await (await readTranslation(userId, "x-translation-consent")).json(),
+		).toEqual({ text: "ଓଡ଼ିଆ" });
+		expect(calls).toBe(0);
 		const { consumeCards } = await import("../src/privateCards");
 		const generation = crypto.randomUUID();
 		const cards = {

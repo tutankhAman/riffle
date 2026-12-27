@@ -21,7 +21,7 @@ export async function resolveBookAudio(
 	idea: string,
 	block?: number,
 	segment = 0,
-	translating = false,
+	purpose: "audio" | "translatedAudio" | "translation" = "audio",
 ): Promise<
 	Position & { editionId: string; clip: Clip; offset: number; next?: Position }
 > {
@@ -71,9 +71,9 @@ export async function resolveBookAudio(
 		row.metadata?.id !== row.edition ||
 		row.metadata.depth !== row.depth ||
 		!row.metadata.review?.by?.trim() ||
-		rights?.narrate !== true ||
-		(translating && rights.translate !== true) ||
-		rights.distribute !== true ||
+		(purpose !== "translation" && rights?.narrate !== true) ||
+		(purpose !== "audio" && rights?.translate !== true) ||
+		rights?.distribute !== true ||
 		rights.excerpt !== true ||
 		(row.depth === "complete" && rights.full !== true)
 	)

@@ -93,6 +93,13 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 		);
 		const card = await translated.handle(request("/ta?part=card"));
 		expect((await card.json()).hook).toBe("தமிழ்");
+		const paragraph = "/ta?part=translation&block=0&segment=0";
+		expect(await (await translated.handle(request(paragraph))).json()).toEqual({
+			text: "தமிழ்",
+		});
+		expect(
+			(await translated.handle(request("/ta?part=translation"))).status,
+		).toBe(400);
 		expect(spoken).toHaveLength(0);
 		const tamil = await translated.handle(
 			request("/ta?part=book&block=0&segment=0"),
@@ -113,6 +120,7 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 		await db.update(tables.ideas).set({ published: false }).where(filter);
 		expect((await dev.handle(request("/hi", "GET"))).status).toBe(404);
 		expect((await dev.handle(request(book))).status).toBe(404);
+		expect((await translated.handle(request(paragraph))).status).toBe(404);
 		expect((await translated.handle(request("/ta?part=card"))).status).toBe(
 			404,
 		);
