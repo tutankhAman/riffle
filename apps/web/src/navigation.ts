@@ -13,6 +13,7 @@ type Route =
 			kind: "volume";
 			story: PreparedStory;
 			start: number;
+			noteId?: string;
 			intent?: "listen" | "resume" | undefined;
 	  }
 	| { kind: "library"; selected?: string }
@@ -35,6 +36,7 @@ export function parseRoute(
 	if (page === "volume" && hash.startsWith("#/") && id && tail === undefined) {
 		const story = book(id);
 		const start = Number(extra);
+		const noteId = intent?.match(/^note=([a-f0-9-]{36})$/)?.[1];
 		if (
 			story &&
 			isPrepared(story) &&
@@ -44,9 +46,20 @@ export function parseRoute(
 			start < 50000 &&
 			String(start) === extra &&
 			!invalid.length &&
-			(intent === undefined || intent === "resume" || intent === "listen")
+			(intent === undefined ||
+				intent === "resume" ||
+				intent === "listen" ||
+				noteId)
 		)
-			return { kind: "volume", story, start, intent };
+			return noteId
+				? { kind: "volume", story, start, noteId }
+				: {
+						kind: "volume",
+						story,
+						start,
+						intent:
+							intent === "listen" || intent === "resume" ? intent : undefined,
+					};
 		return { kind: "missing" };
 	}
 	if (
@@ -55,7 +68,9 @@ export function parseRoute(
 		id &&
 		/^[a-f0-9-]{36}$/.test(id) &&
 		raw &&
-		/^(edit|cards|listen|review|idea-\d{1,2}|source-\d{1,2})$/.test(raw) &&
+		/^(edit|cards|listen|review|note-[a-f0-9-]{36}|idea-\d{1,2}|source-\d{1,2})$/.test(
+			raw,
+		) &&
 		tail === undefined
 	)
 		return { kind: "imports", id, action: raw };

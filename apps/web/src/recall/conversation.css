@@ -1,0 +1,119 @@
+.talk-panel {
+	width: min(100vw - 1.2rem, 26.5rem);
+	max-height: calc(100dvh - 2rem);
+	border-radius: 1.4rem;
+	padding: 1.25rem 1.4rem 1.45rem;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: 0 12px 50px #3625111f;
+	margin: auto;
+	overscroll-behavior: contain;
+	font:
+		500 0.94rem / 1.42 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+}
+.talk-panel::backdrop {
+	background: #181b1a60;
+}
+.talk-panel header,
+.talk-panel footer,
+.talk-record {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+.talk-panel header {
+	margin: -0.4rem -0.55rem 0.85rem 0;
+}
+.talk-panel header span {
+	font-weight: 680;
+	letter-spacing: -0.035em;
+	font-size: 1.1rem;
+	margin-right: auto;
+}
+.talk-panel header button {
+	width: 44px;
+}
+.talk-panel svg {
+	width: 1.12rem;
+}
+.talk-panel select {
+	background: var(--wash);
+	color: inherit;
+	min-height: 36px;
+	border-radius: 12px;
+	padding: 0 0.5rem;
+}
+.talk-panel small {
+	display: block;
+	color: var(--muted);
+	font-size: 0.82rem;
+	margin-block: 0.25rem;
+}
+.talk-panel .talk-prompt {
+	font: 500 1.6rem / 1.25 var(--serif);
+	margin: 0.45rem 0 0.35rem;
+}
+.talk-panel :lang(hi) {
+	line-height: 1.5;
+}
+.talk-play,
+.talk-record button {
+	color: #254639;
+}
+.talk-panel label {
+	display: block;
+	margin: 0.9rem 0 0.4rem;
+}
+.talk-panel textarea {
+	background: white;
+	color: #192f2a;
+	border: 1px solid #c3cbc3;
+	border-radius: 0.9rem;
+	padding: 0.75rem;
+	resize: vertical;
+	width: 100%;
+	font-size: 1rem;
+}
+.talk-panel footer {
+	margin-top: 1rem;
+	flex-wrap: wrap;
+}
+.talk-button,
+.talk-end {
+	border-radius: 2rem;
+	background: #254639;
+	color: #fffefa;
+	padding: 0.55rem 1rem;
+}
+.talk-panel footer .talk-button {
+	margin-left: auto;
+}
+.talk-call {
+	margin: 0.7rem 0;
+	padding: 0.65rem 1rem 1rem;
+	background: #eaf2eb;
+	color: #254639;
+	border-radius: 1rem;
+}
+.talk-call .talk-button {
+	margin-top: 0.45rem;
+}
+.talk-end {
+	background: #8b3425;
+	margin: 0.5rem 0;
+}
+.talk-panel button:disabled {
+	opacity: 0.52;
+}
+.talk-panel textarea:focus-visible {
+	outline: 2px solid #007889;
+}
+@media (max-width: 600px) {
+	.talk-panel {
+		inset: auto 0 max(0.6rem, env(safe-area-inset-bottom));
+		padding: 1rem;
+	}
+}

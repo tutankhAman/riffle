@@ -1,0 +1,59 @@
+.book-notes {
+	border: 1px solid var(--line);
+	background: #f7f6ef;
+	border-radius: 1rem;
+	margin: 0.85rem 0 1.5rem;
+	padding: 0.3rem 1.15rem;
+}
+.book-notes summary,
+.book-notes li > div {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.7rem;
+}
+.book-notes summary {
+	font-weight: 600;
+	min-height: 46px;
+	cursor: pointer;
+}
+.book-notes summary span,
+.book-notes small {
+	font-size: 0.82rem;
+	font-weight: 400;
+	color: var(--muted);
+}
+.book-notes summary svg:last-child,
+.book-notes li a {
+	margin-left: auto;
+}
+.book-notes[open] summary svg:last-child {
+	transform: rotate(180deg);
+}
+.book-notes li {
+	border-top: 1px solid var(--line);
+	overflow-wrap: anywhere;
+	font-size: 0.88rem;
+	padding-block: 0.35rem;
+}
+.book-notes li p {
+	font: 1.2rem / 1.46 var(--serif);
+	white-space: pre-wrap;
+}
+.book-notes a svg {
+	width: 1rem;
+}
+.book-notes li button:last-child {
+	color: var(--rust);
+}
+.book-notes li button:hover,
+.book-notes a:hover {
+	text-decoration: underline;
+}
+.book-notes textarea {
+	background: white;
+	border-radius: 0.8rem;
+	padding: 0.75rem;
+	width: 100%;
+	font-size: 1rem;
+}

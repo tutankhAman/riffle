@@ -1,16 +1,27 @@
+import {
+	allStories,
+	isPrepared,
+	type PreparedStory,
+	type Story,
+} from "@riffle/core/catalog";
+import { conversationQuestion } from "@riffle/core/conversation";
+import { useReadingFeatures } from "../reader/useReadingFeatures";
+import { useNotes } from "../notes/store";
+import { related } from "@riffle/core/weekly";
 import { account } from "../account/port";
-import { isPrepared, type Story } from "@riffle/core/catalog";
-import type { Outcome } from "@riffle/core/library";
+
+import { reviewAt, type Outcome } from "@riffle/core/library";
 import {
 	ArrowRight,
 	Check,
 	CircleDashed,
 	CornerDownRight,
 	Mic,
+	MessagesSquare,
 	Square,
 	X,
 } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { BookLink } from "../feed/Card";
 import { cardTheme } from "../feed/cardTheme";
 import { coverUrl } from "../feed/covers";
@@ -22,6 +33,7 @@ import "./recall.css";
 
 type Props = { story: Story; active: boolean };
 const limit = 2000;
+const Conversation = lazy(() => import("./Conversation"));
 
 function Answer({
 	active,
@@ -33,24 +45,39 @@ function Answer({
 }: Props & {
 	busy: boolean;
 	expired: boolean;
-	check: (text: string) => void;
+	check: (text: string, practice: boolean) => void;
 	skip: () => void;
 }) {
 	const [answer, setAnswer] = useState("");
+	const [talk, open] = useState(false);
+	const [practice, mark] = useState(false);
+	const { data } = useSession();
+	const entry = data.history[story.bookId];
+	const allowed =
+		isPrepared(story) &&
+		conversationQuestion(story.id, story.prompt, "en") &&
+		reviewAt(entry?.finished[story.id], entry?.attempts[story.id]) <=
+			Date.now();
+	const features = useReadingFeatures(active);
 	const hosted = import.meta.env?.VITE_RIFFLE_CLOUD === "true";
 	const enabled = hosted
 		? Boolean(account)
-		: import.meta.env?.VITE_RIFFLE_TEST_DICTATION === "true";
+		: features?.speech === true ||
+			import.meta.env?.VITE_RIFFLE_TEST_DICTATION === "true";
 	const voice = useDictation(active && enabled, (text) => {
 		setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
 	});
-	const disabled = expired || busy || voice.phase !== "idle" || !active;
+	useEffect(() => {
+		if (!active) open(false);
+	}, [active]);
+	const disabled = talk || expired || busy || voice.phase !== "idle" || !active;
 	const tooLong = answer.length > limit;
 	return (
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (!disabled && !tooLong && answer.trim()) check(answer.trim());
+				if (!disabled && !tooLong && answer.trim())
+					check(answer.trim(), practice);
 			}}
 		>
 			<div className="recall-input">
@@ -67,6 +94,15 @@ function Answer({
 					onChange={(event) => setAnswer(event.currentTarget.value)}
 				/>
 				<div className="recall-mic">
+					{allowed && voice.phase === "idle" && (
+						<button
+							type="button"
+							disabled={disabled}
+							onClick={() => open(true)}
+						>
+							<MessagesSquare /> Talk it through
+						</button>
+					)}
 					{voice.phase !== "idle" ? (
 						<>
 							<button type="button" onClick={voice.cancel}>
@@ -80,11 +116,32 @@ function Answer({
 						</>
 					) : enabled && voice.available ? (
 						<button type="button" disabled={disabled} onClick={voice.start}>
-							<Mic /> Dictate
+							<Mic /> Speak answer
 						</button>
 					) : null}
 				</div>
 			</div>
+			{talk && allowed && active && isPrepared(story) && (
+				<Suspense fallback={<p role="status">Opening conversation…</p>}>
+					<Conversation
+						story={story}
+						draft={answer}
+						speak={enabled}
+						live={features?.conversation === true}
+						close={() => open(false)}
+						applyDraft={(words) => {
+							setAnswer(words);
+							open(false);
+						}}
+						practice={() => mark(true)}
+					/>
+				</Suspense>
+			)}
+			{practice && (
+				<small>
+					Practice only · Review your answer without recording a result.
+				</small>
+			)}
 			{expired && (
 				<p role="alert">This question has expired. Nothing was recorded.</p>
 			)}
@@ -104,7 +161,7 @@ function Answer({
 			<small>
 				{enabled &&
 					(voice.available
-						? "Dictate sends audio to Sarvam for transcription. "
+						? "Speak answer sends audio to Sarvam for transcription. "
 						: "Recording unavailable in this browser. ")}
 				{isPrepared(story)
 					? import.meta.env?.VITE_RIFFLE_CLOUD === "true"
@@ -128,13 +185,45 @@ function Answer({
 					type="submit"
 					disabled={disabled || tooLong || !answer.trim()}
 				>
-					{busy ? "Checking…" : "Submit"} <ArrowRight />
+					{busy ? "Checking…" : practice ? "Review answer" : "Submit"}{" "}
+					<ArrowRight />
 				</button>
 			</div>
 		</form>
 	);
 }
 
+function Reflection({ story }: { story: PreparedStory }) {
+	const notebook = useNotes();
+	const note = notebook?.notes.find(
+		(n) =>
+			n.edition === story.editionId &&
+			(n.idea === story.id || n.block === story.sourceOrdinal),
+	);
+	const [quote, setQuote] = useState("");
+	useEffect(() => {
+		setQuote("");
+		if (!note) return;
+		const controller = new AbortController();
+		void import("../reader/useBook")
+			.then(({ volumeWindow }) =>
+				volumeWindow(story, note.block, controller.signal),
+			)
+			.then((data) => {
+				if (!controller.signal.aborted)
+					setQuote(data?.blocks[0]?.text.slice(note.start, note.end) ?? "");
+			})
+			.catch(() => {});
+		return () => controller.abort();
+	}, [note, story]);
+	return note ? (
+		<details className="earlier-thought" open>
+			<summary>Your earlier note</summary>
+			{quote && <blockquote>{quote}</blockquote>}
+			<p dir="auto">{note.body}</p>
+		</details>
+	) : null;
+}
 function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 	const [review, setReview] = useState<"correct" | "incorrect">();
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -143,6 +232,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 	}, []);
 	const original = story.credit === "Original";
 	const prepared = isPrepared(story);
+	const connection = related(story, allStories);
 	const sample = prepared ? undefined : prompts[story.id];
 	const status = review ?? outcome;
 	const title = {
@@ -192,6 +282,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 					</div>
 				)}
 				<p>{prepared ? story.reveal : sample?.missing}</p>
+				{prepared && outcome !== "skip" && <Reflection story={story} />}
 			</div>
 			<small>
 				{outcome === "uncertain" || outcome === "skip"
@@ -199,8 +290,17 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 					: "Assessed"}
 				{!prepared && " · Simulated feedback"}
 			</small>
+			{prepared && story.access === "complete" && (
+				<a className="primary" onClick={openLink} href={"#/read/" + story.id}>
+					Continue reading <ArrowRight />
+				</a>
+			)}
 			<a
-				className="primary"
+				className={
+					prepared && story.access === "complete"
+						? "continue-chapter"
+						: "primary"
+				}
 				onClick={openLink}
 				href={
 					original
@@ -210,6 +310,16 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 			>
 				{original ? "Revisit passage" : "Revisit retelling"} <ArrowRight />
 			</a>
+			{connection && outcome !== "skip" && (
+				<a
+					className="related-idea"
+					href={"#/read/" + connection.story.id}
+					onClick={openLink}
+				>
+					<span>Related passage · {connection.story.title}</span>
+					{connection.reason} <ArrowRight />
+				</a>
+			)}
 		</section>
 	);
 }
@@ -218,6 +328,7 @@ export function Recall({ story, active }: Props) {
 	const { data } = useSession();
 	const [result, setResult] = useState<Outcome>();
 	const [expired, setExpired] = useState(false);
+	const [practice, setPractice] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const pending = useRef<AbortController | null>(null);
 	useEffect(() => () => pending.current?.abort(), []);
@@ -235,7 +346,12 @@ export function Recall({ story, active }: Props) {
 		setResult(outcome);
 	}
 
-	async function check(answer: string) {
+	async function check(answer: string, assisted: boolean) {
+		if (assisted) {
+			setPractice(true);
+			setResult("uncertain");
+			return;
+		}
 		if (pending.current) return;
 		if (!isPrepared(story)) return submit(assess(story, answer));
 		if (import.meta.env?.VITE_RIFFLE_CLOUD === "true" && !account)
@@ -299,7 +415,10 @@ export function Recall({ story, active }: Props) {
 				{!question ? (
 					<p role="status">Question unavailable.</p>
 				) : result ? (
-					<Feedback story={story} outcome={result} />
+					<>
+						<Feedback story={story} outcome={result} />
+						{practice && <small>Practice · No attempt recorded.</small>}
+					</>
 				) : (
 					<Answer
 						story={story}

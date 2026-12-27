@@ -18,7 +18,11 @@ function release(session: Session) {
 	delete session.recorder;
 }
 
-export function useDictation(active: boolean, append: (text: string) => void) {
+export function useDictation(
+	active: boolean,
+	append: (text: string) => void,
+	note?: { owner: string; book?: string | undefined },
+) {
 	const current = useRef<Session | null>(null);
 	const [phase, setPhase] = useState<
 		"idle" | "requesting" | "recording" | "transcribing"
@@ -94,15 +98,24 @@ export function useDictation(active: boolean, append: (text: string) => void) {
 				if (!body.size) return fail("No audio recorded. Try again or type.");
 				setPhase("transcribing");
 				try {
-					const response = await fetch("/v1/recall/transcribe", {
-						method: "POST",
-						body,
-						redirect: "error",
-						signal: AbortSignal.any([
-							session.controller.signal,
-							AbortSignal.timeout(20000),
-						]),
-					});
+					const response = await fetch(
+						note ? "/v1/notes/dictate" : "/v1/recall/transcribe",
+						{
+							headers: note
+								? {
+										"x-reader": note.owner,
+										...(note.book ? { "x-book": note.book } : {}),
+									}
+								: {},
+							method: "POST",
+							body,
+							redirect: "error",
+							signal: AbortSignal.any([
+								session.controller.signal,
+								AbortSignal.timeout(20000),
+							]),
+						},
+					);
 					if (response.status === 401) return fail("Sign in again to dictate.");
 					if (!response.ok) throw Error();
 					const { transcript } = await response.json();

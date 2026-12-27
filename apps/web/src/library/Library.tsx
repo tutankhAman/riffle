@@ -1,3 +1,5 @@
+import { useNotes, type Note } from "../notes/store";
+import { NoteList } from "../notes/NoteList";
 import {
 	ArrowUpDown,
 	ArrowRight,
@@ -118,7 +120,7 @@ export function ConfirmErase({ bookId }: { bookId?: string }) {
 			</strong>
 			<div>
 				Progress, resume points, recall attempts and derived interests will be
-				removed. Likes and saved ideas stay.
+				removed. Likes, saved ideas and notes stay.
 			</div>
 			<div className="actions">
 				<button
@@ -179,7 +181,11 @@ export function uniqueBooks(stories: readonly Story[]) {
 	return [...new Map(stories.map((item) => [item.bookId, item])).values()];
 }
 
-function collection(data: ReaderData, stories: readonly Story[]) {
+function collection(
+	data: ReaderData,
+	stories: readonly Story[],
+	notes: readonly Note[] = [],
+) {
 	const byId = new Map(stories.map((story) => [story.id, story]));
 	const savedByBook = new Map<string, Story[]>();
 	for (const id of data.saved) {
@@ -194,7 +200,13 @@ function collection(data: ReaderData, stories: readonly Story[]) {
 			const entry = data.history[book.bookId];
 			const saved = savedByBook.get(book.bookId) ?? [];
 			const liked = data.likes.includes(book.bookId);
-			if (!entry && !saved.length && !liked) return [];
+			if (
+				!entry &&
+				!saved.length &&
+				!liked &&
+				!notes.some((n) => n.book === book.bookId)
+			)
+				return [];
 			const story = (entry && byId.get(entry.last)) ?? saved[0] ?? book;
 			const stats = metrics(story, entry);
 			const finished = !!entry?.completed;
@@ -405,15 +417,28 @@ export function LibraryView({
 		window.addEventListener("private-marks", sync);
 		return () => window.removeEventListener("private-marks", sync);
 	}, []);
-	const catalog = useMemo(() => collection(data, stories), [data, stories]);
+	const notebook = useNotes();
+	const catalog = useMemo(
+		() => collection(data, stories, notebook?.notes),
+		[data, stories, notebook],
+	);
 	const books: LibraryBook[] = personal
 		? [...catalog, ...privateBooks(owner, personal.items)].sort(
 				sorts["Recently read"],
 			)
 		: catalog;
 	const shelf = useMemo(
-		() => books.filter((b) => b.private || b.finished || b.reading).reverse(),
-		[books],
+		() =>
+			books
+				.filter(
+					(b) =>
+						b.private ||
+						b.finished ||
+						b.reading ||
+						notebook?.notes.some((n) => n.book === b.story.bookId),
+				)
+				.reverse(),
+		[books, notebook],
 	);
 	const current =
 		books.find((b) => b.story.bookId === selected) ?? shelf.at(-1);
@@ -466,6 +491,21 @@ export function LibraryView({
 				<PrivateDesk key={current.story.bookId} book={current} />
 			) : (
 				current && <ReadingDesk key={current.story.bookId} book={current} />
+			)}
+			{current && notebook && !backdrop && (
+				<NoteList
+					key={current.story.bookId}
+					owner={notebook.owner}
+					notes={notebook.notes.filter((n) => n.book === current.story.bookId)}
+					edition={
+						current.private
+							? current.story.bookId
+							: isPrepared(current.story)
+								? current.story.editionId
+								: ""
+					}
+					idea={current.private ? undefined : current.story.id}
+				/>
 			)}
 			<section className="collection" aria-label="Your collection">
 				<div className="collection-tools">

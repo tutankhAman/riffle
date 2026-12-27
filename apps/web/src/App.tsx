@@ -343,6 +343,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						key={hash}
 						story={route.story}
 						initial={route.start}
+						noteId={route.noteId}
 						intent={route.intent}
 					/>
 				</Suspense>

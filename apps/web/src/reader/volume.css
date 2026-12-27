@@ -110,7 +110,7 @@ main.book-stage {
 	overflow: hidden;
 }
 .volume-text[data-mode="page"],
-.volume-paper:has(> .volume-text[data-mode="page"]) {
+.volume-paper[data-mode="page"] {
 	touch-action: pan-y pinch-zoom;
 }
 .volume-text h2 {
