@@ -91,10 +91,23 @@ test("card text and narration switch together and speed carries across cards", a
 	expect(
 		await latest.evaluate((node) => (node as HTMLAudioElement).paused),
 	).toBe(true);
-	await expect(page.locator(".volume-text p").first()).toHaveAttribute(
-		"lang",
-		"hi",
-	);
+	// The window also contains untranslated paragraphs preceding the card.
+	await expect
+		.poll(() =>
+			page.locator('.volume-text p[lang="hi"]').evaluateAll((rows) =>
+				rows.some((row) => {
+					const area = row.parentElement!.getBoundingClientRect();
+					return Array.from(row.getClientRects()).some(
+						(r) =>
+							r.right > area.left &&
+							r.left < area.right &&
+							r.top < area.bottom &&
+							r.bottom > area.top,
+					);
+				}),
+			),
+		)
+		.toBe(true);
 	expect(requests).toHaveLength(3);
 });
 
