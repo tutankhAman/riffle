@@ -4,6 +4,7 @@ import {
 	type PreparedStory,
 	type Story,
 } from "@riffle/core/catalog";
+import { discoverLanguage } from "@riffle/core/languages";
 import { conversationQuestion } from "@riffle/core/conversation";
 import { useReadingFeatures } from "../reader/useReadingFeatures";
 import { useNotes } from "../notes/store";
@@ -64,9 +65,14 @@ function Answer({
 		? Boolean(account)
 		: features?.speech === true ||
 			import.meta.env?.VITE_RIFFLE_TEST_DICTATION === "true";
-	const voice = useDictation(active && enabled, (text) => {
-		setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
-	});
+	const field = useRef<HTMLTextAreaElement>(null);
+	const voice = useDictation(
+		active && !talk,
+		(text) => {
+			setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
+		},
+		enabled ? undefined : { browser: discoverLanguage(data.taste) },
+	);
 	useEffect(() => {
 		if (!active) open(false);
 	}, [active]);
@@ -82,6 +88,7 @@ function Answer({
 		>
 			<div className="recall-input">
 				<textarea
+					ref={field}
 					aria-label="Your answer"
 					placeholder="In your own words…"
 					required
@@ -114,11 +121,18 @@ function Answer({
 								</button>
 							)}
 						</>
-					) : enabled && voice.available ? (
-						<button type="button" disabled={disabled} onClick={voice.start}>
-							<Mic /> Speak answer
+					) : (
+						<button
+							type="button"
+							disabled={disabled}
+							onClick={() => {
+								if (!voice.available) field.current?.focus();
+								void voice.start();
+							}}
+						>
+							<Mic /> Dictate
 						</button>
-					) : null}
+					)}
 				</div>
 			</div>
 			{talk && allowed && active && isPrepared(story) && (
@@ -154,20 +168,17 @@ function Answer({
 						idle: voice.notice,
 						requesting: "Waiting for microphone access…",
 						recording: "Recording… Stops after 28 seconds.",
-						transcribing: "Transcribing with Sarvam…",
+						transcribing: voice.processing,
 					}[voice.phase]
 				}
 			</small>
 			<small>
-				{enabled &&
-					(voice.available
-						? "Speak answer sends audio to Sarvam for transcription. "
-						: "Recording unavailable in this browser. ")}
+				{voice.disclosure}{" "}
 				{isPrepared(story)
 					? import.meta.env?.VITE_RIFFLE_CLOUD === "true"
 						? account
 							? "Sarvam Prism checks your submitted answer. Riffle saves only results and timing."
-							: "Sign in for dictation and AI feedback, or review your answer yourself."
+							: "Sign in for AI feedback or check your own answer."
 						: "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
 					: "Sample feedback. Your text stays on this page."}
 			</small>

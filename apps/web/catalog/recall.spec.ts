@@ -159,7 +159,7 @@ test("dictation is opt-in and editable, and an exact answer earns feedback", asy
 	expect(
 		await page.evaluate(() => sessionStorage.getItem("started")),
 	).toBeNull();
-	await page.getByRole("button", { name: "Speak answer" }).click();
+	await page.getByRole("button", { name: "Dictate" }).click();
 	await expect(page.getByText(/Recording…/)).toBeVisible();
 	await page.clock.fastForward(28000);
 	const field = page.getByLabel("Your answer");
@@ -191,7 +191,7 @@ test("cancel discards audio and a transcription error preserves the draft", asyn
 	await openReview(page);
 	const field = page.getByLabel("Your answer");
 	await field.fill("Draft");
-	const dictate = page.getByRole("button", { name: "Speak answer" });
+	const dictate = page.getByRole("button", { name: "Dictate" });
 	await dictate.click();
 	await expect(page.getByText(/Recording…/)).toBeVisible();
 	await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -219,7 +219,7 @@ test("a denied microphone leaves typing available, and passing the question pres
 		});
 	});
 	await openReview(page);
-	await page.getByRole("button", { name: "Speak answer" }).click();
+	await page.getByRole("button", { name: "Dictate" }).click();
 	await expect(page.getByText(/Microphone blocked/)).toBeVisible();
 	await page.getByLabel("Your answer").fill("Draft");
 	const next = await page

@@ -69,8 +69,11 @@ export default function Conversation({
 			"./questions/" + (detail ? "detail" : story.id) + "-" + language + ".mp3"
 		];
 	const active = call === "connecting" || call === "live";
-	const voice = useDictation(speak && !active, (words) =>
-		change((current) => [current.trimEnd(), words].filter(Boolean).join(" ")),
+	const voice = useDictation(
+		!active,
+		(words) =>
+			change((current) => [current.trimEnd(), words].filter(Boolean).join(" ")),
+		speak ? undefined : { browser: language },
 	);
 	const locked = active || voice.phase !== "idle";
 	const canCall =
@@ -225,7 +228,6 @@ export default function Conversation({
 					End call
 				</button>
 			) : (
-				speak &&
 				voice.available && (
 					<div className="talk-record">
 						{voice.phase === "idle" ? (
@@ -238,9 +240,9 @@ export default function Conversation({
 										void voice.start();
 									}}
 								>
-									<Mic /> Speak
+									<Mic /> Dictate
 								</button>
-								<small>Your recording goes to Sarvam for transcription.</small>
+								<small>{voice.disclosure}</small>
 							</>
 						) : (
 							<>
@@ -267,7 +269,7 @@ export default function Conversation({
 							idle: voice.notice || notice,
 							requesting: "Waiting for microphone access…",
 							recording: "Recording… Stops after 28 seconds.",
-							transcribing: "Transcribing with Sarvam…",
+							transcribing: voice.processing,
 						}[voice.phase]}
 			</small>
 			{text.length > 2000 && (
