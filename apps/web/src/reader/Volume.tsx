@@ -1,3 +1,4 @@
+import { Pico } from "../pico/Pico";
 import { PassageTools } from "../notes/PassageTools";
 import { useNotes } from "../notes/store";
 import { currentData } from "../library/session";
@@ -811,6 +812,15 @@ function Pages({
 					>
 						<ChevronRight />
 					</button>
+					{data && (
+						<Pico
+							story={story}
+							data={data}
+							article={text}
+							jump={jump}
+							pause={() => audioControl.current?.pause()}
+						/>
+					)}
 				</div>
 			</div>
 		</FollowNarration>

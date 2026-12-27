@@ -1,3 +1,4 @@
+import { localCeiling, localSpend } from "@riffle/ai/budget";
 import type { createAuth } from "@riffle/auth/server";
 import { tables, type Database } from "@riffle/db";
 import { and, eq, lte, desc, sql } from "drizzle-orm";
@@ -257,12 +258,36 @@ export function picoRoutes(
 	const recent = new Map<string, number>();
 	const local =
 		!cloud && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+	function remaining() {
+		if (!local || !process.env.RIFFLE_LOCAL_LIMIT_INR) return Infinity;
+		return (
+			localCeiling(process.env.RIFFLE_LOCAL_LIMIT_INR) - localSpend(".riffle")
+		);
+	}
 	return new Elysia()
 		.get("/v1/pico/features", () => ({
-			voice: !!voiceConfig(true),
+			voice: !!voiceConfig(true) && remaining() >= 4200000,
+			voiceBudget: !!voiceConfig(true) && remaining() < 4200000,
 			text: !!readingKey(),
 			guest: local,
 		}))
+		.post("/v1/pico/minute", async ({ request }) => {
+			const fail = (status: number) => new Response(null, { status });
+			if (request.headers.get("origin") !== origin) return fail(403);
+			const owner = request.headers.get("x-reader");
+			if (owner || !local) {
+				const user = (await auth.api.getSession({ headers: request.headers }))
+					?.user.id;
+				if (!user || owner !== user) return fail(403);
+			}
+			if (!voiceConfig(true)) return fail(503);
+			try {
+				await meterReading(db, "voice", 60, 4200000);
+				return new Response(null, { status: 204 });
+			} catch {
+				return fail(503);
+			}
+		})
 		.post(
 			"/v1/pico",
 			async ({ body, request }) => {
@@ -284,6 +309,7 @@ export function picoRoutes(
 				const agent = voiceConfig(true),
 					key = readingKey();
 				if (body.voice ? !agent : !key) return fail(503);
+				if (body.voice && remaining() < 4200000) return fail(402);
 				const id = (user ?? "local") + ":" + body.voice;
 				for (const [k, until] of recent)
 					if (until <= Date.now()) recent.delete(k);
@@ -319,7 +345,15 @@ export function picoRoutes(
 							url: session.url,
 							question: session.question,
 							language: session.language,
-							variables: context,
+							variables: {
+								...context,
+								book_context: body.history.length
+									? JSON.stringify({
+											passages: blocks,
+											conversation: body.history,
+										})
+									: context.book_context,
+							},
 						});
 					}
 					if (!key) return fail(503);
@@ -332,7 +366,9 @@ export function picoRoutes(
 					};
 					// Reserve at most one token per UTF-8 byte, plus instructions, framing and output.
 					const bytes = Buffer.byteLength(JSON.stringify(prompt));
-					await meterReading(db, "105b", bytes, (bytes + 1600) * 12 + 360 * 30);
+					const amount = (bytes + 1600) * 12 + 360 * 30;
+					if (remaining() < amount) return fail(402);
+					await meterReading(db, "105b", bytes, amount);
 					const controller = new AbortController();
 					const signal = AbortSignal.any([request.signal, controller.signal]);
 					const encoder = new TextEncoder();

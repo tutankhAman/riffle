@@ -106,7 +106,14 @@
 }
 
 .volume
-	:is(.audio-popover, .aa-panel, .passage-panel, .chapter-menu, .audio-dock) {
+	:is(
+		.audio-popover,
+		.aa-panel,
+		.pico-panel,
+		.passage-panel,
+		.chapter-menu,
+		.audio-dock
+	) {
 	--glass: var(--paper);
 	color: var(--ink);
 	background: var(--glass);
@@ -118,7 +125,14 @@
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
 	.volume
-		:is(.audio-popover, .aa-panel, .passage-panel, .chapter-menu, .audio-dock) {
+		:is(
+			.audio-popover,
+			.aa-panel,
+			.pico-panel,
+			.passage-panel,
+			.chapter-menu,
+			.audio-dock
+		) {
 		--glass: color-mix(
 			in srgb,
 			var(--paper) var(--glass-strength),
@@ -138,7 +152,7 @@
 			0 3px 8px #0001,
 			0 16px 38px -8px #0004;
 	}
-	.volume :is(.aa-panel, .passage-panel, .chapter-menu) {
+	.volume :is(.aa-panel, .pico-panel, .passage-panel, .chapter-menu) {
 		--frost: blur(9px) saturate(150%);
 		--glass: color-mix(
 			in srgb,
@@ -150,7 +164,14 @@
 /* WebKit may composite the panel without its blur. Keep the controls legible over type. */
 @supports (-webkit-backdrop-filter: blur(1px)) {
 	.volume
-		:is(.audio-popover, .aa-panel, .passage-panel, .chapter-menu, .audio-dock) {
+		:is(
+			.audio-popover,
+			.aa-panel,
+			.pico-panel,
+			.passage-panel,
+			.chapter-menu,
+			.audio-dock
+		) {
 		--glass: color-mix(
 			in srgb,
 			var(--paper) calc(var(--glass-strength) + 40%),
@@ -158,13 +179,20 @@
 		);
 		text-shadow: 0 0 3px var(--paper);
 	}
-	.volume :is(.aa-panel, .passage-panel, .chapter-menu) {
+	.volume :is(.aa-panel, .pico-panel, .passage-panel, .chapter-menu) {
 		--glass: color-mix(in srgb, var(--paper) 94%, transparent);
 	}
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	.volume
-		:is(.audio-popover, .aa-panel, .passage-panel, .chapter-menu, .audio-dock) {
+		:is(
+			.audio-popover,
+			.aa-panel,
+			.pico-panel,
+			.passage-panel,
+			.chapter-menu,
+			.audio-dock
+		) {
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 		background: var(--paper);
