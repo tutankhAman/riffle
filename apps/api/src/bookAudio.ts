@@ -1,4 +1,7 @@
-import { speechSegments as split } from "@riffle/core/speechSegments";
+import {
+	readingSegments,
+	speechSegments as split,
+} from "@riffle/core/speechSegments";
 import type { Clip } from "@riffle/ai/speech";
 import { type Database, tables } from "@riffle/db";
 import { Unavailable } from "@riffle/media/jobs";
@@ -23,7 +26,13 @@ export async function resolveBookAudio(
 	segment = 0,
 	purpose: "audio" | "translatedAudio" | "translation" = "audio",
 ): Promise<
-	Position & { editionId: string; clip: Clip; offset: number; next?: Position }
+	Position & {
+		editionId: string;
+		previous?: string;
+		clip: Clip;
+		offset: number;
+		next?: Position;
+	}
 > {
 	if (
 		![block ?? 0, segment].every(
@@ -41,6 +50,12 @@ export async function resolveBookAudio(
 			metadata: manifests.metadata,
 			ordinal: segments.ordinal,
 			text: segments.content,
+			previous:
+				purpose === "translation"
+					? sql<
+							string | null
+						>`(select right(string_agg(prev.content, ' ' order by prev.ordinal), 1000) from source_segments prev where prev.edition_id=${segments.editionId} and prev.ordinal between ${segments.ordinal}-6 and ${segments.ordinal}-1 and prev.chapter=${segments.chapter})`
+					: sql<null>`null`,
 		})
 		.from(ideas)
 		.innerJoin(editions, eq(ideas.editionId, editions.id))
@@ -78,7 +93,10 @@ export async function resolveBookAudio(
 		(row.depth === "complete" && rights.full !== true)
 	)
 		throw new Unavailable();
-	const parts = speechSegments(row.text);
+	const parts =
+		purpose === "translation"
+			? readingSegments(row.text)
+			: speechSegments(row.text);
 	const text = parts[segment];
 	if (!text) throw new Unavailable();
 	let offset = 0;
@@ -93,6 +111,14 @@ export async function resolveBookAudio(
 				: undefined;
 	return {
 		editionId: row.edition,
+		...(purpose === "translation"
+			? {
+					previous: [row.previous, ...parts.slice(0, segment)]
+						.filter(Boolean)
+						.join(" ")
+						.slice(-1000),
+				}
+			: {}),
 		clip: {
 			locale: "en",
 			text,

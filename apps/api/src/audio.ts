@@ -190,6 +190,7 @@ export function audioRoutes(
 								{ edition: current.editionId },
 								book ? { text: source.text } : fields,
 								locale,
+								reading && "previous" in current ? current.previous : undefined,
 							)
 						: fields;
 					const allowed = async () => {

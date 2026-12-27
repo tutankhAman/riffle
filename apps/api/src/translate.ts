@@ -11,9 +11,17 @@ export async function translate(
 	owner: Owner,
 	source: Copy,
 	target: NarrationLocale,
+	previous?: string,
 ) {
 	const key = new Bun.CryptoHasher("sha256")
-		.update(JSON.stringify(["v1", owner, source, target]))
+		.update(
+			JSON.stringify([
+				previous === undefined ? "v1" : ["reader-prose-v1", previous],
+				owner,
+				source,
+				target,
+			]),
+		)
 		.digest("hex");
 	const table = tables.translations;
 	async function read() {
@@ -43,6 +51,8 @@ export async function translate(
 				ledger,
 				process.env.SARVAM_API_KEY,
 				cloud ? (n) => usage(db, "105b", n) : undefined,
+				fetch,
+				previous,
 			);
 			const [saved] = await db
 				.insert(table)

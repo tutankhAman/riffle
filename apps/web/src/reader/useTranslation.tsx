@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from "react";
-import { speechSegments } from "@riffle/core/speechSegments";
+import { readingSegments } from "@riffle/core/speechSegments";
 import {
 	isNarrationLocale,
 	narrationLanguages,
@@ -17,7 +17,7 @@ export async function translateParagraph(
 	locale: NarrationLocale,
 	signal: AbortSignal,
 ) {
-	const parts = speechSegments(source);
+	const parts = readingSegments(source);
 	const result: string[] = [];
 	for (const segment of parts.keys()) {
 		const query = "?part=translation&block=" + block + "&segment=" + segment;

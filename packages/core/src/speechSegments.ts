@@ -67,3 +67,9 @@ export function segmentAt(source: string, offset: number) {
 	}
 	return index;
 }
+
+// Keep sentences together for literary translation. Bound longer inputs so
+// the translated text still fits the provider's output and validation limits.
+export function readingSegments(source: string) {
+	return source.length <= 1000 ? [source] : speechSegments(source);
+}

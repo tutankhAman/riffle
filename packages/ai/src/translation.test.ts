@@ -40,3 +40,40 @@ test("translated fields stay aligned and invalid results still settle their usag
 		ledger.close();
 	}
 });
+
+test("Hindi prose uses preceding dialogue as context and rejects leftover English", async () => {
+	const ledger = new Ledger(":memory:", 5);
+	const run = (text: string) =>
+		translateCopy(
+			{ text: "He had not." },
+			"hi",
+			"reader",
+			ledger,
+			"test",
+			undefined,
+			async (_, init) => {
+				const messages = JSON.parse(String(init.body)).messages;
+				expect(messages[1].content).toContain("Have you heard?");
+				return Response.json({
+					usage: { prompt_tokens: 100, completion_tokens: 40 },
+					choices: [
+						{
+							finish_reason: "stop",
+							message: { content: text },
+						},
+					],
+				});
+			},
+			"Have you heard?",
+		);
+	try {
+		await expect(run("उन्होंने नहीं सुना था।")).resolves.toEqual({
+			text: "उन्होंने नहीं सुना था।",
+		});
+		await expect(run("उन्होंने impatiently जवाब दिया।")).rejects.toThrow(
+			"Invalid translation",
+		);
+	} finally {
+		ledger.close();
+	}
+});

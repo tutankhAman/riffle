@@ -1,3 +1,4 @@
+import { readingSegments } from "@riffle/core/speechSegments";
 import { translate } from "./translate";
 import { isNarrationLocale } from "@riffle/core/languages";
 import { cloud, scoped, usage } from "./cloud";
@@ -124,7 +125,10 @@ export function privateSpeech(
 					.from(books)
 					.where(match);
 				if (!row?.text) return unavailable();
-				const parts = speechSegments(row.text);
+				const parts =
+					part === "translation"
+						? readingSegments(row.text)
+						: speechSegments(row.text);
 				source = parts[segment] ?? "";
 				if (!source) return unavailable();
 				for (const part of parts.slice(0, segment))
@@ -135,8 +139,17 @@ export function privateSpeech(
 				spoken =
 					locale === (row.language ?? "en")
 						? source
-						: (await localize(db, { book: id }, { text: source }, locale))
-								.text!;
+						: (
+								await localize(
+									db,
+									{ book: id },
+									{ text: source },
+									locale,
+									part === "translation"
+										? row.text.slice(Math.max(0, start - 700), start)
+										: undefined,
+								)
+							).text!;
 			}
 			if (part === "translation")
 				return Response.json(
