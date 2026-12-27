@@ -8,6 +8,7 @@ const bookmark = z.object({
 	edition: z.string(),
 	block: z.int().nonnegative(),
 	segment: z.int().nonnegative(),
+	phrase: z.int().nonnegative().optional(),
 	seconds: z.number().nonnegative(),
 });
 export type Bookmark = z.infer<typeof bookmark>;
@@ -19,13 +20,15 @@ const accounts = new WeakMap<AccountPort, Map<string, Bookmark | null>>();
 export function bookmarks(
 	story: Pick<PreparedStory, "editionId" | "bookId">,
 	owner?: AccountPort,
+	language?: string,
 ) {
-	const key = "audio:v1:" + story.bookId;
+	const suffix = language ? ":translated:" + language : "";
+	const key = "audio:v1:" + story.bookId + suffix;
 	const session = owner
 		? (accounts.get(owner) ?? new Map<string, Bookmark | null>())
 		: undefined;
 	if (owner && session) accounts.set(owner, session);
-	const scoped = owner?.snapshot.epoch + ":" + story.editionId;
+	const scoped = owner?.snapshot.epoch + ":" + story.editionId + suffix;
 	return {
 		async load() {
 			const saved = bookmark.safeParse(

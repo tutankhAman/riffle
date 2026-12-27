@@ -505,11 +505,53 @@ main.book-stage {
 		max-height: min(78dvh, 100dvh - 1.5rem);
 	}
 }
-.private-audio select {
-	display: block;
-	padding: 8px 10px;
+.translation-permission {
+	width: min(23rem, 90vw);
+	background: var(--paper);
+	color: var(--ink);
 	border: 1px solid var(--line);
-	width: 100%;
-	border-radius: 8px;
-	margin: 4px 0 12px;
+	border-radius: 1rem;
+	padding: 1.25rem;
+}
+.translation-permission::backdrop {
+	background: rgb(0 0 0 / 35%);
+}
+.translation-permission p {
+	margin: 1rem 0;
+	line-height: 1.5;
+}
+.translation-permission button {
+	padding: 0.6rem 0.8rem;
+}
+.volume-bar > select {
+	max-width: min(22vw, 110px);
+	min-height: 36px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	padding: 0 6px;
+	font-size: 0.82rem;
+	color: var(--ink);
+	background: var(--paper);
+}
+.reading-translation {
+	position: absolute;
+	top: 0;
+	right: var(--margin);
+	z-index: 2;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	color: var(--muted);
+	font-size: 0.82rem;
+	padding: 0.35rem 0.6rem;
+	border-radius: 0.5rem;
+}
+.reading-translation button {
+	text-decoration: underline;
+}
+.aa-toggle select {
+	color: inherit;
+	background: var(--paper);
+	padding: 0.4rem;
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
 }

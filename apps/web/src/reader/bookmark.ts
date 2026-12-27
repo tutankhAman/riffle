@@ -1,3 +1,4 @@
+import type { Details } from "@riffle/core/imports";
 import type { PreparedStory } from "@riffle/core/catalog";
 import { currentData } from "../library/session";
 
@@ -14,6 +15,7 @@ export type PrivateBook = {
 	editionId: string;
 	title: string;
 	owner: string;
+	language?: Details["language"] | undefined;
 	canGenerate: boolean;
 	blocks: { chapter: string; text: string }[];
 };
@@ -44,9 +46,33 @@ export function storePrivate(
 ) {
 	try {
 		const key = privateKey(owner, id);
-		if (position) localStorage.setItem(key, JSON.stringify(position));
+		if (position)
+			localStorage.setItem(
+				key,
+				JSON.stringify({ ...position, at: Date.now() }),
+			);
 		else localStorage.removeItem(key);
 	} catch {
 		/* The book remains readable when storage is unavailable. */
+	}
+}
+
+export function privateProgress(owner: string, id: string, total: number) {
+	try {
+		const pos = JSON.parse(
+			localStorage.getItem(privateKey(owner, id)) ?? "null",
+		);
+		if (
+			Number.isInteger(pos?.ordinal) &&
+			pos.ordinal >= 0 &&
+			pos.ordinal < total
+		)
+			return {
+				ordinal: Number(pos.ordinal),
+				at: Number(pos.at) || 0,
+				percent: Math.floor((100 * pos.ordinal) / total),
+			};
+	} catch {
+		/* Ignore corrupt or unavailable local storage. */
 	}
 }

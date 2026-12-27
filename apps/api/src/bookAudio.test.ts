@@ -41,3 +41,19 @@ test("long passages cannot drop, repeat, or split words and Unicode graphemes", 
 	).toBe(true);
 	expect(speechSegments("   ")).toEqual([]);
 });
+
+import { readerText } from "./translatedSpeech";
+import { spokenPhrases } from "@riffle/core/speechSegments";
+test("Hindi audio covers the exact cached translation, including repeated phrases", () => {
+	const text =
+		"III. मैंने अपने दादा से सरल और विनम्र रहना सीखा। मैंने अपने दादा से सरल और विनम्र रहना सीखा। " +
+		"क्रोध और आवेश से दूर रहना सीखा। ".repeat(9).trim();
+	expect(readerText(text, "hi")).toStartWith("३। मैंने");
+	expect(readerText("IV. ज्ञान", "hi")).toBe("४। ज्ञान");
+	const phrases = spokenPhrases(text);
+	expect(phrases.length).toBeGreaterThan(2);
+	expect(phrases.map((p) => p.text).join(" ")).toBe(text);
+	expect(phrases[0]!.text).toStartWith("III. मैंने");
+	for (const p of phrases)
+		expect(text.slice(p.offset, p.offset + p.text.length)).toBe(p.text);
+});

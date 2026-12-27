@@ -812,3 +812,63 @@
 		flex: 1;
 	}
 }
+.jacket.personal {
+	container-type: inline-size;
+}
+.cloth-cover {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16% 9% 13%;
+	text-align: center;
+	background-image: url(./textures/linen.webp);
+	background-size: cover;
+	background-blend-mode: soft-light;
+	color: #fff1cf;
+	outline: 1px solid #fff1cf82;
+	outline-offset: -6cqw;
+}
+.cloth-cover .imprint {
+	align-self: center;
+	width: 18cqw;
+	height: 18cqw;
+	fill: currentColor;
+}
+.cloth-cover > span {
+	font:
+		500 14cqw / 1.05 "Newsreader Variable",
+		serif;
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-line-clamp: 8;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.cloth-cover > span:last-child {
+	font:
+		600 6cqw / 1.2 "DM Sans Variable",
+		sans-serif;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	-webkit-line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.library[data-arrival] .volumes > button[aria-pressed="true"] .binding {
+		animation: shelf-arrival 0.44s cubic-bezier(0.2, 0.75, 0.24, 1);
+	}
+	@keyframes shelf-arrival {
+		from {
+			translate: 0 -22px;
+			rotate: -5deg;
+			opacity: 0.25;
+		}
+		75% {
+			translate: 0 2px;
+			rotate: 0.6deg;
+		}
+	}
+}

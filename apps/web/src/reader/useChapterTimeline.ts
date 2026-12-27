@@ -10,6 +10,7 @@ export function useChapterTimeline(
 	story: ReadingBook,
 	data: WindowData | undefined,
 	ordinal: number | undefined,
+	translated = false,
 ) {
 	const section =
 		ordinal === undefined
@@ -47,12 +48,14 @@ export function useChapterTimeline(
 				}
 				texts.push(blocks.get(i)!);
 			}
-			setTimeline(chapterTimeline(name, first, texts, "owner" in story));
+			setTimeline(
+				chapterTimeline(name, first, texts, "owner" in story, translated),
+			);
 		}
 		void read(start, end, title).catch(() => {
 			if (!signal.aborted) setTimeline(undefined);
 		});
 		return () => controller.abort();
-	}, [story, start, end, title]);
+	}, [story, start, end, title, translated]);
 	return timeline;
 }

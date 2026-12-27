@@ -6,6 +6,22 @@ import { uniqueBooks } from "../library/Library";
 import { useSession } from "../library/session";
 import { coverUrl } from "./covers";
 
+import type { Slot } from "./PrivateCard";
+import type { RecallSlot } from "./useRecallSlot";
+import { PrivateCover } from "../library/PrivateCover";
+import { defaults } from "../library/private";
+
+type Entry = Story | Slot;
+function info(entry: Entry) {
+	return "idea" in entry
+		? {
+				bookId: entry.item.id,
+				title: entry.item.title,
+				author: entry.item.details?.author || "",
+			}
+		: entry;
+}
+
 function ReadingActivity() {
 	const { data } = useSession();
 	const now = new Date();
@@ -42,26 +58,42 @@ export function DiscoverAside({
 	index,
 	go,
 }: {
-	stories: readonly Story[];
+	stories: readonly (Entry | RecallSlot)[];
 	index: number;
-	go: (story: Story) => void;
+	go: (story: Entry) => void;
 }) {
-	const [preview, setPreview] = useState<Story>();
-	const seen = new Set([stories[index]?.bookId]);
-	const upcoming: Story[] = [];
-	for (const story of stories.slice(index + 1)) {
-		if (seen.has(story.bookId)) continue;
-		seen.add(story.bookId);
-		upcoming.push(story);
+	const [preview, setPreview] = useState<Entry>();
+	const current = stories[index];
+	if (!current || "recallStory" in current) return null;
+	const seen = new Set([info(current).bookId]);
+	const upcoming: Entry[] = [];
+	let nextIdea: Slot | undefined;
+	for (let i = index + 1; i < stories.length; i++) {
+		const entry = stories[i]!;
+		if ("recallStory" in entry) continue;
+		if ("idea" in entry) nextIdea ??= entry;
+		const id = info(entry).bookId;
+		if (seen.has(id)) continue;
+		seen.add(id);
+		upcoming.push(entry);
 		if (upcoming.length === 3) break;
 	}
-	const featured = preview ?? upcoming[0];
+	const sameBook = !upcoming.length && nextIdea;
+	if (sameBook) upcoming.push(sameBook);
+	const featured =
+		preview && upcoming.includes(preview) ? preview : upcoming[0];
+	const caption = (entry: Entry) =>
+		sameBook && "idea" in entry
+			? { title: entry.idea.topic, author: "Idea " + (entry.number + 1) }
+			: info(entry);
 	return (
 		<div className="discover-margin">
 			<aside className="discover-aside" aria-label="Discovery and reading">
 				{featured && (
 					<section aria-label="Up next">
-						<div className="aside-heading">Up next</div>
+						<div className="aside-heading">
+							{sameBook ? "Next idea" : "Up next"}
+						</div>
 						<div
 							className="upcoming-books"
 							onMouseLeave={() => setPreview(undefined)}
@@ -70,25 +102,37 @@ export function DiscoverAside({
 								<button
 									type="button"
 									key={book.id}
-									aria-label={`Jump to ${book.title} by ${book.author}`}
+									aria-label={
+										sameBook
+											? `Next idea: ${caption(book).title}`
+											: `Jump to ${caption(book).title} by ${caption(book).author}`
+									}
 									onMouseEnter={() => setPreview(book)}
 									onFocus={() => setPreview(book)}
 									onBlur={() => setPreview(undefined)}
 									onClick={() => go(book)}
 								>
-									<img
-										src={isPrepared(book) ? coverUrl(book.bookId) : book.cover}
-										alt=""
-										loading="lazy"
-									/>
+									{"idea" in book ? (
+										<PrivateCover
+											details={book.item.details ?? defaults(book.item.title)}
+										/>
+									) : (
+										<img
+											src={
+												isPrepared(book) ? coverUrl(book.bookId) : book.cover
+											}
+											alt=""
+											loading="lazy"
+										/>
+									)}
 								</button>
 							))}
 						</div>
 						<div className="upcoming-caption">
 							{upcoming.map((book) => (
 								<div key={book.id} aria-hidden={book !== featured}>
-									<strong>{book.title}</strong>
-									<p>{book.author}</p>
+									<strong>{caption(book).title}</strong>
+									<p>{caption(book).author}</p>
 								</div>
 							))}
 						</div>

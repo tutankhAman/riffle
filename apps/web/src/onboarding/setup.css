@@ -541,3 +541,10 @@ html:has(.welcome-quote[open], .login-wipe[open]) {
 		transform: translateY(-24px);
 	}
 }
+.setup-switch[aria-label="Discover language"] {
+	flex-wrap: wrap;
+	gap: 2px;
+}
+.setup-switch[aria-label="Discover language"] button {
+	padding-inline: 9px;
+}

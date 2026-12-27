@@ -44,7 +44,11 @@ address=$(docker port "$name" 5432/tcp)
 export DATABASE_URL="postgres://postgres:$POSTGRES_PASSWORD@$address/riffle"
 unset POSTGRES_PASSWORD
 export DIRECT_DATABASE_URL="$DATABASE_URL" PUBLIC_ORIGIN=http://127.0.0.1:4176 PORT=4176 HOST=127.0.0.1
-export RIFFLE_SERVE_SITE=true RIFFLE_CLOUD=disabled RIFFLE_PRISM_ENABLED=false RIFFLE_105B_LIMIT_INR=0
+export RIFFLE_SERVE_SITE=true RIFFLE_CLOUD=disabled RIFFLE_PRISM_ENABLED=false
+# The reader can use the existing local 105B budget only for enabled imports.
+if [[ " $* " != *" --imports "* ]]; then
+  export RIFFLE_105B_LIMIT_INR=0
+fi
 # Bun loads .env inside the API process, not in this shell. Resolve just
 # the numeric speech policy here so a shell default cannot mask that value.
 RIFFLE_BULBUL_LIMIT_INR="$(bun -e '

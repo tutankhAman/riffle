@@ -2,7 +2,7 @@ import { maxAudioBytes } from "./transcribe";
 import { profilePhotos } from "./photos";
 import { cloud, scoped, usage } from "./cloud";
 import { Prism } from "@riffle/ai/prism";
-import { streamBulbul, type Clip } from "@riffle/ai/speech";
+import { streamBulbul, type BulbulClip } from "@riffle/ai/speech";
 import { audioRoutes } from "./audio";
 import { recallRoutes } from "./recall";
 import { allStories, isPrepared, storyEdition } from "@riffle/core/catalog";
@@ -16,7 +16,7 @@ import { createAuth } from "@riffle/auth/server";
 
 export function createApp(db: Database, origin: string, secret: string) {
 	const speak = cloud
-		? async (clip: Clip) => {
+		? async (clip: BulbulClip) => {
 				await usage(db, "bulbul", Array.from(clip.text).length);
 				return streamBulbul(clip, process.env.SARVAM_API_KEY!, true);
 			}

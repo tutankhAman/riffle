@@ -1,3 +1,10 @@
+import {
+	translatedSpeech,
+	speechHeaders,
+	readerText,
+} from "./translatedSpeech";
+import { readingSegments } from "@riffle/core/speechSegments";
+import { translate } from "./translate";
 import { isNarrationLocale } from "@riffle/core/languages";
 import { cloud, scoped, usage } from "./cloud";
 import { Buffer } from "node:buffer";
@@ -17,6 +24,7 @@ const unavailable = () => new Response(null, { status: 404 });
 export function privateSpeech(
 	db: Database,
 	synthesize?: (clip: BulbulClip) => Promise<Response>,
+	localize = translate,
 ) {
 	const deliver = narrationCache(
 		cloud
@@ -51,7 +59,15 @@ export function privateSpeech(
 		query: URLSearchParams,
 		request: Request,
 	) => {
-		if (request.headers.get("x-narration-consent") !== "sarvam")
+		const part = query.get("part");
+		if (
+			part !== "card" &&
+			request.headers.get(
+				part === "translation"
+					? "x-translation-consent"
+					: "x-narration-consent",
+			) !== "sarvam"
+		)
 			return unavailable();
 		const locale = request.headers.get("x-narration-language") ?? "en";
 		if (!isNarrationLocale(locale)) return new Response(null, { status: 400 });
@@ -68,25 +84,100 @@ export function privateSpeech(
 			eq(books.id, id),
 			eq(books.stage, "ready"),
 		);
-		const [row] = await db
-			.select({
-				text: sql<string>`${books.blocks}->${block}::int->>'text'`,
-				size: sql<number>`jsonb_array_length(${books.blocks})`,
-			})
-			.from(books)
-			.where(match);
-		if (!row?.text) return unavailable();
-		const parts = speechSegments(row.text),
-			text = parts[segment];
-		if (!text) return unavailable();
-		const clip: BulbulClip = {
-			text,
-			locale,
-			idea: block + "/" + segment,
-			scope: "private/" + id,
-		};
-		const key = id + "/" + speechKey("bulbul", clip);
 		try {
+			const card = part === "card" || part === "hook";
+			let translated = false;
+			let source = "",
+				spoken = "",
+				start = 0,
+				total = 0,
+				count = 0;
+			if (card) {
+				const number = query.get("number");
+				if (!number || !/^(0|[1-9]\d?)$/.test(number)) return unavailable();
+				const [record] = await db
+					.select({ cards: books.cards })
+					.from(books)
+					.where(match);
+				const idea = record?.cards?.ideas[Number(number)];
+				if (!idea) return unavailable();
+				const { setup, hook, reveal, prompt, answer } = idea;
+				const fields = {
+					setup: setup ?? idea.topic,
+					hook,
+					reveal,
+					prompt,
+					answer,
+				};
+				const copy =
+					locale === "en"
+						? fields
+						: locale === "hi"
+							? {
+									...fields,
+									setup: idea.setupHi ?? idea.topic,
+									hook: idea.hookHi,
+								}
+							: await localize(db, { book: id }, fields, locale);
+				if (part === "card") return Response.json(copy);
+				spoken = [copy.setup, copy.hook].filter(Boolean).join(" ");
+			} else {
+				const [row] = await db
+					.select({
+						text:
+							part === "translation" && query.get("heading") === "1"
+								? sql<string>`${books.blocks}->${block}::int->>'chapter'`
+								: sql<string>`${books.blocks}->${block}::int->>'text'`,
+						size: sql<number>`jsonb_array_length(${books.blocks})`,
+						language: sql<string | null>`${books.details}->>'language'`,
+					})
+					.from(books)
+					.where(match);
+				if (!row?.text) return unavailable();
+				translated = locale !== (row.language ?? "en");
+				const parts =
+					part === "translation" || translated
+						? readingSegments(row.text)
+						: speechSegments(row.text);
+				source = parts[segment] ?? "";
+				if (!source) return unavailable();
+				for (const part of parts.slice(0, segment))
+					start = row.text.indexOf(part, start) + part.length;
+				start = row.text.indexOf(source, start);
+				total = row.size;
+				count = parts.length;
+				spoken = !translated
+					? source
+					: (
+							await localize(
+								db,
+								{ book: id },
+								{ text: source },
+								locale,
+								row.text.slice(Math.max(0, start - 700), start),
+							)
+						).text!;
+			}
+			if (translated) spoken = readerText(spoken, locale);
+			if (part === "translation")
+				return Response.json(
+					{ text: spoken },
+					{ headers: { "Cache-Control": "private, no-store" } },
+				);
+			const partAudio = translated
+				? translatedSpeech(
+						spoken,
+						Number(query.get("phrase") ?? 0),
+						query.has("fraction") ? Number(query.get("fraction")) : undefined,
+					)
+				: undefined;
+			const clip: BulbulClip = {
+				text: partAudio?.text ?? spoken,
+				locale,
+				idea: card ? "hook/" + query.get("number") : block + "/" + segment,
+				scope: "private/" + id,
+			};
+			const key = id + "/" + speechKey("bulbul", clip);
 			const response = await deliver(
 				key,
 				async () =>
@@ -102,16 +193,15 @@ export function privateSpeech(
 					return streamBulbul(clip, process.env.SARVAM_API_KEY ?? "");
 				},
 			);
-			let start = 0;
-			for (const part of parts.slice(0, segment))
-				start = row.text.indexOf(part, start) + part.length;
+			if (card) return response;
 			const h = response.headers;
-			h.set("X-Speech-Text", encodeURIComponent(text));
-			h.set("X-Speech-Offset", String(row.text.indexOf(text, start)));
+			h.set("X-Speech-Text", encodeURIComponent(source));
+			if (partAudio) speechHeaders(h, partAudio);
+			h.set("X-Speech-Offset", String(start));
 			h.set("X-Block", String(block));
 			h.set("X-Segment", String(segment));
-			const more = segment + 1 < parts.length;
-			if (more || block + 1 < row.size) {
+			const more = segment + 1 < count;
+			if (more || block + 1 < total) {
 				h.set("X-Next-Block", String(more ? block : block + 1));
 				h.set("X-Next-Segment", String(more ? segment + 1 : 0));
 			}

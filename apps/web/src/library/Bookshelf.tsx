@@ -1,3 +1,4 @@
+import { PrivateCover } from "./PrivateCover";
 import { GenreStamp } from "./GenreStamp";
 import { bookOrder, isPrepared } from "@riffle/core/catalog";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
@@ -16,7 +17,7 @@ import type { LibraryBook } from "./Library";
 type Binding = LibraryBook["story"];
 export function Jacket({ story }: { story: Binding }) {
 	const [failed, setFailed] = useState<string>();
-
+	if ("personal" in story) return <PrivateCover details={story.personal} />;
 	const art = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
 	return (
 		<span className="jacket">
@@ -48,12 +49,15 @@ const demoCloth = new Map([
 // Reflowable editions have no fixed pagination. Estimate a printed page at
 // 1,500 characters, then compress the range so even short spines fit a title.
 function spineWidth(story: Binding) {
-	const characters = isPrepared(story)
-		? story.totalWeight
-		: bookOrder(story).reduce(
-				(sum, chapter) => sum + chapter.passage.en.join("").length,
-				0,
-			);
+	const characters =
+		"personal" in story
+			? story.pages * 1500
+			: isPrepared(story)
+				? story.totalWeight
+				: bookOrder(story).reduce(
+						(sum, chapter) => sum + chapter.passage.en.join("").length,
+						0,
+					);
 	const pages = Math.max(1, Math.ceil(characters / 1500));
 	return 39 + (44 * pages) / (pages + 360);
 }
@@ -63,7 +67,23 @@ function Spine({ book }: { book: LibraryBook }) {
 		(n, c) => (31 * n + c.charCodeAt(0)) >>> 0,
 		0,
 	);
-	const palette = coverPalette(story.bookId);
+	const palette =
+		"personal" in story
+			? {
+					dominant: story.personal.color,
+					darkInk:
+						[0.299, 0.587, 0.114].reduce(
+							(v, k, i) =>
+								v +
+								k *
+									Number.parseInt(
+										story.personal.color.slice(i * 2 + 1, i * 2 + 3),
+										16,
+									),
+							0,
+						) > 155,
+				}
+			: coverPalette(story.bookId);
 	const surname = story.author.split(" ").at(-1) ?? "";
 	const style = {
 		"--cloth": palette?.dominant ?? demoCloth.get(story.cover) ?? "#354743",

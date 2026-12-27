@@ -1,9 +1,13 @@
-import { narrationLocales, narrationLanguages } from "@riffle/core/languages";
+import {
+	discoverLanguage,
+	narrationLocales,
+	narrationLanguages,
+} from "@riffle/core/languages";
 import { ArrowRight, Check } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Story } from "@riffle/core/catalog";
 import type { Taste } from "@riffle/core/library";
-import type { AccountPort } from "../account/port";
+import { prepared, type AccountPort } from "../account/port";
 import { ProfilePhoto } from "../account/ProfilePhoto";
 import tabby from "../account/sleeping-tabby.webp";
 import { openLink } from "../navigation";
@@ -121,22 +125,25 @@ export function Tastes({
 						role="group"
 						aria-label="Discover language"
 					>
-						{["English", "Hindi"].map((language, i) => (
-							<button
-								type="button"
-								key={language}
-								aria-pressed={draft.hindi === (i === 1)}
-								onClick={() =>
-									edit({
-										...draft,
-										hindi: i === 1,
-										narrateHindi: first ? i === 1 : draft.narrateHindi,
-									})
-								}
-							>
-								{language}
-							</button>
-						))}
+						{(prepared ? narrationLocales : narrationLocales.slice(0, 2)).map(
+							(code) => (
+								<button
+									type="button"
+									key={code}
+									aria-pressed={discoverLanguage(draft) === code}
+									onClick={() =>
+										edit({
+											...draft,
+											discoverLocale: code,
+											hindi: code === "hi",
+											narrateHindi: first ? code === "hi" : draft.narrateHindi,
+										})
+									}
+								>
+									{narrationLanguages[code]}
+								</button>
+							),
+						)}
 					</div>
 				</div>
 				<div>
@@ -162,7 +169,8 @@ export function Tastes({
 			<section className="setup-language">
 				<h2>Narration language</h2>
 				<p>
-					Choose a default for books you add. You can change it for each book.
+					Choose a listening language for all books. Sarvam translates passages
+					as you listen. Translation and audio use your server’s budget.
 				</p>
 				<div role="group" aria-label="Narration language">
 					{narrationLocales.map((code) => (

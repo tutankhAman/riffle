@@ -57,15 +57,43 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),
 		).toHaveCount(0);
-		const language = page.getByLabel("Book language");
+		const language = page.locator(".volume-bar > select");
 		await expect(language.locator("option")).toHaveCount(11);
-		await expect(language).toHaveValue("ta");
+		await expect(language).toHaveValue("en");
 		await expect(page.locator(".volume-text")).not.toHaveAttribute(
 			"lang",
 			"ta",
 		);
+		let requests = 0;
+		await page.route(endpoint + "/audio?part=translation**", (route) => {
+			requests++;
+			expect(route.request().headers()["x-translation-consent"]).toBe("sarvam");
+			return route.fulfill({ json: { text: "ଓଡ଼ିଆ ".repeat(40) } });
+		});
+		await page.locator(".private-audio summary").click();
+		await page.locator(".aa-trigger").click();
+		const read = page
+			.locator(".aa-panel")
+			.getByRole("combobox", { name: "Read and listen in" });
+		await read.selectOption("od");
+		await expect(
+			page.getByRole("dialog", { name: "Translate private book" }),
+		).toBeVisible();
+		expect(requests).toBe(0);
+		await page.getByRole("button", { name: "Agree and translate" }).click();
+		const paragraph = page.locator('[data-volume="30"]');
+		await expect(paragraph).toHaveAttribute("lang", "or");
+		await expect(page.locator(".volume-text h2").first()).toHaveAttribute(
+			"lang",
+			"or",
+		);
+		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
+		await expect(language).toHaveValue("od");
+		await language.selectOption("en");
+		await expect(paragraph).toContainText("Entry 30");
 		await language.selectOption("od");
-		await expect(page.locator(".volume-text")).toHaveAttribute("lang", "or");
+		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
+		await page.locator(".private-audio summary").click();
 		await page.locator(".private-audio input").check();
 		await expect(
 			page

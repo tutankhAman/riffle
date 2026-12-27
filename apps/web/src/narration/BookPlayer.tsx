@@ -31,6 +31,8 @@ export function BookPlayer({
 	chapter,
 	privateReader,
 	locale = "en",
+	translated = false,
+	locateSpeech,
 	firstBlock,
 	currentOffset,
 	currentText,
@@ -51,6 +53,11 @@ export function BookPlayer({
 	onActiveChange?: (active: boolean, paused: boolean) => void;
 	privateReader?: string;
 	locale?: NarrationLocale;
+	translated?: boolean;
+	locateSpeech?: (
+		passage: Omit<Passage, "player">,
+		signal: AbortSignal,
+	) => Promise<{ displayOffset: number; offset: number }>;
 	firstBlock?: number;
 	currentBlock?: () => number;
 	onHeard?: (block: number, ms: number) => void;
@@ -58,7 +65,9 @@ export function BookPlayer({
 }) {
 	const highlight = useContext(SpokenDispatch);
 	const [passage, setPassage] = useState<Passage | null>(null);
-	const [marks] = useState(() => bookmarks(story, account));
+	const [marks] = useState(() =>
+		bookmarks(story, account, translated ? locale : undefined),
+	);
 	const [saved, setSaved] = useState<Bookmark | null>(null);
 	const [state, setState] = useState<AudioState>("idle");
 	const [elapsed, setElapsed] = useState(0);
@@ -100,12 +109,23 @@ export function BookPlayer({
 	function listen(bookmark = saved) {
 		history.current = [];
 		const block = currentBlock?.() ?? firstBlock ?? 0;
-		const segment = segmentAt(currentText?.() ?? "", currentOffset?.() ?? 0);
-		const seconds =
+		const segment = segmentAt(
+			currentText?.() ?? "",
+			currentOffset?.() ?? 0,
+			translated,
+		);
+		const resume =
 			bookmark?.block === block && bookmark.segment === segment
-				? bookmark.seconds
-				: 0;
-		void start({ block, segment }, seconds);
+				? bookmark
+				: undefined;
+		void start(
+			{
+				block,
+				segment,
+				...(resume?.phrase !== undefined ? { phrase: resume.phrase } : {}),
+			},
+			resume?.seconds ?? 0,
+		);
 	}
 	const startOnOpen = useEffectEvent((mark: Bookmark | null) => {
 		if (began.current) return;
@@ -203,16 +223,41 @@ export function BookPlayer({
 		setElapsed(0);
 		setDuration(0);
 		setState("loading");
-		const clip = prepared ?? prepare(story.id, point, privateReader, locale);
+		const clip =
+			prepared ??
+			prepare(
+				story.id,
+				point,
+				privateReader,
+				locale,
+				translated && typeof target !== "number" ? target.fraction : undefined,
+			);
 		current.current = clip;
 		const { player, signal } = clip;
 		const result = await clip.ready;
 		if (signal.aborted) return;
 		if (!result || player.error) return fail();
 		const { position, next, passage: source } = result;
+		if (translated && locateSpeech) {
+			try {
+				Object.assign(source, await locateSpeech(source, signal));
+			} catch {
+				if (!signal.aborted) fail();
+				return;
+			}
+			if (signal.aborted) return;
+		}
 		nextClip.current = next;
-		if (!prepared || position.segment === 0 || target !== 0)
-			uninterrupted.current = position.segment === 0 && target === 0;
+		const first = position.segment === 0 && !position.phrase;
+		if (!prepared || first || target !== 0)
+			uninterrupted.current = first && target === 0;
+		if (source.phraseCount && typeof target !== "number")
+			target = {
+				fraction: Math.max(
+					0,
+					target.fraction * source.phraseCount - (position.phrase ?? 0),
+				),
+			};
 		setPassage({ ...source, player });
 		setCursor(position);
 		retry.current = position;
@@ -385,13 +430,26 @@ export function BookPlayer({
 	}
 	const timeline =
 		engaged && cursor && chapter
-			? chapter.locate(cursor.block, cursor.segment, elapsed, duration)
+			? chapter.locate(
+					cursor.block,
+					cursor.segment,
+					(cursor.phrase ?? 0) * duration + elapsed,
+					(passage?.phraseCount ?? 1) * duration,
+				)
 			: undefined;
 	function seekChapter(time: number) {
 		if (!cursor || !chapter || !timeline) return;
 		const { block, segment, fraction } = chapter.target(time);
-		if (block === cursor.block && segment === cursor.segment && duration > 0) {
-			seek(Math.min(fraction * duration, Math.max(0, duration - 0.1)));
+		const within =
+			fraction * (passage?.phraseCount ?? 1) - (cursor.phrase ?? 0);
+		if (
+			block === cursor.block &&
+			segment === cursor.segment &&
+			duration > 0 &&
+			within >= 0 &&
+			within <= 1
+		) {
+			seek(Math.min(within * duration, Math.max(0, duration - 0.1)));
 			return;
 		}
 		history.current = [];
@@ -408,13 +466,7 @@ export function BookPlayer({
 				previous = history.current.pop();
 				target += previous?.duration ?? 0;
 			}
-			if (previous)
-				void start(
-					{ block: previous.block, segment: previous.segment },
-					Math.max(0, target),
-					undefined,
-					hold,
-				);
+			if (previous) void start(previous, Math.max(0, target), undefined, hold);
 		} else if (target >= duration && nextClip.current) {
 			advance(cursor, duration, nextClip.current, target - duration, hold, 1);
 		} else seek(Math.max(0, Math.min(target, duration - 0.1)));
@@ -563,7 +615,7 @@ export function BookPlayer({
 					className="spoken-caption"
 					lang={locale === "od" ? "or" : locale}
 				>
-					<SpokenWords passage={passage} />
+					{passage.translation || <SpokenWords passage={passage} />}
 				</div>
 			)}
 			<span role="status">{status}</span>

@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 async function bounds(locator: Locator) {
 	await expect(locator).toBeVisible();
@@ -42,16 +42,15 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 	await expect(active.getByRole("button", { name: "Save idea" })).toBeVisible();
 
 	async function checkLayout() {
-		const poster = card.locator(".art .print.panel");
+		const poster = card.locator(".art img.print.panel");
 		await expect(poster).toBeVisible();
 		await expect
 			.poll(() =>
 				poster.evaluate(
 					(img) =>
-						img instanceof SVGElement ||
-						(img instanceof HTMLImageElement &&
-							img.complete &&
-							img.naturalWidth > 0),
+						img instanceof HTMLImageElement &&
+						img.complete &&
+						img.naturalWidth > 0,
 				),
 			)
 			.toBe(true);
@@ -170,20 +169,26 @@ test("a tall tablet uses the bottom pill without scroll buttons", async ({
 	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
 });
 
-test("a failed illustration leaves the book cover intact", async ({ page }) => {
-	await page.route("**/*.webp", (route) => route.abort());
+test("a failed classic illustration leaves the book cover intact", async ({
+	page,
+}) => {
+	await page.route("**/art/*.webp", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art svg.print.panel")).toBeVisible();
-	await expect(active.locator(".book img")).toBeVisible();
+	await expect(active.locator('a[href^="#/book/"]:visible img')).toBeVisible();
 });
 
-test("a failed book cover leaves the illustration intact", async ({ page }) => {
-	await page.route("**/*.jpg", (route) => route.abort());
+test("a failed classic book cover leaves the illustration intact", async ({
+	page,
+}) => {
+	await page.route("**/art/*.jpg", (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art img.print.panel")).toBeVisible();
-	await expect(active.locator(".book svg.print.thumbnail")).toBeVisible();
+	await expect(
+		active.locator('a[href^="#/book/"]:visible svg.print.thumbnail'),
+	).toBeVisible();
 });
 
 test("each cover themes the active question and its reading action together", async ({

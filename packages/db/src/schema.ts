@@ -339,6 +339,10 @@ export const imports = pgTable(
 		original: text().notNull(),
 		stage: text().notNull(),
 		blocks: jsonb("blocks"),
+		details: jsonb("details").$type<import("@riffle/core/imports").Details>(),
+		cards: jsonb("cards").$type<import("@riffle/core/imports").CardSet>(),
+		generation: text("generation"),
+		lease: date("lease"),
 		updated: date("updated").defaultNow().notNull(),
 	},
 	(t) => [uniqueIndex().on(t.userId, t.digest)],
@@ -353,4 +357,15 @@ export const recordings = pgTable(
 		audio: text().notNull(),
 	},
 	(t) => [index().on(t.book)],
+);
+
+export const translations = pgTable(
+	"translations",
+	{
+		key: text().primaryKey(),
+		book: text().references(() => imports.id, { onDelete: "cascade" }),
+		edition: text().references(() => editions.id, { onDelete: "cascade" }),
+		content: jsonb("content").$type<Record<string, string>>().notNull(),
+	},
+	(t) => [index().on(t.book), index().on(t.edition)],
 );

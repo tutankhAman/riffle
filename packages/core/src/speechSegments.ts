@@ -55,15 +55,45 @@ export function speechSegments(source: string) {
 
 // The reading anchor and the API's X-Speech-Offset both use UTF-16 offsets.
 // Scan forward rather than searching from zero when a sentence repeats.
-export function segmentAt(source: string, offset: number) {
+export function segmentAt(source: string, offset: number, translated = false) {
 	if (!offset) return 0;
 	let index = 0,
 		from = 0;
-	for (const [i, part] of speechSegments(source).entries()) {
+	for (const [i, part] of (translated
+		? readingSegments(source)
+		: speechSegments(source)
+	).entries()) {
 		const start = source.indexOf(part, from);
 		if (start > offset) break;
 		index = i;
 		from = start + part.length;
 	}
 	return index;
+}
+
+// Keep sentences together for literary translation. Bound longer inputs so
+// the translated text still fits the provider's output and validation limits.
+export function readingSegments(source: string) {
+	return source.length <= 1000 ? [source] : speechSegments(source);
+}
+
+// Re-anchor highlights to actual clip boundaries at short natural pauses.
+// Offsets refer to the cached translation, even when a sentence repeats.
+export function spokenPhrases(text: string) {
+	const phrases: { text: string; offset: number }[] = [];
+	let start = 0;
+	// Prefer a complete clause to a mid-sentence cut. Keep a short tail
+	// attached to the preceding phrase rather than speaking it in isolation.
+	for (const match of text.matchAll(/\S+/gu)) {
+		const end = match.index + match[0].length;
+		if (end - start < 32 || text.length - end < 24) continue;
+		if (!/[।!?…。.;:,][”’"')\]]*$/u.test(match[0]) && end - start < 140)
+			continue;
+		phrases.push({ text: text.slice(start, end), offset: start });
+		start = end;
+		while (/\s/u.test(text.charAt(start))) start++;
+	}
+	if (start < text.length)
+		phrases.push({ text: text.slice(start), offset: start });
+	return phrases;
 }

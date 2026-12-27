@@ -50,3 +50,72 @@
 .imports [role="alert"] {
 	color: var(--rust);
 }
+[data-page="imports"] .folio {
+	background: white;
+	max-width: 620px;
+	border-radius: 26px;
+	padding: clamp(24px, 4vw, 44px);
+	box-shadow: 0 18px 54px -25px #402a1a30;
+	min-height: 0;
+}
+.imports {
+	font:
+		500 15px / 1.45 "DM Sans Variable",
+		sans-serif;
+	color: #181715;
+	letter-spacing: -0.015em;
+}
+.imports h1,
+.imports h2 {
+	font:
+		775 clamp(28px, 4vw, 36px) / 1.1 "DM Sans Variable",
+		sans-serif;
+	letter-spacing: -0.055em;
+	margin: 16px 0 26px;
+}
+.imports h2 {
+	font-size: 22px;
+	margin: 0 0 4px;
+}
+.imports small,
+.imports p,
+.imports .fine {
+	font:
+		450 14px / 1.5 "DM Sans Variable",
+		sans-serif;
+	color: #696863;
+	margin: 6px 0 10px;
+}
+.imports .primary {
+	width: 100%;
+	margin: 18px 0;
+}
+.imports .primary:disabled,
+.read-choice:disabled {
+	opacity: 0.5;
+}
+.imports .shelf {
+	border-top: 2px dotted #ddd9d2;
+	padding: 20px 0;
+	margin-top: 22px;
+}
+.imports label {
+	font-weight: 620;
+	padding: 8px 0;
+}
+.imports .primary {
+	background: #111;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	border-radius: 12px;
+	font:
+		650 15px "DM Sans Variable",
+		sans-serif;
+	min-height: 48px;
+}
+.imports .primary svg {
+	width: 18px;
+}

@@ -1,9 +1,5 @@
 import { currentData } from "../library/session";
-import {
-	narrationLocales,
-	narrationLanguages,
-	isNarrationLocale,
-} from "@riffle/core/languages";
+import { languageTag, narrationLanguages } from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
@@ -26,7 +22,11 @@ import {
 } from "lucide-react";
 
 import { BookPlayer } from "../narration/BookPlayer";
-import { FollowNarration, SpokenLine } from "../narration/Spoken";
+import {
+	FollowNarration,
+	SpokenLine,
+	TranslatedLine,
+} from "../narration/Spoken";
 import { back, openLink } from "../navigation";
 import { getBookmark, privatePosition, type ReadingBook } from "./bookmark";
 import { usePreferences } from "./Preferences";
@@ -40,6 +40,7 @@ import {
 import { ChapterMenu } from "./ChapterMenu";
 import { BookPosition } from "./BookPosition";
 import { useChapterTimeline } from "./useChapterTimeline";
+import { useTranslation } from "./useTranslation";
 import { useBook } from "./useBook";
 import { usePageGestures } from "./usePageGestures";
 import { useReading } from "./useReading";
@@ -49,15 +50,23 @@ type Props = {
 	story: ReadingBook;
 	initial: number;
 	offset?: number;
+	quoteLength?: number;
 	intent?: "resume" | "listen" | "card" | undefined;
 };
-export default function Volume({ story, initial, offset = 0, intent }: Props) {
-	const { prefs, style, panel } = usePreferences();
+export default function Volume({
+	story,
+	initial,
+	offset = 0,
+	quoteLength = 0,
+	intent,
+}: Props) {
 	const phone = useMedia(phoneQuery);
-	const paged = prefs.mode === "page";
+
 	const [opening] = useState(() => {
 		if ("owner" in story)
-			return privatePosition(story) ?? { ordinal: 0, offset: 0 };
+			return intent === "card"
+				? { ordinal: initial, offset }
+				: (privatePosition(story) ?? { ordinal: 0, offset: 0 });
 		const saved =
 			intent === "listen" || intent === "resume"
 				? getBookmark(story)
@@ -73,11 +82,9 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const [place, setPlace] = useState(opening);
 	const point = useRef(opening);
 	const audioPoint = useRef<Location | null>(null);
-	const [defaultLocale] = useState(
-		() => currentData().taste.narrationLocale ?? "en",
-	);
-	const [bookLocale, setLocale] = useState<typeof defaultLocale>();
-	const locale = bookLocale ?? defaultLocale;
+	const bookLocale =
+		"owner" in story && story.language !== "other" ? story.language : undefined;
+	const [resumeAudio, setResumeAudio] = useState(intent === "listen");
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
@@ -91,6 +98,22 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		story,
 		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
+	const translation = useTranslation(
+		story,
+		data,
+		text,
+		"owner" in story && story.language === "other"
+			? undefined
+			: (bookLocale ?? "en"),
+		currentData().taste.narrationLocale,
+		() => {
+			setResumeAudio(playing && !paused);
+			audioPoint.current = null;
+		},
+	);
+	const { lines, language: locale } = translation;
+	const { prefs, style, panel } = usePreferences(translation.control);
+	const paged = prefs.mode === "page";
 	const { moved, heard } = useReading(
 		story,
 		data,
@@ -112,7 +135,12 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		0;
 	const next = data?.next;
 	const [speech, speak] = useState<Location>();
-	const timeline = useChapterTimeline(story, data, speech?.ordinal);
+	const timeline = useChapterTimeline(
+		story,
+		data,
+		speech?.ordinal,
+		!!translation.locale,
+	);
 	const onBlock = useCallback((ordinal: number, offset: number) => {
 		const at = { ordinal, offset };
 		point.current = at;
@@ -123,7 +151,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 		(ordinal: number, offset: number) => {
 			const el = text.current;
 			if (el && !scrollIntent.current)
-				reveal(el, { ordinal, offset }, paged, true);
+				reveal(el, { ordinal, offset }, paged, true, true);
 		},
 		[paged],
 	);
@@ -193,7 +221,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 			observer.disconnect();
 			document.fonts.removeEventListener("loadingdone", fonts);
 		};
-	}, [first, prefs, trim]);
+	}, [first, prefs, trim, lines]);
 	const checkLoadedWindow = useEffectEvent(check);
 	useLayoutEffect(() => {
 		pending.current = false;
@@ -220,6 +248,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	}, [speech, prefs.follow, detached]);
 	function jump(ordinal: number, returnToStory = false) {
 		framing.current = returnToStory;
+		setResumeAudio(false);
 		reset((n) => n + 1);
 		speak(undefined);
 		play(false);
@@ -394,39 +423,79 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 	const paragraphs = useMemo(
 		() =>
 			data?.blocks.flatMap((b, i) => {
+				const translated = lines.get(b.ordinal);
 				const cut =
-					i === 0 ? Math.min(trim, Math.max(0, b.text.length - 1)) : 0;
+					!translated && i === 0
+						? Math.min(trim, Math.max(0, b.text.length - 1))
+						: 0;
 				const heading =
 					!cut &&
 					(i === 0
 						? data.contents.some((c) => c.ordinal === b.ordinal)
 						: data.blocks[i - 1]?.chapter !== b.chapter);
 				return [
-					heading ? <h2 key={"chapter" + b.ordinal}>{b.chapter}</h2> : null,
-					<p key={b.ordinal} data-volume={b.ordinal} data-trim={cut}>
-						<SpokenLine
-							line={b.text}
-							block={b.ordinal}
-							trimStart={cut}
-							excerpt={
-								excerpt?.start &&
-								excerpt.block !== undefined &&
-								b.ordinal >= initial &&
-								b.ordinal <= excerpt.block
-									? {
-											from: b.ordinal === initial ? opening.offset : 0,
-											to:
-												b.ordinal === excerpt.block
-													? Math.max(0, (excerpt.offset ?? 0) - 1)
-													: b.text.length,
-										}
+					heading ? (
+						<h2
+							data-heading={b.ordinal}
+							lang={
+								lines.has(b.chapter) && translation.locale
+									? languageTag(translation.locale)
 									: undefined
 							}
-						/>
+							key={"chapter" + b.ordinal}
+						>
+							{lines.get(b.chapter)?.text ?? b.chapter}
+						</h2>
+					) : null,
+					<p
+						key={b.ordinal}
+						data-volume={b.ordinal}
+						data-trim={cut}
+						data-source-length={translated ? b.text.length : undefined}
+						lang={
+							translated && translation.locale
+								? languageTag(translation.locale)
+								: undefined
+						}
+					>
+						{translated ? (
+							<TranslatedLine line={translated.text} block={b.ordinal} />
+						) : (
+							<SpokenLine
+								line={b.text}
+								block={b.ordinal}
+								trimStart={cut}
+								excerpt={
+									quoteLength && b.ordinal === initial
+										? { from: opening.offset, to: opening.offset + quoteLength }
+										: excerpt?.start &&
+												excerpt.block !== undefined &&
+												b.ordinal >= initial &&
+												b.ordinal <= excerpt.block
+											? {
+													from: b.ordinal === initial ? opening.offset : 0,
+													to:
+														b.ordinal === excerpt.block
+															? Math.max(0, (excerpt.offset ?? 0) - 1)
+															: b.text.length,
+												}
+											: undefined
+								}
+							/>
+						)}
 					</p>,
 				];
 			}),
-		[data, trim, excerpt, initial, opening.offset],
+		[
+			data,
+			lines,
+			translation.locale,
+			trim,
+			excerpt,
+			initial,
+			opening.offset,
+			quoteLength,
+		],
 	);
 	// Estimate the unread part of this chapter even when its last window has not loaded.
 	const minutes =
@@ -477,7 +546,14 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 						<ArrowLeft />
 					</button>
 					<ChapterMenu
-						contents={data?.contents}
+						contents={
+							translation.locale
+								? data?.contents.map((c) => ({
+										...c,
+										chapter: lines.get(c.chapter)?.text ?? c.chapter,
+									}))
+								: data?.contents
+						}
 						current={chapter?.ordinal ?? 0}
 						fromCard={fromCard}
 						jump={jump}
@@ -490,8 +566,14 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					>
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
 					</a>
-					{"owner" in story && (
-						<details className="private-audio" hidden={consent}>
+					{translation.picker}
+					{translation.permission}
+					{locale && "owner" in story && (
+						<details
+							className="private-audio"
+							open={(intent === "listen" && !consent) || undefined}
+							hidden={consent}
+						>
 							<summary>
 								<Headphones /> <span>Listen with AI</span>
 							</summary>
@@ -501,22 +583,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 										This server can only play previously generated recordings.
 									</p>
 								)}
-								<label>
-									Book language
-									<select
-										value={locale}
-										onChange={(e) => {
-											if (isNarrationLocale(e.target.value))
-												setLocale(e.target.value);
-										}}
-									>
-										{narrationLocales.map((code) => (
-											<option value={code} key={code}>
-												{narrationLanguages[code]}
-											</option>
-										))}
-									</select>
-								</label>
+								<p>Listen in {narrationLanguages[locale]}</p>
 								<label>
 									<input
 										type="checkbox"
@@ -524,23 +591,26 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 										onChange={(e) => allow(e.target.checked)}
 									/>{" "}
 									I have narration rights and agree to send requested passages
-									to Sarvam. Audio stays in my private library.
+									to Sarvam for narration and translation when needed. Audio
+									stays in my private library.
 								</label>
 							</div>
 						</details>
 					)}
-					{import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
+					{locale &&
+						import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true" &&
 						(!("owner" in story) || consent) &&
 						(data || speech) && (
 							<BookPlayer
 								chapter={timeline}
-								{...("owner" in story
-									? { privateReader: story.owner, locale }
-									: {})}
-								key={session}
+								translated={!!translation.locale}
+								locateSpeech={translation.locateSpeech}
+								{...("owner" in story ? { privateReader: story.owner } : {})}
+								locale={locale}
+								key={locale + ":" + session}
 								story={story}
 								firstBlock={initial}
-								autoPlay={intent === "listen" && !session}
+								autoPlay={resumeAudio}
 								currentBlock={() => point.current.ordinal}
 								currentOffset={() => point.current.offset}
 								currentText={() =>
@@ -615,6 +685,7 @@ export default function Volume({ story, initial, offset = 0, intent }: Props) {
 					) : (
 						!failed && <ReaderLoader />
 					)}
+					{translation.notice}
 					{failed && (
 						<div className="volume-error" role="alert">
 							This section is unavailable.{" "}

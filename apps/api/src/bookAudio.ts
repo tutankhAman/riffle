@@ -1,4 +1,7 @@
-import { speechSegments as split } from "@riffle/core/speechSegments";
+import {
+	readingSegments,
+	speechSegments as split,
+} from "@riffle/core/speechSegments";
 import type { Clip } from "@riffle/ai/speech";
 import { type Database, tables } from "@riffle/db";
 import { Unavailable } from "@riffle/media/jobs";
@@ -21,8 +24,15 @@ export async function resolveBookAudio(
 	idea: string,
 	block?: number,
 	segment = 0,
+	purpose: "audio" | "translatedAudio" | "translation" | "heading" = "audio",
 ): Promise<
-	Position & { editionId: string; clip: Clip; offset: number; next?: Position }
+	Position & {
+		editionId: string;
+		previous?: string;
+		clip: Clip;
+		offset: number;
+		next?: Position;
+	}
 > {
 	if (
 		![block ?? 0, segment].every(
@@ -33,13 +43,20 @@ export async function resolveBookAudio(
 
 	// One snapshot binds the requested paragraph and its successor to the
 	// authorized edition. Many original paragraphs have no discovery card.
+	const reading = purpose === "translation" || purpose === "heading";
 	const [row, following] = await db
 		.select({
 			edition: editions.id,
 			depth: editions.depth,
 			metadata: manifests.metadata,
 			ordinal: segments.ordinal,
-			text: segments.content,
+			text: purpose === "heading" ? segments.chapter : segments.content,
+			previous:
+				purpose === "translation" || purpose === "translatedAudio"
+					? sql<
+							string | null
+						>`(select right(string_agg(prev.content, ' ' order by prev.ordinal), 1000) from source_segments prev where prev.edition_id=${segments.editionId} and prev.ordinal between ${segments.ordinal}-6 and ${segments.ordinal}-1 and prev.chapter=${segments.chapter})`
+					: sql<null>`null`,
 		})
 		.from(ideas)
 		.innerJoin(editions, eq(ideas.editionId, editions.id))
@@ -59,7 +76,7 @@ export async function resolveBookAudio(
 				eq(editions.published, true),
 				eq(editions.original, true),
 				// Skip ornamental scene breaks like "* * *" without a synthesis request.
-				sql`${segments.content} ~ '[[:alnum:]]'`,
+				reading ? undefined : sql`${segments.content} ~ '[[:alnum:]]'`,
 			),
 		)
 		.orderBy(asc(segments.ordinal))
@@ -70,13 +87,15 @@ export async function resolveBookAudio(
 		row.metadata?.id !== row.edition ||
 		row.metadata.depth !== row.depth ||
 		!row.metadata.review?.by?.trim() ||
-		rights?.narrate !== true ||
-		rights.distribute !== true ||
+		(!reading && rights?.narrate !== true) ||
+		(purpose !== "audio" && rights?.translate !== true) ||
+		rights?.distribute !== true ||
 		rights.excerpt !== true ||
 		(row.depth === "complete" && rights.full !== true)
 	)
 		throw new Unavailable();
-	const parts = speechSegments(row.text);
+	const parts =
+		purpose !== "audio" ? readingSegments(row.text) : speechSegments(row.text);
 	const text = parts[segment];
 	if (!text) throw new Unavailable();
 	let offset = 0;
@@ -91,6 +110,14 @@ export async function resolveBookAudio(
 				: undefined;
 	return {
 		editionId: row.edition,
+		...(purpose !== "audio"
+			? {
+					previous: [row.previous, ...parts.slice(0, segment)]
+						.filter(Boolean)
+						.join(" ")
+						.slice(-1000),
+				}
+			: {}),
 		clip: {
 			locale: "en",
 			text,

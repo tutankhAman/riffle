@@ -160,3 +160,46 @@ test("a rejected proposal settles the reported token receipt", async () => {
 	expect(ledger.total()).toBe(103 * 12 + 57 * 30);
 	ledger.close();
 });
+
+test("private cards bind numbered excerpts without copying model punctuation", async () => {
+	const blocks = ["She whispered, “Is it open?”", "Only the gate was locked."];
+	const first = {
+		...idea,
+		setup: "A whisper broke the silence.",
+		setupHi: "एक फुसफुसाहट ने सन्नाटा तोड़ा।",
+		quote: undefined,
+		block: "0",
+	};
+	const second = { ...first, block: 1, hook: "What was locked?" };
+	const run = (cards: unknown[]) =>
+		analyze({
+			...request,
+			blocks,
+			count: 2,
+			privateBook: { overview: true, genre: "fiction", previous: [] },
+			fetch: async (_, init) => {
+				const body = JSON.parse(String(init.body));
+				expect(body.messages[0].content).not.toContain('"..."');
+				return Response.json(reply(cards));
+			},
+		});
+	const result = await run([second, first]);
+	expect(result.ideas.map((i) => i.quote)).toEqual(blocks);
+	for (const bad of [
+		{ block: "" },
+		{ block: 1 },
+		{ block: "01" },
+		{ setup: undefined },
+		{ setupHi: "English" },
+		{ setup: idea.hook },
+		{ setupHi: idea.hookHi },
+		{ hook: "..." },
+		{ quote: "Not in the book" },
+		{ hookHi: "hello" },
+	]) {
+		await expect(run([{ ...first, ...bad }, second])).rejects.toMatchObject({
+			usage,
+		});
+	}
+	await expect(run([first])).rejects.toMatchObject({ usage });
+});

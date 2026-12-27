@@ -1,5 +1,10 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { getBookmark, storePrivate, type ReadingBook } from "./bookmark";
+import {
+	privatePosition,
+	getBookmark,
+	storePrivate,
+	type ReadingBook,
+} from "./bookmark";
 import { activity } from "../library/session";
 import { visibleParagraphs, type Location } from "./pages";
 import type { WindowData } from "./useBook";
@@ -14,7 +19,8 @@ export function useReading(
 	const engaged = useRef(false);
 	// A card is a preview until the reader advances or starts playback.
 	const preview = useRef(
-		card !== undefined && !("owner" in story) && !!getBookmark(story),
+		card !== undefined &&
+			("owner" in story ? !!privatePosition(story) : !!getBookmark(story)),
 	);
 	const dwell = useRef(new Map<number, number>());
 	const emit = (ms: number, read: [number, number][]) => {
@@ -22,6 +28,7 @@ export function useReading(
 		const { ordinal, offset } =
 			(preview.current && !("owner" in story) && getBookmark(story)) ||
 			point.current;
+		if ("owner" in story && preview.current) return;
 		if ("owner" in story)
 			return storePrivate(story.owner, story.id, point.current);
 		activity(story, {

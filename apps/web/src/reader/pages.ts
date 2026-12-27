@@ -1,7 +1,12 @@
 // Positions use source UTF-16 offsets, independent of font, viewport and narration markup.
 export type Location = { ordinal: number; offset: number };
-export function charRect(p: HTMLElement, index: number) {
+export function charRect(p: HTMLElement, index: number, displayOffset = false) {
 	const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+	// Translations preserve paragraph identity, but word boundaries can move.
+	// Approximate within-paragraph positions in the original UTF-16 coordinates.
+	const source = Number(p.dataset.sourceLength);
+	if (source && !displayOffset)
+		index = Math.floor((index * (p.textContent?.length ?? 0)) / source);
 	let i = Math.max(0, index - Number(p.dataset.trim ?? 0));
 	for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
 		const length = node.textContent?.length ?? 0;
@@ -15,7 +20,11 @@ export function charRect(p: HTMLElement, index: number) {
 	}
 	return p.getClientRects()[0];
 }
-export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
+export function visibleParagraphs(
+	el: HTMLElement,
+	firstOnly = false,
+	includeHeadings = false,
+) {
 	const box = el.getBoundingClientRect();
 	// Blocks follow reading order down the scroll view or across page columns.
 	// A paragraph can span columns, so seek by its last edge, then check fragments.
@@ -36,7 +45,11 @@ export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
 		const bounds = node.getBoundingClientRect();
 		if (paged ? bounds.left >= box.right - 1 : bounds.top >= box.bottom - 4)
 			break;
-		if (node.dataset.volume === undefined) continue;
+		if (
+			node.dataset.volume === undefined &&
+			!(includeHeadings && node.dataset.heading !== undefined)
+		)
+			continue;
 		if (
 			paged &&
 			!Array.from(node.getClientRects()).some(
@@ -58,7 +71,7 @@ export function firstPosition(el: HTMLElement): Location | undefined {
 	if (!p) return;
 	const box = el.getBoundingClientRect();
 	let low = Number(p.dataset.trim ?? 0),
-		high = low + (p.textContent?.length ?? 0);
+		high = low + Number(p.dataset.sourceLength ?? p.textContent?.length ?? 0);
 	while (low < high) {
 		const mid = (low + high) >>> 1;
 		const rect = charRect(p, mid);
@@ -79,12 +92,13 @@ export function reveal(
 	point: Location,
 	paged: boolean,
 	onlyIfHidden = false,
+	displayOffset = false,
 ) {
 	const p = el.querySelector<HTMLElement>(
 		'[data-volume="' + point.ordinal + '"]',
 	);
 	if (!p) return;
-	const rect = charRect(p, point.offset);
+	const rect = charRect(p, point.offset, displayOffset);
 	if (!rect) return;
 	const box = el.getBoundingClientRect();
 	if (

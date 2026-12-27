@@ -158,6 +158,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	function setHindi(value: boolean) {
 		setTaste({
 			...taste,
+			discoverLocale: value ? "hi" : "en",
 			hindi: value,
 			narrateHindi: prepared ? value : taste.narrateHindi,
 		});
@@ -256,7 +257,10 @@ function Shell({ selection }: { selection?: Selection }) {
 			)
 				return;
 			if (canGoBack && event.key === "Escape") {
-				back();
+				const close =
+					main.current?.querySelector<HTMLAnchorElement>(".import-close");
+				if (close) close.click();
+				else back();
 				return;
 			}
 			if (
@@ -281,11 +285,13 @@ function Shell({ selection }: { selection?: Selection }) {
 					return;
 			}
 			if (event.key === "ArrowRight") {
-				const link = main.current?.querySelector<HTMLAnchorElement>(
-					'[data-active="true"] a[href^="#/read/"]',
+				const link = main.current?.querySelector<HTMLElement>(
+					'[data-active="true"] :is(a[href^="#/read/"],.private-card .continue .primary)',
 				);
 				if (link) {
 					event.preventDefault();
+					// Back can cancel the reader transition before the feed unmounts.
+					link.focus({ preventScroll: true });
 					link.click();
 				}
 			}
@@ -365,7 +371,15 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (route.kind === "imports" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening private books…</p>}>
-					<Imports key={hash} id={route.id} />
+					{(!route.id ||
+						route.action === "edit" ||
+						route.action === "cards" ||
+						route.action === "review") && (
+						<div inert className="import-background">
+							<LibraryView backdrop data={data} stories={allStories} />
+						</div>
+					)}
+					<Imports key={hash} id={route.id} action={route.action} />
 				</Suspense>
 			);
 		if (Room && page === "room" && prepared)
@@ -374,8 +388,15 @@ function Shell({ selection }: { selection?: Selection }) {
 					<Room />
 				</Suspense>
 			);
-		if (page === "library")
-			return <LibraryView data={data} stories={allStories} />;
+		if (route.kind === "library")
+			return (
+				<LibraryView
+					key={route.selected}
+					initial={route.selected}
+					data={data}
+					stories={allStories}
+				/>
+			);
 		if (page === "profile") return <Profile stories={allStories} />;
 		if (page === "onboarding")
 			return (

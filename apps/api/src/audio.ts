@@ -1,3 +1,11 @@
+import {
+	translatedSpeech,
+	speechHeaders,
+	readerText,
+} from "./translatedSpeech";
+import { isNarrationLocale } from "@riffle/core/languages";
+import { opening } from "@riffle/db/editorial";
+import { translate } from "./translate";
 import { speechLimit } from "@riffle/ai/budget";
 import { Buffer } from "node:buffer";
 import { Elysia, t } from "elysia";
@@ -10,7 +18,7 @@ import {
 	speechKey,
 	streamFlux,
 	streamBulbul,
-	type Clip,
+	type BulbulClip,
 } from "@riffle/ai/speech";
 import { resolveClip, developmentAudio, Unavailable } from "@riffle/media/jobs";
 import { isActive } from "@riffle/media/release";
@@ -21,11 +29,16 @@ class GenerationDisabled extends Error {}
 const path = "/v1/audio/:idea/:locale";
 const params = t.Object({
 	idea: t.String({ pattern: "^[a-z0-9-]+$", maxLength: 80 }),
-	locale: t.Union([t.Literal("en"), t.Literal("hi")]),
+	locale: t.String({ minLength: 2, maxLength: 2 }),
 });
 const index = t.Optional(t.Integer({ minimum: 0, maximum: 2147483647 }));
 const query = t.Object({
-	part: t.Optional(t.Literal("book")),
+	part: t.Optional(
+		t.Union([t.Literal("book"), t.Literal("card"), t.Literal("translation")]),
+	),
+	phrase: index,
+	fraction: t.Optional(t.Number({ minimum: 0, maximum: 1 })),
+	heading: t.Optional(t.Literal("1")),
 	block: index,
 	segment: index,
 });
@@ -60,18 +73,26 @@ export function audioRoutes(
 	origin: string,
 	store: Store = narrationStore(),
 	development = developmentAudio(origin, process.env),
-	generate?: (clip: Clip) => Promise<Response>,
+	generate?: (clip: BulbulClip) => Promise<Response>,
+	localize = translate,
 ) {
 	const provider = development ? "flux" : "bulbul";
 	// Keep streamed objects separate from unreviewed legacy batch output.
-	const asset = (clip: Clip) => "live/" + speechKey(provider, clip);
+	const asset = (clip: BulbulClip) => "live/" + speechKey(provider, clip);
 	const deliver = narrationCache(store);
 	const env = process.env;
 	const speak =
 		generate ??
 		(development
-			? (clip: Clip) => streamFlux(clip, env.DEEPGRAM_API_KEY ?? "")
-			: (clip: Clip) => streamBulbul(clip, env.SARVAM_API_KEY ?? ""));
+			? (clip: BulbulClip) => {
+					if (clip.locale !== "en" && clip.locale !== "hi")
+						throw new GenerationDisabled();
+					return streamFlux(
+						{ ...clip, locale: clip.locale },
+						env.DEEPGRAM_API_KEY ?? "",
+					);
+				}
+			: (clip: BulbulClip) => streamBulbul(clip, env.SARVAM_API_KEY ?? ""));
 	const enabled =
 		!!generate ||
 		(!env.CI &&
@@ -86,6 +107,8 @@ export function audioRoutes(
 			path,
 			async ({ params: { idea, locale }, status }) => {
 				try {
+					if (locale !== "en" && locale !== "hi")
+						return status(404, { error: "missing" });
 					const { clip, key } = await resolveClip(db, idea, locale);
 					let bytes = await store.get(asset(clip));
 					if (bytes) mp3(Buffer.from(bytes));
@@ -118,38 +141,109 @@ export function audioRoutes(
 			async ({
 				request,
 				params: { idea, locale },
-				query: { part, block, segment },
+				query: { part, block, segment, heading, phrase = 0, fraction },
 				status,
 			}) => {
 				if (request.headers.get("origin") !== origin)
 					return status(403, { error: "origin" });
+				const reading = part === "translation";
+				const book = part === "book" || reading;
 				if (
-					part ? locale !== "en" : block !== undefined || segment !== undefined
+					(heading && !reading) ||
+					(reading && (locale === "en" || block === undefined)) ||
+					!isNarrationLocale(locale) ||
+					(!book && (block !== undefined || segment !== undefined)) ||
+					(development &&
+						!reading &&
+						part !== "card" &&
+						(part === "book"
+							? locale !== "en"
+							: locale !== "en" && locale !== "hi"))
 				)
 					return status(400, { error: "invalid_request" });
 				try {
+					const translated = locale !== "en" && (book || locale !== "hi");
 					const resolve = () =>
-						part
-							? resolveBookAudio(db, idea, block, segment)
-							: resolveClip(db, idea, locale);
+						book
+							? resolveBookAudio(
+									db,
+									idea,
+									block,
+									segment,
+									reading
+										? heading
+											? "heading"
+											: "translation"
+										: translated
+											? "translatedAudio"
+											: "audio",
+								)
+							: resolveClip(
+									db,
+									idea,
+									locale === "hi" ? "hi" : "en",
+									translated,
+								);
 					const current = await resolve();
-					const key = asset(current.clip);
-					const response = await deliver(
-						key,
-						async () => asset((await resolve()).clip) === key,
-						async () => {
-							request.signal.throwIfAborted();
-							if (!enabled) throw new GenerationDisabled();
-							await reserve(db, key, current.editionId);
-							request.signal.throwIfAborted();
-							return speak(current.clip);
-						},
-					);
+					if (reading && (!("block" in current) || current.block !== block))
+						throw new Unavailable();
+					const source = current.clip;
+					const setup = book ? undefined : opening(idea);
+					const fields: Record<string, string> =
+						setup && source.text.startsWith(setup + " ")
+							? { setup, hook: source.text.slice(setup.length + 1) }
+							: { hook: source.text };
+					if (translated && !reading && !enabled && part !== "card")
+						throw new GenerationDisabled();
+					const copy = translated
+						? await localize(
+								db,
+								{ edition: current.editionId },
+								book ? { text: source.text } : fields,
+								locale,
+								"previous" in current ? current.previous : undefined,
+							)
+						: fields;
+					const prose =
+						book && translated ? readerText(copy.text!, locale) : undefined;
+					const allowed = async () => {
+						const fresh = await resolve();
+						return (
+							fresh.editionId === current.editionId &&
+							fresh.clip.text === source.text
+						);
+					};
+					if (part === "card" || reading) {
+						if (!(await allowed())) throw new Unavailable();
+						return Response.json(reading ? { text: prose } : copy);
+					}
+					const spoken =
+						prose !== undefined
+							? translatedSpeech(prose, phrase, fraction)
+							: undefined;
+					const clip: BulbulClip = translated
+						? {
+								...source,
+								locale,
+								text: spoken
+									? spoken.text
+									: [copy.setup, copy.hook].filter(Boolean).join(" "),
+							}
+						: source;
+					const key = asset(clip);
+					const response = await deliver(key, allowed, async () => {
+						request.signal.throwIfAborted();
+						if (!enabled) throw new GenerationDisabled();
+						await reserve(db, key, current.editionId);
+						request.signal.throwIfAborted();
+						return speak(clip);
+					});
 					if ("block" in current) {
 						response.headers.set(
 							"X-Speech-Text",
 							encodeURIComponent(current.clip.text),
 						);
+						if (spoken) speechHeaders(response.headers, spoken);
 						response.headers.set("X-Speech-Offset", String(current.offset));
 						response.headers.set("X-Block", String(current.block));
 						response.headers.set("X-Segment", String(current.segment));

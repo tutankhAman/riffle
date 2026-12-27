@@ -9,7 +9,7 @@ export function wordTiming(text: string) {
 	const words = parts.map(({ index, segment }, i) => {
 		const end = index + segment.length;
 		const gap = text.slice(end, parts[i + 1]?.index);
-		const pause = /[.!?…。！？]/u.test(gap)
+		const pause = /[.!?…。！？।॥]/u.test(gap)
 			? 1.1
 			: /[,;:—]/u.test(gap)
 				? 0.52
