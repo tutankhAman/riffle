@@ -47,7 +47,9 @@ export async function chooseWeekly(
 	else if (connectorKey())
 		await db
 			.insert(choices)
-			.values({ userId, offsetMinutes })
+			// Schedule the first poll on the same millisecond clock as claim().
+			// Database defaults can have higher precision or a different clock.
+			.values({ userId, offsetMinutes, nextAt: new Date() })
 			.onConflictDoUpdate({
 				target: choices.userId,
 				set: { offsetMinutes },
