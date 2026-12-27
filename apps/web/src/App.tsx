@@ -29,7 +29,12 @@ import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
 import { ReadingStats } from "./profile/ReadingStats";
-import { Profile } from "./profile/Profile";
+import {
+	discoverLanguage,
+	narrationLanguages,
+	narrationLocales,
+} from "@riffle/core/languages";
+import { Profile, ReadingSettings } from "./profile/Profile";
 import { finishWelcome } from "./onboarding/enterDiscover";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
@@ -422,26 +427,76 @@ function Shell({ selection }: { selection?: Selection }) {
 					>
 						<Type aria-hidden="true" /> Large text
 					</button>
-					<button
-						className="setting"
-						type="button"
-						aria-pressed={hindi}
-						onClick={() => setHindi(!hindi)}
-					>
-						<Languages aria-hidden="true" /> Prefer Hindi
-					</button>
-					{!prepared && (
-						<button
-							type="button"
-							className="setting"
-							aria-pressed={taste.narrateHindi}
-							onClick={() =>
-								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
-							}
-						>
-							<AudioLines aria-hidden="true" /> Hindi narration
-						</button>
+					{prepared ? (
+						(["discoverLocale", "narrationLocale"] as const).map((field) => {
+							const discover = field === "discoverLocale";
+							return (
+								<label key={field} className="setting">
+									{discover ? (
+										<Languages aria-hidden="true" />
+									) : (
+										<AudioLines aria-hidden="true" />
+									)}
+									{discover ? "Discover language" : "Narration language"}
+									<select
+										value={
+											discover
+												? discoverLanguage(taste)
+												: (taste.narrationLocale ?? "en")
+										}
+										onChange={(event) => {
+											const locale = narrationLocales.find(
+												(code) => code === event.currentTarget.value,
+											);
+											if (locale)
+												setTaste(
+													discover
+														? {
+																...taste,
+																discoverLocale: locale,
+																hindi: locale === "hi",
+															}
+														: { ...taste, narrationLocale: locale },
+												);
+										}}
+									>
+										{narrationLocales.map((code) => (
+											<option key={code} value={code}>
+												{narrationLanguages[code]}
+											</option>
+										))}
+									</select>
+								</label>
+							);
+						})
+					) : (
+						<>
+							<button
+								className="setting"
+								type="button"
+								aria-pressed={hindi}
+								onClick={() => setHindi(!hindi)}
+							>
+								<Languages aria-hidden="true" /> Prefer Hindi
+							</button>
+
+							<button
+								type="button"
+								className="setting"
+								aria-pressed={taste.narrateHindi}
+								onClick={() =>
+									setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
+								}
+							>
+								<AudioLines aria-hidden="true" /> Hindi narration
+							</button>
+						</>
 					)}
+					<Suspense
+						fallback={<span role="status">Loading reading preferences…</span>}
+					>
+						<ReadingSettings />
+					</Suspense>
 					<div className="reset-row">
 						<button
 							type="button"

@@ -150,10 +150,10 @@ test("prepared reading and preferences sync across devices until account deletio
 		);
 		expect(data.likes).toHaveLength(1);
 		await second.goto("/#/preferences");
-		for (const name of ["Large text", "Prefer Hindi"])
-			await expect(
-				second.getByRole("button", { name, exact: true }),
-			).toHaveAttribute("aria-pressed", "true");
+		await expect(second.getByLabel("Discover language")).toHaveValue("hi");
+		await expect(
+			second.getByRole("button", { name: "Large text", exact: true }),
+		).toHaveAttribute("aria-pressed", "true");
 
 		await page.getByText("Delete account", { exact: true }).click();
 		await page.getByLabel("Password", { exact: true }).fill(password);

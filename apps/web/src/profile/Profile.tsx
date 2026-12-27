@@ -1,14 +1,17 @@
 import { UserRound, ChartNoAxesColumn } from "lucide-react";
 import { live } from "../account/port";
-import { lazy, Suspense } from "react";
-
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { type Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
 import { uniqueBooks, ConfirmErase } from "../library/Library";
 import { metrics } from "@riffle/core/library";
 import { useSession, switchReader } from "../library/session";
 
+export const ReadingSettings = lazy(() =>
+	import("../reader/Preferences").then((m) => ({
+		default: m.ProfileReadingSettings,
+	})),
+);
 const CloudAccount = lazy(() => import("../account/Account"));
 function Account() {
 	const { owner } = useSession();
@@ -98,9 +101,9 @@ export function Profile({
 							? "Profile settings"
 							: "Local test account"}
 				</h1>
-				{live && (
-					<div className="actions">
-						{owner === "guest" ? (
+				<div className="actions">
+					{live &&
+						(owner === "guest" ? (
 							<a className="pill" href="#/login" onClick={openLink}>
 								<UserRound aria-hidden="true" />
 								Log in or sign up
@@ -118,12 +121,11 @@ export function Profile({
 								<UserRound aria-hidden="true" />
 								Manage account
 							</button>
-						)}
-						<a className="pill" href="#/stats" onClick={openLink}>
-							<ChartNoAxesColumn aria-hidden="true" /> Reading stats
-						</a>
-					</div>
-				)}
+						))}
+					<a className="pill" href="#/stats" onClick={openLink}>
+						<ChartNoAxesColumn aria-hidden="true" /> Reading stats
+					</a>
+				</div>
 			</header>
 			{children}
 			<div className="stats">

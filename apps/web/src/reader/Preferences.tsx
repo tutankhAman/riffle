@@ -1,6 +1,15 @@
 import { useMedia } from "../useMedia";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import {
+	BookOpen,
+	ChevronRight,
+	Check,
+	Pencil,
+	Plus,
+	RotateCcw,
+	Trash2,
+	X,
+} from "lucide-react";
 import {
 	bookStyle,
 	defaults,
@@ -46,14 +55,17 @@ function useWakeLock(enabled: boolean) {
 	return error;
 }
 
-export function usePreferences(language?: ReactNode) {
+export function ProfileReadingSettings() {
+	return usePreferences(undefined, true).panel;
+}
+export function usePreferences(language?: ReactNode, profile = false) {
 	const wide = useMedia("(min-width: 900px)");
 	const dark = useMedia("(prefers-color-scheme: dark)");
 	const [wideStyles, setWide] = useState(() => load(true));
 	const [compactStyles, setCompact] = useState(() => load(false));
 	const styles = wide ? wideStyles : compactStyles;
 	const { prefs } = styles;
-	const error = useWakeLock(prefs.awake);
+	const error = useWakeLock(!profile && prefs.awake);
 	const [temporary, setTemporary] = useState(false);
 	function update(next: Styles) {
 		(wide ? setWide : setCompact)(next);
@@ -70,6 +82,7 @@ export function usePreferences(language?: ReactNode) {
 		panel: (
 			<Panel
 				language={language}
+				profile={profile}
 				key={key(wide)}
 				styles={styles}
 				update={update}
@@ -116,6 +129,7 @@ function minWeight(font: Preferences["font"]) {
 	return ["Lora", "EB Garamond", "Baskerville"].includes(font) ? 400 : 300;
 }
 function Panel({
+	profile,
 	language,
 	styles,
 	update,
@@ -123,6 +137,7 @@ function Panel({
 	error,
 	temporary,
 }: {
+	profile: boolean;
 	language: ReactNode;
 	styles: Styles;
 	update: (next: Styles) => void;
@@ -234,13 +249,20 @@ function Panel({
 	return (
 		<>
 			<button
-				className="aa-trigger"
+				className={profile ? "setting" : "aa-trigger"}
 				type="button"
 				aria-label="Reading preferences"
 				aria-haspopup="dialog"
 				onClick={() => dialog.current?.showModal()}
 			>
-				Aa
+				{profile ? (
+					<>
+						<BookOpen aria-hidden="true" /> Reading preferences{" "}
+						<ChevronRight aria-hidden="true" />
+					</>
+				) : (
+					"Aa"
+				)}
 			</button>
 			<dialog
 				ref={dialog}
