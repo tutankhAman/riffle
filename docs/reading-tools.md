@@ -23,6 +23,26 @@ The 30 English and 30 Hindi questions and two neutral follow-ups are pre-recorde
 
 The [28 related links](../catalog/related.json) were selected from embedding suggestions across 720 public ideas. Continue reading stays primary. A weak match or unavailable destination produces no link. Embeddings never use personal notes, answers or imported text.
 
+## What the demos show
+
+The [90-second walkthrough](visuals/release/reading-journey.mp4) follows a guest through the local production build at phone size. The opening catalog response was slowed to show the loader. The reading and recall wait run in real time. The [English captions](visuals/release/reading-journey.en.vtt) describe the actions and spoken clips. The idea is `pride-and-prejudice-v1-1` throughout.
+
+The [language sampler](visuals/release/languages.mp4) pairs WebKit captures with the MP3 heard in each comparison. Its ten chapters have [captions in the spoken language](visuals/release/languages.vtt). The opening paragraph is the same throughout. The browser checks cover script, playback, pause, resume and return to the original. They do not assess the quality of pronunciation.
+
+| Service and reader action                                                         | Evidence and limits                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [105B](../packages/ai/src/analysis.ts) prepares ideas                             | At 00:06 the published card opens at its source. The demo reads the prepared catalog. A new analysis requires [operator setup](catalog.md).                                                           |
+| [Sarvam Translate](../apps/api/src/compare.ts) compares a selection               | At 00:19 the edited Hindi opening appears. A separate live request translated a different public paragraph, then returned a cached result. The original remains readable if the service fails.        |
+| [Dictate](../apps/api/src/transcribe.ts) drafts a note                            | At 00:29 the reader types a Hindi note. A separate signed-in check returned editable Hindi from the sample MP4. With no microphone, type in the same field.                                           |
+| [Content Studio](../apps/worker/src/publish/preview.ts) dubs the introduction     | At 00:39 the Hindi preview plays. Its [manifest](../apps/web/src/reader/previews/preview.json) records the transcript and job fingerprint. No dubbing call runs during reading.                       |
+| [Cowork](../apps/api/src/weekly.ts) chooses a weekly suggestion                   | At 00:55 and 01:23 Riffle computes the guest’s next action locally. Connector tests use temporary accounts. A [configured workspace](#connect-sarvam-cowork) is still needed for a live suggestion.   |
+| [Saaras](../apps/web/src/recall/useDictation.ts) transcribes a recall answer      | The Dictate control is visible at 00:59. A separate signed-in WebM check returned English. Browser dictation and typing are independent fallbacks.                                                    |
+| [Bulbul](../apps/worker/src/publish/questions.ts) reads the question              | At 01:02 the reader plays a recorded question. The language sampler uses the [published translation clips](../apps/worker/src/publish/comparisons.ts). Text remains available if a recording fails.   |
+| [Voice Agents](../apps/api/src/conversation.ts) holds a short recall conversation | The guest uses recorded prompts. The [session tests](../apps/web/catalog/conversation.spec.ts) exercise an emulated connection. A [published agent](#turn-on-voice-agents) is needed for a real call. |
+| [Prism](../packages/ai/src/prism.ts) evaluates an answer                          | At 01:14 the guest reviews the passage and saved thought. The [assessment guide](recall.md) records separate English and Hindi checks. Self-review works without the model.                           |
+| [Token Factory](../apps/worker/src/publish/connections.ts) finds related passages | At 01:19 the review offers _Persuasion_. The publication job used embeddings for 720 public ideas. Only 28 selected connections ship.                                                                 |
+| [Document AI](../apps/api/src/cloudBooks.ts) extracts a PDF                       | Outside the guest walkthrough. Test an authorized sample on a configured private upload service before claiming live extraction. [Local imports](private-books.md) use a separate parser.             |
+
 ## Server setup and spending
 
 1. Apply `bun run db:migrate` with the direct database URL. Migration `0011` adds the weekly choice table. The local launcher runs migrations itself. Existing deployments also need the earlier provider usage, imports and translations migrations.
@@ -35,7 +55,7 @@ The [28 related links](../catalog/related.json) were selected from embedding sug
 | `RIFFLE_LOCAL_LIMIT_INR`   | Local only      | Cumulative ceiling across local 105B, Prism, Bulbul and reading ledgers. All processes must share the same private working directory. This variable disables hosted billing mode.   |
 | `RIFFLE_READING_LIMIT_INR` | Local only      | Cumulative sublimit for selection translation, dictation, local Saaras, embeddings, dubbing and Voice Agents. Keep the cross-service cap above in place.                            |
 | `RIFFLE_READING_DAILY_INR` | Hosted only     | Shared daily PostgreSQL allowance for passage translation, note Dictate and Voice Agents. The existing hosted audio, Saaras, imports and assessment paths have separate accounting. |
-| `RIFFLE_BULBUL_LIMIT_INR`  | Local publisher | Separate local voice synthesis allowance for the English preview and bilingual question clips.                                                                                      |
+| `RIFFLE_BULBUL_LIMIT_INR`  | Local publisher | Local synthesis allowance for the English preview, recorded questions and comparison samples.                                                                                       |
 
 The [local ledger](../packages/ai/src/localBudget.ts) retains reservations for timeouts and failures. The [hosted meter](../apps/api/src/readingBudget.ts) reserves integer micro-rupees atomically in `provider_usage` under `reading_micro_inr`. Local limits are cumulative across restarts. Never reset the ledgers to retry a job. Reservations estimate cost and can differ from provider invoices. Check current rates before setting a nonzero limit. [Sarvam API pricing](https://docs.sarvam.ai/api/getting-started/pricing) and [Voice Agents pricing](https://docs.sarvam.ai/voice-agents/pricing) cover different services.
 

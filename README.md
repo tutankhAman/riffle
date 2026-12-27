@@ -4,6 +4,8 @@ Explore 720 ideas from 24 public-domain classics across eight genres. Follow a c
 
 [Watch the 90-second reading journey](docs/visuals/release/reading-journey.mp4) · [English captions](docs/visuals/release/reading-journey.en.vtt) · [Live service setup](docs/reading-tools.md)
 
+[Hear one passage in ten Indian languages](docs/visuals/release/languages.mp4) · [Multilingual captions](docs/visuals/release/languages.vtt) · [Integration evidence](docs/reading-tools.md#what-the-demos-show)
+
 ## Run the integrated reader
 
 Use Bun 1.5.0, Node 22.13+ and Docker with PostgreSQL 18 available. From the repository root run
