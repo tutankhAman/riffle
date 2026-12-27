@@ -1,19 +1,24 @@
-#root:has(:is([data-page="library"], [data-page="stats"]))::before {
+#root:has(
+	:is([data-page="library"], [data-page="stats"], [data-page="for-you"])
+)::before {
 	background: linear-gradient(170deg, #dce8df, #f8f5eb 55%, #f3dfd1);
 }
-:is([data-page="library"], [data-page="stats"]) main {
+:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) main {
 	min-width: 0;
 	padding: 14px;
 }
-:is([data-page="library"], [data-page="stats"]):has(> .sidebar) main {
+:is([data-page="library"], [data-page="stats"], [data-page="for-you"]):has(
+		> .sidebar
+	)
+	main {
 	padding-left: 8px;
 }
 @media (max-width: 959px) {
-	:is([data-page="library"], [data-page="stats"]) main {
+	:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) main {
 		padding: 8px 8px calc(6rem + env(safe-area-inset-bottom));
 	}
 }
-:is([data-page="library"], [data-page="stats"]) .folio {
+:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) .folio {
 	max-width: none;
 	width: 100%;
 	min-height: calc(100svh - 28px);

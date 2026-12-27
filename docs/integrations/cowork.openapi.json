@@ -3,10 +3,18 @@
 	"info": {
 		"title": "Riffle weekly reading suggestions",
 		"description": "Choose from reader-approved, anonymous options. No other reader access.",
-		"version": "1.0.0"
+		"version": "1.1.0"
 	},
-	"servers": [{ "url": "https://riffle.example" }],
-	"security": [{ "coworkSecret": [] }],
+	"servers": [
+		{
+			"url": "https://riffle.example"
+		}
+	],
+	"security": [
+		{
+			"coworkSecret": []
+		}
+	],
 	"paths": {
 		"/v1/cowork/week": {
 			"post": {
@@ -16,7 +24,17 @@
 					"required": true,
 					"content": {
 						"application/json": {
-							"schema": { "type": "object", "additionalProperties": false },
+							"schema": {
+								"type": "object",
+								"additionalProperties": false,
+								"properties": {
+									"plan": {
+										"type": "boolean",
+										"default": false,
+										"description": "Request a mixed set of options for this week."
+									}
+								}
+							},
 							"example": {}
 						}
 					}
@@ -35,34 +53,60 @@
 											"format": "uuid",
 											"nullable": true
 										},
-										"expires": { "type": "string", "format": "date-time" },
-										"days": { "type": "integer", "minimum": 0, "maximum": 7 },
-										"minutes": { "type": "integer", "minimum": 0 },
+										"expires": {
+											"type": "string",
+											"format": "date-time"
+										},
+										"days": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 7
+										},
+										"minutes": {
+											"type": "integer",
+											"minimum": 0
+										},
 										"options": {
 											"type": "array",
-											"maxItems": 5,
-											"items": { "$ref": "#/components/schemas/Option" }
+											"maxItems": 7,
+											"items": {
+												"$ref": "#/components/schemas/Option"
+											},
+											"description": "Up to five options for a single choice or seven in plan mode. Choose the lead from the same kind as the first option."
+										},
+										"firstDay": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 6,
+											"description": "Local weekday, Monday 0 through Sunday 6. Included in plan mode."
 										}
 									}
 								}
 							}
 						}
 					},
-					"401": { "description": "Invalid connector secret" },
-					"404": { "description": "Connector disabled" }
+					"401": {
+						"description": "Invalid connector secret"
+					},
+					"404": {
+						"description": "Connector disabled"
+					}
 				}
 			}
 		},
 		"/v1/cowork/week/{job}": {
 			"post": {
 				"operationId": "selectReadingOption",
-				"summary": "Return one supplied option and an exact approved reason before expiry",
+				"summary": "Select one lead option and optionally schedule more for later this week",
 				"parameters": [
 					{
 						"name": "job",
 						"required": true,
 						"in": "path",
-						"schema": { "type": "string", "format": "uuid" }
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
 					}
 				],
 				"requestBody": {
@@ -74,11 +118,40 @@
 								"required": ["id", "reason"],
 								"additionalProperties": false,
 								"properties": {
-									"id": { "type": "string", "format": "uuid" },
+									"id": {
+										"type": "string",
+										"format": "uuid"
+									},
 									"reason": {
 										"type": "string",
 										"minLength": 1,
 										"maxLength": 96
+									},
+									"schedule": {
+										"type": "array",
+										"maxItems": 6,
+										"description": "Optional in plan mode. Use distinct IDs, exact supplied reasons and unique weekdays after firstDay.",
+										"items": {
+											"type": "object",
+											"required": ["id", "day", "reason"],
+											"additionalProperties": false,
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid"
+												},
+												"reason": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 96
+												},
+												"day": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 6
+												}
+											}
+										}
 									}
 								}
 							}
@@ -94,15 +167,24 @@
 									"type": "object",
 									"required": ["accepted"],
 									"properties": {
-										"accepted": { "type": "boolean", "enum": [true] }
+										"accepted": {
+											"type": "boolean",
+											"enum": [true]
+										}
 									}
 								}
 							}
 						}
 					},
-					"400": { "description": "Invalid request" },
-					"401": { "description": "Invalid connector secret" },
-					"404": { "description": "Connector disabled" },
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Invalid connector secret"
+					},
+					"404": {
+						"description": "Connector disabled"
+					},
 					"409": {
 						"description": "Unavailable, expired, already answered or stale. Discard the job."
 					}
@@ -112,20 +194,35 @@
 	},
 	"components": {
 		"securitySchemes": {
-			"coworkSecret": { "type": "http", "scheme": "bearer" }
+			"coworkSecret": {
+				"type": "http",
+				"scheme": "bearer"
+			}
 		},
 		"schemas": {
 			"Option": {
 				"type": "object",
 				"required": ["id", "kind", "daysSince", "reasons"],
 				"properties": {
-					"id": { "type": "string", "format": "uuid" },
-					"kind": { "type": "string", "enum": ["review", "resume", "related"] },
-					"daysSince": { "type": "integer", "minimum": 0 },
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"kind": {
+						"type": "string",
+						"enum": ["review", "resume", "related"]
+					},
+					"daysSince": {
+						"type": "integer",
+						"minimum": 0
+					},
 					"reasons": {
 						"type": "array",
 						"minItems": 1,
-						"items": { "type": "string", "maxLength": 96 }
+						"items": {
+							"type": "string",
+							"maxLength": 96
+						}
 					}
 				}
 			}

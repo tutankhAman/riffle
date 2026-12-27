@@ -404,6 +404,10 @@ html:has(.side-drawer[open]) {
 	}
 }
 
+.mobile-brand .brand-content {
+	/* Keep offscreen quote measurements out of the document width. */
+	overflow-x: clip;
+}
 .mobile-brand {
 	position: sticky;
 	top: 0;
