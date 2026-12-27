@@ -1,3 +1,6 @@
+import { conversationService } from "./conversation";
+import { chooseWeekly, weekPreferences } from "./weekly";
+import { readingKey, meterReading } from "./readingBudget";
 import { transcription } from "./transcribe";
 import { cloud, usage } from "./cloud";
 import type { profilePhotos } from "./photos";
@@ -25,9 +28,16 @@ export function privateRoutes(
 	photos: ReturnType<typeof profilePhotos>,
 ) {
 	const shelf = privateShelf(db);
+	const dictate = transcription(readingKey(), (bytes) =>
+		meterReading(db, "dictate", bytes, 300000),
+	);
+	const converse = conversationService(db);
 	const transcribe = transcription(
-		cloud ? process.env.SARVAM_API_KEY : undefined,
-		(bytes) => usage(db, "saaras", bytes),
+		cloud ? process.env.SARVAM_API_KEY : readingKey(),
+		(bytes) =>
+			cloud
+				? usage(db, "saaras", bytes)
+				: meterReading(db, "saaras", bytes, 300000),
 	);
 	const { reports, editions, ideas } = tables;
 	return new Elysia({ prefix: "/v1" })
@@ -52,6 +62,36 @@ export function privateRoutes(
 			return { userId, sync };
 		})
 		.post(
+			"/notes/dictate",
+			({ userId, request, status }) => {
+				if (request.headers.get("x-reader") !== userId)
+					return status(403, { error: "owner" });
+				const vocabulary =
+					request.headers.get("x-book") === "pride-and-prejudice"
+						? ["Bennet", "Bingley", "Darcy", "Netherfield"]
+						: [];
+				return dictate(userId, request, { vocabulary });
+			},
+			{ parse: "none" },
+		)
+		.post(
+			"/recall/conversation",
+			({ userId, request, status, body }) => {
+				if (request.headers.get("x-reader") !== userId)
+					return status(403, { error: "owner" });
+				return converse(userId, body.idea, body.language, request.signal);
+			},
+			{
+				body: t.Object(
+					{
+						idea: t.String({ minLength: 1, maxLength: 80 }),
+						language: t.Union([t.Literal("en"), t.Literal("hi")]),
+					},
+					{ additionalProperties: false },
+				),
+			},
+		)
+		.post(
 			"/recall/transcribe",
 			({ userId, request }) => transcribe(userId, request),
 			{ parse: "none" },
@@ -70,6 +110,27 @@ export function privateRoutes(
 		.all("/me/photo", ({ userId, request }) => photos.handle(userId, request), {
 			parse: "none",
 		})
+		.get("/me/week", ({ userId, request, status }) =>
+			request.headers.get("x-reader") === userId
+				? weekPreferences(db, userId)
+				: status(403, { error: "owner" }),
+		)
+		.post(
+			"/me/week",
+			({ userId, request, status, body }) =>
+				request.headers.get("x-reader") === userId
+					? chooseWeekly(db, userId, body.enabled, body.offsetMinutes)
+					: status(403, { error: "owner" }),
+			{
+				body: t.Object(
+					{
+						enabled: t.Boolean(),
+						offsetMinutes: t.Integer({ minimum: -840, maximum: 720 }),
+					},
+					{ additionalProperties: false },
+				),
+			},
+		)
 		.get("/me/library", ({ userId }) => loadReader(db, userId))
 		.get(
 			"/me/profile",

@@ -78,6 +78,13 @@
 			"when": 1798400001000,
 			"tag": "0010_translations",
 			"breakpoints": true
+		},
+		{
+			"idx": 11,
+			"version": "7",
+			"when": 1798400002000,
+			"tag": "0011_weekly",
+			"breakpoints": true
 		}
 	]
 }

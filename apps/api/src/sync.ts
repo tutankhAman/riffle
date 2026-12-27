@@ -406,6 +406,11 @@ export async function synchronize(
 				modes,
 				epoch: current.epoch + 1,
 			};
+			// A pending or completed recommendation cannot outlive its reading history.
+			await tx
+				.update(tables.weeklyChoices)
+				.set({ job: null, expires: null, candidates: null, choice: null })
+				.where(eq(tables.weeklyChoices.userId, userId));
 			await tx
 				.delete(activityWindows)
 				.where(

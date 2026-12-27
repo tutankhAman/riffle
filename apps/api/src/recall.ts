@@ -7,7 +7,7 @@ import { eligible } from "./directory";
 
 const { ideas, editions, manifests, segments, supports } = tables;
 
-async function sourceFor(db: Database, id: string) {
+export async function sourceFor(db: Database, id: string) {
 	const [source] = await db
 		.select({
 			source: segments.content,
