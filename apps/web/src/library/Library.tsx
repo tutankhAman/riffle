@@ -494,7 +494,7 @@ export function LibraryView({
 			)}
 			{current && notebook && !backdrop && (
 				<NoteList
-					key={current.story.bookId}
+					key={"notes:" + notebook.owner + ":" + current.story.bookId}
 					owner={notebook.owner}
 					notes={notebook.notes.filter((n) => n.book === current.story.bookId)}
 					edition={
