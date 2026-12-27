@@ -46,7 +46,7 @@ function useWakeLock(enabled: boolean) {
 	return error;
 }
 
-export function usePreferences() {
+export function usePreferences(language?: ReactNode) {
 	const wide = useMedia("(min-width: 900px)");
 	const dark = useMedia("(prefers-color-scheme: dark)");
 	const [wideStyles, setWide] = useState(() => load(true));
@@ -69,6 +69,7 @@ export function usePreferences() {
 		style: bookStyle(prefs, dark),
 		panel: (
 			<Panel
+				language={language}
 				key={key(wide)}
 				styles={styles}
 				update={update}
@@ -115,12 +116,14 @@ function minWeight(font: Preferences["font"]) {
 	return ["Lora", "EB Garamond", "Baskerville"].includes(font) ? 400 : 300;
 }
 function Panel({
+	language,
 	styles,
 	update,
 	wide,
 	error,
 	temporary,
 }: {
+	language: ReactNode;
 	styles: Styles;
 	update: (next: Styles) => void;
 	wide: boolean;
@@ -284,6 +287,7 @@ function Panel({
 					))}
 				</div>
 				<div ref={body} className="aa-body">
+					{language}
 					{tab === "Themes" && (
 						<>
 							{swatches(

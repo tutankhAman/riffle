@@ -1,5 +1,6 @@
 import { currentData } from "../library/session";
 import {
+	languageTag,
 	narrationLocales,
 	narrationLanguages,
 	isNarrationLocale,
@@ -40,6 +41,7 @@ import {
 import { ChapterMenu } from "./ChapterMenu";
 import { BookPosition } from "./BookPosition";
 import { useChapterTimeline } from "./useChapterTimeline";
+import { useTranslation } from "./useTranslation";
 import { useBook } from "./useBook";
 import { usePageGestures } from "./usePageGestures";
 import { useReading } from "./useReading";
@@ -59,9 +61,8 @@ export default function Volume({
 	quoteLength = 0,
 	intent,
 }: Props) {
-	const { prefs, style, panel } = usePreferences();
 	const phone = useMedia(phoneQuery);
-	const paged = prefs.mode === "page";
+
 	const [opening] = useState(() => {
 		if ("owner" in story)
 			return intent === "card"
@@ -100,6 +101,15 @@ export default function Volume({
 		story,
 		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
+	const translation = useTranslation(
+		story,
+		data,
+		text,
+		"owner" in story ? bookLocale : "en",
+	);
+	const { lines } = translation;
+	const { prefs, style, panel } = usePreferences(translation.control);
+	const paged = prefs.mode === "page";
 	const { moved, heard } = useReading(
 		story,
 		data,
@@ -202,7 +212,7 @@ export default function Volume({
 			observer.disconnect();
 			document.fonts.removeEventListener("loadingdone", fonts);
 		};
-	}, [first, prefs, trim]);
+	}, [first, prefs, trim, lines]);
 	const checkLoadedWindow = useEffectEvent(check);
 	useLayoutEffect(() => {
 		pending.current = false;
@@ -403,8 +413,11 @@ export default function Volume({
 	const paragraphs = useMemo(
 		() =>
 			data?.blocks.flatMap((b, i) => {
+				const translated = lines.get(b.ordinal);
 				const cut =
-					i === 0 ? Math.min(trim, Math.max(0, b.text.length - 1)) : 0;
+					!translated && i === 0
+						? Math.min(trim, Math.max(0, b.text.length - 1))
+						: 0;
 				const heading =
 					!cut &&
 					(i === 0
@@ -412,32 +425,53 @@ export default function Volume({
 						: data.blocks[i - 1]?.chapter !== b.chapter);
 				return [
 					heading ? <h2 key={"chapter" + b.ordinal}>{b.chapter}</h2> : null,
-					<p key={b.ordinal} data-volume={b.ordinal} data-trim={cut}>
-						<SpokenLine
-							line={b.text}
-							block={b.ordinal}
-							trimStart={cut}
-							excerpt={
-								quoteLength && b.ordinal === initial
-									? { from: opening.offset, to: opening.offset + quoteLength }
-									: excerpt?.start &&
-											excerpt.block !== undefined &&
-											b.ordinal >= initial &&
-											b.ordinal <= excerpt.block
-										? {
-												from: b.ordinal === initial ? opening.offset : 0,
-												to:
-													b.ordinal === excerpt.block
-														? Math.max(0, (excerpt.offset ?? 0) - 1)
-														: b.text.length,
-											}
-										: undefined
-							}
-						/>
+					<p
+						key={b.ordinal}
+						data-volume={b.ordinal}
+						data-trim={cut}
+						data-source-length={translated ? b.text.length : undefined}
+						lang={
+							translated && translation.locale
+								? languageTag(translation.locale)
+								: undefined
+						}
+					>
+						{translated ?? (
+							<SpokenLine
+								line={b.text}
+								block={b.ordinal}
+								trimStart={cut}
+								excerpt={
+									quoteLength && b.ordinal === initial
+										? { from: opening.offset, to: opening.offset + quoteLength }
+										: excerpt?.start &&
+												excerpt.block !== undefined &&
+												b.ordinal >= initial &&
+												b.ordinal <= excerpt.block
+											? {
+													from: b.ordinal === initial ? opening.offset : 0,
+													to:
+														b.ordinal === excerpt.block
+															? Math.max(0, (excerpt.offset ?? 0) - 1)
+															: b.text.length,
+												}
+											: undefined
+								}
+							/>
+						)}
 					</p>,
 				];
 			}),
-		[data, trim, excerpt, initial, opening.offset, quoteLength],
+		[
+			data,
+			lines,
+			translation.locale,
+			trim,
+			excerpt,
+			initial,
+			opening.offset,
+			quoteLength,
+		],
 	);
 	// Estimate the unread part of this chapter even when its last window has not loaded.
 	const minutes =
@@ -650,6 +684,7 @@ export default function Volume({
 					) : (
 						!failed && <ReaderLoader />
 					)}
+					{translation.notice}
 					{failed && (
 						<div className="volume-error" role="alert">
 							This section is unavailable.{" "}

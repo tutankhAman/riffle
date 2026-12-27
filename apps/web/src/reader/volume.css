@@ -523,3 +523,23 @@ main.book-stage {
 	color: var(--ink);
 	background: var(--paper);
 }
+.reading-translation {
+	position: absolute;
+	top: 0;
+	right: var(--margin);
+	background: var(--paper);
+	color: var(--muted);
+	font-size: 0.82rem;
+	padding: 0.35rem 0.6rem;
+	border-radius: 0.5rem;
+}
+.reading-translation button {
+	text-decoration: underline;
+}
+.aa-toggle select {
+	color: inherit;
+	background: var(--paper);
+	padding: 0.4rem;
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+}

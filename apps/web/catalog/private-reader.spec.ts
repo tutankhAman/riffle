@@ -64,6 +64,27 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 			"lang",
 			"ta",
 		);
+		let requests = 0;
+		await page.route(endpoint + "/audio?part=translation**", (route) => {
+			requests++;
+			expect(route.request().headers()["x-translation-consent"]).toBe("sarvam");
+			return route.fulfill({ json: { text: "ଓଡ଼ିଆ ".repeat(40) } });
+		});
+		await page.locator(".private-audio summary").click();
+		await page.locator(".aa-trigger").click();
+		const read = page.getByRole("combobox", { name: "Read in" });
+		await read.selectOption("od");
+		await page.waitForTimeout(400);
+		expect(requests).toBe(0);
+		await page.getByLabel(/translation rights/).check();
+		const paragraph = page.locator('[data-volume="30"]');
+		await expect(paragraph).toHaveAttribute("lang", "or");
+		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
+		await expect(page.locator(".private-audio select")).toHaveValue("ta");
+		await read.selectOption("");
+		await expect(paragraph).toContainText("Entry 30");
+		await page.getByLabel("Close preferences").click();
+		await page.locator(".private-audio summary").click();
 		await language.selectOption("od");
 		await expect(page.locator(".volume-text")).not.toHaveAttribute(
 			"lang",

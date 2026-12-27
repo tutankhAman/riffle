@@ -2,6 +2,11 @@
 export type Location = { ordinal: number; offset: number };
 export function charRect(p: HTMLElement, index: number) {
 	const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+	// Translations preserve paragraph identity, but word boundaries can move.
+	// Approximate within-paragraph positions in the original UTF-16 coordinates.
+	const source = Number(p.dataset.sourceLength);
+	if (source)
+		index = Math.floor((index * (p.textContent?.length ?? 0)) / source);
 	let i = Math.max(0, index - Number(p.dataset.trim ?? 0));
 	for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
 		const length = node.textContent?.length ?? 0;
@@ -58,7 +63,7 @@ export function firstPosition(el: HTMLElement): Location | undefined {
 	if (!p) return;
 	const box = el.getBoundingClientRect();
 	let low = Number(p.dataset.trim ?? 0),
-		high = low + (p.textContent?.length ?? 0);
+		high = low + Number(p.dataset.sourceLength ?? p.textContent?.length ?? 0);
 	while (low < high) {
 		const mid = (low + high) >>> 1;
 		const rect = charRect(p, mid);
