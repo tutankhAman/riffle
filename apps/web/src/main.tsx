@@ -1,3 +1,4 @@
+import { AppLoader } from "./AppLoader";
 import { live, prepared } from "./account/port";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/newsreader";
@@ -15,6 +16,7 @@ history.scrollRestoration = "manual";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
 const view = createRoot(root);
+view.render(<AppLoader />);
 async function start() {
 	const remote = live ? import("./account/remote") : null;
 	const guest = initialize();
@@ -45,4 +47,17 @@ async function start() {
 	}
 	view.render(<App />);
 }
-void start();
+void start().catch(() => {
+	view.render(
+		<main className="sheet">
+			<h1>Couldn’t open Riffle</h1>
+			<button
+				type="button"
+				className="primary"
+				onClick={() => location.reload()}
+			>
+				Try again
+			</button>
+		</main>,
+	);
+});

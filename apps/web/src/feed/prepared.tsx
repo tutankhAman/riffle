@@ -1,3 +1,4 @@
+import { AppLoader } from "../AppLoader";
 import { ReaderLoader } from "../reader/ReaderLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient, createQueries } from "@riffle/api-client";
@@ -340,11 +341,7 @@ export function PreparedFeed({
 	if (discovery && (!stories.length || missing)) {
 		if (status === "error") return <Failure retry={retry} />;
 		if (status === "ready" && !missing) return <Failure retry={restart} />;
-		return (
-			<main className="sheet" role="status">
-				Finding your next story…
-			</main>
-		);
+		return <AppLoader />;
 	}
 	const selection = {
 		stories: revoked.size ? stories.filter(available) : stories,

@@ -89,7 +89,7 @@ test("prepared stories survive a failed page and an unavailable illustration", a
 	).toBeVisible();
 });
 
-test("vertical swipes snap once without expanding, then swipe right opens offline", async ({
+test("vertical swipes snap once without expanding, then only a left swipe opens offline", async ({
 	page,
 }, info) => {
 	await page.goto("/");
@@ -130,6 +130,8 @@ test("vertical swipes snap once without expanding, then swipe right opens offlin
 	await expect(page.getByLabel("Next story")).toBeDisabled();
 	await page.context().setOffline(true);
 	await swipe(x, 210, 150, 6);
+	await expect(page).toHaveURL(/discover\/party$/);
+	await swipe(x + 150, 210, -150, 6);
 	await expect(page).toHaveURL(/read\/party$/);
 	await expect(page.getByText(/Fouquet meant/)).toBeVisible();
 });

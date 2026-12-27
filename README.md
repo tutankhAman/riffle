@@ -56,7 +56,7 @@ The crow story is a new English retelling of the traditional Aesop fable with a 
 
 ## Discovery
 
-Swipe vertically or use the wheel to page. Swipe right away from the screen edge to open a story. The heart applies to a whole book, and the bookmark saves just that idea. The feed renders the current card and up to two neighbors. Four stories ship on the first fixture page. A local JSON request selects the remaining three as you browse. A failed request leaves the prepared cards usable.
+Swipe vertically or use the wheel to page. Swipe left away from the screen edge to open a story. The heart applies to a whole book, and the bookmark saves just that idea. The feed renders the current card and up to two neighbors. Four stories ship on the first fixture page. A local JSON request selects the remaining three as you browse. A failed request leaves the prepared cards usable.
 
 The three Greene hooks and payoffs use the [PRD’s editorial examples](context/PRD.md). They are labeled retellings without access to the underlying edition. The train story and _The Lightkeeper’s Ledger_ are original samples. The quote is drawn directly from the [first chapter](packages/core/src/fixtures/ledger.ts). The additional illustrations are original SVGs.
 

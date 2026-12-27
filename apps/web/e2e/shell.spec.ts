@@ -128,7 +128,7 @@ test("mobile sidebar opens, searches, and dismisses without moving the feed", as
 	test.skip(info.project.name !== "phone");
 	await page.goto("/");
 	const trigger = page.getByRole("button", { name: "Open sidebar" });
-	await expect(page.locator("header")).toHaveCount(0);
+	await expect(page.locator(".mobile-brand .logo")).toBeInViewport();
 	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
 	await expect(page.locator(".mobile-pill")).toBeInViewport();
 	await expect(page.locator(".rail")).toHaveCSS("position", "relative");
