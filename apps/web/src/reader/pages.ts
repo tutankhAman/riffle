@@ -20,7 +20,11 @@ export function charRect(p: HTMLElement, index: number) {
 	}
 	return p.getClientRects()[0];
 }
-export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
+export function visibleParagraphs(
+	el: HTMLElement,
+	firstOnly = false,
+	includeHeadings = false,
+) {
 	const box = el.getBoundingClientRect();
 	// Blocks follow reading order down the scroll view or across page columns.
 	// A paragraph can span columns, so seek by its last edge, then check fragments.
@@ -41,7 +45,11 @@ export function visibleParagraphs(el: HTMLElement, firstOnly = false) {
 		const bounds = node.getBoundingClientRect();
 		if (paged ? bounds.left >= box.right - 1 : bounds.top >= box.bottom - 4)
 			break;
-		if (node.dataset.volume === undefined) continue;
+		if (
+			node.dataset.volume === undefined &&
+			!(includeHeadings && node.dataset.heading !== undefined)
+		)
+			continue;
 		if (
 			paged &&
 			!Array.from(node.getClientRects()).some(

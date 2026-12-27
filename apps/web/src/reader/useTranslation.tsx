@@ -10,7 +10,8 @@ import type { ReadingBook } from "./bookmark";
 import type { WindowData } from "./useBook";
 import { visibleParagraphs } from "./pages";
 
-export async function translateParagraph(
+async function translateParagraph(
+	heading: boolean,
 	story: ReadingBook,
 	block: number,
 	source: string,
@@ -20,7 +21,12 @@ export async function translateParagraph(
 	const parts = readingSegments(source);
 	const result: string[] = [];
 	for (const segment of parts.keys()) {
-		const query = "?part=translation&block=" + block + "&segment=" + segment;
+		const query =
+			"?part=translation&block=" +
+			block +
+			"&segment=" +
+			segment +
+			(heading ? "&heading=1" : "");
 		const url =
 			"owner" in story
 				? "/v1/me/imports/" + story.id + "/audio"
@@ -57,7 +63,7 @@ export function useTranslation(
 	const [target, choose] = useState<NarrationLocale>();
 	const [consent, allow] = useState(false);
 	const locale = "owner" in story && !consent ? undefined : target;
-	const [lines, setLines] = useState(new Map<number, string>());
+	const [lines, setLines] = useState(new Map<number | string, string>());
 	const [status, setStatus] = useState<"loading" | "failed" | "idle">("idle");
 	const [attempt, retry] = useState(0);
 	const loaded = useEffectEvent(() => new Set(lines.keys()));
@@ -65,26 +71,36 @@ export function useTranslation(
 		const el = article.current;
 		if (!locale || !data || !el) return;
 		const controller = new AbortController();
-		const pending = new Set<number>(),
-			failed = new Set<number>();
+		const pending = new Set<number | string>(),
+			failed = new Set<number | string>();
 		const completed = loaded();
 		let timer = 0;
 		function scan() {
 			if (controller.signal.aborted || !el || !data || !locale) return;
-			const visible = visibleParagraphs(el)
-				.map((p) => Number(p.dataset.volume))
-				.filter((id) => !completed.has(id));
+			const visible = visibleParagraphs(el, false, true);
 			let missing = false;
-			for (const id of visible) {
+			for (const node of visible) {
+				const heading = node.dataset.heading !== undefined;
+				const ordinal = Number(node.dataset.heading ?? node.dataset.volume);
+				const block = data.blocks.find((b) => b.ordinal === ordinal);
+				if (!block) continue;
+				const source = heading ? block.chapter : block.text;
+				const id = heading ? block.chapter : ordinal;
+				if (completed.has(id) || !/\p{L}/u.test(source)) continue;
 				if (failed.has(id)) {
 					missing = true;
 					continue;
 				}
 				if (pending.has(id) || pending.size >= 2) continue;
-				const block = data.blocks.find((block) => block.ordinal === id);
-				if (block?.ordinal !== id || !/\p{L}/u.test(block.text)) continue;
 				pending.add(id);
-				translateParagraph(story, id, block.text, locale, controller.signal)
+				translateParagraph(
+					heading,
+					story,
+					ordinal,
+					source,
+					locale,
+					controller.signal,
+				)
 					.then((text) => {
 						if (controller.signal.aborted) return;
 						completed.add(id);
@@ -101,7 +117,7 @@ export function useTranslation(
 		function schedule() {
 			if (controller.signal.aborted) return;
 			clearTimeout(timer);
-			timer = window.setTimeout(scan, 180);
+			timer = window.setTimeout(scan, 80);
 		}
 		const observer = new ResizeObserver(schedule);
 		observer.observe(el);

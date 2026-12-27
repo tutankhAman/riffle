@@ -31,6 +31,7 @@ const query = t.Object({
 	part: t.Optional(
 		t.Union([t.Literal("book"), t.Literal("card"), t.Literal("translation")]),
 	),
+	heading: t.Optional(t.Literal("1")),
 	block: index,
 	segment: index,
 });
@@ -133,7 +134,7 @@ export function audioRoutes(
 			async ({
 				request,
 				params: { idea, locale },
-				query: { part, block, segment },
+				query: { part, block, segment, heading },
 				status,
 			}) => {
 				if (request.headers.get("origin") !== origin)
@@ -141,6 +142,7 @@ export function audioRoutes(
 				const reading = part === "translation";
 				const book = part === "book" || reading;
 				if (
+					(heading && !reading) ||
 					(reading && (locale === "en" || block === undefined)) ||
 					!isNarrationLocale(locale) ||
 					(!book && (block !== undefined || segment !== undefined)) ||
@@ -162,7 +164,9 @@ export function audioRoutes(
 									block,
 									segment,
 									reading
-										? "translation"
+										? heading
+											? "heading"
+											: "translation"
 										: translated
 											? "translatedAudio"
 											: "audio",

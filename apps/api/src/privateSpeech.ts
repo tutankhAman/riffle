@@ -118,7 +118,10 @@ export function privateSpeech(
 			} else {
 				const [row] = await db
 					.select({
-						text: sql<string>`${books.blocks}->${block}::int->>'text'`,
+						text:
+							part === "translation" && query.get("heading") === "1"
+								? sql<string>`${books.blocks}->${block}::int->>'chapter'`
+								: sql<string>`${books.blocks}->${block}::int->>'text'`,
 						size: sql<number>`jsonb_array_length(${books.blocks})`,
 						language: sql<string | null>`${books.details}->>'language'`,
 					})

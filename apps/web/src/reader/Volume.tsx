@@ -424,7 +424,19 @@ export default function Volume({
 						? data.contents.some((c) => c.ordinal === b.ordinal)
 						: data.blocks[i - 1]?.chapter !== b.chapter);
 				return [
-					heading ? <h2 key={"chapter" + b.ordinal}>{b.chapter}</h2> : null,
+					heading ? (
+						<h2
+							data-heading={b.ordinal}
+							lang={
+								lines.has(b.chapter) && translation.locale
+									? languageTag(translation.locale)
+									: undefined
+							}
+							key={"chapter" + b.ordinal}
+						>
+							{lines.get(b.chapter) ?? b.chapter}
+						</h2>
+					) : null,
 					<p
 						key={b.ordinal}
 						data-volume={b.ordinal}
@@ -522,7 +534,14 @@ export default function Volume({
 						<ArrowLeft />
 					</button>
 					<ChapterMenu
-						contents={data?.contents}
+						contents={
+							translation.locale
+								? data?.contents.map((c) => ({
+										...c,
+										chapter: lines.get(c.chapter) ?? c.chapter,
+									}))
+								: data?.contents
+						}
 						current={chapter?.ordinal ?? 0}
 						fromCard={fromCard}
 						jump={jump}

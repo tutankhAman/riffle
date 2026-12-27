@@ -24,7 +24,7 @@ export async function resolveBookAudio(
 	idea: string,
 	block?: number,
 	segment = 0,
-	purpose: "audio" | "translatedAudio" | "translation" = "audio",
+	purpose: "audio" | "translatedAudio" | "translation" | "heading" = "audio",
 ): Promise<
 	Position & {
 		editionId: string;
@@ -43,13 +43,14 @@ export async function resolveBookAudio(
 
 	// One snapshot binds the requested paragraph and its successor to the
 	// authorized edition. Many original paragraphs have no discovery card.
+	const reading = purpose === "translation" || purpose === "heading";
 	const [row, following] = await db
 		.select({
 			edition: editions.id,
 			depth: editions.depth,
 			metadata: manifests.metadata,
 			ordinal: segments.ordinal,
-			text: segments.content,
+			text: purpose === "heading" ? segments.chapter : segments.content,
 			previous:
 				purpose === "translation"
 					? sql<
@@ -75,7 +76,7 @@ export async function resolveBookAudio(
 				eq(editions.published, true),
 				eq(editions.original, true),
 				// Skip ornamental scene breaks like "* * *" without a synthesis request.
-				sql`${segments.content} ~ '[[:alnum:]]'`,
+				reading ? undefined : sql`${segments.content} ~ '[[:alnum:]]'`,
 			),
 		)
 		.orderBy(asc(segments.ordinal))
@@ -86,17 +87,14 @@ export async function resolveBookAudio(
 		row.metadata?.id !== row.edition ||
 		row.metadata.depth !== row.depth ||
 		!row.metadata.review?.by?.trim() ||
-		(purpose !== "translation" && rights?.narrate !== true) ||
+		(!reading && rights?.narrate !== true) ||
 		(purpose !== "audio" && rights?.translate !== true) ||
 		rights?.distribute !== true ||
 		rights.excerpt !== true ||
 		(row.depth === "complete" && rights.full !== true)
 	)
 		throw new Unavailable();
-	const parts =
-		purpose === "translation"
-			? readingSegments(row.text)
-			: speechSegments(row.text);
+	const parts = reading ? readingSegments(row.text) : speechSegments(row.text);
 	const text = parts[segment];
 	if (!text) throw new Unavailable();
 	let offset = 0;
@@ -111,7 +109,7 @@ export async function resolveBookAudio(
 				: undefined;
 	return {
 		editionId: row.edition,
-		...(purpose === "translation"
+		...(reading
 			? {
 					previous: [row.previous, ...parts.slice(0, segment)]
 						.filter(Boolean)

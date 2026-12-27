@@ -100,6 +100,9 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 		expect(
 			(await translated.handle(request("/ta?part=translation"))).status,
 		).toBe(400);
+		expect(
+			await (await translated.handle(request(paragraph + "&heading=1"))).json(),
+		).toEqual({ text: "தமிழ்" });
 		expect(spoken).toHaveLength(0);
 		const tamil = await translated.handle(
 			request("/ta?part=book&block=0&segment=0"),

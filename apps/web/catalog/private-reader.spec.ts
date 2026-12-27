@@ -79,6 +79,10 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await page.getByLabel(/translation rights/).check();
 		const paragraph = page.locator('[data-volume="30"]');
 		await expect(paragraph).toHaveAttribute("lang", "or");
+		await expect(page.locator(".volume-text h2").first()).toHaveAttribute(
+			"lang",
+			"or",
+		);
 		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
 		await expect(page.locator(".private-audio select")).toHaveValue("ta");
 		await read.selectOption("");
