@@ -1,3 +1,4 @@
+import { discoverLanguage } from "@riffle/core/languages";
 import { AppLoader } from "../AppLoader";
 import { ReaderLoader } from "../reader/ReaderLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -123,7 +124,8 @@ function preferences() {
 		if (sample) genres.add(displayGenre(sample.genre));
 	}
 	return {
-		locale: data.taste.hindi ? ("hi" as const) : ("en" as const),
+		locale:
+			discoverLanguage(data.taste) === "hi" ? ("hi" as const) : ("en" as const),
 		genres: [...genres],
 		likes: data.likes.filter((id) => activeBooks.has(id)).slice(-10),
 		preferred: [...preferred].slice(0, 8),

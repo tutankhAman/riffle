@@ -1,3 +1,4 @@
+import type { NarrationLocale } from "@riffle/core/languages";
 import {
 	conversationQuestion,
 	followUp,
@@ -46,7 +47,7 @@ export function voiceConfig(companion = false): VoiceConfig | undefined {
 export async function signConversation(
 	config: VoiceConfig,
 	question: string,
-	language: ConversationLanguage,
+	language: NarrationLocale,
 	signal: AbortSignal,
 	send: (req: Request) => Promise<Response> = (req) => fetch(req),
 ) {
@@ -91,7 +92,8 @@ export async function signConversation(
 	return {
 		url: session.url + (session.url.includes("?") ? "&" : "?") + params,
 		question,
-		followUp: followUp[language],
+		followUp:
+			language === "en" || language === "hi" ? followUp[language] : undefined,
 		language,
 	};
 }

@@ -1,4 +1,12 @@
 import {
+	isNarrationLocale,
+	narrationLanguages,
+	narrationLocales,
+	languageTag,
+	type NarrationLocale,
+} from "@riffle/core/languages";
+import { picoCopy } from "./copy";
+import {
 	useEffect,
 	useLayoutEffect,
 	useRef,
@@ -9,6 +17,7 @@ import {
 	ArrowUp,
 	BookOpen,
 	ChevronRight,
+	ChevronDown,
 	AudioLines,
 	PhoneOff,
 	Square,
@@ -24,6 +33,7 @@ import { PicoMark } from "./PicoMark";
 import "./pico.css";
 
 type Props = {
+	language: NarrationLocale;
 	story: ReadingBook;
 	article: RefObject<HTMLElement | null>;
 	data: WindowData | undefined;
@@ -100,6 +110,7 @@ function useInvitation(ready: boolean, paused: boolean, touring: boolean) {
 }
 
 export function Pico({
+	language,
 	story,
 	article,
 	data,
@@ -136,7 +147,7 @@ export function Pico({
 				{phrase && !focus && (
 					<div className="pico-invite" key={phrase}>
 						<button type="button" onClick={() => open()}>
-							{phrase}
+							{language === "en" ? phrase : picoCopy[language].invite}
 						</button>
 						<button
 							type="button"
@@ -172,6 +183,7 @@ export function Pico({
 			</div>
 			{focus && (
 				<Chat
+					language={language}
 					key={story.editionId}
 					story={story}
 					focus={focus}
@@ -189,6 +201,7 @@ export function Pico({
 }
 
 function Chat({
+	language: readerLanguage,
 	story,
 	focus,
 	close,
@@ -198,6 +211,7 @@ function Chat({
 	focus: Focus;
 	close: () => void;
 	jump: Props["jump"];
+	language: NarrationLocale;
 }) {
 	const panel = useRef<HTMLDialogElement>(null);
 	const log = useRef<HTMLDivElement>(null);
@@ -205,7 +219,7 @@ function Chat({
 	const pinned = useRef(true);
 	const request = useRef<AbortController | null>(null);
 	const session = useRef<ReturnType<typeof startSession> | null>(null);
-	const [language, choose] = useState<"en" | "hi">("en");
+	const [language, choose] = useState(readerLanguage);
 	const [features, configure] = useState<Features>();
 	const [messages, set] = useState<Message[]>([]);
 	const [draft, edit] = useState("");
@@ -232,14 +246,7 @@ function Chat({
 		}
 		return turns;
 	}
-	const hi = language === "hi";
-	const questions = hi
-		? ["इस अंश को समझाओ।", "यहाँ किसका ज़िक्र है?", "अब तक क्या हुआ?"]
-		: [
-				"Explain this passage",
-				"Who’s involved here?",
-				"Recap the story so far",
-			];
+	const copy = picoCopy[language];
 	useLayoutEffect(() => {
 		const dialog = panel.current!;
 		dialog.showModal();
@@ -414,20 +421,24 @@ function Chat({
 					<h2 tabIndex={-1}>Pico</h2>
 					<p>{story.title}</p>
 				</div>
-				<div className="pico-lang">
-					{(["en", "hi"] as const).map((l) => (
-						<button
-							key={l}
-							type="button"
-							aria-label={l === "en" ? "English" : "Hindi"}
-							aria-pressed={l === language}
-							disabled={live || sending}
-							onClick={() => choose(l)}
-						>
-							{l === "en" ? "EN" : "हि"}
-						</button>
-					))}
-				</div>
+				<label className="pico-lang">
+					<select
+						aria-label="Pico language"
+						value={language}
+						disabled={live || sending}
+						onChange={(e) => {
+							const code = e.currentTarget.value;
+							if (isNarrationLocale(code)) choose(code);
+						}}
+					>
+						{narrationLocales.map((code) => (
+							<option value={code} key={code}>
+								{narrationLanguages[code]}
+							</option>
+						))}
+					</select>
+					<ChevronDown size={14} aria-hidden="true" />
+				</label>
 				<button
 					type="button"
 					className="volume-icon"
@@ -461,20 +472,14 @@ function Chat({
 					</blockquote>
 				)}
 				{!messages.length && voice === "idle" && (
-					<div className="pico-welcome">
+					<div className="pico-welcome" lang={languageTag(language)}>
 						<h3>
-							{hi
-								? "क्या जानना चाहेंगे?"
-								: focus.selection
-									? "Let’s unpack this line."
-									: "What’s on your mind?"}
+							{language === "en" && focus.selection
+								? "Let’s unpack this line."
+								: copy.title}
 						</h3>
-						<p>
-							{hi
-								? "इस अंश या किसी किरदार के बारे में पूछें।"
-								: "Ask about a character, an idea or a line that caught your eye."}
-						</p>
-						{questions.map((q) => (
+						<p>{copy.hint}</p>
+						{copy.prompts.map((q) => (
 							<button
 								type="button"
 								key={q}
@@ -532,7 +537,8 @@ function Chat({
 							<textarea
 								aria-label="Message Pico"
 								rows={1}
-								placeholder={hi ? "पिको से पूछें…" : "Ask Pico…"}
+								placeholder={copy.placeholder}
+								lang={languageTag(language)}
 								maxLength={600}
 								value={draft}
 								readOnly={sending}

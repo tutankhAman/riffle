@@ -1,3 +1,4 @@
+import { withReader } from "./reader-session";
 import { pickLanguage } from "./pick-language";
 import { expect, test } from "@playwright/test";
 
@@ -86,4 +87,62 @@ test("desktop language menu stays under its toolbar button on resize", async ({
 	await page.keyboard.press("Escape");
 	await expect(menu).toBeHidden();
 	await expect(button).toBeFocused();
+});
+
+test("account language follows the reader into cards, audio and Pico", async ({
+	page,
+	baseURL,
+}) => {
+	await page.route("**/v1/audio/**", (r) =>
+		r.fulfill({
+			json: { text: "இது ஒரு சிறிய கதை. ".repeat(8), hook: "ஒரு சிறிய கதை" },
+		}),
+	);
+	await page.route("**/v1/pico/features", (r) =>
+		r.fulfill({ json: { text: true, voice: true } }),
+	);
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			body: JSON.stringify({ answer: "இந்தக் கதை", sources: [] }) + "\n",
+		}),
+	);
+	await withReader(page, baseURL, async () => {
+		await page.goto("/#/preferences");
+		await page.getByLabel("Discover language").selectOption("ta");
+		await expect
+			.poll(
+				async () =>
+					(await (await page.request.get("/v1/me/library")).json()).data.taste
+						.narrationLocale,
+			)
+			.toBe("ta");
+		await page.goto("/");
+		await expect(
+			page.locator('[data-active="true"] h1').first(),
+		).toHaveAttribute("lang", "ta");
+		await page.goto("/#/volume/meditations-v1-1/0");
+		await expect(page.locator(".volume-text p").first()).toHaveAttribute(
+			"lang",
+			"ta",
+		);
+		await expect(
+			page
+				.getByRole("group", { name: "AI audiobook in Tamil" })
+				.getByRole("button", { name: /Listen from here|Start listening/ }),
+		).toBeVisible();
+		const open = page.getByRole("button", { name: "Ask Pico", exact: true });
+		await open.click();
+		const lang = page.getByLabel("Pico language");
+		await expect(lang).toHaveValue("ta");
+		await expect(lang.locator("option")).toHaveCount(11);
+		const request = page.waitForRequest("**/v1/pico");
+		await page.locator(".pico-welcome button").first().click();
+		expect((await request).postDataJSON().language).toBe("ta");
+		await expect(page.locator(".pico-turn.bot")).toContainText("இந்தக் கதை");
+		await page.getByLabel("Close Pico").click();
+		await pickLanguage(page, "od");
+		await open.click();
+		await expect(lang).toHaveValue("od");
+		await expect(page.locator(".pico-welcome")).toHaveAttribute("lang", "or");
+	});
 });

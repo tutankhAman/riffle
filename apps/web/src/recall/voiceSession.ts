@@ -1,14 +1,18 @@
+import {
+	narrationLanguages,
+	type NarrationLocale,
+} from "@riffle/core/languages";
 import { followUp, type ConversationLanguage } from "@riffle/core/conversation";
 import { account } from "../account/port";
 import microphone from "./microphone.js?worker&url";
 
 type Options = {
-	language: ConversationLanguage;
 	listening: () => void;
 	done: (notice: string) => void;
 } & (
 	| {
 			pico?: false;
+			language: ConversationLanguage;
 			idea: string;
 			question: string;
 			prompt: (text: string) => void;
@@ -17,6 +21,7 @@ type Options = {
 	  }
 	| {
 			pico: true;
+			language: NarrationLocale;
 			request: (signal: AbortSignal) => Promise<Response>;
 			transcript: (role: "user" | "bot", text: string) => void;
 	  }
@@ -361,8 +366,7 @@ export function startSession(options: Options) {
 					reserveNext();
 				}
 				send("client.action.interaction_start", {
-					initial_language_name:
-						options.language === "hi" ? "Hindi" : "English",
+					initial_language_name: narrationLanguages[options.language],
 					initial_bot_message: session.question,
 					agent_variables: options.pico
 						? session.variables

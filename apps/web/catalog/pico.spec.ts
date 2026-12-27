@@ -159,7 +159,7 @@ test("Pico private books ask permission before sending any excerpts", async ({
 		await expect(button(page, "Talk to Pico")).toBeDisabled();
 		expect(calls).toBe(0);
 		await page.locator(".pico-consent input").click();
-		await button(page, "Hindi").click();
+		await page.getByLabel("Pico language").selectOption("hi");
 		await button(page, "इस अंश को समझाओ।").click();
 		await expect(page.locator(".pico-source")).toBeVisible();
 		expect(calls).toBe(1);

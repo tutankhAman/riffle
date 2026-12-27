@@ -5,7 +5,11 @@ import { Pico } from "../pico/Pico";
 import { PassageTools } from "../notes/PassageTools";
 import { useNotes } from "../notes/store";
 import { currentData } from "../library/session";
-import { languageTag, narrationLanguages } from "@riffle/core/languages";
+import {
+	discoverLanguage,
+	languageTag,
+	narrationLanguages,
+} from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
@@ -149,6 +153,11 @@ function Pages({
 		story,
 		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
+	const taste = currentData().taste;
+	const preferred =
+		taste.narrationLocale ??
+		taste.discoverLocale ??
+		(taste.hindi ? "hi" : undefined);
 	const translation = useTranslation(
 		story,
 		data,
@@ -156,7 +165,7 @@ function Pages({
 		"owner" in story && story.language === "other"
 			? undefined
 			: (bookLocale ?? "en"),
-		noteId ? undefined : currentData().taste.narrationLocale,
+		noteId ? undefined : preferred,
 		() => {
 			setResumeAudio(playing && !paused);
 			audioPoint.current = null;
@@ -780,6 +789,7 @@ function Pages({
 						</button>
 					)}
 					<Pico
+						language={locale ?? discoverLanguage(taste)}
 						story={story}
 						article={text}
 						data={data}
@@ -806,11 +816,7 @@ function Pages({
 							article={text}
 							data={data}
 							story={story}
-							preferred={
-								translation.locale ??
-								currentData().taste.narrationLocale ??
-								currentData().taste.discoverLocale
-							}
+							preferred={translation.locale ?? preferred}
 							pause={() => audioControl.current?.pause()}
 							showBars={() => hide(false)}
 						/>

@@ -30,6 +30,19 @@ export function bookLanguage(tag: string) {
 export function discoverLanguage(taste: {
 	hindi: boolean;
 	discoverLocale?: NarrationLocale | undefined;
+	narrationLocale?: NarrationLocale | undefined;
 }): NarrationLocale {
-	return taste.discoverLocale ?? (taste.hindi ? "hi" : "en");
+	return (
+		taste.narrationLocale ?? taste.discoverLocale ?? (taste.hindi ? "hi" : "en")
+	);
+}
+
+// Keep older clients and stored preferences in sync with the common default.
+export function languagePreference(code: NarrationLocale) {
+	return {
+		discoverLocale: code,
+		narrationLocale: code,
+		hindi: code === "hi",
+		narrateHindi: code === "hi",
+	};
 }
