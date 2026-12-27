@@ -438,6 +438,29 @@ test("Pico dozes, wakes and keeps spoilers quiet", async ({ page }) => {
 	await expect(chat).toHaveAttribute("data-pose", "shhh");
 });
 
+async function mockPicoCall(page: Page) {
+	let ws: WebSocketRoute | undefined;
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
+		ws = s;
+		s.onMessage(() => {});
+	});
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
+				question: "Ready?",
+				variables: { book_title: "Pride and Prejudice" },
+				language: "en",
+			},
+		}),
+	);
+	return (message: string) => {
+		if (!ws) throw new Error("Pico socket has not connected");
+		ws.send(message);
+	};
+}
+
 test("live captions reconcile both speakers in place and keep the sheet stable", async ({
 	page,
 }) => {
@@ -465,22 +488,7 @@ test("live captions reconcile both speakers in place and keep the sheet stable",
 		}
 		Object.defineProperty(window, "SpeechRecognition", { value: LocalSpeech });
 	});
-	let ws: WebSocketRoute | undefined;
-	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
-		ws = s;
-		s.onMessage(() => {});
-	});
-	await page.route("**/v1/pico", (r) =>
-		r.fulfill({
-			json: {
-				url: "wss://call.sarvam.ai/pico",
-				minute: crypto.randomUUID(),
-				question: "Ready?",
-				variables: { book_title: "Pride and Prejudice" },
-				language: "en",
-			},
-		}),
-	);
+	const send = await mockPicoCall(page);
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
 	await button(page, "Start talking").click();
@@ -490,7 +498,7 @@ test("live captions reconcile both speakers in place and keep the sheet stable",
 	const rect = await sheet.boundingBox();
 	const view = page.viewportSize()!;
 	if (view.width === 390) expect(rect!.height).toBe(view.height / 2);
-	const event = (data: object) => ws!.send(JSON.stringify(data));
+	const event = (data: object) => send(JSON.stringify(data));
 	const user = (content: string, is_final: boolean) =>
 		event({
 			type: "server.event.transcription",
@@ -532,22 +540,7 @@ test("Pico follows the latest reply until the reader scrolls back", async ({
 	page,
 }, info) => {
 	await syntheticMic(page);
-	let ws: WebSocketRoute | undefined;
-	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
-		ws = s;
-		s.onMessage(() => {});
-	});
-	await page.route("**/v1/pico", (r) =>
-		r.fulfill({
-			json: {
-				url: "wss://call.sarvam.ai/pico",
-				minute: crypto.randomUUID(),
-				question: "Ready?",
-				variables: { book_title: "Pride and Prejudice" },
-				language: "en",
-			},
-		}),
-	);
+	const send = await mockPicoCall(page);
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
 	const sheet = page.locator(".pico-panel"),
@@ -563,7 +556,7 @@ test("Pico follows the latest reply until the reader scrolls back", async ({
 	await expect(sheet.locator("h3")).toHaveText("Listening…");
 	await shot("listening");
 	const say = (role: string, content: string, is_final = true) =>
-		ws!.send(
+		send(
 			JSON.stringify({
 				type: "server.event.transcription",
 				role,
@@ -587,14 +580,14 @@ test("Pico follows the latest reply until the reader scrolls back", async ({
 	await shot("answered");
 	for (let i = 0; i < 8; i++) {
 		say("user", "What about paragraph " + (i + 1) + "?");
-		ws!.send(
+		send(
 			JSON.stringify({
 				type: "server.media.text_chunk",
 				text: "In this passage, ",
 				status: "pending",
 			}),
 		);
-		ws!.send(
+		send(
 			JSON.stringify({
 				type: "server.media.text_chunk",
 				text: "Mr Bennet is teasing his wife.",
@@ -634,29 +627,14 @@ test("Pico holds the speaking label across audio gaps and releases it on interru
 }) => {
 	await syntheticMic(page);
 	await page.clock.install();
-	let ws: WebSocketRoute | undefined;
-	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
-		ws = s;
-		s.onMessage(() => {});
-	});
-	await page.route("**/v1/pico", (r) =>
-		r.fulfill({
-			json: {
-				url: "wss://call.sarvam.ai/pico",
-				minute: crypto.randomUUID(),
-				question: "Ready?",
-				variables: { book_title: "Pride and Prejudice" },
-				language: "en",
-			},
-		}),
-	);
+	const send = await mockPicoCall(page);
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
 	await button(page, "Start talking").click();
 	const label = page.locator(".pico-panel h3");
 	await expect(label).toHaveText("Listening…");
 	const audio = () =>
-		ws!.send(
+		send(
 			JSON.stringify({
 				type: "server.media.audio_chunk",
 				sample_rate: 8000,
@@ -675,7 +653,7 @@ test("Pico holds the speaking label across audio gaps and releases it on interru
 	await expect(label).toHaveText("Listening…");
 	audio();
 	await expect(label).toHaveText("Pico is speaking…");
-	ws!.send(JSON.stringify({ type: "server.event.user_interrupt" }));
+	send(JSON.stringify({ type: "server.event.user_interrupt" }));
 	await expect(label).toHaveText("Listening…", { timeout: 400 });
 	await button(page, "End conversation").click();
 	await expect(page.locator(".pico-notice")).toHaveText("Call ended.");
