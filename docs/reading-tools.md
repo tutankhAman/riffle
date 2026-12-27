@@ -15,6 +15,14 @@ Run the [local setup](../README.md#run-the-integrated-reader) and follow the [wa
 | Recall        | Wait at least 30 seconds **after** the passage counts as read. Type, use browser dictation where supported, hear a recorded question in English or Hindi, and review the source. | Hosted signed-in dictation uses Saaras. Prism checks submitted text when configured. A published Voice Agent enables a live conversation. |
 | Reading stats | **This week** counts the last seven local calendar dates. It prioritizes a due review, then an unfinished book, then a related idea. With no match it links to Discover.         | A configured Cowork connector can choose among eligible options for readers who opt in.                                                   |
 
+### First book tour
+
+After account setup, the first book opened for reading on that device shows a short tour. It highlights one control at a time and adapts to page or scroll mode. Choose **Skip tour**, press Escape or interact with the book to end it. Opening a book directly for listening defers the tour. No microphone access or provider request is needed for the tips.
+
+Add `?preview=reader` before the URL hash to replay the tour without changing the account’s tour status. For example, open `/?preview=reader#/volume/pride-and-prejudice-v1-1/0` and refresh to restart. Remove the query to return to ordinary reading.
+
+[Phone](visuals/reader-tour/phone.png) · [Reading controls](visuals/reader-tour/controls.png) · [Midnight with large text](visuals/reader-tour/midnight.png)
+
 ### Notes by book
 
 Select a phrase in one paragraph and choose **Add note**. The quotation appears above your own words. On translated pages, the note keeps the selected translation and links back to the original paragraph. On a phone, choose the reading language in **Aa**.
@@ -108,7 +116,7 @@ Use a separate [Sarvam web agent](https://indus.sarvam.ai/samvaad/build/my-agent
 
 3. Review recording and retention settings. Check [Max call length](https://docs.sarvam.ai/voice-agents/build/conversation-settings) separately from inactivity. A one-minute provider limit ends even active conversations. Adjust that limit to match the deployment budget. Turn off automatic nudges that could interrupt quiet reading.
 4. Publish the version and configure the API host with `RIFFLE_COMPANION_ORG`, `RIFFLE_COMPANION_WORKSPACE`, `RIFFLE_COMPANION_APP`, numeric `RIFFLE_COMPANION_VERSION` and `RIFFLE_COMPANION_KEY`. Text requires `SARVAM_API_KEY`. Restart the API. Check `/v1/pico/features` for available modes. Public books allow guests on a loopback server. Hosted sessions require sign-in.
-5. Apply database migrations before starting the server. Voice renewals require a short-lived ticket that rotates every minute. Expired tickets are cleared as new calls start. Both modes use the reading allowance. Text reserves an estimate based on prompt bytes and output length. Voice reserves ₹4.20 before signing and again shortly before each new minute. Reservations count even on interruptions. A foreground call ends after 60 seconds of silence, a failed renewal or a provider disconnect. The browser enforces renewals for direct WebSocket calls. Configure provider-side limits as well to bound actual billing independently of the client.
+5. Apply database migrations before starting the server. Voice renewals require a short-lived ticket that rotates every minute. Expired tickets are cleared as new calls start. Both modes use the reading allowance. Text reserves an estimate based on prompt bytes and output length. Voice reserves ₹4.20 before signing and again shortly before each new minute. Reservations count even on interruptions. A foreground call ends after 60 seconds without reader speech, a failed renewal or a provider disconnect. The browser enforces renewals for direct WebSocket calls. Configure provider-side limits as well to bound actual billing independently of the client.
 
 ## Turn on Voice Agents
 

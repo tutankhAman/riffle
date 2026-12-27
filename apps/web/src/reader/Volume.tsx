@@ -1,3 +1,6 @@
+import { account } from "../account/port";
+import { pendingTour, finishTour } from "./tourState";
+import { ReaderTour } from "./ReaderTour";
 import { Pico } from "../pico/Pico";
 import { PassageTools } from "../notes/PassageTools";
 import { useNotes } from "../notes/store";
@@ -101,6 +104,13 @@ function Pages({
 	intent,
 }: Props) {
 	const phone = useMedia(phoneQuery);
+	const [tour, setTour] = useState(() =>
+		intent === "listen" ? "" : pendingTour(account?.owner),
+	);
+	const closeTour = useCallback(() => {
+		finishTour(tour);
+		setTour("");
+	}, [tour]);
 
 	const [opening] = useState(() => {
 		if ("owner" in story)
@@ -777,6 +787,7 @@ function Pages({
 						pause={() => audioControl.current?.pause()}
 						quiet={quiet}
 						narrating={playing && !paused}
+						touring={!!tour}
 					/>
 				</div>
 				<div className="volume-footer" inert={quiet}>
@@ -828,6 +839,9 @@ function Pages({
 						<ChevronRight />
 					</button>
 				</div>
+				{data && tour && (
+					<ReaderTour phone={phone} paged={paged} close={closeTour} />
+				)}
 			</div>
 		</FollowNarration>
 	);

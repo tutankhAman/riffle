@@ -29,6 +29,7 @@ type Props = {
 	data: WindowData | undefined;
 	quiet: boolean;
 	narrating: boolean;
+	touring: boolean;
 	pause: () => void;
 	jump: (n: number) => void;
 };
@@ -47,10 +48,11 @@ const invitations = [
 	"Paws here?",
 ];
 
-function useInvitation(ready: boolean, paused: boolean) {
+function useInvitation(ready: boolean, paused: boolean, touring: boolean) {
 	const [phrase, show] = useState("");
 	const [muted, mute] = useState(false);
-	const started = useRef(false);
+	// The tour already introduces Pico. Leave the reader in peace until the next interval.
+	const started = useRef(touring);
 	const index = useRef(0);
 	useEffect(() => {
 		if (!ready || muted || paused) {
@@ -105,13 +107,15 @@ export function Pico({
 	jump,
 	quiet,
 	narrating,
+	touring,
 }: Props) {
 	const [focus, set] = useState<Focus>();
 	const trigger = useRef<HTMLButtonElement>(null);
 	const saved = useRef<Focus | undefined>(undefined);
 	const { phrase, dismiss } = useInvitation(
 		!!data,
-		quiet || narrating || !!focus,
+		quiet || narrating || touring || !!focus,
+		touring,
 	);
 	function capture() {
 		return article.current && data
