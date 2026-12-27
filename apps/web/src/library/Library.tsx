@@ -356,10 +356,12 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 
 export function LibraryView({
 	initial = "",
+	backdrop = false,
 	data,
 	stories,
 }: {
 	initial?: string | undefined;
+	backdrop?: boolean;
 	data: ReaderData;
 	stories: readonly Story[];
 }) {
@@ -368,7 +370,7 @@ export function LibraryView({
 	const [sort, setSort] = useState<keyof typeof sorts>("Recently read");
 	const [selected, choose] = useState(initial);
 	const top = useRef<HTMLDivElement>(null);
-	const { owner, shelf: personal } = usePrivateShelf();
+	const { owner, shelf: personal } = usePrivateShelf(!backdrop);
 	const [, bump] = useState(0);
 	useEffect(() => {
 		const sync = () => bump((n) => n + 1);

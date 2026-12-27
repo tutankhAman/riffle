@@ -36,6 +36,8 @@ test("import private books, review scans, recover and delete", async ({
 			await button("Import book").click();
 		};
 		async function remove() {
+			const manage = page.getByRole("button", { name: /Manage books/ });
+			if (await manage.isVisible()) await manage.click();
 			await button("Delete").click();
 			await button("Confirm deletion").click();
 			await expect(
@@ -95,6 +97,7 @@ test("import private books, review scans, recover and delete", async ({
 				path: info.outputPath("shelf-" + name + ".png"),
 			});
 			await page.goto("/#/imports");
+			await page.getByRole("button", { name: /Manage books/ }).waitFor();
 			if (name.endsWith(".txt")) {
 				await add(name);
 				await expect(page.getByText(/Already imported/)).toBeVisible();

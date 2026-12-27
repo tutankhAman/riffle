@@ -1,5 +1,5 @@
 import { useEffect, useState, useLayoutEffect } from "react";
-import { LockKeyhole, FileUp } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { account } from "../account/port";
 
 import Volume from "../reader/Volume";
@@ -7,6 +7,7 @@ import { storePrivate, type PrivateBook } from "../reader/bookmark";
 import { createPortal } from "react-dom";
 import { openLink } from "../navigation";
 import "./imports.css";
+import { ImportFlow, ChooseBook } from "./ImportFlow";
 
 import {
 	type Item,
@@ -39,7 +40,7 @@ export default function Imports({
 }) {
 	if (!account?.owner)
 		return (
-			<>
+			<ImportFlow>
 				<h1>Add your own book</h1>
 				<p className="privacy-note">
 					<LockKeyhole aria-hidden="true" /> Sign in to import books. Only you
@@ -48,7 +49,7 @@ export default function Imports({
 				<a className="primary" href="#/login" onClick={openLink}>
 					Log in or sign up
 				</a>
-			</>
+			</ImportFlow>
 		);
 	if (id && action?.startsWith("idea-"))
 		return (
@@ -58,17 +59,20 @@ export default function Imports({
 				index={Number(action.slice(5))}
 			/>
 		);
+	if (id && action !== "edit") {
+		const edition = (
+			<Edition key={id} owner={account.owner} id={id} action={action} />
+		);
+		return action === "review" ? (
+			<ImportFlow>{edition}</ImportFlow>
+		) : (
+			<div className="imports">{edition}</div>
+		);
+	}
 	return (
-		<div className="imports">
-			<small>
-				<LockKeyhole size={16} /> Only you
-			</small>
-			{id && action !== "edit" ? (
-				<Edition key={id} owner={account.owner} id={id} action={action} />
-			) : (
-				<Collection owner={account.owner} edit={id} />
-			)}
-		</div>
+		<ImportFlow>
+			<Collection owner={account.owner} edit={id} />
+		</ImportFlow>
 	);
 }
 
@@ -79,7 +83,7 @@ function Collection({
 	owner: string;
 	edit: string | undefined;
 }) {
-	const [pdf, setPdf] = useState(false);
+	const [manage, setManage] = useState(false);
 	const { shelf, reload, failed } = usePrivateShelf();
 	const [draft, draftBook] = useState<{ id: string; initial: Details }>();
 	const [editing, editBook] = useState(edit);
@@ -125,11 +129,13 @@ function Collection({
 				editBook(item.id);
 			}
 			if (init.method === "DELETE") {
+				if (path === editing) editBook(undefined);
 				storePrivate(owner, path);
 				mark(owner, path);
 			}
 			form?.reset();
-			if (form) setPdf(false);
+			if (init.method === "DELETE" && shelf?.items.length === 1)
+				setManage(false);
 			setRemove("");
 			reload();
 		} catch (e) {
@@ -143,7 +149,22 @@ function Collection({
 		}
 	}
 	const item = shelf?.items.find((i) => i.id === editing);
-	if (item && item.stage !== "failed" && item.cardInfo?.status !== "working")
+	if (editing && !item && !failed && (!shelf || draft?.id === editing))
+		return <h1 role="status">Opening your book…</h1>;
+	if (item?.stage === "processing" && !failed)
+		return (
+			<>
+				<h1 role="status">Extracting text…</h1>
+				<p>{item.title}</p>
+				<progress aria-label="Extracting text" />
+			</>
+		);
+	if (
+		item &&
+		item.stage !== "failed" &&
+		item.stage !== "processing" &&
+		item.cardInfo?.status !== "working"
+	)
 		return (
 			<BookSetup
 				key={item.id}
@@ -162,9 +183,9 @@ function Collection({
 		);
 	return (
 		<>
-			<small>Step 1 of 3</small>
-			<h1>Add your own book</h1>
-			{shelf?.enabled ? (
+			{manage || item?.stage === "failed" ? (
+				<h1>Your private books</h1>
+			) : shelf?.enabled ? (
 				<form
 					className="upload-book"
 					onSubmit={(e) => {
@@ -172,6 +193,9 @@ function Collection({
 						const data = new FormData(e.currentTarget);
 						const file = data.get("file");
 						if (
+							e.currentTarget.querySelector<HTMLInputElement>(
+								"input[type=file]",
+							)?.files?.length !== 1 ||
 							!(file instanceof File) ||
 							!file.size ||
 							file.size > 16777216 ||
@@ -204,45 +228,7 @@ function Collection({
 						);
 					}}
 				>
-					<label>
-						Choose a book
-						<input
-							onChange={(e) =>
-								setPdf(/\.pdf$/i.test(e.target.files?.[0]?.name ?? ""))
-							}
-							type="file"
-							name="file"
-							required
-							accept=".epub,.pdf,.txt"
-						/>
-					</label>
-					<div className="fine">
-						EPUB, PDF or TXT · Up to 16 MB. Your book and its cards are private.
-						Review recognized pages before reading.
-					</div>
-					<label>
-						<input type="checkbox" required /> I have permission to import this
-						book.
-					</label>
-					{pdf && shelf.cloud && (
-						<>
-							<label>
-								PDF language{" "}
-								<select name="language">
-									<option value="en-IN">English</option>
-									<option value="hi-IN">Hindi</option>
-								</select>
-							</label>
-							<label>
-								<input type="checkbox" required name="consent" /> I agree to
-								send this PDF to Sarvam Document AI for text extraction and OCR.
-							</label>
-						</>
-					)}
-					<button type="submit" className="primary" disabled={busy}>
-						<FileUp />
-						{busy ? "Working…" : "Import book"}
-					</button>
+					<ChooseBook busy={busy} cloud={shelf.cloud} />
 				</form>
 			) : (
 				<p role="status">
@@ -266,70 +252,91 @@ function Collection({
 				</div>
 			)}
 			{shelf?.items.length === 0 && <p>Your first import will appear here.</p>}
-			{shelf?.items.map((item) => (
-				<article className="shelf" key={item.id}>
-					<small>{item.format.toUpperCase()}</small>
-					<h2>{item.title}</h2>
-					{item.cardInfo && <p>{status(item)}</p>}
-					{item.stage === "ready" && item.cardInfo?.status !== "working" && (
-						<button type="button" onClick={() => editBook(item.id)}>
-							Edit details &amp; cards
-						</button>
-					)}
-					{item.stage === "processing" && (
-						<div role="status">
-							<progress aria-label="Extracting text" /> Extracting text…
-						</div>
-					)}
-					{item.stage === "failed" && (
-						<div role="status">
-							Import interrupted or unreadable. Retry or choose an unlocked
-							copy.
-						</div>
-					)}
-					<div className="actions">
+			{!!shelf?.items.length && (
+				<button
+					className="manage"
+					type="button"
+					onClick={() => {
+						setManage(!manage && item?.stage !== "failed");
+						editBook(undefined);
+						setRemove("");
+						setError("");
+					}}
+				>
+					{manage || item?.stage === "failed"
+						? "Add another book"
+						: "Manage books (" + shelf.items.length + ")"}
+				</button>
+			)}
+			{(manage || item?.stage === "failed" || !shelf?.enabled) &&
+				shelf?.items.map((item) => (
+					<article className="shelf" key={item.id}>
+						<small>{item.format.toUpperCase()}</small>
+						<h2>{item.title}</h2>
+						{item.cardInfo && <p>{status(item)}</p>}
+						{item.stage === "ready" && item.cardInfo?.status !== "working" && (
+							<button type="button" onClick={() => editBook(item.id)}>
+								Edit details &amp; cards
+							</button>
+						)}
+						{item.stage === "processing" && (
+							<div role="status">
+								<progress aria-label="Extracting text" /> Extracting text…
+							</div>
+						)}
 						{item.stage === "failed" && (
-							<button
-								type="button"
-								className="pill"
-								disabled={busy}
-								onClick={() => void act(item.id + "/retry", { method: "POST" })}
-							>
-								Retry import
-							</button>
+							<div role="status">
+								Import interrupted or unreadable. Retry or choose an unlocked
+								copy.
+							</div>
 						)}
-						{(item.stage === "ready" || item.stage === "review") && (
-							<a
-								href={"#/imports/" + item.id}
-								onClick={openLink}
-								className="primary"
-							>
-								{item.stage === "review" ? "Review scanned pages" : "Read book"}
-							</a>
-						)}
-						{remove === item.id ? (
-							<>
-								<span>Remove this book, its cards and all recordings?</span>
+						<div className="actions">
+							{item.stage === "failed" && (
 								<button
-									disabled={busy}
-									className="pill"
 									type="button"
-									onClick={() => void act(item.id, { method: "DELETE" })}
+									className="pill"
+									disabled={busy}
+									onClick={() =>
+										void act(item.id + "/retry", { method: "POST" })
+									}
 								>
-									Confirm deletion
+									Retry import
 								</button>
-								<button type="button" onClick={() => setRemove("")}>
-									Cancel
+							)}
+							{(item.stage === "ready" || item.stage === "review") && (
+								<a
+									href={"#/imports/" + item.id}
+									onClick={openLink}
+									className="primary"
+								>
+									{item.stage === "review"
+										? "Review scanned pages"
+										: "Read book"}
+								</a>
+							)}
+							{remove === item.id ? (
+								<>
+									<span>Remove this book, its cards and all recordings?</span>
+									<button
+										disabled={busy}
+										className="pill"
+										type="button"
+										onClick={() => void act(item.id, { method: "DELETE" })}
+									>
+										Confirm deletion
+									</button>
+									<button type="button" onClick={() => setRemove("")}>
+										Cancel
+									</button>
+								</>
+							) : (
+								<button type="button" onClick={() => setRemove(item.id)}>
+									Delete
 								</button>
-							</>
-						) : (
-							<button type="button" onClick={() => setRemove(item.id)}>
-								Delete
-							</button>
-						)}
-					</div>
-				</article>
-			))}
+							)}
+						</div>
+					</article>
+				))}
 		</>
 	);
 }
@@ -372,6 +379,7 @@ function Edition({
 	if (book.stage === "review")
 		return (
 			<form
+				className="scan-review"
 				onSubmit={async (e) => {
 					e.preventDefault();
 					const edits = new FormData(e.currentTarget).getAll("page");

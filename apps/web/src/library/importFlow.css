@@ -1,0 +1,227 @@
+body:has(.import-flow[open]) {
+	overflow: hidden;
+}
+.import-flow::backdrop {
+	backdrop-filter: blur(22px);
+	background:
+		radial-gradient(ellipse at center, #fffdf8 8%, #fffdf8ed 44%, #f8f7f08c 92%),
+		linear-gradient(#d7ebe2aa, #fce3ceaa);
+}
+dialog.import-flow {
+	color: #1c2421;
+	background: none;
+	border: none;
+	padding: 0;
+	margin: 0;
+	width: 100%;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	overscroll-behavior: contain;
+}
+.import-flow[open] {
+	display: flex;
+	flex-direction: column;
+}
+.import-flow > header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: clamp(18px, 3vw, 36px);
+	flex: none;
+}
+.import-flow > header a {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: inherit;
+	text-decoration: none;
+	font-weight: 680;
+	font-size: 14px;
+}
+.import-flow > header .logo {
+	font-size: 24px;
+	letter-spacing: -0.055em;
+	font-weight: 820;
+}
+.import-body {
+	width: min(100% - 36px, 700px);
+	margin: auto;
+	text-align: center;
+	padding: 20px 0 clamp(44px, 10vh, 110px);
+}
+.import-flow h1 {
+	font-size: clamp(32px, 4vw, 46px);
+	margin: 12px 0;
+}
+.import-flow .primary,
+.import-flow .file-picker {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	padding: 14px 26px;
+	border-radius: 99px;
+	color: white;
+	background: #141614;
+	width: auto;
+	font:
+		660 16px / 1.35 "DM Sans Variable",
+		sans-serif;
+	cursor: pointer;
+}
+.import-flow :is(.primary, .file-picker):hover {
+	background: #1e4037;
+}
+.import-flow .file-picker {
+	position: relative;
+	overflow: hidden;
+	max-width: 100%;
+	margin: 18px auto 5px;
+}
+.import-flow .file-picker[data-chosen="true"] {
+	color: inherit;
+	background: #ffffffa8;
+	border: 1px solid #21272020;
+	border-radius: 16px;
+	font-size: 14px;
+}
+.import-flow .file-picker input[type="file"] {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	height: 100%;
+	cursor: pointer;
+}
+.file-picker:focus-within {
+	outline: 2px solid #176a50;
+	outline-offset: 4px;
+}
+.import-flow .import-intro {
+	font:
+		19px / 1.5 Georgia,
+		serif;
+	color: #4c514b;
+}
+.import-consent {
+	margin: auto;
+	border: 0;
+	max-width: 390px;
+	padding: 8px 0;
+	min-width: 0;
+}
+.import-consent label {
+	display: flex;
+	text-align: left;
+	align-items: baseline;
+	gap: 6px;
+	font-weight: 500;
+	justify-content: center;
+}
+.import-consent input {
+	flex: none;
+	align-self: flex-start;
+	margin-top: 2px;
+}
+.import-consent select {
+	background: white;
+	border-radius: 8px;
+	padding: 6px;
+}
+.book-fan {
+	width: clamp(90px, 16vh, 136px);
+	aspect-ratio: 2 / 3;
+	position: relative;
+	margin: 0 auto 48px;
+}
+.book-fan .jacket {
+	position: absolute;
+	inset: 0;
+	transform-origin: 50% 90%;
+	transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.book-fan .jacket:first-child {
+	transform: translate(-46%, 5%) rotate(-17deg);
+}
+.book-fan .jacket:nth-child(2) {
+	transform: translate(46%, 5%) rotate(17deg);
+}
+.book-fan .jacket:last-child {
+	transform: rotate(-4deg) translateY(-4%);
+}
+[data-drag="true"] .book-fan .jacket:first-child {
+	transform: translate(-56%, 5%) rotate(-27deg);
+}
+[data-drag="true"] .book-fan .jacket:nth-child(2) {
+	transform: translate(56%, 5%) rotate(27deg);
+}
+.import-flow[data-drag="true"] {
+	outline: 2px dashed #235343;
+	outline-offset: -10px;
+}
+.import-flow .manage {
+	margin: 28px auto 0;
+	font-size: 14px;
+	color: #384b43;
+	font-weight: 620;
+}
+.import-flow .shelf,
+.import-flow .scan-review {
+	text-align: left;
+}
+.import-flow .shelf .actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+}
+.import-flow .shelf button {
+	font-weight: 650;
+}
+.import-flow .shelf .primary {
+	margin: 4px 0;
+}
+.import-flow .privacy-note {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 6px;
+}
+.import-flow [role="alert"] button {
+	text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.import-flow[open]::backdrop {
+		animation: import-fade 0.22s ease-out;
+	}
+	.import-flow .upload-book {
+		animation: import-in 0.3s ease-out;
+	}
+	@keyframes import-fade {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes import-in {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.book-fan .jacket {
+		transition: none;
+	}
+}
+.import-background {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	background: white;
+	padding: 4vw;
+}
+.import-flow .shelf h2 {
+	font-size: 20px;
+}

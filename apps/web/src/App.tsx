@@ -250,7 +250,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
 			if (
-				document.querySelector(".volume") ||
+				document.querySelector(".volume, .import-flow[open]") ||
 				!isPlainKey(event) ||
 				page === "read" ||
 				page === "volume"
@@ -368,6 +368,13 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (route.kind === "imports" && prepared)
 			return (
 				<Suspense fallback={<p role="status">Opening private books…</p>}>
+					{(!route.id ||
+						route.action === "edit" ||
+						route.action === "review") && (
+						<div inert className="import-background">
+							<LibraryView backdrop data={data} stories={allStories} />
+						</div>
+					)}
 					<Imports key={hash} id={route.id} action={route.action} />
 				</Suspense>
 			);
