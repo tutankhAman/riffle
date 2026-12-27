@@ -15,6 +15,14 @@ Run the [local setup](../README.md#run-the-integrated-reader) and follow the [wa
 | Recall        | Wait at least 30 seconds **after** the passage counts as read. Type, use browser dictation where supported, hear a recorded question in English or Hindi, and review the source. | Hosted signed-in dictation uses Saaras. Prism checks submitted text when configured. A published Voice Agent enables a live conversation. |
 | Reading stats | **This week** counts the last seven local calendar dates. It prioritizes a due review, then an unfinished book, then a related idea. With no match it links to Discover.         | A configured Cowork connector can choose among eligible options for readers who opt in.                                                   |
 
+### Notes by book
+
+Select a phrase in one paragraph and choose **Add note**. The quotation appears above your own words. On translated pages, the note keeps the selected translation and links back to the original paragraph. On a phone, choose the reading language in **Aa**.
+
+In **Library → Your collection → Notes**, choose a book cover to see its notes. Edit your comment, remove it or use **Open passage** to return to the book. For older notes, Riffle tries to recover the quotation from the same edition when you open the notes.
+
+[Writing a note](visuals/notes/add-note.png) · [Saved notes](visuals/notes/book-notes.png) · [Translation](visuals/notes/compare.png) · [Language menu](visuals/notes/languages.png)
+
 ### Sample coverage
 
 The [prepared comparisons](../apps/api/src/comparisons.json) cover four exact selections across the first two paragraphs in Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia. Select the full first paragraph, then **Translate → Listen**. Each of the 40 edited samples has a matching Bulbul recording. Pause and resume within the sheet. Changing languages or closing the sheet stops playback. Returning to the original keeps your place. These samples have not had professional language review. Sarvam Translate and Bulbul use `od-IN` for Odia. The web language tag is `or`.
@@ -43,6 +51,16 @@ The [language sampler](visuals/release/languages.mp4) pairs WebKit captures with
 | [Token Factory](../apps/worker/src/publish/connections.ts) finds related passages | At 01:19 the review offers _Persuasion_. The publication job used embeddings for 720 public ideas. Only 28 selected connections ship.                                                                 |
 | [Document AI](../apps/api/src/cloudBooks.ts) extracts a PDF                       | Outside the guest walkthrough. Test an authorized sample on a configured private upload service before claiming live extraction. [Local imports](private-books.md) use a separate parser.             |
 
+### Fresh provider checks
+
+These checks used a new story about Mira missing a ferry and walking across a bridge to deliver a book. They exercised provider calls separately from the prepared Austen examples.
+
+- Sarvam 105B translated the story into Hindi and generated bilingual cards. The catalog generator initially received invalid proposals, including a changed quotation. Explicit block labels and verbatim quote instructions produced a validated card on retest. Riffle still rejects altered quotations.
+- Translate returned Tamil. Bulbul generated English narration. Content Studio produced a playable Hindi dub and captions. Dictate and Saaras transcribed MP4 and WebM versions of synthesized speech, spelling Mira as Meera. This check did not measure microphone quality.
+- Document AI extracted a new one-page PDF. Token Factory embeddings ranked a related delivery story above an unrelated satellite passage.
+- Prism rejected a wrong answer and accepted valid paraphrases about a storm closing a library. It also marked correct ferry answers uncertain. Riffle keeps those for reader review.
+- Voice Agents and Cowork had local tests only. Live checks require the setup below.
+
 ## Server setup and spending
 
 1. Apply `bun run db:migrate` with the direct database URL. Migration `0011` adds the weekly choice table. The local launcher runs migrations itself. Existing deployments also need the earlier provider usage, imports and translations migrations.
@@ -64,7 +82,7 @@ For the existing services, see [narration](narration.md), [recall](recall.md), [
 ### What leaves the device
 
 - [Passage comparison](../apps/api/src/compare.ts) resolves an edition, idea, zero-based paragraph and half-open UTF-16 range on the server. Selections are limited to 2,000 code units. Translated pages compare the corresponding original paragraph. Only public results are shared in the cache. Imports require a matching authenticated reader and a fresh **Agree and translate** action. The client never supplies arbitrary book text.
-- [Notes](../apps/web/src/notes/store.ts) keep confirmed text and original coordinates under the current reader in IndexedDB. They do not sync between devices. Clearing browser storage loses them. A removed import clears its notes on the current device. Deleting an account through this app clears its local notebook here. A different device can still hold a local copy. Edition mismatches do not silently redirect.
+- [Notes](../apps/web/src/notes/store.ts) keep the selected quotation, comment and original coordinates in this browser’s IndexedDB (database `riffle-guest`, store `activity`, key `notes:v1:<owner>`). Guest and signed-in notebooks are separate. They do not sync between devices. Clearing browser storage loses them. A removed import clears its notes on the current device. Deleting an account through this app clears its local notebook here. A different device can still hold a local copy. Edition mismatches do not silently redirect.
 - [Dictate and Saaras](../apps/api/src/transcribe.ts) receive a short WebM, MP4 or Ogg recording after Stop or the 28-second timer. Austen notes also supply a small public vocabulary. Private book titles, content and drafts stay out of that request. The API accepts at most 1 MiB and returns editable text. Cancel before stopping discards audio. Cancel after sending discards the result. Neither clip nor transcript is written to Riffle’s database. Guest browser dictation can use a browser vendor’s online service.
 - Weekly totals are computed from reading dates, independently of recall performance. A review or a preview never awards time for source reading. The [weekly rules](../packages/core/src/weekly.ts) use the current published catalog and reject an invalid or outdated choice.
 
