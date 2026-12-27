@@ -584,3 +584,55 @@ test("Pico follows the latest reply until the reader scrolls back", async ({
 	await button(page, "Close Pico").click();
 	await expect(sheet).toHaveCount(0);
 });
+
+test("Pico holds the speaking label across audio gaps and releases it on interruption", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	await page.clock.install();
+	let ws: WebSocketRoute | undefined;
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
+		ws = s;
+		s.onMessage(() => {});
+	});
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
+				question: "Ready?",
+				variables: { book_title: "Pride and Prejudice" },
+				language: "en",
+			},
+		}),
+	);
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await button(page, "Start talking").click();
+	const label = page.locator(".pico-panel h3");
+	await expect(label).toHaveText("Listening…");
+	const audio = () =>
+		ws!.send(
+			JSON.stringify({
+				type: "server.media.audio_chunk",
+				sample_rate: 8000,
+				status: "pending",
+				audio_base64: "/3//fw==",
+			}),
+		);
+	audio();
+	await expect(label).toHaveText("Pico is speaking…");
+	await page.clock.runFor(280);
+	await expect(label).toHaveText("Pico is speaking…");
+	audio();
+	await page.clock.runFor(350);
+	await expect(label).toHaveText("Pico is speaking…");
+	await page.clock.runFor(700);
+	await expect(label).toHaveText("Listening…");
+	audio();
+	await expect(label).toHaveText("Pico is speaking…");
+	ws!.send(JSON.stringify({ type: "server.event.user_interrupt" }));
+	await expect(label).toHaveText("Listening…", { timeout: 400 });
+	await button(page, "End conversation").click();
+	await expect(page.locator(".pico-notice")).toHaveText("Call ended.");
+});

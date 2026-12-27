@@ -102,6 +102,12 @@ export function startSession(options: Options) {
 	}
 	let spokenTurns = 0;
 	let receivingAudio = false;
+	// Packet boundaries and short pauses inside a sentence aren't speaker changes.
+	let speakerRelease = 0;
+	function clearSpeaker() {
+		window.clearTimeout(speakerRelease);
+		if (options.pico && !signal.aborted) options.speaking?.(false);
+	}
 	let practice = false;
 	function markPractice() {
 		if (practice) return;
@@ -112,7 +118,7 @@ export function startSession(options: Options) {
 		finishLine?.();
 		for (const src of sources) src.stop();
 		sources.clear();
-		if (options.pico && !signal.aborted) options.speaking?.(false);
+		clearSpeaker();
 		cursor = 0;
 	}
 	function send(type: string, props: object = {}) {
@@ -263,10 +269,13 @@ export function startSession(options: Options) {
 		source.onended = () => {
 			if (sources.delete(source) && !sources.size && options.pico) {
 				if (!receivingAudio) finishLine?.();
-				options.speaking?.(false);
+				speakerRelease = window.setTimeout(clearSpeaker, 550);
 			}
 		};
-		if (!sources.size && options.pico) options.speaking?.(true);
+		if (!sources.size && options.pico) {
+			window.clearTimeout(speakerRelease);
+			options.speaking?.(true);
+		}
 		sources.add(source);
 		cursor = Math.max(audio.currentTime, cursor);
 		source.start(cursor);
