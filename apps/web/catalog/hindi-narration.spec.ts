@@ -1,3 +1,4 @@
+import { pickLanguage } from "./pick-language";
 import { expect, test } from "@playwright/test";
 
 // Opt in only against a release-mode API with explicit translation and TTS budgets.
@@ -25,7 +26,7 @@ if (process.env.RIFFLE_TEST_HINDI === "true" && !process.env.CI) {
 			clips[Number(h["x-phrase"])] = decodeURIComponent(h["x-translation"]!);
 		});
 		await page.goto("/#/volume/meditations-v1-1/2");
-		await page.locator(".volume-bar > select").selectOption("hi");
+		await pickLanguage(page, "hi");
 		const paragraph = page.locator('[data-volume="2"]');
 		await expect(paragraph).toHaveAttribute("lang", "hi", { timeout: 45000 });
 		const text = await paragraph.innerText();

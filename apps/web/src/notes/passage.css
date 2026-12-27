@@ -47,7 +47,7 @@
 	overflow-wrap: anywhere;
 }
 .passage-panel::backdrop {
-	background: #181b1a44;
+	background: #19151114;
 }
 .passage-panel header,
 .compare-target,
@@ -82,7 +82,7 @@
 }
 .passage-panel textarea,
 .compare-target select {
-	background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
 	color: inherit;
 	border-radius: 0.8rem;
 	border: 1px solid var(--line);

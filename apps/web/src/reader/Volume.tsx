@@ -620,7 +620,7 @@ function Pages({
 					>
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
 					</a>
-					{translation.picker}
+					{!phone && translation.picker}
 					{translation.permission}
 					{locale && "owner" in story && (
 						<details

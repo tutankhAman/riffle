@@ -1,3 +1,4 @@
+import { LanguageMenu } from "../reader/ChapterMenu";
 import { useReadingFeatures } from "../reader/useReadingFeatures";
 import { Languages, Mic, NotebookPen, Square, X, Check } from "lucide-react";
 import {
@@ -153,24 +154,20 @@ function Comparison({
 		);
 	return (
 		<>
-			<label className="compare-target">
+			<div className="compare-target">
 				Translate into
-				<select
+				<LanguageMenu
+					label="Translate into"
 					value={target}
-					onChange={(e) => {
-						set(undefined);
-						setTarget(e.currentTarget.value as NarrationLocale);
-					}}
-				>
-					{narrationLocales
+					options={narrationLocales
 						.filter((code) => code !== source)
-						.map((code) => (
-							<option key={code} value={code}>
-								{narrationLanguages[code]}
-							</option>
-						))}
-				</select>
-			</label>
+						.map((code) => ({ value: code, name: narrationLanguages[code] }))}
+					onChange={(value) => {
+						set(undefined);
+						setTarget(value as NarrationLocale);
+					}}
+				/>
+			</div>
 			{!consent ? (
 				<>
 					<p>
