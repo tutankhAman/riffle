@@ -31,6 +31,19 @@ export default defineConfig({
 	plugins: [
 		react(),
 		tailwindcss(),
+		{
+			name: "absolute-share-image",
+			transformIndexHtml: {
+				order: "post",
+				handler(html) {
+					// Share crawlers need the full URL after Vite fingerprints the banner.
+					return html.replace(
+						/(<meta (?:property="og:image"|name="twitter:image") content=")/g,
+						"$1https://riffle-gamma.vercel.app",
+					);
+				},
+			},
+		},
 		integrated && {
 			name: "catalog-build",
 			generateBundle() {
