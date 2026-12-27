@@ -11,8 +11,10 @@ function Step({ label }: { label: string }) {
 	if (lines.current !== label)
 		setLines({ current: label, previous: lines.current });
 	return (
-		<h1 key={label} aria-label={label} data-previous={lines.previous}>
-			{label}
+		<h1 aria-label={label}>
+			<span key={label} data-previous={lines.previous}>
+				{label}
+			</span>
 		</h1>
 	);
 }

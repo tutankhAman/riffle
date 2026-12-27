@@ -17,6 +17,8 @@
 .card-progress .progress-seal {
 	position: absolute;
 	width: 43%;
+	height: auto;
+	aspect-ratio: 1;
 	right: -18%;
 	bottom: -8%;
 }
@@ -42,11 +44,16 @@
 .card-progress {
 	min-height: clamp(360px, 58dvh, 550px);
 }
-.card-progress h1::before {
+.card-progress h1 span {
+	display: block;
+	position: relative;
+}
+.card-progress h1 span::before {
 	display: block;
 	content: attr(data-previous);
-	height: 0;
-	visibility: hidden;
+	position: absolute;
+	inset: 0;
+	transform: translateY(-100%);
 }
 .card-progress .progress-track {
 	display: flex;
@@ -84,6 +91,7 @@
 	margin: 0;
 	width: auto;
 	padding-inline: 25px;
+	background: #183f32;
 }
 .card-progress .progress-actions a {
 	display: inline-flex;
@@ -100,18 +108,12 @@
 	color: #45554f;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.card-progress h1:not([data-previous=""])::before {
-		visibility: visible;
-		animation: step-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+	.card-progress h1 span:not([data-previous=""]) {
+		animation: step-up 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 	@keyframes step-up {
 		from {
-			height: 1.5em;
-			transform: translateY(0);
-		}
-		to {
-			height: 0;
-			transform: translateY(-1.5em);
+			transform: translateY(100%);
 		}
 	}
 

@@ -73,7 +73,10 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 			"src",
 			art!,
 		);
-		await page.screenshot({ path: info.outputPath("complete.png") });
+		await page.screenshot({
+			animations: "disabled",
+			path: info.outputPath("complete.png"),
+		});
 		await button("Explore cards").click();
 		await expect(button("My books")).toHaveAttribute("aria-pressed", "true");
 		const card = page.locator(".slide[data-active=true] .private-card");
@@ -173,6 +176,45 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(page.getByText(/10 of 10 cards/)).toBeVisible({
 			timeout: 12000,
 		});
+		// Hold a shelf snapshot across polls, then skip a batch to model a fast worker.
+		const shelfUrl = "**/v1/me/imports/shelf";
+		let count = 5;
+		let polls = 0;
+		await page.route(shelfUrl, async (route) => {
+			const response = await route.fetch();
+			const shelf = await response.json();
+			shelf.items[0].cardInfo = {
+				count,
+				target: 20,
+				status: count === 20 ? "ready" : "working",
+				cost: 0,
+			};
+			await route.fulfill({ json: shelf });
+			polls++;
+		});
+		await page.reload();
+		const heading = page.locator(".card-progress h1");
+		await expect(heading).toHaveText("Creating cards 6–10");
+		await expect.poll(() => polls).toBeGreaterThan(1);
+		await expect(heading).toHaveText("Creating cards 6–10");
+		await expect(page.locator(".progress-seal")).toHaveCount(0);
+		await expect(
+			page.getByRole("link", { name: /Start reading/ }),
+		).toBeVisible();
+		count = 15;
+		await expect(heading).toHaveText("Creating cards 16–20");
+		await expect(heading.locator("span")).toHaveAttribute(
+			"data-previous",
+			"Creating cards 6–10",
+		);
+		await page.screenshot({
+			animations: "disabled",
+			path: info.outputPath("creating.png"),
+		});
+		count = 20;
+		await expect(heading).toHaveText("Your book is ready");
+		await expect(page.locator(".progress-seal")).toBeVisible();
+		await page.unroute(shelfUrl);
 		await page.goto("/#/discover");
 		await button("My books").click();
 		await expect(card.locator(".cloth-cover")).toBeVisible();
