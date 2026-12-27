@@ -21,8 +21,9 @@ export function ReaderTour({
 					'[aria-label="Next page"]',
 					"Turn the page",
 					phone
-						? "Tap right to go forward, left to go back. Tap the middle to hide or show controls." +
-							(paged ? " You can also swipe." : "")
+						? paged
+							? "Swipe left or tap right to advance. Swipe right or tap left to go back. Tap the middle for controls."
+							: "Swipe up to read on or down to go back. Tap either side to turn pages, or the middle for controls."
 						: "Click the right or left side to turn pages, or use the arrow keys. Click the middle to toggle controls.",
 				],
 				[

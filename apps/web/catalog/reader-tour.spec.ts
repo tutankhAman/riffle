@@ -1,3 +1,4 @@
+import { defaults, styleKey } from "../src/reader/readingStyles";
 import { expect, test } from "@playwright/test";
 import { withReader } from "./reader-session";
 const book = "/#/volume/pride-and-prejudice-v1-1/0";
@@ -45,6 +46,27 @@ test("guests and returning accounts completing setup get no automatic tour", asy
 });
 test.describe("direction practice", () => {
 	test.use({ hasTouch: true });
+	test("phone tips describe swipes for the selected reading mode", async ({
+		page,
+	}) => {
+		test.skip(page.viewportSize()!.width > 600, "Phone gestures");
+		for (const mode of ["scroll", "page"]) {
+			await page.goto(book);
+			await page.evaluate(
+				({ key, prefs }) =>
+					localStorage.setItem(key, JSON.stringify({ prefs, saved: [] })),
+				{ key: styleKey(false), prefs: { ...defaults(false), mode } },
+			);
+			await page.goto("/?preview=reader" + book.slice(1));
+			await expect(page.locator(".volume-text")).toHaveAttribute(
+				"data-mode",
+				mode,
+			);
+			await expect(page.locator(".reader-tour")).toContainText(
+				mode === "page" ? "Swipe left or tap right" : "Swipe up to read on",
+			);
+		}
+	});
 	test("both sides turn the real page without leaving the first tip", async ({
 		page,
 	}) => {
