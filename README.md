@@ -47,8 +47,12 @@ Open the local URL printed by Vite. Use Up and Down to move between stories, Rig
 
 ## Verification
 
+The repository type check also covers the video studio, which has its own npm lockfile. Install its dependencies once for verification. Running the reader only requires the setup above.
+
 ```sh
+npm ci --prefix apps/video/studio --ignore-scripts --no-audit --no-fund
 bun run verify
+bun apps/worker/src/publish/comparisons.ts --check
 cd apps/web
 bunx playwright install chromium
 cd ../..
