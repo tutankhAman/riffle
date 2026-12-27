@@ -59,7 +59,6 @@ export function startSession(options: Options) {
 		const words = text.match(/\S+\s*/gu) ?? [];
 		if (
 			words.length < 4 ||
-			!sources.size ||
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		) {
 			write(text, false);
@@ -260,7 +259,7 @@ export function startSession(options: Options) {
 		source.connect(audio.destination);
 		source.onended = () => {
 			if (sources.delete(source) && !sources.size && options.pico) {
-				finishLine?.();
+				if (!receivingAudio) finishLine?.();
 				options.speaking?.(false);
 			}
 		};
@@ -305,7 +304,10 @@ export function startSession(options: Options) {
 						throw Error();
 					if (data.status === "failed") return failed();
 					play(data.audio_base64, rate);
-					if (data.status === "completed") receivingAudio = false;
+					if (data.status === "completed") {
+						receivingAudio = false;
+						if (!sources.size) finishLine?.();
+					}
 					return;
 				}
 				case "server.event.transcription": {
