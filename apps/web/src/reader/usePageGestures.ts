@@ -1,3 +1,4 @@
+import { useSelectionGuard } from "../useSelectionGuard";
 import { useRef, type MouseEvent, type PointerEvent } from "react";
 
 // The page includes the margins, even when the text column is narrow.
@@ -21,10 +22,34 @@ export function usePageGestures(
 ) {
 	const start = useRef<{ x: number; y: number; id: number } | null>(null);
 
+	useSelectionGuard(start);
 	return {
+		onMouseDown(e: MouseEvent<HTMLDivElement>) {
+			// Browsers can snap a double click in blank space to the nearest word.
+			// Keep page clicks, but only start native selection on a line of text.
+			if (e.button !== 0 || !onPage(e, quiet) || !(e.target instanceof Element))
+				return;
+			const line = e.target.closest(".volume-text p, .volume-text h2");
+			if (line) {
+				const range = document.createRange();
+				range.selectNodeContents(line);
+				if (
+					Array.from(range.getClientRects()).some(
+						(rect) =>
+							e.clientX >= rect.left &&
+							e.clientX <= rect.right &&
+							e.clientY >= rect.top &&
+							e.clientY <= rect.bottom,
+					)
+				)
+					return;
+			}
+			e.preventDefault();
+		},
 		onPointerDown(e: PointerEvent<HTMLDivElement>) {
 			start.current =
 				e.isPrimary &&
+				!document.querySelector("dialog[open]") &&
 				e.button === 0 &&
 				onPage(e, quiet) &&
 				window.getSelection()?.isCollapsed !== false

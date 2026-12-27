@@ -13,7 +13,11 @@ export function transcription(
 ) {
 	const attempts = new Map<string, number>();
 	let reset = 0;
-	return async (user: string, request: Request) => {
+	return async (
+		user: string,
+		request: Request,
+		note?: { vocabulary: string[] },
+	) => {
 		const fail = (status: number) => new Response(null, { status });
 		if (!key) return fail(503);
 		const type =
@@ -38,23 +42,44 @@ export function transcription(
 		if (used >= 10 || (!used && attempts.size >= 4096)) return fail(429);
 		attempts.set(user, used + 1);
 		const form = new FormData();
-		form.set("file", new Blob([audio], { type }), "answer." + extension);
-		form.set("model", "saaras:v4");
-		form.set("mode", "transcribe");
+		form.set(
+			"file",
+			new Blob([audio], { type }),
+			(note ? "note." : "answer.") + extension,
+		);
+		if (note) {
+			if (note.vocabulary.length)
+				form.set(
+					"vocabulary",
+					JSON.stringify(note.vocabulary.map((word) => ({ word }))),
+				);
+		} else {
+			form.set("model", "saaras:v4");
+			form.set("mode", "transcribe");
+		}
 		try {
 			request.signal.throwIfAborted();
 			await meter(size);
 			const response = await send(
-				new Request("https://api.sarvam.ai/speech-to-text", {
-					method: "POST",
-					headers: { "api-subscription-key": key },
-					body: form,
-					redirect: "error",
-					signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
-				}),
+				new Request(
+					note
+						? "https://api.sarvam.ai/v2/dictate"
+						: "https://api.sarvam.ai/speech-to-text",
+					{
+						method: "POST",
+						headers: { "api-subscription-key": key },
+						body: form,
+						redirect: "error",
+						signal: AbortSignal.any([
+							request.signal,
+							AbortSignal.timeout(15000),
+						]),
+					},
+				),
 			);
 			if (!response.ok) return fail(502);
-			const { transcript } = await response.json();
+			const result = await response.json();
+			const transcript = note ? result.text : result.transcript;
 			if (typeof transcript !== "string" || transcript.length > 4000)
 				return fail(502);
 			return Response.json(

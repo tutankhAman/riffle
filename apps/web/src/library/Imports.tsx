@@ -1,3 +1,4 @@
+import { removeImportNotes } from "../notes/store";
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole } from "lucide-react";
 import { account } from "../account/port";
@@ -183,6 +184,7 @@ function Collection({
 				if (path === editing) editBook(undefined);
 				storePrivate(owner, path);
 				mark(owner, path);
+				await removeImportNotes(owner, path);
 			}
 			form?.reset();
 			if (init.method === "DELETE" && shelf?.items.length === 1)
@@ -379,7 +381,9 @@ function Collection({
 							)}
 							{remove === item.id ? (
 								<>
-									<span>Remove this book, its cards and all recordings?</span>
+									<span>
+										Remove this book, its cards, recordings and local notes?
+									</span>
 									<button
 										disabled={busy}
 										className="pill"
@@ -530,6 +534,7 @@ function PrivateVolume({
 		<div className="private-volume">
 			<Volume
 				story={source}
+				noteId={action?.startsWith("note-") ? action.slice(5) : undefined}
 				initial={at ? block : 0}
 				offset={at ? offset : 0}
 				quoteLength={at ? idea.quote.length : 0}

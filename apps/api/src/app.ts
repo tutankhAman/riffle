@@ -1,3 +1,7 @@
+import { voiceConfig } from "./conversation";
+import { coworkRoutes } from "./weekly";
+import { readingKey } from "./readingBudget";
+import { comparisonRoutes } from "./compare";
 import { maxAudioBytes } from "./transcribe";
 import { profilePhotos } from "./photos";
 import { cloud, scoped, usage } from "./cloud";
@@ -66,7 +70,9 @@ export function createApp(db: Database, origin: string, secret: string) {
 				) &&
 				(request.headers.has("transfer-encoding") ||
 					Number(request.headers.get("content-length")) >
-						(path === "/v1/recall/transcribe" ? maxAudioBytes : 256 * 1024))
+						(path === "/v1/recall/transcribe" || path === "/v1/notes/dictate"
+							? maxAudioBytes
+							: 256 * 1024))
 			)
 				return status(413, { error: "too_large" });
 		})
@@ -159,6 +165,13 @@ export function createApp(db: Database, origin: string, secret: string) {
 					: undefined,
 			),
 		)
+		.get("/v1/reading/features", () => ({
+			dictate: Boolean(readingKey()),
+			speech: cloud || Boolean(readingKey()),
+			conversation: Boolean(voiceConfig()),
+		}))
+		.use(coworkRoutes(db))
+		.use(comparisonRoutes(db, auth, origin))
 		.use(directoryRoutes(db))
 		.use(feedRoutes(db, auth))
 		.use(privateRoutes(db, auth, origin, photos));

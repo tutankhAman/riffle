@@ -1,0 +1,60 @@
+import { languageTag, type NarrationLocale } from "@riffle/core/languages";
+
+// SpeechRecognition is still prefixed in some mobile browsers.
+type Recognition = {
+	lang: string;
+	continuous: boolean;
+	interimResults: boolean;
+	onerror: ((event: { error: string }) => void) | null;
+	onresult: ((event: { results: SpeechRecognitionResultList }) => void) | null;
+	onend: (() => void) | null;
+	start(): void;
+	stop(): void;
+	abort(): void;
+};
+
+type Constructor = new () => Recognition;
+export function browserSpeech() {
+	const scope = globalThis as typeof globalThis & {
+		SpeechRecognition?: Constructor;
+		webkitSpeechRecognition?: Constructor;
+	};
+	return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
+}
+
+export function recognize(
+	Recognition: Constructor,
+	language: NarrationLocale,
+	accept: (text: string) => void,
+	fail: (message: string) => void,
+) {
+	const recognition = new Recognition();
+	recognition.lang = languageTag(language) + "-IN";
+	recognition.continuous = false;
+	recognition.interimResults = false;
+	recognition.onerror = ({ error }) =>
+		fail(
+			error === "not-allowed" || error === "service-not-allowed"
+				? "Microphone blocked. You can still type."
+				: error === "no-speech"
+					? "No speech detected. Try again or type."
+					: "Couldn’t dictate. Try the microphone on your keyboard or type.",
+		);
+	recognition.onresult = ({ results }) => {
+		const text = Array.from(results)
+			.filter((result) => result.isFinal)
+			.map((result) => result[0]?.transcript.trim())
+			.filter(Boolean)
+			.join(" ");
+		if (text) accept(text);
+	};
+	recognition.onend = () => fail("No speech detected. Try again or type.");
+	return {
+		start: () => recognition.start(),
+		stop: () => recognition.stop(),
+		cancel() {
+			recognition.onresult = recognition.onerror = recognition.onend = null;
+			recognition.abort();
+		},
+	};
+}

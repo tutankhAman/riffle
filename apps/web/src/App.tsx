@@ -1,3 +1,5 @@
+import { MobileBrand } from "./MobileBrand";
+import { AppLoader } from "./AppLoader";
 import { readingRoomEnabled } from "./features";
 import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
@@ -133,7 +135,7 @@ export function App() {
 				<div role="alert">Changes may not persist. Check browser storage.</div>
 			)}
 			{prepared ? (
-				<Suspense fallback={<p role="status">Opening Riffle…</p>}>
+				<Suspense fallback={<AppLoader />}>
 					<PreparedFeed key={owner}>
 						{(selection) => <Shell selection={selection} />}
 					</PreparedFeed>
@@ -252,7 +254,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
 			if (
-				document.querySelector(".volume") ||
+				document.querySelector(".volume, dialog[open]") ||
 				!isPlainKey(event) ||
 				page === "read" ||
 				page === "volume"
@@ -343,6 +345,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						key={hash}
 						story={route.story}
 						initial={route.start}
+						noteId={route.noteId}
 						intent={route.intent}
 					/>
 				</Suspense>
@@ -531,7 +534,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	if (page === "login")
 		return (
 			<main className="login-page" tabIndex={-1} ref={main}>
-				<Suspense fallback={<p role="status">Opening Riffle…</p>}>
+				<Suspense fallback={<AppLoader />}>
 					<Login />
 				</Suspense>
 			</main>
@@ -544,6 +547,9 @@ function Shell({ selection }: { selection?: Selection }) {
 		);
 	return (
 		<div className={large ? "large" : ""} data-page={page}>
+			{!desktop && page !== "source" && page !== "read" && (
+				<MobileBrand key={page} main={main} />
+			)}
 			{desktop ? (
 				<Sidebar
 					page={page}

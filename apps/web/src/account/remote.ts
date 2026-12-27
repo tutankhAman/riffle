@@ -1,3 +1,4 @@
+import { notebookKey } from "../notes/store";
 import { authClient } from "@riffle/auth/client";
 import { createClient, createQueries } from "@riffle/api-client";
 import {
@@ -422,7 +423,12 @@ export async function leave(password?: string) {
 	updates.postMessage("signed-out");
 	await delMany(
 		[
-			...(password ? await pendingKeys(remote.owner) : []),
+			...(password
+				? [
+						notebookKey("account:" + remote.owner),
+						...(await pendingKeys(remote.owner)),
+					]
+				: []),
 			"merge:" + remote.owner,
 		],
 		db,

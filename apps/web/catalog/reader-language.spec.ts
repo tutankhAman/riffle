@@ -1,3 +1,4 @@
+import { pickLanguage } from "./pick-language";
 import { expect, test } from "@playwright/test";
 
 test("the toolbar and Aa switch the page and audiobook together", async ({
@@ -9,10 +10,12 @@ test("the toolbar and Aa switch the page and audiobook together", async ({
 		await route.fulfill({ json: { text: "यह हिन्दी का पाठ है। ".repeat(8) } });
 	});
 	await page.goto("/#/volume/meditations-v1-1/0");
-	const toolbar = page.locator(".volume-bar > select");
+	const toolbar = page.locator(".volume-bar > .language-trigger");
 	const first = page.locator(".volume-text p:visible").first();
 	await expect(first).toBeVisible();
-	await toolbar.selectOption("hi");
+	const phone = page.viewportSize()!.width <= 600;
+	await expect(toolbar).toHaveCount(phone ? 0 : 1);
+	await pickLanguage(page, "hi");
 	try {
 		await expect(
 			page
@@ -40,11 +43,11 @@ test("the toolbar and Aa switch the page and audiobook together", async ({
 		.toBe("/v1/audio/meditations-v1-1/hi");
 	await page.locator(".aa-trigger").click();
 	const panel = page.getByRole("dialog", { name: "Reading preferences" });
-	const language = panel.getByRole("combobox", { name: "Read and listen in" });
-	await expect(language).toHaveValue("hi");
-	await language.selectOption("en");
+	const language = panel.getByRole("button", { name: "Read and listen in" });
+	await expect(language).toHaveText("Hindi");
+	await pickLanguage(page, "en");
 	await expect(panel).toBeHidden();
-	await expect(toolbar).toHaveValue("en");
+	if (!phone) await expect(toolbar).toHaveText("English");
 	await expect(first).not.toContainText("हिन्दी");
 	await expect(
 		page

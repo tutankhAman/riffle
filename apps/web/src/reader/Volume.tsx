@@ -1,3 +1,5 @@
+import { PassageTools } from "../notes/PassageTools";
+import { useNotes } from "../notes/store";
 import { currentData } from "../library/session";
 import { languageTag, narrationLanguages } from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
@@ -49,13 +51,50 @@ import "./volume.css";
 type Props = {
 	story: ReadingBook;
 	initial: number;
+	noteId?: string | undefined;
 	offset?: number;
 	quoteLength?: number;
 	intent?: "resume" | "listen" | "card" | undefined;
 };
-export default function Volume({
+export default function Volume(props: Props) {
+	return props.noteId ? <NoteOpening {...props} /> : <Pages {...props} />;
+}
+function NoteOpening(props: Props) {
+	const notebook = useNotes();
+	if (!notebook) return <ReaderLoader />;
+	const { story } = props;
+	const note = notebook.notes.find(
+		(n) =>
+			n.id === props.noteId &&
+			n.book === story.bookId &&
+			n.edition === story.editionId &&
+			("owner" in story || n.block === props.initial),
+	);
+	if (!note)
+		return (
+			<div className="volume">
+				<p role="status">
+					This note is unavailable on this device or edition.{" "}
+					<button type="button" onClick={back}>
+						Back
+					</button>
+				</p>
+			</div>
+		);
+	return (
+		<Pages
+			{...props}
+			initial={note.block}
+			offset={note.start}
+			quoteLength={note.end - note.start}
+			intent="card"
+		/>
+	);
+}
+function Pages({
 	story,
 	initial,
+	noteId,
 	offset = 0,
 	quoteLength = 0,
 	intent,
@@ -93,6 +132,7 @@ export default function Volume({
 	const [quiet, hide] = useState(false);
 	const [full, fullscreen] = useState(false);
 	const text = useRef<HTMLElement>(null);
+	const audioControl = useRef<{ pause: () => void }>(null);
 	const root = useRef<HTMLDivElement>(null);
 	const { data, load, failed, retry } = useBook(
 		story,
@@ -105,7 +145,7 @@ export default function Volume({
 		"owner" in story && story.language === "other"
 			? undefined
 			: (bookLocale ?? "en"),
-		currentData().taste.narrationLocale,
+		noteId ? undefined : currentData().taste.narrationLocale,
 		() => {
 			setResumeAudio(playing && !paused);
 			audioPoint.current = null;
@@ -119,7 +159,7 @@ export default function Volume({
 		data,
 		point,
 		text,
-		intent === "card" ? initial : undefined,
+		intent === "card" ? (noteId ? -1 : initial) : undefined,
 	);
 	const [end, setEnd] = useState(false);
 	const [atStart, setStart] = useState(true);
@@ -361,6 +401,10 @@ export default function Volume({
 			document.querySelector("dialog[open],.volume [aria-expanded=true]")
 		)
 			return;
+		if (e.key === "Escape" && window.getSelection()?.isCollapsed === false) {
+			window.getSelection()?.removeAllRanges();
+			return;
+		}
 		if (e.key === "Escape") {
 			const prompt = document.querySelector<HTMLDetailsElement>(
 				".private-audio[open]:not([hidden])",
@@ -416,9 +460,30 @@ export default function Volume({
 		};
 	}, []);
 	const excerpt =
-		intent === "card" && !("owner" in story)
+		intent === "card" && !noteId && !("owner" in story)
 			? story.passage.continuation
 			: undefined;
+	// The visible highlight and recall notes must use the same source range.
+	// Opening an unrelated note also highlights text, but never creates a card.
+	const cardRange = useCallback(
+		(ordinal: number) => {
+			if (
+				!excerpt?.start ||
+				excerpt.block === undefined ||
+				ordinal < initial ||
+				ordinal > excerpt.block
+			)
+				return;
+			return {
+				from: ordinal === initial ? opening.offset : 0,
+				to:
+					ordinal === excerpt.block
+						? Math.max(0, (excerpt.offset ?? 0) - 1)
+						: Infinity,
+			};
+		},
+		[excerpt, initial, opening.offset],
+	);
 	// Reuse the laid-out text when controls or the visible position change.
 	const paragraphs = useMemo(
 		() =>
@@ -468,18 +533,7 @@ export default function Volume({
 								excerpt={
 									quoteLength && b.ordinal === initial
 										? { from: opening.offset, to: opening.offset + quoteLength }
-										: excerpt?.start &&
-												excerpt.block !== undefined &&
-												b.ordinal >= initial &&
-												b.ordinal <= excerpt.block
-											? {
-													from: b.ordinal === initial ? opening.offset : 0,
-													to:
-														b.ordinal === excerpt.block
-															? Math.max(0, (excerpt.offset ?? 0) - 1)
-															: b.text.length,
-												}
-											: undefined
+										: cardRange(b.ordinal)
 								}
 							/>
 						)}
@@ -491,7 +545,7 @@ export default function Volume({
 			lines,
 			translation.locale,
 			trim,
-			excerpt,
+			cardRange,
 			initial,
 			opening.offset,
 			quoteLength,
@@ -566,7 +620,7 @@ export default function Volume({
 					>
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}
 					</a>
-					{translation.picker}
+					{!phone && translation.picker}
 					{translation.permission}
 					{locale && "owner" in story && (
 						<details
@@ -602,6 +656,7 @@ export default function Volume({
 						(!("owner" in story) || consent) &&
 						(data || speech) && (
 							<BookPlayer
+								control={audioControl}
 								chapter={timeline}
 								translated={!!translation.locale}
 								locateSpeech={translation.locateSpeech}
@@ -652,7 +707,7 @@ export default function Volume({
 						</button>
 					)}
 				</div>
-				<div className="volume-paper">
+				<div className="volume-paper" data-mode={prefs.mode}>
 					{data ? (
 						<article
 							className="volume-text"
@@ -718,6 +773,21 @@ export default function Volume({
 					>
 						<ChevronLeft />
 					</button>
+					{data && (
+						<PassageTools
+							cardRange={cardRange}
+							article={text}
+							data={data}
+							story={story}
+							preferred={
+								translation.locale ??
+								currentData().taste.narrationLocale ??
+								currentData().taste.discoverLocale
+							}
+							pause={() => audioControl.current?.pause()}
+							showBars={() => hide(false)}
+						/>
+					)}
 					<BookPosition
 						data={data}
 						place={place}

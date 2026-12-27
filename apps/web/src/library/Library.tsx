@@ -1,3 +1,5 @@
+import { useNotes, type Note } from "../notes/store";
+import { NoteList } from "../notes/NoteList";
 import {
 	ArrowUpDown,
 	ArrowRight,
@@ -118,7 +120,7 @@ export function ConfirmErase({ bookId }: { bookId?: string }) {
 			</strong>
 			<div>
 				Progress, resume points, recall attempts and derived interests will be
-				removed. Likes and saved ideas stay.
+				removed. Likes, saved ideas and notes stay.
 			</div>
 			<div className="actions">
 				<button
@@ -174,12 +176,23 @@ function ManageBook({
 		</>
 	);
 }
-const filters = ["All", "Reading", "Finished", "Liked", "Saved"] as const;
+const filters = [
+	"All",
+	"Reading",
+	"Finished",
+	"Liked",
+	"Saved",
+	"Notes",
+] as const;
 export function uniqueBooks(stories: readonly Story[]) {
 	return [...new Map(stories.map((item) => [item.bookId, item])).values()];
 }
 
-function collection(data: ReaderData, stories: readonly Story[]) {
+function collection(
+	data: ReaderData,
+	stories: readonly Story[],
+	notes: readonly Note[] = [],
+) {
 	const byId = new Map(stories.map((story) => [story.id, story]));
 	const savedByBook = new Map<string, Story[]>();
 	for (const id of data.saved) {
@@ -194,7 +207,13 @@ function collection(data: ReaderData, stories: readonly Story[]) {
 			const entry = data.history[book.bookId];
 			const saved = savedByBook.get(book.bookId) ?? [];
 			const liked = data.likes.includes(book.bookId);
-			if (!entry && !saved.length && !liked) return [];
+			if (
+				!entry &&
+				!saved.length &&
+				!liked &&
+				!notes.some((n) => n.book === book.bookId)
+			)
+				return [];
 			const story = (entry && byId.get(entry.last)) ?? saved[0] ?? book;
 			const stats = metrics(story, entry);
 			const finished = !!entry?.completed;
@@ -405,15 +424,32 @@ export function LibraryView({
 		window.addEventListener("private-marks", sync);
 		return () => window.removeEventListener("private-marks", sync);
 	}, []);
-	const catalog = useMemo(() => collection(data, stories), [data, stories]);
+	const notebook = useNotes();
+	const [showNotes, showNotebook] = useState<{ book: string }>();
+	const counts = new Map<string, number>();
+	for (const { book } of notebook?.notes ?? [])
+		counts.set(book, (counts.get(book) ?? 0) + 1);
+	const catalog = useMemo(
+		() => collection(data, stories, notebook?.notes),
+		[data, stories, notebook],
+	);
 	const books: LibraryBook[] = personal
 		? [...catalog, ...privateBooks(owner, personal.items)].sort(
 				sorts["Recently read"],
 			)
 		: catalog;
 	const shelf = useMemo(
-		() => books.filter((b) => b.private || b.finished || b.reading).reverse(),
-		[books],
+		() =>
+			books
+				.filter(
+					(b) =>
+						b.private ||
+						b.finished ||
+						b.reading ||
+						notebook?.notes.some((n) => n.book === b.story.bookId),
+				)
+				.reverse(),
+		[books, notebook],
 	);
 	const current =
 		books.find((b) => b.story.bookId === selected) ?? shelf.at(-1);
@@ -426,6 +462,7 @@ export function LibraryView({
 					Finished: finished,
 					Liked: liked,
 					Saved: saved.length > 0,
+					Notes: counts.has(story.bookId),
 				})[filter] &&
 				(story.title + " " + story.author)
 					.toLowerCase()
@@ -466,6 +503,25 @@ export function LibraryView({
 				<PrivateDesk key={current.story.bookId} book={current} />
 			) : (
 				current && <ReadingDesk key={current.story.bookId} book={current} />
+			)}
+			{current && notebook && !backdrop && (
+				<NoteList
+					title={current.story.title}
+					reveal={
+						showNotes?.book === current.story.bookId ? showNotes : undefined
+					}
+					key={"notes:" + notebook.owner + ":" + current.story.bookId}
+					owner={notebook.owner}
+					notes={notebook.notes.filter((n) => n.book === current.story.bookId)}
+					edition={
+						current.private
+							? current.story.bookId
+							: isPrepared(current.story)
+								? current.story.editionId
+								: ""
+					}
+					idea={current.private ? undefined : current.story.id}
+				/>
 			)}
 			<section className="collection" aria-label="Your collection">
 				<div className="collection-tools">
@@ -514,13 +570,24 @@ export function LibraryView({
 							aria-label={story.title + " by " + story.author}
 							onClick={() => {
 								choose(story.bookId);
+								if (filter === "Notes") {
+									showNotebook({ book: story.bookId });
+									return;
+								}
+								showNotebook(undefined);
 								top.current?.focus({ preventScroll: true });
 								top.current?.scrollIntoView({ block: "start" });
 							}}
 						>
 							<Jacket story={story} />
 							<strong>{story.title}</strong>
-							<span>{story.author}</span>
+							<span>
+								{filter === "Notes"
+									? counts.get(story.bookId) === 1
+										? "1 note"
+										: counts.get(story.bookId) + " notes"
+									: story.author}
+							</span>
 						</button>
 					))}
 				</div>
@@ -528,7 +595,9 @@ export function LibraryView({
 					<div className="no-books">
 						{query.trim()
 							? "No matches. Try another title or author."
-							: "No books here yet"}
+							: filter === "Notes"
+								? "Select a passage in the reader and choose Add note."
+								: "No books here yet"}
 					</div>
 				)}
 			</section>

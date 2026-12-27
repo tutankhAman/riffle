@@ -2,7 +2,7 @@ import { coverUrl } from "../feed/covers";
 import { synopses } from "../feed/synopses";
 import { update, useSession } from "../library/session";
 import { metrics, toggle } from "@riffle/core/library";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { PreparedCover } from "./PreparedCover";
 import {
 	bookOrder,
@@ -13,6 +13,9 @@ import {
 import { openLink } from "../navigation";
 import { resume, resumeMode, type Position } from "./positions";
 
+const Preview = lazy(() =>
+	import("./Preview").then((m) => ({ default: m.Preview })),
+);
 export function BookDetail({ story }: { story: Story }) {
 	const { data } = useSession();
 	const progress = metrics(story, data.history[story.bookId]);
@@ -75,6 +78,11 @@ export function BookDetail({ story }: { story: Story }) {
 				</div>
 			</div>
 			{synopsis && <p className="synopsis">{synopsis}</p>}
+			{isPrepared(story) && story.editionId === "pride-and-prejudice-v1" && (
+				<Suspense fallback={null}>
+					<Preview edition={story.editionId} />
+				</Suspense>
+			)}
 			<div className="fine">
 				{progress.count} of {progress.ideas} ideas explored
 				{progress.sourcePercent !== null

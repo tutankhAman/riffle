@@ -1,6 +1,10 @@
 # Riffle
 
-Explore 720 ideas from 24 public-domain classics across eight genres. Switch the opening between English and Hindi, follow the English source and answer a delayed question directly in Discover by typing or dictating. Guest reading data stays in IndexedDB. Accounts synchronize through the local API and PostgreSQL.
+Explore 720 ideas from 24 public-domain classics across eight genres. Follow a card into the book, compare a passage in an Indian language and save a thought. Come back to see what stayed with you. Guest reading data and passage notes live on the device. Accounts sync reading progress through the API and PostgreSQL.
+
+[Watch the 90-second reading journey](docs/visuals/release/reading-journey.mp4) · [English captions](docs/visuals/release/reading-journey.en.vtt) · [Live service setup](docs/reading-tools.md)
+
+[Hear one passage in ten Indian languages](docs/visuals/release/languages.mp4) · [Multilingual captions](docs/visuals/release/languages.vtt) · [Integration evidence](docs/reading-tools.md#what-the-demos-show)
 
 ## Run the integrated reader
 
@@ -20,6 +24,15 @@ For EPUB, PDF and TXT uploads, see [Private books](docs/private-books.md). You c
 
 [Watch the phone walkthrough](docs/visuals/release/riffle-phone-demo.webm) · [Local acceptance and recovery](docs/release.md) · [Recommendation measurements](docs/ranking.md) · [Recall privacy](docs/recall.md)
 
+## Try the reading journey
+
+1. Open [Pride and Prejudice](http://127.0.0.1:4176/#/book/pride-and-prejudice-v1-1) for the English or Hindi audio preview and transcript. In Discover, swipe **left** on a card to open its passage. The phone wordmark hides as you scroll down and returns when you scroll up.
+2. Open [the first passage](http://127.0.0.1:4176/#/read/pride-and-prejudice-v1-1). Select text in one paragraph or tap **Passage tools**. Choose **Translate** on the opening paragraph, pick one of ten Indian languages and tap **Listen**. **Add note** saves a thought on this device. Reopen, edit or remove it in Library.
+3. Read the highlighted passage with the tab in focus. Once it counts as read, wait 30 seconds. Open **Reading stats → This week** or move to the next Discover card. Type, use **Dictate**, or choose **Talk it through** for an English or Hindi question. Review your draft before submitting. Compare the answer to the source, revisit your note and continue reading.
+4. Return to **Reading stats** for active days, reading time and one next step. Signed-in readers can opt into weekly Cowork suggestions on configured installations.
+
+The [reading tools guide](docs/reading-tools.md) covers live services, budgets, publishing, privacy, tests and setup for Voice Agents and Cowork. The [release plan](docs/sarvam-release-plan.md) maps the features to the judging criteria.
+
 ## Offline fixture development
 
 The remaining setup and interaction examples describe the small fixture catalog used for deterministic UI tests.
@@ -36,8 +49,12 @@ Open the local URL printed by Vite. Use Up and Down to move between stories, Rig
 
 ## Verification
 
+The repository type check also covers the video studio, which has its own npm lockfile. Install its dependencies once for verification. Running the reader only requires the setup above.
+
 ```sh
+npm ci --prefix apps/video/studio --ignore-scripts --no-audit --no-fund
 bun run verify
+bun apps/worker/src/publish/comparisons.ts --check
 cd apps/web
 bunx playwright install chromium
 cd ../..
@@ -56,7 +73,7 @@ The crow story is a new English retelling of the traditional Aesop fable with a 
 
 ## Discovery
 
-Swipe vertically or use the wheel to page. Swipe right away from the screen edge to open a story. The heart applies to a whole book, and the bookmark saves just that idea. The feed renders the current card and up to two neighbors. Four stories ship on the first fixture page. A local JSON request selects the remaining three as you browse. A failed request leaves the prepared cards usable.
+Swipe vertically or use the wheel to page. Swipe left away from the screen edge to open a story. The heart applies to a whole book, and the bookmark saves just that idea. The feed renders the current card and up to two neighbors. Four stories ship on the first fixture page. A local JSON request selects the remaining three as you browse. A failed request leaves the prepared cards usable.
 
 The three Greene hooks and payoffs use the [PRD’s editorial examples](context/PRD.md). They are labeled retellings without access to the underlying edition. The train story and _The Lightkeeper’s Ledger_ are original samples. The quote is drawn directly from the [first chapter](packages/core/src/fixtures/ledger.ts). The additional illustrations are original SVGs.
 

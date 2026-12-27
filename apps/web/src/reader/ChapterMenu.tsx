@@ -1,5 +1,11 @@
-import { Check, List, RotateCcw, X } from "lucide-react";
-import { useId, useRef, useLayoutEffect, useState } from "react";
+import { Check, ChevronDown, List, RotateCcw, X } from "lucide-react";
+import {
+	useId,
+	useRef,
+	useLayoutEffect,
+	useState,
+	type ReactNode,
+} from "react";
 import type { WindowData } from "./useBook";
 
 export function ChapterMenu({
@@ -12,6 +18,87 @@ export function ChapterMenu({
 	current: number;
 	fromCard: boolean;
 	jump: (ordinal: number) => void;
+}) {
+	const index = contents?.findIndex((c) => c.ordinal === current) ?? -1;
+	return (
+		<ReaderMenu
+			style="volume-contents"
+			label="Go to chapter"
+			title="Contents"
+			disabled={!contents?.length}
+			trigger={
+				<>
+					<List />
+					<span>{contents?.[index]?.chapter ?? "Contents"}</span>
+				</>
+			}
+			info={
+				index >= 0 && (
+					<span>
+						{index + 1} of {contents?.length}
+					</span>
+				)
+			}
+		>
+			{(close) => {
+				function choose(ordinal: number) {
+					close();
+					jump(ordinal);
+				}
+				return (
+					<>
+						{fromCard && index >= 0 && (
+							<button
+								className="chapter-restart"
+								type="button"
+								onClick={() => choose(current)}
+							>
+								<RotateCcw />
+								Read from chapter start
+							</button>
+						)}
+						<ol>
+							{contents?.map(({ ordinal, chapter }, i) => (
+								<li key={ordinal}>
+									<button
+										type="button"
+										value={ordinal}
+										aria-current={ordinal === current ? "location" : undefined}
+										onClick={() => choose(ordinal)}
+									>
+										{!/^chapter\s+/i.test(chapter) && (
+											<span aria-hidden="true">
+												{String(i + 1).padStart(2, "0")}
+											</span>
+										)}
+										{chapter}
+										{ordinal === current && <Check aria-hidden="true" />}
+									</button>
+								</li>
+							))}
+						</ol>
+					</>
+				);
+			}}
+		</ReaderMenu>
+	);
+}
+function ReaderMenu({
+	title,
+	trigger,
+	label,
+	style,
+	disabled,
+	info,
+	children,
+}: {
+	title: string;
+	trigger: ReactNode;
+	label: string;
+	style: string;
+	disabled?: boolean;
+	info?: ReactNode;
+	children: (close: () => void) => ReactNode;
 }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const id = useId();
@@ -26,31 +113,33 @@ export function ChapterMenu({
 		item?.focus({ preventScroll: true });
 		item?.scrollIntoView({ block: "center" });
 	}, [open]);
-	const index = contents?.findIndex((c) => c.ordinal === current) ?? -1;
-	function choose(ordinal: number) {
-		dialog.current?.close();
-		jump(ordinal);
-	}
 	return (
 		<>
 			<button
 				type="button"
-				className="volume-contents"
-				aria-label="Go to chapter"
+				className={style}
+				aria-label={label}
 				aria-haspopup="dialog"
+				aria-expanded={open}
 				aria-controls={id}
-				disabled={!contents?.length}
+				disabled={disabled}
 				onClick={() => setOpen(true)}
 			>
-				<List />
-				<span>{contents?.[index]?.chapter ?? "Contents"}</span>
+				{trigger}
 			</button>
 			<dialog
 				id={id}
 				ref={dialog}
-				onClose={() => setOpen(false)}
-				className="chapter-menu"
-				aria-label="Contents"
+				onClose={(event) => {
+					event.stopPropagation();
+					setOpen(false);
+				}}
+				className={
+					style === "volume-contents"
+						? "chapter-menu"
+						: "chapter-menu language-menu"
+				}
+				aria-label={title}
 				onClick={(e) => {
 					if (e.target !== e.currentTarget) return;
 					const r = e.currentTarget.getBoundingClientRect();
@@ -81,52 +170,64 @@ export function ChapterMenu({
 				}}
 			>
 				<div className="chapter-heading">
-					<h2>Contents</h2>
-					{index >= 0 && (
-						<span>
-							{index + 1} of {contents?.length}
-						</span>
-					)}
+					<h2>{title}</h2>
+					{info}
 					<button
 						type="button"
-						aria-label="Close contents"
+						aria-label={"Close " + title.toLowerCase()}
 						onClick={() => dialog.current?.close()}
 					>
 						<X />
 					</button>
 				</div>
-				{fromCard && index >= 0 && (
-					<button
-						className="chapter-restart"
-						type="button"
-						onClick={() => choose(current)}
-					>
-						<RotateCcw />
-						Read from chapter start
-					</button>
-				)}
-				<ol>
-					{open &&
-						contents?.map(({ ordinal, chapter }, i) => (
-							<li key={ordinal}>
-								<button
-									type="button"
-									value={ordinal}
-									aria-current={ordinal === current ? "location" : undefined}
-									onClick={() => choose(ordinal)}
-								>
-									{!/^chapter\s+/i.test(chapter) && (
-										<span aria-hidden="true">
-											{String(i + 1).padStart(2, "0")}
-										</span>
-									)}
-									{chapter}
-									{ordinal === current && <Check aria-hidden="true" />}
-								</button>
-							</li>
-						))}
-				</ol>
+				{open && children(() => dialog.current?.close())}
 			</dialog>
 		</>
+	);
+}
+
+export function LanguageMenu({
+	value,
+	options,
+	label,
+	onChange,
+}: {
+	value: string;
+	options: { value: string; name: string }[];
+	label: string;
+	onChange: (value: string) => void;
+}) {
+	return (
+		<ReaderMenu
+			style="language-trigger"
+			title={label}
+			label={label}
+			trigger={
+				<>
+					{options.find((o) => o.value === value)?.name ?? "Original"}
+					<ChevronDown aria-hidden="true" />
+				</>
+			}
+		>
+			{(close) => (
+				<ol>
+					{options.map((option) => (
+						<li key={option.value}>
+							<button
+								type="button"
+								aria-current={option.value === value ? "location" : undefined}
+								onClick={() => {
+									close();
+									if (option.value !== value) onChange(option.value);
+								}}
+							>
+								{option.name}
+								{option.value === value && <Check aria-hidden="true" />}
+							</button>
+						</li>
+					))}
+				</ol>
+			)}
+		</ReaderMenu>
 	);
 }

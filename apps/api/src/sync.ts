@@ -52,6 +52,14 @@ export async function loadReader(
 	);
 }
 export async function lockReader(db: Tx, userId: string) {
+	// Account deletion locks the user before cascading to readers. Keep that
+	// order when inserting receipts and reports, which reference the same user.
+	const [owner] = await db
+		.select({ id: tables.user.id })
+		.from(tables.user)
+		.where(eq(tables.user.id, userId))
+		.for("key share");
+	if (!owner) return;
 	await db
 		.insert(readers)
 		.values({ userId, data: empty() })
@@ -299,6 +307,7 @@ export async function synchronize(
 	if (command.owner !== userId) return { error: "owner" } as const;
 	return db.transaction(async (tx) => {
 		const current = await lockReader(tx, userId);
+		if (!current) return { error: "owner" } as const;
 		if (command.epoch !== current.epoch) return { error: "epoch" } as const;
 		let next: Snapshot;
 		let accepted: string[] = [],
@@ -406,6 +415,11 @@ export async function synchronize(
 				modes,
 				epoch: current.epoch + 1,
 			};
+			// A pending or completed recommendation cannot outlive its reading history.
+			await tx
+				.update(tables.weeklyChoices)
+				.set({ job: null, expires: null, candidates: null, choice: null })
+				.where(eq(tables.weeklyChoices.userId, userId));
 			await tx
 				.delete(activityWindows)
 				.where(

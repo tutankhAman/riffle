@@ -33,7 +33,7 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 	await expect(card.locator("h1")).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => true));
 	await expect(card).toHaveCSS("color-scheme", "light");
-	await expect(page.locator("header")).toHaveCount(0);
+	await expect(page.locator(".mobile-brand")).toHaveCount(phone ? 1 : 0);
 	await expect(page.locator(phone ? ".mobile-pill" : ".sidebar")).toBeVisible();
 	await expect(card.locator(".setup")).toHaveCSS("font-weight", "350");
 	await expect(card.locator(".setup")).toHaveCSS("font-family", /Newsreader/);

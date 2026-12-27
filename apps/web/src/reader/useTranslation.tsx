@@ -1,3 +1,4 @@
+import { LanguageMenu } from "./ChapterMenu";
 import {
 	useEffect,
 	useEffectEvent,
@@ -201,14 +202,21 @@ export function useTranslation(
 		choose(next);
 	}
 	const picker = (
-		<select
-			aria-label="Read and listen in"
-			title="Read and listen in"
+		<LanguageMenu
+			label="Read and listen in"
 			value={language ?? ""}
-			onChange={(event) => {
-				const value = event.currentTarget.value;
+			options={[
+				...(!source ? [{ value: "", name: "Original" }] : []),
+				...narrationLocales.map((code) => ({
+					value: code,
+					name: narrationLanguages[code],
+				})),
+			]}
+			onChange={(value) => {
 				const next = isNarrationLocale(value) ? value : undefined;
-				event.currentTarget.closest("dialog")?.close();
+				document
+					.querySelector<HTMLDialogElement>(".volume .aa-panel[open]")
+					?.close();
 				if ("owner" in story && next && next !== source && !consent) {
 					request(next);
 					permission.current?.showModal();
@@ -216,14 +224,7 @@ export function useTranslation(
 				}
 				apply(next);
 			}}
-		>
-			{!source && <option value="">Original</option>}
-			{narrationLocales.map((code) => (
-				<option key={code} value={code}>
-					{narrationLanguages[code]}
-				</option>
-			))}
-		</select>
+		/>
 	);
 	return {
 		language,
@@ -231,7 +232,7 @@ export function useTranslation(
 		locale,
 		lines,
 		picker,
-		control: <label className="aa-toggle">Read and listen in{picker}</label>,
+		control: <div className="aa-toggle">Read and listen in{picker}</div>,
 		permission: "owner" in story && (
 			<dialog
 				className="translation-permission"

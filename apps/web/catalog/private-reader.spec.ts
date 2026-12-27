@@ -1,3 +1,4 @@
+import { pickLanguage } from "./pick-language";
 import { expect, test } from "@playwright/test";
 
 test("imported text gets a private bookmark, Aa and explicit narration consent", async ({
@@ -57,9 +58,9 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(
 			page.getByLabel(/Listen from here|Start listening/),
 		).toHaveCount(0);
-		const language = page.locator(".volume-bar > select");
-		await expect(language.locator("option")).toHaveCount(11);
-		await expect(language).toHaveValue("en");
+		const language = page.locator(".volume-bar > .language-trigger");
+		if (page.viewportSize()!.width > 600)
+			await expect(language).toHaveText("English");
 		await expect(page.locator(".volume-text")).not.toHaveAttribute(
 			"lang",
 			"ta",
@@ -72,10 +73,7 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		});
 		await page.locator(".private-audio summary").click();
 		await page.locator(".aa-trigger").click();
-		const read = page
-			.locator(".aa-panel")
-			.getByRole("combobox", { name: "Read and listen in" });
-		await read.selectOption("od");
+		await pickLanguage(page, "od");
 		await expect(
 			page.getByRole("dialog", { name: "Translate private book" }),
 		).toBeVisible();
@@ -88,10 +86,11 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 			"or",
 		);
 		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
-		await expect(language).toHaveValue("od");
-		await language.selectOption("en");
+		if (page.viewportSize()!.width > 600)
+			await expect(language).toHaveText("Odia");
+		await pickLanguage(page, "en");
 		await expect(paragraph).toContainText("Entry 30");
-		await language.selectOption("od");
+		await pickLanguage(page, "od");
 		await expect(paragraph).toContainText("ଓଡ଼ିଆ");
 		await page.locator(".private-audio summary").click();
 		await page.locator(".private-audio input").check();

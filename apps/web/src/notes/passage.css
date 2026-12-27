@@ -1,0 +1,134 @@
+.selection-actions,
+.note-saved {
+	position: fixed;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 2rem;
+	background: var(--ink);
+	color: var(--paper);
+	font-size: 0.87rem;
+	padding: 2px 0.5rem;
+	box-shadow: 0 4px 16px #32281122;
+	z-index: 6;
+	white-space: nowrap;
+}
+.selection-actions button {
+	padding-inline: 0.75rem;
+}
+.selection-actions button:hover {
+	text-decoration: underline;
+}
+.note-saved {
+	left: 50%;
+	bottom: 5rem;
+	gap: 0.5rem;
+	padding: 0.8rem 1.2rem;
+}
+.passage-panel {
+	position: fixed;
+	inset: 0;
+	width: min(29rem, 100vw - 1.5rem);
+	max-height: calc(100dvh - 2rem);
+	margin: auto;
+	overscroll-behavior: contain;
+	overflow: auto;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	color: var(--ink);
+	border-radius: 1.4rem;
+	box-shadow: 0 12px 50px #3625111f;
+	padding: 1.15rem 1.4rem 1.35rem;
+	font:
+		400 0.94rem / 1.48 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	overflow-wrap: anywhere;
+}
+.passage-panel::backdrop {
+	background: #19151114;
+}
+.passage-panel header,
+.compare-target,
+.passage-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.65rem;
+}
+.passage-panel header {
+	margin: 0 -0.6rem 0.65rem 0;
+}
+.passage-panel h2 {
+	font: 550 1.7rem / 1.15 var(--serif);
+	letter-spacing: -0.03em;
+}
+.passage-panel small {
+	display: block;
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+.passage-panel blockquote,
+.compare-copy {
+	margin: 0.6rem 0 1.15rem;
+	font: 1.16rem / 1.5 var(--serif);
+	max-height: 24dvh;
+	overflow: auto;
+}
+.passage-panel blockquote {
+	border-left: 2px solid var(--accent);
+	padding-inline-start: 0.85rem;
+}
+.passage-panel textarea,
+.compare-target select {
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
+	color: inherit;
+	border-radius: 0.8rem;
+	border: 1px solid var(--line);
+	min-width: 0;
+	font-size: 1rem;
+	padding: 0.7rem;
+}
+.passage-panel textarea {
+	width: 100%;
+	resize: vertical;
+}
+.compare-target {
+	margin-block: 0.65rem;
+	white-space: nowrap;
+}
+.compare-target select {
+	max-width: 65%;
+}
+.passage-actions {
+	flex-wrap: wrap;
+	margin-top: 0.8rem;
+}
+.compare-audio {
+	color: var(--accent);
+	border: 1px solid var(--line);
+	border-radius: 2rem;
+	padding: 0 0.9rem;
+	min-height: 44px;
+	font-size: 0.88rem;
+}
+.passage-save {
+	background: var(--ink);
+	color: var(--paper);
+	border-radius: 2rem;
+	padding-inline: 1.15rem;
+	margin-left: auto;
+}
+.passage-panel > .passage-save {
+	margin-top: 0.8rem;
+}
+@media (max-width: 600px) {
+	.passage-panel {
+		inset: auto 0 max(0.65rem, env(safe-area-inset-bottom));
+		padding: 0.9rem 1rem 1.1rem;
+	}
+	.volume-footer:has([aria-label="Passage tools"]) {
+		gap: 2px;
+	}
+}

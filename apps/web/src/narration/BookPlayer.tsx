@@ -12,6 +12,8 @@ import { Headphones, Pause, Play, Square } from "lucide-react";
 import { SpokenDispatch, type Passage } from "./Spoken";
 import {
 	useEffectEvent,
+	useImperativeHandle,
+	type Ref,
 	useContext,
 	useLayoutEffect,
 	useRef,
@@ -27,6 +29,7 @@ type Stamp = Cursor & { duration: number };
 const speeds = [0.75, 1, 1.25, 1.5, 2];
 
 export function BookPlayer({
+	control,
 	story,
 	chapter,
 	privateReader,
@@ -43,6 +46,7 @@ export function BookPlayer({
 	onHeard,
 	onBlock,
 }: {
+	control?: Ref<{ pause: () => void }>;
 	story: Pick<PreparedStory, "editionId" | "bookId" | "id"> &
 		Partial<Pick<PreparedStory, "title" | "author">>;
 	chapter?: ChapterTimeline | undefined;
@@ -414,6 +418,12 @@ export function BookPlayer({
 			clip.player.pause();
 		}
 	}
+	useImperativeHandle(control, () => ({
+		pause() {
+			if (state === "loading") stop();
+			else if (state === "playing") toggle();
+		},
+	}));
 	function changeRate(value: number) {
 		speed.current = value;
 		setRate(value);

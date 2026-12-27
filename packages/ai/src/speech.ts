@@ -37,6 +37,17 @@ export function speechKey(
 		.digest("hex");
 	return provider + "/" + hash + ".mp3";
 }
+// A reviewed translation can only play the recording of this exact text,
+// language, edition and voice. A new revision falls back to text alone.
+export function comparisonClip(
+	scope: string,
+	locale: NarrationLocale,
+	text: string,
+) {
+	const clip = { scope, locale, text, idea: "comparison" };
+	const file = locale + "-" + speechKey("bulbul", clip).slice(7, 23) + ".mp3";
+	return { clip, file };
+}
 const limit = 8 * 1024 * 1024;
 function post(url: string, headers: Record<string, string>, body: object) {
 	return fetch(url, {

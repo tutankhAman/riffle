@@ -1,13 +1,17 @@
+import type { NarrationLocale } from "@riffle/core/languages";
+import { browserSpeech, recognize } from "./browserSpeech";
 import { useEffect, useRef, useState } from "react";
 
 type Session = {
 	controller: AbortController;
 	recorder?: MediaRecorder;
+	speech?: ReturnType<typeof recognize>;
 	timer?: number;
 };
 
 function release(session: Session) {
 	window.clearTimeout(session.timer);
+	session.speech?.cancel();
 	const recorder = session.recorder;
 	if (!recorder) return;
 	recorder.onstop = null;
@@ -18,14 +22,25 @@ function release(session: Session) {
 	delete session.recorder;
 }
 
-export function useDictation(active: boolean, append: (text: string) => void) {
+export function useDictation(
+	active: boolean,
+	append: (text: string) => void,
+	options?:
+		| { owner: string; book?: string | undefined }
+		| { browser: NarrationLocale },
+) {
+	const note = options && "owner" in options ? options : undefined;
+	const browser = options && "browser" in options ? options.browser : undefined;
+	const Recognition = browser && browserSpeech();
 	const current = useRef<Session | null>(null);
 	const [phase, setPhase] = useState<
 		"idle" | "requesting" | "recording" | "transcribing"
 	>("idle");
 	const [notice, setNotice] = useState("");
 	const mimeType =
+		!browser &&
 		typeof MediaRecorder !== "undefined" &&
+		typeof MediaRecorder.isTypeSupported === "function" &&
 		typeof navigator.mediaDevices?.getUserMedia === "function"
 			? [
 					"audio/webm;codecs=opus",
@@ -50,19 +65,39 @@ export function useDictation(active: boolean, append: (text: string) => void) {
 			if (document.hidden) cancel();
 		}
 		document.addEventListener("visibilitychange", hide);
+		window.addEventListener("pagehide", cancel);
 		return () => {
 			document.removeEventListener("visibilitychange", hide);
+			window.removeEventListener("pagehide", cancel);
 			cancel();
 		};
-	}, [active]);
+	}, [active, browser, note?.owner, note?.book]);
 
 	function stop() {
-		const recorder = current.current?.recorder;
+		const session = current.current;
+		if (session?.speech) {
+			window.clearTimeout(session.timer);
+			setPhase("transcribing");
+			session.timer = window.setTimeout(() => {
+				if (current.current !== session) return;
+				cancel();
+				setNotice("No speech detected. Try again or type.");
+			}, 5000);
+			session.speech.stop();
+			return;
+		}
+		const recorder = session?.recorder;
 		if (recorder?.state === "recording") recorder.stop();
 	}
 
 	async function start() {
-		if (!active || current.current || !mimeType) return;
+		if (!active || current.current) return;
+		if (!mimeType && !Recognition) {
+			setNotice(
+				"Tap the microphone on your keyboard to dictate, or type your answer.",
+			);
+			return;
+		}
 		const session: Session = { controller: new AbortController() };
 		current.current = session;
 		setPhase("requesting");
@@ -74,6 +109,23 @@ export function useDictation(active: boolean, append: (text: string) => void) {
 		}
 		let stream: MediaStream | undefined;
 		try {
+			if (browser && Recognition) {
+				session.speech = recognize(
+					Recognition,
+					browser,
+					(text) => {
+						if (current.current !== session) return;
+						append(text);
+						cancel();
+					},
+					fail,
+				);
+				setPhase("recording");
+				session.timer = window.setTimeout(stop, 28000);
+				session.speech.start();
+				return;
+			}
+			if (!mimeType) return fail("Recording unavailable. You can still type.");
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 			if (current.current !== session) {
 				for (const track of stream.getTracks()) track.stop();
@@ -94,15 +146,24 @@ export function useDictation(active: boolean, append: (text: string) => void) {
 				if (!body.size) return fail("No audio recorded. Try again or type.");
 				setPhase("transcribing");
 				try {
-					const response = await fetch("/v1/recall/transcribe", {
-						method: "POST",
-						body,
-						redirect: "error",
-						signal: AbortSignal.any([
-							session.controller.signal,
-							AbortSignal.timeout(20000),
-						]),
-					});
+					const response = await fetch(
+						note ? "/v1/notes/dictate" : "/v1/recall/transcribe",
+						{
+							headers: note
+								? {
+										"x-reader": note.owner,
+										...(note.book ? { "x-book": note.book } : {}),
+									}
+								: {},
+							method: "POST",
+							body,
+							redirect: "error",
+							signal: AbortSignal.any([
+								session.controller.signal,
+								AbortSignal.timeout(20000),
+							]),
+						},
+					);
 					if (response.status === 401) return fail("Sign in again to dictate.");
 					if (!response.ok) throw Error();
 					const { transcript } = await response.json();
@@ -129,5 +190,23 @@ export function useDictation(active: boolean, append: (text: string) => void) {
 			);
 		}
 	}
-	return { available: Boolean(mimeType), phase, notice, start, stop, cancel };
+	const available = Boolean(mimeType || Recognition);
+	const disclosure = !available
+		? "Dictate opens your keyboard. Use its microphone if available."
+		: browser
+			? "Your browser’s speech service may process audio online."
+			: "Dictate sends audio to Sarvam for transcription.";
+	const processing = browser
+		? "Finishing dictation…"
+		: "Transcribing with Sarvam…";
+	return {
+		available,
+		disclosure,
+		processing,
+		phase,
+		notice,
+		start,
+		stop,
+		cancel,
+	};
 }

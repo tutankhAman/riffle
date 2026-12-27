@@ -1,3 +1,5 @@
+import { ThisWeek } from "./ThisWeek";
+import { account } from "../account/port";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { statistics } from "../recall/model";
@@ -76,6 +78,7 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 					</div>
 				))}
 			</dl>
+			<ThisWeek key={account?.owner} stories={stories} />
 			<div className="activity-heading">
 				<h2>Reading activity</h2>
 				<div className="periods">

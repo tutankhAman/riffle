@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 export class BudgetExhausted extends Error {}
 
 const ledgers = {
+	reading: "select coalesce(sum(amount),0) spent from reading_calls",
 	"105b": "select coalesce(sum(amount),0) spent from calls",
 	prism: "select coalesce(sum(amount),0) spent from prism_calls",
 	bulbul: "select coalesce(sum(micro_inr),0) spent from attempts",

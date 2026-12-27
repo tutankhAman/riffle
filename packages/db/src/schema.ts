@@ -1,3 +1,4 @@
+import type { Suggestion } from "@riffle/core/weekly";
 import {
 	foreignKey,
 	boolean,
@@ -148,6 +149,26 @@ export const readers = pgTable(
 		modes: jsonb().$type<Anchors>().notNull().default({}),
 	},
 	(t) => [check("valid_versions", sql`${t.revision}>=0 and ${t.epoch}>=0`)],
+);
+export const weeklyChoices = pgTable(
+	"weekly_choices",
+	{
+		userId: owner().primaryKey(),
+		offsetMinutes: integer("offset_minutes").notNull(),
+		nextAt: date("next_at").notNull().defaultNow(),
+		week: text(),
+		job: text().unique(),
+		expires: date("expires"),
+		candidates: jsonb().$type<Record<string, Omit<Suggestion, "reason">>>(),
+		choice: jsonb().$type<Suggestion>(),
+	},
+	(t) => [
+		index("weekly_choices_next_at").on(t.nextAt),
+		check(
+			"weekly_choices_offset_minutes_check",
+			sql`${t.offsetMinutes} between -840 and 720`,
+		),
+	],
 );
 export const receipts = pgTable(
 	"receipts",

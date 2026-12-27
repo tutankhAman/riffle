@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { connect, tables } from "@riffle/db";
 import { empty } from "@riffle/core/library";
 import { eq } from "drizzle-orm";
-import { synchronize } from "../src/sync";
+import { lockReader, synchronize } from "../src/sync";
 
 test("prepared activity, guest anchors and deletion use the published edition", async () => {
 	const url = process.env.DATABASE_URL;
@@ -228,5 +228,51 @@ test("a new account can edit preferences after importing a retired sample", asyn
 		} finally {
 			await db.$client.close();
 		}
+	}
+});
+
+test("active sync protects the account before writing and never recreates a deleted reader", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use an isolated _test database");
+	const db = connect(url, 2);
+	const owner = crypto.randomUUID();
+	const user = eq(tables.user.id, owner);
+	try {
+		await db
+			.insert(tables.user)
+			.values({ id: owner, email: owner + "@example.com", name: "Reader" });
+		await db.insert(tables.readers).values({ userId: owner, data: empty() });
+		await db.transaction(async (tx) => {
+			expect(await lockReader(tx, owner)).toBeDefined();
+			// A second connection must wait on the user before it can cascade.
+			const unlocked = await db
+				.select({ id: tables.user.id })
+				.from(tables.user)
+				.where(user)
+				.for("update", { skipLocked: true });
+			expect(unlocked).toHaveLength(0);
+			await tx
+				.insert(tables.receipts)
+				.values({ userId: owner, id: crypto.randomUUID(), kind: "visit" });
+		});
+		await db.delete(tables.user).where(user);
+		expect(
+			await synchronize(db, owner, {
+				owner,
+				revision: 0,
+				epoch: 0,
+				kind: "erase",
+			}),
+		).toEqual({ error: "owner" });
+		expect(
+			await db
+				.select()
+				.from(tables.readers)
+				.where(eq(tables.readers.userId, owner)),
+		).toHaveLength(0);
+	} finally {
+		await db.delete(tables.user).where(user);
+		await db.$client.close();
 	}
 });

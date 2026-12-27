@@ -1,3 +1,4 @@
+import { syntheticMic } from "./reader-session";
 import { nextStory } from "../e2e/navigation";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -112,29 +113,6 @@ for (const outcome of ["partial", "offline"]) {
 		await expect(
 			page.getByRole("link", { name: "Revisit passage" }),
 		).toHaveAttribute("href", "#/source/" + idea + "/1");
-	});
-}
-
-async function syntheticMic(page: Page) {
-	await page.addInitScript(() => {
-		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-			value: async () => {
-				sessionStorage.setItem("started", "yes");
-				const ctx = new AudioContext();
-				const destination = ctx.createMediaStreamDestination();
-				const tone = ctx.createOscillator();
-				tone.connect(destination);
-				tone.start();
-				const track = destination.stream.getAudioTracks()[0]!;
-				const stop = track.stop.bind(track);
-				track.stop = () => {
-					stop();
-					sessionStorage.setItem("released", track.readyState);
-					void ctx.close();
-				};
-				return destination.stream;
-			},
-		});
 	});
 }
 

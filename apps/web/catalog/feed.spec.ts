@@ -203,7 +203,7 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 		if (r.url().endsWith("/text")) loads.push(r.url());
 	});
 	await nextStory(page);
-	await expect(page.locator(".pager")).toContainText("30 / 30 · End");
+	await expect(page.locator(".pager .feed-status")).toHaveText("End");
 	await expect(next).toBeDisabled();
 	expect(loads).toEqual([]);
 	await page.keyboard.press("ArrowDown");

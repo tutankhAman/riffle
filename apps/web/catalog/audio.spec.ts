@@ -38,8 +38,14 @@ test("card text and narration switch together and speed carries across cards", a
 	});
 	const rect = (await speaker.boundingBox())!;
 	const setup = (await active.locator(".setup").boundingBox())!;
-	expect(rect.y + rect.height).toBeLessThan(setup.y);
-	expect(rect.x).toBeGreaterThan(setup.x + setup.width * 0.7);
+	if (await active.locator(".desktop-actions").isVisible()) {
+		// Desktop controls sit in a separate strip beside the card.
+		expect(rect.x).toBeGreaterThan(setup.x + setup.width);
+		await expect(speaker).toBeInViewport({ ratio: 1 });
+	} else {
+		expect(rect.y + rect.height).toBeLessThan(setup.y);
+		expect(rect.x).toBeGreaterThan(setup.x + setup.width * 0.7);
+	}
 	const href = await active.locator('[href^="#/read/"]').getAttribute("href");
 	const prefix = "GET /v1/audio/" + href?.split("/").at(-1);
 	await expect.poll(() => requests).toEqual([prefix + "/en"]);
