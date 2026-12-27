@@ -1,3 +1,4 @@
+import { useSelectionGuard } from "../useSelectionGuard";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import {
 	useEffect,
@@ -233,6 +234,7 @@ export function Feed({
 		};
 	}, []);
 
+	useSelectionGuard(start);
 	function begin(event: PointerEvent<HTMLDivElement>) {
 		start.current = null;
 		if (event.pointerType === "touch") userScroll.current = true;

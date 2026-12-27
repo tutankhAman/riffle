@@ -138,3 +138,38 @@ test("a horizontal swipe in Pages moves exactly one page", async ({
 	await expect.poll(pages).toBe(0);
 	await expect(page.locator(".volume")).toHaveAttribute("data-quiet", "false");
 });
+
+test("a handle drag that briefly collapses a selection never becomes a swipe", async ({
+	page,
+}) => {
+	await page.locator(".aa-trigger").click();
+	await page.getByRole("button", { name: "Layout", exact: true }).click();
+	await page.getByRole("button", { name: "Pages", exact: true }).click();
+	await page.getByRole("button", { name: "Close preferences" }).click();
+	const text = page.locator(".volume-text");
+	await expect(text).toHaveAttribute("data-mode", "page");
+	const left = await text.evaluate((el) => el.scrollLeft);
+	await text.evaluate((el) => {
+		const p = el.querySelector("p[data-volume]")!;
+		const fire = (name: string, x: number) =>
+			p.dispatchEvent(
+				new PointerEvent(name, {
+					bubbles: true,
+					button: 0,
+					pointerId: 5,
+					pointerType: "touch",
+					isPrimary: true,
+					clientX: x,
+					clientY: 235,
+				}),
+			);
+		fire("pointerdown", 270);
+		const sel = window.getSelection()!;
+		sel.selectAllChildren(p);
+		document.dispatchEvent(new Event("selectionchange"));
+		sel.collapseToEnd();
+		fire("pointerup", 40);
+	});
+	expect(await text.evaluate((el) => el.scrollLeft)).toBe(left);
+	await expect(page.locator(".volume-name")).toBeVisible();
+});

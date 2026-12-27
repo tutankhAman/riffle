@@ -1,3 +1,4 @@
+import { useSelectionGuard } from "../useSelectionGuard";
 import { useRef, type MouseEvent, type PointerEvent } from "react";
 
 // The page includes the margins, even when the text column is narrow.
@@ -21,10 +22,12 @@ export function usePageGestures(
 ) {
 	const start = useRef<{ x: number; y: number; id: number } | null>(null);
 
+	useSelectionGuard(start);
 	return {
 		onPointerDown(e: PointerEvent<HTMLDivElement>) {
 			start.current =
 				e.isPrimary &&
+				!document.querySelector("dialog[open]") &&
 				e.button === 0 &&
 				onPage(e, quiet) &&
 				window.getSelection()?.isCollapsed !== false
