@@ -52,7 +52,7 @@ export async function resolveBookAudio(
 			ordinal: segments.ordinal,
 			text: purpose === "heading" ? segments.chapter : segments.content,
 			previous:
-				purpose === "translation"
+				purpose === "translation" || purpose === "translatedAudio"
 					? sql<
 							string | null
 						>`(select right(string_agg(prev.content, ' ' order by prev.ordinal), 1000) from source_segments prev where prev.edition_id=${segments.editionId} and prev.ordinal between ${segments.ordinal}-6 and ${segments.ordinal}-1 and prev.chapter=${segments.chapter})`
@@ -94,7 +94,8 @@ export async function resolveBookAudio(
 		(row.depth === "complete" && rights.full !== true)
 	)
 		throw new Unavailable();
-	const parts = reading ? readingSegments(row.text) : speechSegments(row.text);
+	const parts =
+		purpose !== "audio" ? readingSegments(row.text) : speechSegments(row.text);
 	const text = parts[segment];
 	if (!text) throw new Unavailable();
 	let offset = 0;
@@ -109,7 +110,7 @@ export async function resolveBookAudio(
 				: undefined;
 	return {
 		editionId: row.edition,
-		...(reading
+		...(purpose !== "audio"
 			? {
 					previous: [row.previous, ...parts.slice(0, segment)]
 						.filter(Boolean)

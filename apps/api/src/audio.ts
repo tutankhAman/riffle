@@ -1,3 +1,8 @@
+import {
+	translatedSpeech,
+	speechHeaders,
+	readerText,
+} from "./translatedSpeech";
 import { isNarrationLocale } from "@riffle/core/languages";
 import { opening } from "@riffle/db/editorial";
 import { translate } from "./translate";
@@ -31,6 +36,8 @@ const query = t.Object({
 	part: t.Optional(
 		t.Union([t.Literal("book"), t.Literal("card"), t.Literal("translation")]),
 	),
+	phrase: index,
+	fraction: t.Optional(t.Number({ minimum: 0, maximum: 1 })),
 	heading: t.Optional(t.Literal("1")),
 	block: index,
 	segment: index,
@@ -134,7 +141,7 @@ export function audioRoutes(
 			async ({
 				request,
 				params: { idea, locale },
-				query: { part, block, segment, heading },
+				query: { part, block, segment, heading, phrase = 0, fraction },
 				status,
 			}) => {
 				if (request.headers.get("origin") !== origin)
@@ -194,9 +201,11 @@ export function audioRoutes(
 								{ edition: current.editionId },
 								book ? { text: source.text } : fields,
 								locale,
-								reading && "previous" in current ? current.previous : undefined,
+								"previous" in current ? current.previous : undefined,
 							)
 						: fields;
+					const prose =
+						book && translated ? readerText(copy.text!, locale) : undefined;
 					const allowed = async () => {
 						const fresh = await resolve();
 						return (
@@ -206,14 +215,18 @@ export function audioRoutes(
 					};
 					if (part === "card" || reading) {
 						if (!(await allowed())) throw new Unavailable();
-						return Response.json(copy);
+						return Response.json(reading ? { text: prose } : copy);
 					}
+					const spoken =
+						prose !== undefined
+							? translatedSpeech(prose, phrase, fraction)
+							: undefined;
 					const clip: BulbulClip = translated
 						? {
 								...source,
 								locale,
-								text: book
-									? copy.text!
+								text: spoken
+									? spoken.text
 									: [copy.setup, copy.hook].filter(Boolean).join(" "),
 							}
 						: source;
@@ -230,11 +243,7 @@ export function audioRoutes(
 							"X-Speech-Text",
 							encodeURIComponent(current.clip.text),
 						);
-						if (translated)
-							response.headers.set(
-								"X-Translation",
-								encodeURIComponent(clip.text),
-							);
+						if (spoken) speechHeaders(response.headers, spoken);
 						response.headers.set("X-Speech-Offset", String(current.offset));
 						response.headers.set("X-Block", String(current.block));
 						response.headers.set("X-Segment", String(current.segment));

@@ -1,3 +1,8 @@
+import {
+	translatedSpeech,
+	speechHeaders,
+	readerText,
+} from "./translatedSpeech";
 import { readingSegments } from "@riffle/core/speechSegments";
 import { translate } from "./translate";
 import { isNarrationLocale } from "@riffle/core/languages";
@@ -81,6 +86,7 @@ export function privateSpeech(
 		);
 		try {
 			const card = part === "card" || part === "hook";
+			let translated = false;
 			let source = "",
 				spoken = "",
 				start = 0,
@@ -128,8 +134,9 @@ export function privateSpeech(
 					.from(books)
 					.where(match);
 				if (!row?.text) return unavailable();
+				translated = locale !== (row.language ?? "en");
 				const parts =
-					part === "translation"
+					part === "translation" || translated
 						? readingSegments(row.text)
 						: speechSegments(row.text);
 				source = parts[segment] ?? "";
@@ -139,28 +146,33 @@ export function privateSpeech(
 				start = row.text.indexOf(source, start);
 				total = row.size;
 				count = parts.length;
-				spoken =
-					locale === (row.language ?? "en")
-						? source
-						: (
-								await localize(
-									db,
-									{ book: id },
-									{ text: source },
-									locale,
-									part === "translation"
-										? row.text.slice(Math.max(0, start - 700), start)
-										: undefined,
-								)
-							).text!;
+				spoken = !translated
+					? source
+					: (
+							await localize(
+								db,
+								{ book: id },
+								{ text: source },
+								locale,
+								row.text.slice(Math.max(0, start - 700), start),
+							)
+						).text!;
 			}
+			if (translated) spoken = readerText(spoken, locale);
 			if (part === "translation")
 				return Response.json(
 					{ text: spoken },
 					{ headers: { "Cache-Control": "private, no-store" } },
 				);
+			const partAudio = translated
+				? translatedSpeech(
+						spoken,
+						Number(query.get("phrase") ?? 0),
+						query.has("fraction") ? Number(query.get("fraction")) : undefined,
+					)
+				: undefined;
 			const clip: BulbulClip = {
-				text: spoken,
+				text: partAudio?.text ?? spoken,
 				locale,
 				idea: card ? "hook/" + query.get("number") : block + "/" + segment,
 				scope: "private/" + id,
@@ -184,7 +196,7 @@ export function privateSpeech(
 			if (card) return response;
 			const h = response.headers;
 			h.set("X-Speech-Text", encodeURIComponent(source));
-			if (spoken !== source) h.set("X-Translation", encodeURIComponent(spoken));
+			if (partAudio) speechHeaders(h, partAudio);
 			h.set("X-Speech-Offset", String(start));
 			h.set("X-Block", String(block));
 			h.set("X-Segment", String(segment));
