@@ -1,4 +1,3 @@
-import { queueReaderTour } from "../reader/tourState";
 import { account, bind, type AccountPort } from "../account/port";
 import { useSyncExternalStore } from "react";
 import { get, set } from "idb-keyval";
@@ -85,10 +84,7 @@ export function update(change: (current: ReaderData) => ReaderData) {
 	const data = change(state.data);
 	if (data === state.data) return false;
 	if (account) {
-		const firstSetup =
-			account.owner && !state.data.taste.introduced && data.taste.introduced;
 		account.change(state.data, data);
-		if (firstSetup && account.owner) queueReaderTour(account.owner);
 		return true;
 	}
 	publish({ ...state, data });

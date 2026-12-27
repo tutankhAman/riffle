@@ -1,3 +1,4 @@
+import { pageDirection } from "./usePageGestures";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import "./reader-tour.css";
@@ -19,21 +20,29 @@ export function ReaderTour({
 				[
 					'[aria-label="Next page"]',
 					"Turn the page",
-					paged
-						? phone
-							? "Swipe left to advance, right to go back. Tap the middle to toggle controls."
-							: "Use the arrow keys or click either edge to turn pages. Click the middle to hide or show controls."
-						: "Scroll or use the arrows. Tap the middle to toggle controls.",
+					phone
+						? "Tap right to go forward, left to go back. Tap the middle to hide or show controls." +
+							(paged ? " You can also swipe." : "")
+						: "Click the right or left side to turn pages, or use the arrow keys. Click the middle to toggle controls.",
 				],
 				[
 					".volume-contents",
 					"Find a chapter",
-					"Open the chapter list to jump ahead or revisit an earlier section.",
+					phone
+						? "Tap the list beside the back arrow to jump to a chapter."
+						: "Open the chapter list beside the back arrow to jump to a chapter.",
 				],
 				[
 					".aa-trigger",
 					"Make it yours",
-					"Use Aa for text size, theme, reading mode and language.",
+					phone
+						? "Tap Aa to change text size, theme and reading mode. Choose your language under “Read and listen in”."
+						: "Open Aa to change text size, theme and reading mode.",
+				],
+				[
+					".volume-bar .language-trigger",
+					"Choose a language",
+					"Use this menu to change the language for reading and listening.",
 				],
 				[
 					'[aria-label="Passage tools"]',
@@ -45,7 +54,9 @@ export function ReaderTour({
 				[
 					".audio-trigger",
 					"Listen along",
-					"Start listening here. Pause or change the speed in the player.",
+					phone
+						? "Tap the headphones below to listen. Pause or change speed in the player."
+						: "Start listening from the toolbar. The player lets you pause or change speed.",
 				],
 				[
 					".pico-trigger",
@@ -58,6 +69,7 @@ export function ReaderTour({
 	const [available, show] = useState<string[]>();
 	const steps = all.filter(([s]) => !available || available.includes(s));
 	const [selector, title, copy] = steps[index]!;
+	const directional = index === 0;
 
 	const last = index === steps.length - 1;
 	useLayoutEffect(() => {
@@ -79,7 +91,7 @@ export function ReaderTour({
 		}
 		function position() {
 			const box = target!.getBoundingClientRect();
-			const center = box.left + box.width / 2;
+			const center = directional ? innerWidth / 2 : box.left + box.width / 2;
 			const above = box.top > innerHeight / 2;
 			// Keep the audio player and Pico usable while pointing at the footer.
 			const top = target!.closest(".volume-footer")
@@ -91,7 +103,7 @@ export function ReaderTour({
 							box.top,
 					)
 				: box.top;
-			el.toggleAttribute("data-lifted", top < box.top);
+			el.toggleAttribute("data-lifted", directional || top < box.top);
 			const left = Math.max(
 				12,
 				Math.min(innerWidth - el.offsetWidth - 12, center - el.offsetWidth / 2),
@@ -119,9 +131,22 @@ export function ReaderTour({
 		observer.observe(root);
 		window.addEventListener("resize", position);
 		function outside(e: Event) {
+			if (
+				directional &&
+				e instanceof PointerEvent &&
+				e.target instanceof Element &&
+				e.target.closest(".volume-text,.volume-paper") &&
+				!e.target.closest("button,a,dialog") &&
+				pageDirection(root, e.clientX)
+			)
+				return;
 			if (!el.contains(e.target as Node)) close();
 		}
+		function selection() {
+			if (window.getSelection()?.isCollapsed === false) close();
+		}
 		function key(e: KeyboardEvent) {
+			if (directional && ["ArrowLeft", "ArrowRight"].includes(e.key)) return;
 			if (e.key === "Escape") {
 				e.preventDefault();
 				e.stopPropagation();
@@ -131,6 +156,7 @@ export function ReaderTour({
 			)
 				close();
 		}
+		document.addEventListener("selectionchange", selection);
 		document.addEventListener("pointerdown", outside, true);
 		document.addEventListener("wheel", outside, true);
 		document.addEventListener("keydown", key, true);
@@ -138,13 +164,19 @@ export function ReaderTour({
 			target.classList.remove("tour-focus");
 			observer.disconnect();
 			window.removeEventListener("resize", position);
+			document.removeEventListener("selectionchange", selection);
 			document.removeEventListener("pointerdown", outside, true);
 			document.removeEventListener("wheel", outside, true);
 			document.removeEventListener("keydown", key, true);
 		};
-	}, [selector, index, last, close, available, all]);
+	}, [selector, index, last, close, available, all, directional]);
 	return (
-		<aside className="reader-tour" ref={card} aria-label="Reader tour">
+		<aside
+			data-directions={directional}
+			className="reader-tour"
+			ref={card}
+			aria-label="Reader tour"
+		>
 			<div aria-live="polite" aria-atomic="true">
 				<header>
 					<strong>{title}</strong>

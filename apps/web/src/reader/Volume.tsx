@@ -840,7 +840,12 @@ function Pages({
 					</button>
 				</div>
 				{data && tour && (
-					<ReaderTour phone={phone} paged={paged} close={closeTour} />
+					<ReaderTour
+						key={phone ? "phone" : "desktop"}
+						phone={phone}
+						paged={paged}
+						close={closeTour}
+					/>
 				)}
 			</div>
 		</FollowNarration>

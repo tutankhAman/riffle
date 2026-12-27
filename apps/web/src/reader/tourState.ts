@@ -1,12 +1,11 @@
-// Only accounts finishing setup on this device should see a first-read tour.
-const key = (owner: string) => "riffle:reader-tour:" + owner;
+// Only accounts created on this device should see a first-read tour.
+const key = (owner: string) => "riffle:signup-tour:" + owner;
 const pending = new Set<string>();
 export function queueReaderTour(owner: string) {
-	pending.add(owner);
 	try {
 		localStorage.setItem(key(owner), "pending");
 	} catch {
-		/* Memory still covers this visit. */
+		pending.add(owner);
 	}
 }
 export function pendingTour(owner?: string) {

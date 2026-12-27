@@ -1,6 +1,13 @@
 import { useSelectionGuard } from "../useSelectionGuard";
 import { useRef, type MouseEvent, type PointerEvent } from "react";
 
+// The first tour step and the reader share exactly the same tap zones.
+export function pageDirection(reader: Element, clientX: number) {
+	const bounds = reader.getBoundingClientRect();
+	const x = (clientX - bounds.left) / bounds.width;
+	return x < 1 / 3 ? -1 : x > 2 / 3 ? 1 : 0;
+}
+
 // The page includes the margins, even when the text column is narrow.
 // Keep player controls, dialogs and buttons out of the gesture surface.
 function onPage(event: MouseEvent<HTMLDivElement>, quiet: boolean) {
@@ -90,10 +97,8 @@ export function usePageGestures(
 				window.getSelection()?.isCollapsed === false
 			)
 				return;
-			const bounds = e.currentTarget.getBoundingClientRect();
-			const x = (from.x - bounds.left) / bounds.width;
-			if (x < 1 / 3) turn(-1);
-			else if (x > 2 / 3) turn(1);
+			const direction = pageDirection(e.currentTarget, from.x);
+			if (direction) turn(direction);
 			else toggle();
 		},
 	};

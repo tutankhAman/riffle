@@ -89,3 +89,24 @@
 .reader-tour[data-lifted]::after {
 	display: none;
 }
+
+/* Practice on the page itself. The cues never capture touches or selection. */
+.volume:has(.reader-tour[data-directions="true"]) .volume-paper:before,
+.volume:has(.reader-tour[data-directions="true"]) .volume-paper:after {
+	content: "";
+	position: absolute;
+	top: 45%;
+	width: 8px;
+	height: 8px;
+	border: solid var(--accent);
+	border-width: 2px 2px 0 0;
+	pointer-events: none;
+}
+.volume:has(.reader-tour[data-directions="true"]) .volume-paper:before {
+	left: clamp(7px, 2vw, 32px);
+	transform: rotate(-135deg);
+}
+.volume:has(.reader-tour[data-directions="true"]) .volume-paper:after {
+	right: clamp(7px, 2vw, 32px);
+	transform: rotate(45deg);
+}
