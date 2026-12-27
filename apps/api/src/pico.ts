@@ -1,3 +1,4 @@
+import { issueMinute, claimMinute } from "./picoMinutes";
 import { localCeiling, localSpend } from "@riffle/ai/budget";
 import type { createAuth } from "@riffle/auth/server";
 import { tables, type Database } from "@riffle/db";
@@ -287,10 +288,17 @@ export function picoRoutes(
 					?.user.id;
 				if (!user || owner !== user) return fail(403);
 			}
+			const ticket = request.headers.get("x-pico-minute");
+			if (!ticket || ticket.length !== 36) return fail(400);
 			if (!voiceConfig(true)) return fail(503);
 			try {
+				const next = await claimMinute(db, owner ?? undefined, ticket);
+				if (!next) return fail(409);
 				await meterReading(db, "voice", 60, 4200000);
-				return new Response(null, { status: 204 });
+				return new Response(null, {
+					status: 204,
+					headers: { "x-pico-minute": next },
+				});
 			} catch {
 				return fail(503);
 			}
@@ -350,6 +358,7 @@ export function picoRoutes(
 						);
 						return respond({
 							url: session.url,
+							minute: await issueMinute(db, user),
 							question: session.question,
 							language: session.language,
 							variables: {

@@ -181,18 +181,22 @@ test("voice keeps both speakers beyond a minute, ignores silent frames and relea
 	});
 	let ws: WebSocketRoute | undefined;
 	let renewals = 0;
+	let ticket = crypto.randomUUID();
 	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
 		ws = s;
 		s.onMessage(() => {});
 	});
 	await page.route("**/v1/pico/minute", (r) => {
+		expect(r.request().headers()["x-pico-minute"]).toBe(ticket);
 		renewals++;
-		return r.fulfill({ status: 204 });
+		ticket = crypto.randomUUID();
+		return r.fulfill({ status: 204, headers: { "x-pico-minute": ticket } });
 	});
 	await page.route("**/v1/pico", (r) =>
 		r.fulfill({
 			json: {
 				url: "wss://call.sarvam.ai/pico",
+				minute: ticket,
 				question: "What’s on your mind?",
 				variables: { book_title: "Pride and Prejudice" },
 				language: "en",
@@ -286,6 +290,7 @@ test("closing Pico cancels the live session and does not retain the conversation
 		r.fulfill({
 			json: {
 				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
 				question: "What’s on your mind?",
 				variables: { book_title: "Meditations" },
 				language: "en",

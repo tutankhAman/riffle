@@ -102,6 +102,7 @@ export function startSession(options: Options) {
 		renewal = 0,
 		deadline = 0,
 		lastSound = 0;
+	let ticket = "";
 	let paidThrough = 0,
 		waitingForSound = false;
 	function activity() {
@@ -131,12 +132,17 @@ export function startSession(options: Options) {
 		try {
 			const response = await fetch("/v1/pico/minute", {
 				method: "POST",
-				headers: user?.owner ? { "x-reader": user.owner } : {},
+				headers: {
+					"x-pico-minute": ticket,
+					...(user?.owner ? { "x-reader": user.owner } : {}),
+				},
 				redirect: "error",
 				signal,
 			});
 			if (signal.aborted) return;
 			if (!response.ok) return exhausted();
+			ticket = response.headers.get("x-pico-minute") ?? "";
+			if (!ticket) return exhausted();
 			window.clearTimeout(deadline);
 			reserveNext();
 		} catch {
@@ -320,6 +326,7 @@ export function startSession(options: Options) {
 			const session = await response.json();
 			signal.throwIfAborted();
 			const url = new URL(session.url);
+			if (options.pico) ticket = session.minute;
 			if (
 				url.protocol !== "wss:" ||
 				!url.hostname.endsWith(".sarvam.ai") ||
@@ -328,7 +335,10 @@ export function startSession(options: Options) {
 				url.port ||
 				url.hash ||
 				(options.pico
-					? !session.variables || typeof session.question !== "string"
+					? !session.variables ||
+						typeof session.question !== "string" ||
+						typeof ticket !== "string" ||
+						ticket.length !== 36
 					: session.question !== options.question ||
 						session.followUp !== followUp[options.language]) ||
 				session.language !== options.language

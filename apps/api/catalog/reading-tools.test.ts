@@ -409,3 +409,26 @@ test("Pico resolves every complete catalog book and rejects mismatched anchors",
 		}),
 	).toBeUndefined();
 });
+
+test("voice renewals are scoped, time bounded and consumed once across concurrent requests", async () => {
+	const { issueMinute, claimMinute } = await import("../src/picoMinutes");
+	const { sql } = await import("drizzle-orm");
+	const a = await reader(),
+		b = await reader();
+	const token = await issueMinute(db, a.userId);
+	expect(await claimMinute(db, a.userId, token)).toBeUndefined();
+	await db.execute(sql`update pico_minutes set due=now() where token=${token}`);
+	expect(await claimMinute(db, b.userId, token)).toBeUndefined();
+	expect(await claimMinute(db, undefined, token)).toBeUndefined();
+	const claimed = await Promise.all(
+		Array.from({ length: 6 }, () => claimMinute(db, a.userId, token)),
+	);
+	const next = claimed.filter(Boolean);
+	expect(next).toHaveLength(1);
+	expect(await claimMinute(db, a.userId, token)).toBeUndefined();
+	await db.execute(
+		sql`update pico_minutes set due=now()-interval '40 seconds' where token=${next[0]}`,
+	);
+	expect(await claimMinute(db, a.userId, next[0]!)).toBeUndefined();
+	expect((await call("/v1/pico/minute", {}, a.headers)).status).toBe(400);
+});

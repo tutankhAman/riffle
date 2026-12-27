@@ -390,3 +390,13 @@ export const translations = pgTable(
 	},
 	(t) => [index().on(t.book), index().on(t.edition)],
 );
+
+export const picoMinutes = pgTable(
+	"pico_minutes",
+	{
+		token: text().primaryKey(),
+		userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+		due: date("due").notNull(),
+	},
+	(t) => [index("pico_minutes_due").on(t.due)],
+);

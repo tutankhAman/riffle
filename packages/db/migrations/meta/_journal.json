@@ -85,6 +85,13 @@
 			"when": 1798400002000,
 			"tag": "0011_weekly",
 			"breakpoints": true
+		},
+		{
+			"idx": 12,
+			"version": "7",
+			"when": 1798400003000,
+			"tag": "0012_pico_minutes",
+			"breakpoints": true
 		}
 	]
 }
