@@ -22,16 +22,26 @@ export function browserSpeech() {
 	return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
 }
 
+// Each result list is a fresh snapshot, including revisions to the last words.
+export function spokenText(results: SpeechRecognitionResultList) {
+	return Array.from(results, (result) => result[0]?.transcript.trim())
+		.filter(Boolean)
+		.join(" ");
+}
+
 export function recognize(
 	Recognition: Constructor,
 	language: NarrationLocale,
+	preview: (text: string) => void,
 	accept: (text: string) => void,
 	fail: (message: string) => void,
 ) {
 	const recognition = new Recognition();
 	recognition.lang = languageTag(language) + "-IN";
-	recognition.continuous = false;
-	recognition.interimResults = false;
+	recognition.continuous = true;
+	recognition.interimResults = true;
+	let latest = "";
+	let stopping = false;
 	recognition.onerror = ({ error }) =>
 		fail(
 			error === "not-allowed" || error === "service-not-allowed"
@@ -41,17 +51,27 @@ export function recognize(
 					: "Couldn’t dictate. Try the microphone on your keyboard or type.",
 		);
 	recognition.onresult = ({ results }) => {
-		const text = Array.from(results)
-			.filter((result) => result.isFinal)
-			.map((result) => result[0]?.transcript.trim())
-			.filter(Boolean)
-			.join(" ");
-		if (text) accept(text);
+		latest = spokenText(results);
+		preview(latest);
+		if (
+			stopping &&
+			latest &&
+			Array.from(results).every((result) => result.isFinal)
+		)
+			accept(latest);
 	};
-	recognition.onend = () => fail("No speech detected. Try again or type.");
+	function finish() {
+		if (latest) accept(latest);
+		else fail("No speech detected. Try again or type.");
+	}
+	recognition.onend = finish;
 	return {
 		start: () => recognition.start(),
-		stop: () => recognition.stop(),
+		stop: () => {
+			stopping = true;
+			recognition.stop();
+		},
+		finish,
 		cancel() {
 			recognition.onresult = recognition.onerror = recognition.onend = null;
 			recognition.abort();

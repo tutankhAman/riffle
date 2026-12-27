@@ -18,7 +18,7 @@ import {
 } from "@riffle/core/conversation";
 import { discoverLanguage } from "@riffle/core/languages";
 import { currentData } from "../library/session";
-import { useDictation } from "./useDictation";
+import { useDictation, withDictation } from "./useDictation";
 import { startSession } from "./voiceSession";
 import "./conversation.css";
 
@@ -71,9 +71,8 @@ export default function Conversation({
 	const active = call === "connecting" || call === "live";
 	const voice = useDictation(
 		!active,
-		(words) =>
-			change((current) => [current.trimEnd(), words].filter(Boolean).join(" ")),
-		speak ? undefined : { browser: language },
+		(words) => change((current) => withDictation(current, words)),
+		speak ? { sarvam: language } : { browser: language },
 	);
 	const locked = active || voice.phase !== "idle";
 	const canCall =
@@ -209,7 +208,8 @@ export default function Conversation({
 			<textarea
 				id="talk-draft"
 				readOnly={locked}
-				value={text}
+				ref={voice.field}
+				value={withDictation(text, voice.preview)}
 				dir="auto"
 				rows={4}
 				maxLength={2000}

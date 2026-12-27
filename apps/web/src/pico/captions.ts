@@ -1,3 +1,4 @@
+import { spokenText } from "../recall/browserSpeech";
 import { languageTag, type NarrationLocale } from "@riffle/core/languages";
 
 // Use only installed, offline speech packs. Never ask the browser's cloud
@@ -29,6 +30,7 @@ export async function previewSpeech(
 	language: NarrationLocale,
 	signal: AbortSignal,
 	show: (text: string) => void,
+	mode: "turn" | "dictation" = "turn",
 ) {
 	const api = window as Window & {
 		SpeechRecognition?: Recognizer;
@@ -53,6 +55,11 @@ export async function previewSpeech(
 		recognizer.continuous = true;
 		recognizer.interimResults = true;
 		recognizer.onresult = ({ results, resultIndex }) => {
+			if (signal.aborted) return;
+			if (mode === "dictation") {
+				show(spokenText(results).slice(0, 4000));
+				return;
+			}
 			// The agent's own transcript is authoritative, including punctuation.
 			const parts: string[] = [];
 			for (let i = resultIndex; i < results.length; i++) {
