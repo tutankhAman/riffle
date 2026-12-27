@@ -26,8 +26,8 @@ For EPUB, PDF and TXT uploads, see [Private books](docs/private-books.md). You c
 
 ## Try the reading journey
 
-1. Open [Pride and Prejudice](http://127.0.0.1:4176/#/book/pride-and-prejudice-v1-1) for the English or Hindi audio preview and transcript. In Discover, swipe **left** on a card to open its passage. The phone wordmark hides as you scroll down and returns when you scroll up.
-2. Open [the first passage](http://127.0.0.1:4176/#/read/pride-and-prejudice-v1-1). Select text in one paragraph or tap **Passage tools**. Choose **Translate** on the opening paragraph, pick one of ten Indian languages and tap **Listen**. **Add note** saves a thought on this device. Reopen, edit or remove it in Library.
+1. Open [Pride and Prejudice](http://127.0.0.1:4176/book/pride-and-prejudice-v1-1) for the English or Hindi audio preview and transcript. In Discover, swipe **left** on a card to open its passage. The phone wordmark hides as you scroll down and returns when you scroll up.
+2. Open [the first passage](http://127.0.0.1:4176/read/pride-and-prejudice-v1-1). Select text in one paragraph or tap **Passage tools**. Choose **Translate** on the opening paragraph, pick one of ten Indian languages and tap **Listen**. **Add note** saves a thought on this device. Reopen, edit or remove it in Library.
 3. Read the highlighted passage with the tab in focus. Once it counts as read, wait 30 seconds. Open **Reading stats → This week** or move to the next Discover card. Type, use **Dictate**, or choose **Talk it through** for an English or Hindi question. Review your draft before submitting. Compare the answer to the source, revisit your note and continue reading.
 4. Return to **Reading stats** for active days, reading time and one next step. Signed-in readers can opt into weekly Cowork suggestions on configured installations.
 
@@ -83,7 +83,7 @@ Set `RIFFLE_RECORD=1` when running `bun run e2e` to capture silent browser video
 
 ## Source reading and Book Mode
 
-From the lighthouse quote, open the ledger and choose **Read the passage** for the continuous three-chapter edition. Source links such as `#/source/mirror/3` address one-based paragraphs. The sticky toolbar shows the active chapter and paragraph. **Options** can flag a mismatch locally, switch to Book Mode or return to discovery.
+From the lighthouse quote, open the ledger and choose **Read the passage** for the continuous three-chapter edition. Source links such as `/source/mirror/3` address one-based paragraphs. The sticky toolbar shows the active chapter and paragraph. **Options** can flag a mismatch locally, switch to Book Mode or return to discovery.
 
 Open book details to read cards from the beginning or resume. Guest positions in continuous reading and Book Mode are stored separately in IndexedDB. The mixed feed keeps its own browser history anchor. A partial edition ends at its available excerpt. Editorial retellings do not provide source text.
 

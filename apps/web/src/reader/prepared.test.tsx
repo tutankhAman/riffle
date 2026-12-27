@@ -46,7 +46,7 @@ test("a Hindi hook keeps the English answer distinct from credited source exposu
 		html.indexOf("data-paragraph"),
 	);
 	expect(html.match(/data-paragraph=/g)).toHaveLength(1);
-	expect(html).toContain("#/source/rain-v1-2/1");
+	expect(html).toContain("/source/rain-v1-2/1");
 	expect(html).toContain("Listen from here");
 	expect(html).toContain("From beginning");
 	expect(html).not.toContain("<audio");
@@ -74,6 +74,6 @@ test("the next words precede the guide and its independently credited passage", 
 	expect(html.indexOf("A flash lit the stage.")).toBeLessThan(
 		html.indexOf(story.setup),
 	);
-	expect(html).toContain("#/volume/rain-v1-2/12");
+	expect(html).toContain("/volume/rain-v1-2/12");
 	expect(html.match(/data-paragraph=/g)).toHaveLength(1);
 });

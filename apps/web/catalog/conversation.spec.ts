@@ -55,10 +55,10 @@ async function conversation(
 				},
 			});
 		});
-		await page.goto("/#/read/" + idea);
+		await page.goto("/read/" + idea);
 		await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 		await page.clock.runFor(9600);
-		await page.goto("/#/stats");
+		await page.goto("/stats");
 		await expect(page.locator(".this-week")).toContainText(
 			"1 of the last 7 days",
 		);
@@ -182,7 +182,7 @@ test("leaving Stats closes the call and releases the microphone", async ({
 	baseURL,
 }) => {
 	await conversation(page, baseURL, async (_say, _socket, submitted) => {
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await expect(page.locator(".talk-panel")).toHaveCount(0);
 		expect(submitted).toHaveLength(0);
 	});

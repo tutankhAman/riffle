@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ hasTouch: true });
 
 test.beforeEach(async ({ page }) => {
-	await page.goto("/#/volume/pride-and-prejudice-v1-1/0");
+	await page.goto("/volume/pride-and-prejudice-v1-1/0");
 	const text = page.locator(".volume-text");
 	await expect(text).toBeVisible();
 	await page.evaluate(async () => {

@@ -57,7 +57,7 @@ function SidebarBook({
 	const print = coverUrl(story.bookId);
 	const read = entry && progress(story, entry);
 	const target = useResumeTarget(story, entry);
-	const href = entry ? target.href : "#/book/" + story.id;
+	const href = entry ? target.href : "/book/" + story.id;
 	const label = [story.title, story.author, read?.label]
 		.filter(Boolean)
 		.join(" · ");
@@ -300,7 +300,7 @@ export function Sidebar({
 									href={
 										path === "discover" && page !== "discover"
 											? mixedLink
-											: "#/" + path
+											: "/" + path
 									}
 									onClick={openLink}
 									aria-label={label}
@@ -328,7 +328,7 @@ export function Sidebar({
 			</div>
 			<a
 				className="side-profile"
-				href="#/profile"
+				href="/profile"
 				onClick={openLink}
 				aria-label="Profile"
 				title="Profile"

@@ -104,7 +104,7 @@ export function Profile({
 				<div className="actions">
 					{live &&
 						(owner === "guest" ? (
-							<a className="pill" href="#/login" onClick={openLink}>
+							<a className="pill" href="/login" onClick={openLink}>
 								<UserRound aria-hidden="true" />
 								Log in or sign up
 							</a>
@@ -122,7 +122,7 @@ export function Profile({
 								Manage account
 							</button>
 						))}
-					<a className="pill" href="#/stats" onClick={openLink}>
+					<a className="pill" href="/stats" onClick={openLink}>
 						<ChartNoAxesColumn aria-hidden="true" /> Reading stats
 					</a>
 				</div>

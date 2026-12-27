@@ -19,7 +19,7 @@ Run the [local setup](../README.md#run-the-integrated-reader) and follow the [wa
 
 Only a new Riffle signup queues the tour in that browser. Signing in, finishing setup on an existing account and reading as a guest leave it off. Try tapping or clicking either side during the first tip to turn real pages. The phone tour shows where to find languages in Aa. Desktop readers get a separate tip on the toolbar language menu. Choose **Skip tour** or press Escape to end it. Opening a book directly for listening defers the tour. No microphone access or provider request is needed for the tips.
 
-Add `?preview=reader` before the URL hash to replay the tour without changing the account’s tour status. For example, open `/?preview=reader#/volume/pride-and-prejudice-v1-1/0` and refresh to restart. Remove the query to return to ordinary reading.
+Add `?preview=reader` to the book URL to replay the tour without changing the account’s tour status. For example, open `/volume/pride-and-prejudice-v1-1/0?preview=reader` and refresh to restart. Remove the query to return to ordinary reading.
 
 [Phone](visuals/reader-tour/phone.png) · [Reading controls](visuals/reader-tour/controls.png) · [Midnight with large text](visuals/reader-tour/midnight.png)
 

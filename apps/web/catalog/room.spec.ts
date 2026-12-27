@@ -9,7 +9,7 @@ test(
 		await page.addInitScript(() =>
 			localStorage.setItem("riffle:mute-hooks", "true"),
 		);
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await expect(
 			page.getByRole("heading", { name: "Library", exact: true }),
 		).toBeVisible();
@@ -28,7 +28,7 @@ test(
 			await expect(room).toHaveCount(0);
 			if (await menu.isVisible())
 				await page.getByRole("button", { name: "Close sidebar" }).click();
-			await page.goto("/#/room");
+			await page.goto("/room");
 			await expect(
 				page.getByRole("heading", { name: "Page unavailable" }),
 			).toBeVisible();
@@ -36,7 +36,7 @@ test(
 			return;
 		}
 		await room.click();
-		await expect(page).toHaveURL(/#\/room$/);
+		await expect(page).toHaveURL(/\/room$/);
 		if (await menu.isVisible())
 			await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
 		else await expect(room).toHaveAttribute("aria-current", "page");
@@ -66,10 +66,10 @@ test(
 		await expect(page.getByText(/No matches/)).toBeVisible();
 		await input.fill("Austen");
 		await expect(page.locator(".room .book").first()).toBeVisible();
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await page.getByRole("button", { name: "Liked", exact: true }).click();
 		await expect(page.getByText(/No books here/)).toBeVisible();
-		await page.goto("/#/stats");
+		await page.goto("/stats");
 		await page.getByRole("button", { name: "Month", exact: true }).click();
 		await expect(page.getByText(/three days this month/)).toBeVisible();
 	},
@@ -78,7 +78,7 @@ test(
 test("passage playback clears navigation and aligns with the text", async ({
 	page,
 }) => {
-	await page.goto("/#/source/the-prince-v1-19/1");
+	await page.goto("/source/the-prince-v1-19/1");
 	const player = page.locator(".book-audio");
 	await expect(player).toBeVisible();
 	const bounds = await player.boundingBox();

@@ -25,6 +25,19 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	expect(html.headers.get("content-security-policy")).toContain(
 		"frame-ancestors 'none'",
 	);
+	for (const route of [
+		"/for-you",
+		"/discover",
+		"/volume/book-v1-1/4?resume",
+		"/source/mirror/3",
+		"/library",
+		"/login/signup",
+	]) {
+		const response = await read(route);
+		expect(response.status).toBe(200);
+		expect(response.headers.get("content-type")).toContain("text/html");
+		expect(response.headers.get("cache-control")).toBe("no-cache");
+	}
 	const art = await read("/assets/book-12345678.webp");
 	expect(art.headers.get("content-type")).toBe("image/webp");
 	expect(art.headers.get("cache-control")).toContain("immutable");

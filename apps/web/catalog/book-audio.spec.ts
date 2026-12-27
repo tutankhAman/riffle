@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 		preloaded.push(route.request().url());
 		return route.abort();
 	});
-	await page.goto("/#/idea/" + idea);
+	await page.goto("/idea/" + idea);
 	await expect(
 		page.getByRole("button", { name: "Listen from here" }),
 	).toBeVisible();
@@ -220,7 +220,7 @@ test("the exact spoken span advances within a paragraph and clears on stop", asy
 test("full-book playback follows the spoken text across sections and clears it on stop", async ({
 	page,
 }) => {
-	await page.goto("/#/volume/" + idea + "/24");
+	await page.goto("/volume/" + idea + "/24");
 	await expect(page.locator('[data-volume="24"]')).toBeVisible();
 	await page.route(endpoint, (route) =>
 		recording(
@@ -255,7 +255,7 @@ test("full-book playback follows the spoken text across sections and clears it o
 test("reader controls skip across clips and Library resumes at the paused time", async ({
 	page,
 }) => {
-	await page.goto("/#/volume/" + idea + "/0");
+	await page.goto("/volume/" + idea + "/0");
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	const requests: number[] = [];
@@ -322,7 +322,7 @@ test("reader controls skip across clips and Library resumes at the paused time",
 	expect(paused).toBeGreaterThan(1);
 	await button("Collapse audiobook").click();
 	await expect(player).toBeHidden();
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await page
 		.locator(".current-book")
 		.getByRole("link", { name: "Listen" })
@@ -340,7 +340,7 @@ test("reader controls skip across clips and Library resumes at the paused time",
 test("manual reading after pausing becomes the shared bookmark", async ({
 	page,
 }) => {
-	await page.goto("/#/volume/" + idea + "/0");
+	await page.goto("/volume/" + idea + "/0");
 	await page.route(endpoint, (route) =>
 		recording(route, 0, true, "It is a truth universally acknowledged"),
 	);
@@ -355,7 +355,7 @@ test("manual reading after pausing becomes the shared bookmark", async ({
 	await expect(
 		page.getByRole("button", { name: "Return to narration" }),
 	).toBeVisible();
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(page.getByRole("link", { name: "Resume book" })).toHaveAttribute(
 		"href",
 		/\/[1-9]\d*\?resume$/,
@@ -365,7 +365,7 @@ test("manual reading after pausing becomes the shared bookmark", async ({
 test("chapter slider seeks across paragraphs without playing while paused", async ({
 	page,
 }) => {
-	await page.goto("/#/volume/" + idea + "/0");
+	await page.goto("/volume/" + idea + "/0");
 	const requests: number[] = [];
 	await page.route(endpoint, (route) => {
 		const params = new URL(route.request().url()).searchParams;
@@ -423,7 +423,7 @@ test("phone listening button follows scroll direction with both bars", async ({
 	browserName,
 }) => {
 	test.skip(page.viewportSize()!.width > 600);
-	await page.goto("/#/volume/" + idea + "/0");
+	await page.goto("/volume/" + idea + "/0");
 	await page.route(endpoint, (route) =>
 		recording(route, 0, true, "It is a truth universally acknowledged"),
 	);

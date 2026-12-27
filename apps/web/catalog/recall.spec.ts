@@ -9,7 +9,7 @@ const paragraph = `[data-chapter="${idea}"][data-paragraph="1"]`;
 async function openReview(page: Page) {
 	const source = page.locator(paragraph);
 	await page.clock.install();
-	await page.goto("/#/idea/" + idea);
+	await page.goto("/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -24,7 +24,7 @@ async function openReview(page: Page) {
 	await page.clock.fastForward(31000);
 	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
 	await nextStory(page);
-	await expect(page).toHaveURL(/#\/discover/);
+	await expect(page).toHaveURL(/\/discover/);
 	await expect(page.locator('[data-active="true"] img').first()).toBeVisible();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"What do neighboring families treat the new tenant as?",
@@ -61,7 +61,7 @@ test("delayed recall keeps feedback after submission and reopens the credited pa
 		{ idea, answer: "A potential match for their daughters." },
 	]);
 	await page.getByRole("link", { name: "Revisit passage" }).click();
-	await expect(page).toHaveURL(new RegExp("#/source/" + idea + "/1$"));
+	await expect(page).toHaveURL(new RegExp("/source/" + idea + "/1$"));
 	await expect(source).toContainText(
 		"the rightful property of some one or other",
 	);
@@ -74,7 +74,7 @@ test("a direct edition link stays readable during a mixed feed outage", async ({
 	await page.route("**/v1/feed", (route) =>
 		route.fulfill({ status: 503, json: { error: "feed unavailable" } }),
 	);
-	await page.goto("/#/idea/" + idea);
+	await page.goto("/idea/" + idea);
 	await expect(page.locator(".prepared-answer")).toContainText(
 		"The neighboring families have decided it for him.",
 	);
@@ -112,7 +112,7 @@ for (const outcome of ["partial", "offline"]) {
 		await expect(page.getByText(answer, { exact: true })).toBeVisible();
 		await expect(
 			page.getByRole("link", { name: "Revisit passage" }),
-		).toHaveAttribute("href", "#/source/" + idea + "/1");
+		).toHaveAttribute("href", "/source/" + idea + "/1");
 	});
 }
 
@@ -235,7 +235,7 @@ test("a paragraph taller than the phone can earn recall after full dwell", async
 }) => {
 	await page.setViewportSize({ width: 360, height: 640 });
 	await page.clock.install();
-	await page.goto("/#/idea/beyond-good-and-evil-v1-1");
+	await page.goto("/idea/beyond-good-and-evil-v1-1");
 	const source = page.locator(
 		'[data-chapter="beyond-good-and-evil-v1-1"][data-paragraph="1"]',
 	);

@@ -14,7 +14,7 @@ export function ImportFlow({
 	children: ReactNode;
 	bookId?: string;
 }) {
-	const library = bookId ? "#/library/" + bookId : "#/library";
+	const library = bookId ? "/library/" + bookId : "/library";
 
 	const [drag, setDrag] = useState(false);
 	return (

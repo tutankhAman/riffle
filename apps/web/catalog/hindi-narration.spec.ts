@@ -25,7 +25,7 @@ if (process.env.RIFFLE_TEST_HINDI === "true" && !process.env.CI) {
 			const h = response.headers();
 			clips[Number(h["x-phrase"])] = decodeURIComponent(h["x-translation"]!);
 		});
-		await page.goto("/#/volume/meditations-v1-1/2");
+		await page.goto("/volume/meditations-v1-1/2");
 		await pickLanguage(page, "hi");
 		const paragraph = page.locator('[data-volume="2"]');
 		await expect(paragraph).toHaveAttribute("lang", "hi", { timeout: 45000 });

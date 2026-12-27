@@ -1,7 +1,7 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { withReader, syntheticMic } from "./reader-session";
 
-const path = "/#/volume/pride-and-prejudice-v1-1/0";
+const path = "/volume/pride-and-prejudice-v1-1/0";
 const button = (p: Page, name: string) =>
 	p.getByRole("button", { name, exact: true });
 const response =
@@ -161,7 +161,7 @@ test("Pico private books ask permission before sending any excerpts", async ({
 			});
 			return r.fulfill({ body: response });
 		});
-		await page.goto("/#/imports/" + id);
+		await page.goto("/imports/" + id);
 		await button(page, "Ask Pico").click();
 		await expect(button(page, "Explain this passage")).toBeDisabled();
 		await button(page, "Voice").click();
@@ -273,7 +273,7 @@ test("an interrupted stream restores the draft and long words stay inside the pa
 		}
 		return route.fulfill({ body: '{"partial":"Reading"}\n{"error":true}\n' });
 	});
-	await page.goto("/#/volume/meditations-v1-1/0");
+	await page.goto("/volume/meditations-v1-1/0");
 	await button(page, "Ask Pico").click();
 	await button(page, "Text").click();
 	await button(page, "Explain this passage").click();
@@ -319,7 +319,7 @@ test("closing Pico cancels the live session and does not retain the conversation
 			},
 		}),
 	);
-	await page.goto("/#/volume/meditations-v1-1/0");
+	await page.goto("/volume/meditations-v1-1/0");
 	await button(page, "Ask Pico").click();
 	await expect(button(page, "Voice")).toHaveAttribute("aria-pressed", "true");
 	await button(page, "Start talking").click();
@@ -380,7 +380,7 @@ test("a greeting can open chat and a selection suppresses it", async ({
 	await button(page, "Recap so far?").click();
 	await expect(page.getByRole("dialog", { name: "Ask Pico" })).toBeVisible();
 	await button(page, "Close Pico").click();
-	await page.goto("/#/volume/meditations-v1-1/0");
+	await page.goto("/volume/meditations-v1-1/0");
 	await expect(button(page, "Recap so far?")).toBeVisible();
 	await page.locator('[data-volume="0"]').evaluate((p) => {
 		const range = document.createRange();

@@ -10,7 +10,7 @@ test("import private books, review scans, recover and delete", async ({
 	test.setTimeout(110000);
 	const password = crypto.randomUUID();
 	const email = crypto.randomUUID() + "@example.com";
-	await page.goto("/#/imports");
+	await page.goto("/imports");
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
@@ -22,7 +22,7 @@ test("import private books, review scans, recover and delete", async ({
 	await button("Create account").click();
 	try {
 		await page.getByRole("button", { name: "Skip", exact: true }).click();
-		await page.goto("/#/imports");
+		await page.goto("/imports");
 		const file = page.getByLabel("Choose a book");
 		const add = async (name: string) => {
 			if (name === "bad.pdf")
@@ -105,13 +105,13 @@ test("import private books, review scans, recover and delete", async ({
 					path: info.outputPath("private-reader.png"),
 				});
 			}
-			await page.goto("/#/library");
+			await page.goto("/library");
 			await expect(page.locator(".volumes button")).toHaveCount(1);
 			await expect(page.locator(".cover-grid button")).toHaveCount(1);
 			await page.screenshot({
 				path: info.outputPath("shelf-" + name + ".png"),
 			});
-			await page.goto("/#/imports");
+			await page.goto("/imports");
 			await page.getByRole("button", { name: /Manage books/ }).waitFor();
 			if (name.endsWith(".txt")) {
 				await add(name);
@@ -133,7 +133,7 @@ test("import private books, review scans, recover and delete", async ({
 });
 
 test("import pane keeps sidebar navigation usable", async ({ page }, info) => {
-	await page.goto("/#/imports");
+	await page.goto("/imports");
 	const pane = page.locator(".import-flow");
 	await expect(pane).toBeVisible();
 	const button = (name: string) =>
@@ -156,5 +156,5 @@ test("import pane keeps sidebar navigation usable", async ({ page }, info) => {
 		.locator(".sidebar")
 		.getByRole("link", { name: "Library", exact: true })
 		.click();
-	await expect(page).toHaveURL(/#\/library$/);
+	await expect(page).toHaveURL(/\/library$/);
 });

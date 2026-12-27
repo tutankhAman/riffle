@@ -71,8 +71,8 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		const heading = await bounds(card.locator("h1"));
 		expect(intro.bottom).toBeLessThanOrEqual(heading.top + 1);
 		await checkAction(card.locator("a.primary"));
-		await checkAction(active.locator('a[href^="#/book/"]:visible'));
-		const cover = active.locator('a[href^="#/book/"]:visible img');
+		await checkAction(active.locator('a[href^="/book/"]:visible'));
+		const cover = active.locator('a[href^="/book/"]:visible img');
 		await expect(cover).toBeVisible();
 		expect(await cover.getAttribute("src")).not.toBe(
 			await poster.getAttribute("src"),
@@ -107,7 +107,7 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 
 	await checkLayout();
 	const nextLink = await next.locator("a.primary").getAttribute("href");
-	expect(nextLink).toMatch(/^#\/read\//);
+	expect(nextLink).toMatch(/^\/read\//);
 	await rail.hover();
 	await page.mouse.wheel(0, 720);
 	await expect(card.locator("a.primary")).toHaveAttribute("href", nextLink!);
@@ -123,7 +123,7 @@ test("a fast wheel fling crosses multiple stories, snaps and reverses", async ({
 	const rail = page.locator(".rail");
 	const active = rail.locator('.slide[data-active="true"]');
 	const link = active.locator("a.primary");
-	const first = "#/read/" + cards[0]!.id;
+	const first = "/read/" + cards[0]!.id;
 	await expect(link).toHaveAttribute("href", first);
 	await page.evaluate(() => document.fonts.ready);
 	const distance = Math.round((await bounds(active)).height * 2.85);
@@ -144,7 +144,7 @@ test("a fast wheel fling crosses multiple stories, snaps and reverses", async ({
 	await rail.hover();
 	await page.mouse.wheel(0, distance);
 	// Let native momentum choose the destination, but a fling must clear the adjacent story.
-	const links = cards.map(({ id }) => "#/read/" + id);
+	const links = cards.map(({ id }) => "/read/" + id);
 	await expect
 		.poll(async () => links.indexOf((await link.getAttribute("href")) ?? ""))
 		.toBeGreaterThanOrEqual(2);
@@ -176,7 +176,7 @@ test("a failed classic illustration leaves the book cover intact", async ({
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art svg.print.panel")).toBeVisible();
-	await expect(active.locator('a[href^="#/book/"]:visible img')).toBeVisible();
+	await expect(active.locator('a[href^="/book/"]:visible img')).toBeVisible();
 });
 
 test("a failed classic book cover leaves the illustration intact", async ({
@@ -187,7 +187,7 @@ test("a failed classic book cover leaves the illustration intact", async ({
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art img.print.panel")).toBeVisible();
 	await expect(
-		active.locator('a[href^="#/book/"]:visible svg.print.thumbnail'),
+		active.locator('a[href^="/book/"]:visible svg.print.thumbnail'),
 	).toBeVisible();
 });
 
@@ -202,9 +202,9 @@ test("each cover themes the active question and its reading action together", as
 	const colors = new Set<string>();
 	for (const book of directory) {
 		const id = book.items[0]!.id;
-		await page.goto("/#/discover/" + id);
+		await page.goto("/discover/" + id);
 		const card = page.locator('[data-active="true"] .card');
-		const action = card.locator('a[href="#/read/' + id + '"]');
+		const action = card.locator('a[href="/read/' + id + '"]');
 		await expect(action).toBeVisible();
 		const fill = await action.evaluate(
 			(node) => getComputedStyle(node).backgroundColor,

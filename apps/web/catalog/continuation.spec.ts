@@ -27,7 +27,7 @@ for (const [id, target, start] of [
 	test(
 		"highlights the exact card then continues into " + id,
 		async ({ page }, info) => {
-			await page.goto("/#/discover/" + id);
+			await page.goto("/discover/" + id);
 			const active = page.locator('[data-active="true"] .card');
 			const quote =
 				(await active.locator(".setup").innerText()) +
@@ -91,7 +91,7 @@ for (const [id, target, start] of [
 test("page turns across multiple windows preserve the passage on reflow", async ({
 	page,
 }, info) => {
-	await page.goto("/#/volume/jane-eyre-v1-1/0");
+	await page.goto("/volume/jane-eyre-v1-1/0");
 	const text = page.locator(".volume-text");
 	await expect(text).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
@@ -130,7 +130,7 @@ test("page turns across multiple windows preserve the passage on reflow", async 
 test("the chapter menu returns to the full opening before the card", async ({
 	page,
 }) => {
-	await page.goto("/#/read/alices-adventures-in-wonderland-v1-1");
+	await page.goto("/read/alices-adventures-in-wonderland-v1-1");
 	await expect(page.locator(".card-excerpt")).toBeInViewport();
 	await page.getByRole("button", { name: "Go to chapter" }).click();
 	await page
@@ -147,7 +147,7 @@ test("the chapter menu returns to the full opening before the card", async ({
 test("book-wide progress and story marker survive a chapter jump", async ({
 	page,
 }) => {
-	await page.goto("/#/read/pride-and-prejudice-v1-20");
+	await page.goto("/read/pride-and-prejudice-v1-20");
 	const bar = page.getByRole("progressbar", { name: "Book position" });
 	const marker = page.getByRole("button", {
 		name: "Return to highlighted story",

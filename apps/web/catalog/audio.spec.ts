@@ -51,7 +51,7 @@ test("card text and narration switch together and speed carries across cards", a
 		expect(rect.y + rect.height).toBeLessThan(setup.y);
 		expect(rect.x).toBeGreaterThan(setup.x + setup.width * 0.7);
 	}
-	const href = await active.locator('[href^="#/read/"]').getAttribute("href");
+	const href = await active.locator('[href^="/read/"]').getAttribute("href");
 	const prefix = "GET /v1/audio/" + href?.split("/").at(-1);
 	await expect.poll(() => requests).toEqual([prefix + "/en"]);
 	await settings.click();
@@ -85,7 +85,7 @@ test("card text and narration switch together and speed carries across cards", a
 	await expect(audio).toHaveAttribute("data-speaking", "true");
 	await expect(audio).toHaveJSProperty("playbackRate", 1.25);
 	const latest = await active.locator("audio").elementHandle();
-	await active.locator('[href^="#/read/"]').click();
+	await active.locator('[href^="/read/"]').click();
 	await expect(page.locator(".volume-text")).toBeVisible();
 	await expect(page.locator(".hook-player")).toHaveCount(0);
 	expect(
@@ -298,7 +298,7 @@ test("hooks stay silent while hidden, then request only the card that settles", 
 	await next.evaluate((node) => (node as HTMLButtonElement).click());
 	await expect(active.locator("h1")).not.toHaveText(original!);
 	await expect(active.locator("audio[data-speaking]")).toHaveCount(1);
-	const id = (await active.locator('[href^="#/read/"]').getAttribute("href"))
+	const id = (await active.locator('[href^="/read/"]').getAttribute("href"))
 		?.split("/")
 		.at(-1);
 	expect(requests).toEqual(["/v1/audio/" + id + "/en"]);

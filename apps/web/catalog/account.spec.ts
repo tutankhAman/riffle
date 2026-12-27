@@ -13,7 +13,7 @@ test("prepared reading and preferences sync across devices until account deletio
 	let second: Page | undefined;
 
 	async function login(client: Page, create: boolean) {
-		await client.goto("/#/profile");
+		await client.goto("/profile");
 		await client.getByRole("link", { name: "Log in or sign up" }).click();
 		await client.getByLabel("Email").waitFor();
 		if (create)
@@ -30,9 +30,9 @@ test("prepared reading and preferences sync across devices until account deletio
 		await client.getByLabel("Password", { exact: true }).fill(password);
 		await client.locator('button[type="submit"]').click();
 		if (!create) {
-			await expect(client).toHaveURL(/#\/discover/);
+			await expect(client).toHaveURL(/\/discover/);
 			await client.locator(".login-wipe").waitFor({ state: "detached" });
-			await client.goto("/#/profile");
+			await client.goto("/profile");
 		}
 		if (create)
 			await client.getByRole("button", { name: "Skip", exact: true }).click();
@@ -42,11 +42,11 @@ test("prepared reading and preferences sync across devices until account deletio
 	try {
 		await login(page, true);
 		// Use a fixed short passage so the real dwell and sync fit the test timeout.
-		await page.goto("/#/discover/pride-and-prejudice-v1-1");
+		await page.goto("/discover/pride-and-prejudice-v1-1");
 		const active = page.locator('[data-active="true"]');
-		const read = active.locator('[href^="#/read/"]');
+		const read = active.locator('[href^="/read/"]');
 		await expect(read).toBeVisible();
-		const idea = (await read.getAttribute("href"))!.slice("#/read/".length);
+		const idea = (await read.getAttribute("href"))!.slice("/read/".length);
 		await expect
 			.poll(
 				async () => {
@@ -88,7 +88,7 @@ test("prepared reading and preferences sync across devices until account deletio
 				{ timeout: 25000 },
 			)
 			.toBe(true);
-		await page.goto("/#/volume/" + idea + "/35");
+		await page.goto("/volume/" + idea + "/35");
 		await expect(page.locator('[data-volume="35"]')).toBeVisible();
 		await expect
 			.poll(
@@ -103,9 +103,9 @@ test("prepared reading and preferences sync across devices until account deletio
 				{ timeout: 12000 },
 			)
 			.toBe(true);
-		await page.goto("/#/preferences");
+		await page.goto("/preferences");
 		await page.getByRole("button", { name: "Large text", exact: true }).click();
-		await page.goto("/#/profile");
+		// Preferences is already the profile page. Keep it mounted while the save completes.
 		await page.getByRole("button", { name: "Manage account" }).click();
 		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 
@@ -122,7 +122,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		await expect(stats.getByText("Saved ideas").locator("strong")).toHaveText(
 			"1",
 		);
-		await second.goto("/#/stats");
+		await second.goto("/stats");
 		await expect(second.locator(".dna progress")).toHaveAttribute(
 			"value",
 			"100",
@@ -145,11 +145,11 @@ test("prepared reading and preferences sync across devices until account deletio
 		).toHaveAttribute(
 			"href",
 			new RegExp(
-				`^#/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}\\?resume$`,
+				`^/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}\\?resume$`,
 			),
 		);
 		expect(data.likes).toHaveLength(1);
-		await second.goto("/#/preferences");
+		await second.goto("/preferences");
 		await expect(second.getByLabel("Discover language")).toHaveValue("hi");
 		await expect(
 			second.getByRole("button", { name: "Large text", exact: true }),

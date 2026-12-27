@@ -106,9 +106,7 @@ export function BookDetail({ story }: { story: Story }) {
 						{volume?.edition === story.editionId && (
 							<a
 								className="primary"
-								href={
-									"#/volume/" + story.id + "/" + volume.position + "?resume"
-								}
+								href={"/volume/" + story.id + "/" + volume.position + "?resume"}
 								onClick={openLink}
 							>
 								Resume book · ¶ {volume.position + 1}
@@ -116,7 +114,7 @@ export function BookDetail({ story }: { story: Story }) {
 						)}
 						<a
 							className="primary"
-							href={"#/volume/" + story.id + "/0"}
+							href={"/volume/" + story.id + "/0"}
 							onClick={openLink}
 						>
 							{import.meta.env?.VITE_RIFFLE_READER_ONLY === "true"
@@ -143,7 +141,7 @@ export function BookDetail({ story }: { story: Story }) {
 				<a
 					onClick={openLink}
 					className={isPrepared(story) ? "pill" : "primary"}
-					href={(isPrepared(story) ? "#/idea/" : "#/read/") + story.id}
+					href={(isPrepared(story) ? "/idea/" : "/read/") + story.id}
 				>
 					{isPrepared(story) ? "Explore this idea" : action}
 				</a>
@@ -151,7 +149,7 @@ export function BookDetail({ story }: { story: Story }) {
 					<a
 						onClick={openLink}
 						className="pill"
-						href={"#/source/" + first.id + "/1"}
+						href={"/source/" + first.id + "/1"}
 					>
 						{isPrepared(story) ? "Selected passages" : "Continuous reading"}
 					</a>
@@ -165,11 +163,11 @@ export function BookDetail({ story }: { story: Story }) {
 				<p>Editorial retellings in chapter order. Source text unavailable.</p>
 			)}
 			<div className="actions">
-				<a className="pill" onClick={openLink} href={"#/mode/" + first.id}>
+				<a className="pill" onClick={openLink} href={"/mode/" + first.id}>
 					Start at the beginning
 				</a>
 				{mode && (
-					<a className="pill" onClick={openLink} href={"#/mode/" + mode.id}>
+					<a className="pill" onClick={openLink} href={"/mode/" + mode.id}>
 						Resume Book Mode
 					</a>
 				)}
@@ -179,8 +177,8 @@ export function BookDetail({ story }: { story: Story }) {
 						onClick={openLink}
 						href={
 							story.credit === "Original"
-								? "#/source/" + last.id + "/" + last.paragraph
-								: "#/mode/" + last.id
+								? "/source/" + last.id + "/" + last.paragraph
+								: "/mode/" + last.id
 						}
 					>
 						Resume
@@ -194,7 +192,7 @@ export function BookDetail({ story }: { story: Story }) {
 				<ol className="chapters">
 					{chapters.map((item) => (
 						<li key={item.id}>
-							<a onClick={openLink} href={"#/mode/" + item.id}>
+							<a onClick={openLink} href={"/mode/" + item.id}>
 								{sourceLabel(item)}
 							</a>
 						</li>

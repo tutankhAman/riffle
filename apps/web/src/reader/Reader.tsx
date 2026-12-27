@@ -43,7 +43,7 @@ export function Reader({
 							<a
 								className="primary"
 								onClick={openLink}
-								href={"#/volume/" + story.id + "/" + continuation.next}
+								href={"/volume/" + story.id + "/" + continuation.next}
 							>
 								Continue reading
 							</a>
@@ -141,7 +141,7 @@ export function Reader({
 									className="primary"
 									onClick={openLink}
 									href={
-										"#/source/" +
+										"/source/" +
 										story.id +
 										"/" +
 										(story.format === "Quote" ? story.quoteIndex + 1 : 1)
@@ -155,17 +155,13 @@ export function Reader({
 									className="pill"
 									onClick={openLink}
 									href={
-										"#/volume/" + story.id + "/" + (story.sourceOrdinal ?? 0)
+										"/volume/" + story.id + "/" + (story.sourceOrdinal ?? 0)
 									}
 								>
 									Open full book here
 								</a>
 							)}
-							<a
-								className="pill"
-								href={"#/book/" + story.id}
-								onClick={openLink}
-							>
+							<a className="pill" href={"/book/" + story.id} onClick={openLink}>
 								Stay with this book
 							</a>
 						</div>

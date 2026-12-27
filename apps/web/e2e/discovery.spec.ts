@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test("book likes are shared across Greene stories without sharing bookmarks", async ({
 	page,
 }) => {
-	await page.goto("/#/discover/capone");
+	await page.goto("/discover/capone");
 	const like = page.getByRole("button", { name: "Like book" });
 	const save = page.getByRole("button", { name: "Save idea" });
 	await like.click();
@@ -31,7 +31,7 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 });
 
 test("quote is located in its chapter", async ({ page }) => {
-	await page.goto("/#/discover/bell");
+	await page.goto("/discover/bell");
 	const quote = await page.getByRole("heading").innerText();
 	await page.getByRole("link", { name: "Open the ledger" }).click();
 	await expect(page.locator("mark")).toHaveText(quote);
@@ -69,7 +69,7 @@ test("prepared stories survive a failed page and an unavailable illustration", a
 		times: 1,
 	});
 	await page.route("**/bell.svg", (route) => route.abort());
-	await page.goto("/#/discover/bell");
+	await page.goto("/discover/bell");
 	await expect(page.getByRole("button", { name: "Retry feed" })).toBeVisible();
 	await expect(
 		page.getByRole("button", { name: "Retry artwork" }),
@@ -167,7 +167,7 @@ test("a delayed page leaves its predecessor usable", async ({ page }) => {
 		await gate.promise;
 		await route.continue();
 	});
-	await page.goto("/#/discover/capone", { waitUntil: "domcontentloaded" });
+	await page.goto("/discover/capone", { waitUntil: "domcontentloaded" });
 	try {
 		await expect(page.getByText(/Loading…/)).toBeVisible();
 		await expect(page.getByLabel("Next story")).toBeDisabled();
@@ -187,7 +187,7 @@ test("a delayed page leaves its predecessor usable", async ({ page }) => {
 test("book details follow the active story when there is room", async ({
 	page,
 }, testInfo) => {
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	const details = page.locator('[data-active="true"] .book-details');
 	const row = page.locator('[data-active="true"] .copy .book');
 	await expect(details).toHaveCount(1);
@@ -198,10 +198,7 @@ test("book details follow the active story when there is room", async ({
 	}
 	await expect(details).toBeVisible();
 	await expect(row).toBeHidden();
-	await expect(details.getByRole("link")).toHaveAttribute(
-		"href",
-		"#/book/crow",
-	);
+	await expect(details.getByRole("link")).toHaveAttribute("href", "/book/crow");
 	await expect(details.locator("strong")).toHaveText(
 		"The Crow and the Pitcher",
 	);
@@ -223,7 +220,7 @@ test("book details follow the active story when there is room", async ({
 test("Discover keeps navigation centered and actions at the card edge", async ({
 	page,
 }, info) => {
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	const slide = page.locator('[data-active="true"]');
 	const aside = slide.locator(".discover-aside");
 	const card = slide.locator(".card");
@@ -270,7 +267,7 @@ test("Up next covers rise and fan out independently after a scroll", async ({
 	page,
 }, info) => {
 	test.skip(info.project.name === "phone", "Desktop preview");
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	// Freeze the incoming covers so the motion check is independent of frame rate.
 	await page.addStyleTag({
 		content:
@@ -304,7 +301,7 @@ test("Up next covers rise and fan out independently after a scroll", async ({
 test("Discover switches both panels and sidebar without changing stories", async ({
 	page,
 }, info) => {
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	const views = page.getByRole("group", { name: "Discover layout" });
 	if (info.project.name === "phone") {
 		await expect(views).toHaveCount(0);
@@ -359,7 +356,7 @@ test("mode changes leave the previous story and neighboring details still", asyn
 	page,
 }, info) => {
 	test.skip(info.project.name === "phone", "Desktop layout switch");
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	await nextStory(page);
 	await expect(page).toHaveURL(/discover\/tide$/);
 	const active = page.locator('.slide[data-active="true"]');
@@ -406,7 +403,7 @@ test("mobile previews continue behind the navigation without obscuring actions",
 }, info) => {
 	test.skip(info.project.name !== "phone", "Mobile navigation");
 	await page.setViewportSize({ width: 401, height: 894 });
-	await page.goto("/#/discover/crow");
+	await page.goto("/discover/crow");
 	const rail = page.locator(".rail");
 	const active = rail.locator('[data-active="true"]');
 	const preview = rail.locator('[data-active="true"] + .slide .card');

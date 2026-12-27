@@ -121,7 +121,7 @@ export function CardProgress({
 						{busy ? "Retrying…" : "Retry cards"}
 					</button>
 				)}
-				<a href={`#/imports/${item.id}`} onClick={openLink}>
+				<a href={`/imports/${item.id}`} onClick={openLink}>
 					{status === "working" ? (
 						<>
 							Start reading while we finish{" "}

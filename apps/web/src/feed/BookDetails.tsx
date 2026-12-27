@@ -18,7 +18,7 @@ export function BookDetails({ story }: { story: Story | Slot }) {
 		return (
 			<div className="book-margin">
 				<aside className="book-details" aria-label="About the book">
-					<a href={"#/library/" + item.id} onClick={openLink}>
+					<a href={"/library/" + item.id} onClick={openLink}>
 						<PrivateCover details={details} />
 						<strong>{item.title}</strong>
 					</a>
@@ -43,7 +43,7 @@ function ClassicDetails({ story }: { story: Story }) {
 	return (
 		<div className="book-margin">
 			<aside className="book-details" aria-label="About the book">
-				<a href={`#/book/${story.id}`} onClick={openLink}>
+				<a href={`/book/${story.id}`} onClick={openLink}>
 					{isPrepared(story) && (!cover || failed === cover) ? (
 						<PreparedCover story={story} size="thumbnail" />
 					) : (

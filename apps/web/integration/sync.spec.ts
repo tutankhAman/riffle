@@ -6,7 +6,7 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	const email = crypto.randomUUID() + "@example.com";
 	const password = crypto.randomUUID();
 	async function login(client: Page, create: boolean) {
-		await client.goto("/#/profile");
+		await client.goto("/profile");
 		await client.getByRole("link", { name: "Log in or sign up" }).click();
 		await client.getByLabel("Email").waitFor();
 		await client.screenshot({
@@ -25,12 +25,12 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 		await client.locator('button[type="submit"]').click();
 		if (create)
 			await expect(client.getByText("Let’s get you started")).toBeVisible();
-		else await expect(client).toHaveURL(/#\/discover/);
+		else await expect(client).toHaveURL(/\/discover/);
 	}
-	await page.goto("/#/source/mirror/3");
+	await page.goto("/source/mirror/3");
 	await expect(page.getByText("¶ 3")).toBeVisible();
 	const guestTab = await page.context().newPage();
-	await guestTab.goto("/#/profile");
+	await guestTab.goto("/profile");
 	const guestBooks = guestTab.locator(".stats").getByText("Discovered");
 	await expect(guestBooks).toContainText("1");
 	await login(page, true);
@@ -42,9 +42,9 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	});
 	await page.getByLabel("Bring my guest library").check();
 	await page.getByRole("button", { name: "Continue", exact: true }).click();
-	await expect(page).toHaveURL(/#\/discover/);
+	await expect(page).toHaveURL(/\/discover/);
 	await page.locator(".welcome-quote").waitFor({ state: "detached" });
-	await page.goto("/#/profile");
+	await page.goto("/profile");
 	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 	await expect(page.locator(".side-profile")).toContainText("Mira Patel");
 	await expect(guestBooks).toContainText("0");
@@ -57,17 +57,17 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	});
 	await login(second, false);
 	await second.locator(".login-wipe").waitFor({ state: "detached" });
-	await second.goto("/#/profile");
+	await second.goto("/profile");
 	await expect(second.getByText("Synced", { exact: true })).toBeVisible();
-	await second.goto("/#/book/bell");
+	await second.goto("/book/bell");
 	await expect(
 		second.getByRole("link", { name: "Resume", exact: true }),
-	).toHaveAttribute("href", "#/source/mirror/3");
+	).toHaveAttribute("href", "/source/mirror/3");
 	await second.getByRole("link", { name: "Resume", exact: true }).click();
 	await expect(second.getByText("¶ 3")).toBeVisible();
 	await Promise.all([
 		second.waitForResponse("**/fixtures/next.json"),
-		second.goto("/#/discover/bell"),
+		second.goto("/discover/bell"),
 	]);
 	await second.context().setOffline(true);
 	await second.getByLabel("Save idea").click();
@@ -119,7 +119,7 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 }) => {
 	const email = crypto.randomUUID() + "@example.com",
 		password = crypto.randomUUID();
-	await page.goto("/#/profile");
+	await page.goto("/profile");
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
 	await page.getByRole("button", { name: "Sign up" }).click();
 	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
@@ -137,7 +137,8 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 	});
 	expect(login.ok()).toBeTruthy();
 	const initial = await (await request.get("/v1/me/library")).json();
-	await page.goto("/#/discover/bell");
+	await page.goto("/discover/bell");
+	await expect(page.getByLabel("Save idea")).toBeVisible();
 	await page.context().setOffline(true);
 	await page.getByLabel("Save idea").click();
 	await page.getByText("Profile", { exact: true }).click();
@@ -183,7 +184,7 @@ test("withheld chapters never render their fixture source", async ({
 	await page.route("**/v1/editions/**", (r) =>
 		r.fulfill({ status: 404, json: { error: "missing" } }),
 	);
-	await page.goto("/#/source/bell/2");
+	await page.goto("/source/bell/2");
 	await expect(page.getByText("Passage unavailable")).toBeVisible();
 	await expect(page.locator("[data-paragraph]")).toHaveCount(0);
 	await page.unroute("**/v1/editions/**");
@@ -193,7 +194,7 @@ test("withheld chapters never render their fixture source", async ({
 
 async function pendingSignIn(page: Page) {
 	const password = crypto.randomUUID();
-	await page.goto("/#/profile");
+	await page.goto("/profile");
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
 	await page.getByRole("button", { name: "Sign up" }).click();
 	await page.getByLabel("Name", { exact: true }).fill("Mira Patel");
@@ -225,7 +226,7 @@ test("consenting in one tab cannot erase newer guest edits in another", async ({
 	const other = await page.context().newPage();
 	await other.goto("/");
 	await expect(other.getByLabel("Save idea")).toBeVisible();
-	await page.goto("/#/source/mirror/3");
+	await page.goto("/source/mirror/3");
 	await expect(page.getByText("¶ 3")).toBeVisible();
 	await pendingSignIn(page);
 	await other.getByLabel("Save idea").click();

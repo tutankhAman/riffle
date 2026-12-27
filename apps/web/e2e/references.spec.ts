@@ -9,7 +9,7 @@ test("visual references", async ({ page }, info) => {
 		stats: "stats",
 		onboarding: "onboarding",
 	})) {
-		await page.goto("/#/" + path);
+		await page.goto("/" + path);
 		await expect(page.getByRole("heading").first()).toBeVisible();
 		await page.evaluate(() => document.fonts.ready);
 		await page.screenshot({

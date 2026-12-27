@@ -36,7 +36,7 @@ test("From a ride in the rain to a remembered detail", async ({
 		return route.fulfill({ status: 404, json: { error: "missing" } });
 	});
 
-	await page.goto("/#/discover/" + idea);
+	await page.goto("/discover/" + idea);
 	await expect(active.locator("h1")).toHaveText(
 		"Why did Mrs. Bennet want Jane caught in the rain?",
 	);
@@ -48,7 +48,7 @@ test("From a ride in the rain to a remembered detail", async ({
 		"मिसेज़ बेनेट क्यों चाहती थीं कि जेन बारिश में फँस जाए?",
 	);
 	await hold("02-hindi", 2900);
-	await active.locator(`a[href="#/read/${idea}"]`).click();
+	await active.locator(`a[href="/read/${idea}"]`).click();
 	await expect(page.locator(".volume-text")).toBeVisible();
 	await page.locator(".volume-name").click();
 	await page.getByRole("link", { name: "Explore this idea" }).click();
@@ -62,7 +62,7 @@ test("From a ride in the rain to a remembered detail", async ({
 	await expect(source).toBeInViewport({ ratio: 0.9 });
 	await hold("04-original", 5600);
 	await page.getByRole("link", { name: "Read the passage" }).click();
-	await expect(page).toHaveURL(new RegExp("#/source/" + idea + "/1$"));
+	await expect(page).toHaveURL(new RegExp("/source/" + idea + "/1$"));
 	await expect(source).toBeInViewport({ ratio: 0.55 });
 	await hold("05-chapters", 2800);
 

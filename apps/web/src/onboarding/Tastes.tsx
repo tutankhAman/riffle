@@ -309,7 +309,7 @@ export function Tastes({
 						Skip
 					</button>
 				) : (
-					<a href="#/profile" onClick={openLink}>
+					<a href="/profile" onClick={openLink}>
 						Cancel
 					</a>
 				)}

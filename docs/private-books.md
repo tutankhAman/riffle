@@ -1,6 +1,6 @@
 # Private books
 
-Open [Private books](http://127.0.0.1:4280/#/imports) from Library after starting `bash scripts/rehearse.sh`. Sign in or create an account. Confirm that you can import the book. Select a UTF-8 TXT, digital PDF, scanned PDF or EPUB up to 16 MiB. Locked files and malformed input may fail. The shelf holds up to 20 documents per account. Review and correct recognized pages against the original copy before reading or listening.
+Open [Private books](http://127.0.0.1:4280/imports) from Library after starting `bash scripts/rehearse.sh`. Sign in or create an account. Confirm that you can import the book. Select a UTF-8 TXT, digital PDF, scanned PDF or EPUB up to 16 MiB. Locked files and malformed input may fail. The shelf holds up to 20 documents per account. Review and correct recognized pages against the original copy before reading or listening.
 
 [Phone shelf](visuals/imports/private-shelf.png) · [Desktop](visuals/imports/desktop.png) · [OCR review](visuals/imports/review.png) · [Reader](visuals/imports/private-reader.png) · [Highlight during playback](visuals/imports/playing.png)
 

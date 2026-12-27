@@ -80,7 +80,7 @@ export default function Room() {
 										<p>{body}</p>
 										<a
 											className="room-source"
-											href={"#/source/" + id + "/1"}
+											href={"/source/" + id + "/1"}
 											onClick={openLink}
 										>
 											{story.title}
@@ -127,7 +127,7 @@ export default function Room() {
 									<p>{body}</p>
 									<a
 										className="room-source"
-										href={"#/source/" + id + "/1"}
+										href={"/source/" + id + "/1"}
 										onClick={openLink}
 									>
 										{story.title}

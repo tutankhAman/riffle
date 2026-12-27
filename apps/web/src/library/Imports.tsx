@@ -6,7 +6,7 @@ import { account } from "../account/port";
 import Volume from "../reader/Volume";
 import { storePrivate, type PrivateBook } from "../reader/bookmark";
 import { createPortal } from "react-dom";
-import { exploreImport, openLink } from "../navigation";
+import { exploreImport, openLink, goTo } from "../navigation";
 import "./imports.css";
 import { ImportFlow, ChooseBook } from "./ImportFlow";
 
@@ -48,7 +48,7 @@ export default function Imports({
 					<LockKeyhole aria-hidden="true" /> Sign in to import books. Only you
 					can open them.
 				</p>
-				<a className="primary" href="#/login" onClick={openLink}>
+				<a className="primary" href="/login" onClick={openLink}>
 					Log in or sign up
 				</a>
 			</ImportFlow>
@@ -229,11 +229,11 @@ function Collection({
 				owner={owner}
 				canAnalyze={!!shelf?.canAnalyze}
 				onCards={() => {
-					location.hash = "#/imports/" + item.id + "/cards";
+					goTo("/imports/" + item.id + "/cards");
 				}}
 				close={() => {
 					editBook(undefined);
-					if (edit) location.hash = "#/imports";
+					if (edit) goTo("/imports");
 				}}
 			/>
 		);
@@ -335,7 +335,7 @@ function Collection({
 						<small>{item.format.toUpperCase()}</small>
 						<h2>{item.title}</h2>
 						{item.cardInfo && (
-							<a href={"#/imports/" + item.id + "/cards"} onClick={openLink}>
+							<a href={"/imports/" + item.id + "/cards"} onClick={openLink}>
 								{status(item)} · View progress
 							</a>
 						)}
@@ -370,7 +370,7 @@ function Collection({
 							)}
 							{(item.stage === "ready" || item.stage === "review") && (
 								<a
-									href={"#/imports/" + item.id}
+									href={"/imports/" + item.id}
 									onClick={openLink}
 									className="primary"
 								>
@@ -437,7 +437,7 @@ function Edition({
 		return (
 			<p role="alert">
 				This book is unavailable.{" "}
-				<a href="#/imports" onClick={openLink}>
+				<a href="/imports" onClick={openLink}>
 					Add your own book
 				</a>
 			</p>
@@ -455,8 +455,7 @@ function Edition({
 							method: "POST",
 							body: JSON.stringify(edits),
 						});
-						if (action === "review")
-							location.replace("#/imports/" + id + "/edit");
+						if (action === "review") goTo("/imports/" + id + "/edit", true);
 						else setBook(await (await request(owner, id)).json());
 					} catch {
 						setError(true);

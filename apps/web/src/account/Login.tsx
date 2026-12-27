@@ -11,7 +11,7 @@ import { authClient } from "@riffle/auth/client";
 import { minPasswordLength, signUpSchema } from "@riffle/auth/signup";
 import { identify, readGuest, type Remote } from "./remote";
 import { account, live } from "./port";
-import { back } from "../navigation";
+import { back, goTo } from "../navigation";
 import icon from "../riffle-icon.svg";
 import { BookSea } from "./BookSea";
 import tabby from "./sleeping-tabby.webp";
@@ -82,7 +82,7 @@ export default function Login() {
 	useEffect(() => {
 		if (account) {
 			if (history.state?.riffle) history.back();
-			else location.replace("#/profile");
+			else goTo("/profile", true);
 		}
 	}, []);
 

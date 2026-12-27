@@ -94,7 +94,7 @@ test("test account preview requires consent and isolates guest data", async ({
 	).toBeVisible();
 	await page.getByText("Fiction", { exact: true }).click();
 	await page.getByText("Continue", { exact: true }).click();
-	await expect(page).toHaveURL(/#\/discover/);
+	await expect(page).toHaveURL(/\/discover/);
 	await page.locator(".welcome-quote").waitFor({ state: "detached" });
 	await page.getByText("Profile", { exact: true }).click();
 	await expect(
@@ -146,14 +146,14 @@ function guestRecord(page: Page, key: string) {
 test("active original reading creates a current read and genre breakdown", async ({
 	page,
 }, info) => {
-	await page.goto("/#/source/bell/2");
+	await page.goto("/source/bell/2");
 	await expect(page.getByText("¶ 2")).toBeVisible();
 	await expect
 		.poll(() => guestRecord(page, "reader:v1"), { timeout: 8000 })
 		.toMatchObject({
 			history: { ledger: { seen: expect.arrayContaining(["bell:2"]) } },
 		});
-	await page.goto("/#/stats");
+	await page.goto("/stats");
 	await expect(page.getByText("Mystery and thriller")).toBeVisible();
 	await page.screenshot({
 		path: info.outputPath("profile.png"),
@@ -170,13 +170,13 @@ test("active original reading creates a current read and genre breakdown", async
 test("a stale guest tab cannot restore history after deletion", async ({
 	page,
 }) => {
-	await page.goto("/#/discover/bell");
+	await page.goto("/discover/bell");
 	await page.getByLabel("Save idea").click();
 	// Verify the save has committed before hard navigation tears down IndexedDB.
 	await expect
 		.poll(() => guestRecord(page, "reader:v1"))
 		.toMatchObject({ saved: ["bell"] });
-	await page.goto("/#/profile");
+	await page.goto("/profile");
 	await page.reload();
 	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
 		"1",
@@ -190,7 +190,7 @@ test("a stale guest tab cannot restore history after deletion", async ({
 			}
 		};
 	});
-	await other.goto("/#/preferences");
+	await other.goto("/preferences");
 	const large = other.getByRole("button", { name: "Large text", exact: true });
 	await expect(large).toBeVisible();
 	await page.getByText("Clear all history").click();
@@ -199,7 +199,7 @@ test("a stale guest tab cannot restore history after deletion", async ({
 		"0",
 	);
 	await large.click();
-	await expect(other).toHaveURL(/#\/profile$/);
+	await expect(other).toHaveURL(/\/profile$/);
 	await expect(other.locator(".stats").getByText("Discovered")).toContainText(
 		"0",
 		{ timeout: 3000 },
@@ -217,13 +217,13 @@ test("a stale guest tab cannot restore history after deletion", async ({
 test("a guest merge clears the other tab's active reader and resume point", async ({
 	page,
 }) => {
-	await page.goto("/#/source/bell/2");
+	await page.goto("/source/bell/2");
 	await expect(page.getByText("¶ 2")).toBeVisible();
 	await expect
 		.poll(() => guestRecord(page, "position:v1:ledger"))
 		.toMatchObject({ id: "bell", paragraph: 2 });
 	const other = await page.context().newPage();
-	await other.goto("/#/profile");
+	await other.goto("/profile");
 	await expect(other.locator(".stats").getByText("Discovered")).toContainText(
 		"1",
 	);
@@ -246,7 +246,7 @@ test("a guest merge clears the other tab's active reader and resume point", asyn
 test("shelf previews, selection, and collection controls work together", async ({
 	page,
 }, info) => {
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(page.getByText("No books here yet")).toBeVisible();
 	await page.evaluate(async (data) => {
 		const connection = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -284,7 +284,7 @@ test("shelf previews, selection, and collection controls work together", async (
 		});
 		connection.close();
 	}, empty());
-	await page.goto("/#/stats");
+	await page.goto("/stats");
 	await page.reload();
 	const covers = page.locator(".return-books a");
 	await expect(covers).toHaveCount(4);
@@ -296,7 +296,7 @@ test("shelf previews, selection, and collection controls work together", async (
 		links.map((link) => link.getBoundingClientRect().top),
 	);
 	expect(first).toEqual(second);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	const spines = page.locator(".volumes button");
 	const grid = page.locator(".cover-grid button");
 	const title = page.locator(".desk-title h3");

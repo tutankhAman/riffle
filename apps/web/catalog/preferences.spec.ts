@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("live reading preferences, layout and saved styles survive reopening", async ({
 	page,
 }, info) => {
-	await page.goto("/#/read/jane-eyre-v1-1");
+	await page.goto("/read/jane-eyre-v1-1");
 	const article = page.locator(".volume-text");
 	const open = page.getByRole("button", { name: "Reading preferences" });
 	const panel = page.getByRole("dialog", { name: "Reading preferences" });

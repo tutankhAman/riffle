@@ -1,5 +1,6 @@
+import { upgradeBookmark } from "./navigation";
 import { AppLoader } from "./AppLoader";
-import { live, prepared } from "./account/port";
+import { account, live, prepared } from "./account/port";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
@@ -12,6 +13,7 @@ import { createRoot } from "react-dom/client";
 import { initialize } from "./library/session";
 import { App } from "./App";
 // Route transitions restore either a paragraph anchor or the saved page offset.
+upgradeBookmark();
 history.scrollRestoration = "manual";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
@@ -44,6 +46,12 @@ async function start() {
 	if (remote) {
 		const { restore } = await remote;
 		await restore();
+		// Keep sync controls available if a signed-in reader loses connectivity.
+		if (account?.owner)
+			await Promise.allSettled([
+				import("./account/Account"),
+				import("./reader/Preferences"),
+			]);
 	}
 	view.render(<App />);
 }

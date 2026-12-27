@@ -26,7 +26,7 @@ export function BookLink({
 		<a
 			onClick={openLink}
 			className="book flex items-center gap-3"
-			href={`#/book/${story.id}`}
+			href={`/book/${story.id}`}
 		>
 			{isPrepared(story) && (!print || failedPrint === print) ? (
 				<PreparedCover story={story} size="thumbnail" />
@@ -201,7 +201,7 @@ export function Card({
 							lang={translated ? "hi" : "en"}
 							onClick={openLink}
 							className="primary"
-							href={`#/read/${story.id}`}
+							href={`/read/${story.id}`}
 						>
 							{isPrepared(story)
 								? translated

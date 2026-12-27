@@ -4,7 +4,7 @@ The reader should be able to open For you, see a useful next step and start it i
 
 ## 1. Add the page and navigation
 
-- Register `#/for-you` in [navigation](../apps/web/src/navigation.ts) and [App](../apps/web/src/App.tsx). Support direct entry, title, back navigation and focus restoration.
+- Register `/for-you` in [navigation](../apps/web/src/navigation.ts) and [App](../apps/web/src/App.tsx). Support direct entry, title, back navigation and focus restoration.
 - Put **For you** after Discover in the [shared sidebar](../apps/web/src/Sidebar.tsx), including its compact and mobile versions. Use the approved open-book sunrise SVG. Keep existing mobile navigation behavior.
 - Build the page in `apps/web/src/for-you/`. Reuse the Stats paper surface, typography, tinted panels, ink illustrations and green controls. Keep the mint pick above the plan, with lavender recall and amber connections beside it on desktop and below it on phones.
 - Reserve the header’s right side for Sarvam’s official Indus Cowork mark and name. Use the prototype asset bundled locally. Keep the attribution separate from Riffle navigation.

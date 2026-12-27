@@ -11,7 +11,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 	test.setTimeout(110000);
 	const password = crypto.randomUUID();
 	const email = crypto.randomUUID() + "@example.com";
-	await page.goto("/#/imports");
+	await page.goto("/imports");
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
@@ -23,7 +23,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 	await button("Create account").click();
 	try {
 		await page.getByRole("button", { name: "Skip", exact: true }).click();
-		await page.goto("/#/imports");
+		await page.goto("/imports");
 
 		const file = page.getByLabel("Choose a book");
 		await file.setInputFiles("catalog/examples/The Quiet Garden.txt");
@@ -160,7 +160,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(button("My books")).toHaveAttribute("aria-pressed", "true");
 		await expect(readPassage).toHaveAttribute("href", /\/source-1$/);
 		expect(await position()).toBe(saved);
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await button("Liked").click();
 		await expect(page.locator(".cover-grid button")).toHaveCount(1);
 		await button("Saved").click();
@@ -170,7 +170,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(page.locator(".volume-text mark.card-excerpt")).toContainText(
 			"A small bird stopped at the gate.",
 		);
-		await page.goto("/#/discover");
+		await page.goto("/discover");
 		await button("Classics").click();
 		await expect(page.locator(".private-card")).toHaveCount(0);
 		await button("For you").click();
@@ -196,7 +196,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 			await active.locator(".upcoming-books button").first().click();
 			await expect(active.locator(".card:not(.private-card)")).toBeVisible();
 		}
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await page.getByText("Edit details & cards").click();
 		await button("Change cover").click();
 		await button("Use default cover").click();
@@ -244,7 +244,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(heading).toHaveText("Your book is ready");
 		await expect(page.locator(".progress-seal")).toBeVisible();
 		await page.unroute(shelfUrl);
-		await page.goto("/#/discover");
+		await page.goto("/discover");
 		await button("My books").click();
 		await expect(card.locator(".cloth-cover")).toBeVisible();
 		await page.screenshot({ path: info.outputPath("fallback.png") });
@@ -252,7 +252,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		// A pending recall and the first private idea both follow the first classic.
 		// Advancing must not bounce between the same two slides.
 		await page.clock.install();
-		await page.goto("/?review=1#/idea/pride-and-prejudice-v1-1");
+		await page.goto("/idea/pride-and-prejudice-v1-1?review=1");
 		await page.locator(".prepared-answer").waitFor();
 		const source = page.locator(
 			'[data-chapter="pride-and-prejudice-v1-1"][data-paragraph="1"]',

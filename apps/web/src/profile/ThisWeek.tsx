@@ -207,9 +207,9 @@ export function ThisWeek({ stories }: { stories: readonly Story[] }) {
 			bookmark &&
 			isPrepared(story) &&
 			bookmark.edition === story.editionId
-			? "#/volume/" + story.id + "/" + bookmark.position + "?resume"
-			: "#/read/" + story.id
-		: "#/discover";
+			? "/volume/" + story.id + "/" + bookmark.position + "?resume"
+			: "/read/" + story.id
+		: "/discover";
 	return (
 		<section className="this-week" aria-label="This week">
 			<div>

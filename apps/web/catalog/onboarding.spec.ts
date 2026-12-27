@@ -11,7 +11,7 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 	const button = (name: string) =>
 		page.getByRole("button", { name, exact: true });
 	const password = crypto.randomUUID();
-	await page.goto("/#/login");
+	await page.goto("/login");
 	await button("Sign up").click();
 	for (const [label, value] of Object.entries({
 		Name: "Mira Patel",
@@ -71,10 +71,10 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 			await expect(quote).toContainText("There is no Frigate like a Book");
 			await expect(quote.getByRole("link")).toHaveText("— Emily Dickinson");
 		}
-		await expect(page).toHaveURL(/#\/discover/);
+		await expect(page).toHaveURL(/\/discover/);
 		await expect(page.locator('[data-page="discover"] main')).toBeVisible();
 		await expect(quote).toHaveCount(0, { timeout: 7000 });
-		await page.goto("/#/profile");
+		await page.goto("/profile");
 		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 		await page.reload();
 		await expect(button("Change photo")).toBeVisible();
@@ -90,7 +90,7 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 		});
 		await button("Remove").click();
 		await expect(button("Upload photo")).toBeVisible();
-		await page.goto("/#/volume/pride-and-prejudice-v1-1/0");
+		await page.goto("/volume/pride-and-prejudice-v1-1/0");
 		await expect(page.locator(".volume")).toHaveCSS(
 			"background-color",
 			"rgb(228, 235, 233)",
@@ -119,7 +119,7 @@ test("returning readers wipe straight to Discover without the quote", async ({
 	expect(created.ok()).toBe(true);
 	try {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
-		await page.goto("/#/profile");
+		await page.goto("/profile");
 		await page.getByRole("link", { name: "Log in or sign up" }).click();
 		await page.getByLabel("Email").fill(email);
 		await page.getByLabel("Password", { exact: true }).fill(password);
@@ -127,7 +127,7 @@ test("returning readers wipe straight to Discover without the quote", async ({
 		const wipe = page.locator(".login-wipe");
 		await expect(wipe).toBeVisible();
 		await expect(wipe.locator("blockquote")).toHaveCount(0);
-		await expect(page).toHaveURL(/#\/discover/);
+		await expect(page).toHaveURL(/\/discover/);
 		await expect(wipe).toHaveCount(0);
 		await expect(page.locator('[data-page="discover"] main')).toBeVisible();
 		await expect(page.locator(".reader-setup,.welcome-quote")).toHaveCount(0);

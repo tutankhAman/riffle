@@ -50,7 +50,7 @@ import { Source } from "./reader/Source";
 import { rememberMode } from "./reader/positions";
 import { Reader } from "./reader/Reader";
 
-import { back, openLink, parseRoute, useHash } from "./navigation";
+import { goTo, back, openLink, parseRoute, useRoutePath } from "./navigation";
 import type { Selection } from "./feed/prepared";
 const PreparedFeed = lazy(() =>
 	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
@@ -93,7 +93,7 @@ export function App() {
 		function leavePassage(event: KeyboardEvent) {
 			if (
 				document.querySelector(".volume, .welcome") ||
-				!/^#\/(read|idea)\//.test(location.hash) ||
+				!/^\/(read|idea)\//.test(location.pathname) ||
 				!isPlainKey(event)
 			)
 				return;
@@ -151,7 +151,7 @@ export function App() {
 	);
 }
 function Shell({ selection }: { selection?: Selection }) {
-	const hash = useHash();
+	const routePath = useRoutePath();
 	const desktop = useMedia("(min-width: 960px)");
 	const { data } = useSession();
 	const { likes, taste } = data;
@@ -179,7 +179,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		setTaste(next);
 		if (selection) {
 			const anchor = taste.introduced ? history.state?.mixed : undefined;
-			location.replace(anchor ? "#/discover/" + anchor : "#/discover");
+			goTo(anchor ? "/discover/" + anchor : "/discover", true);
 			selection.restart();
 			return;
 		}
@@ -190,10 +190,10 @@ function Shell({ selection }: { selection?: Selection }) {
 			taste.introduced && order.some((item) => item.id === anchor)
 				? anchor
 				: order[0]?.id;
-		location.replace("#/discover/" + id);
+		goTo("/discover/" + id, true);
 	}
 	const main = useRef<HTMLElement>(null);
-	const route = parseRoute(hash, stories, catalog.book);
+	const route = parseRoute(routePath, stories, catalog.book);
 	const page = route.kind;
 	const { zen, setZen } = useZenMode();
 	const canSwitchView = desktop && page === "discover";
@@ -227,7 +227,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	const canGoBack = page === "imports" || detail || page === "onboarding";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
-	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
+	const mixedLink = mixed ? "/discover/" + mixed.id : "/discover";
 	useEffect(() => {
 		if (mode) rememberMode(mode).catch(() => setPositionError(true));
 	}, [mode]);
@@ -250,11 +250,11 @@ function Shell({ selection }: { selection?: Selection }) {
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
-		).find((link) => link.hash === history.state?.focus);
+		).find((link) => link.pathname + link.search === history.state?.focus);
 		if (page !== "source") window.scrollTo(0, history.state?.scroll ?? 0);
 		if (target) target.focus({ preventScroll: page === "source" });
 		else main.current?.focus({ preventScroll: true });
-	}, [hash, detail, page, story]);
+	}, [routePath, detail, page, story]);
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
 			if (
@@ -294,7 +294,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			}
 			if (event.key === "ArrowRight") {
 				const link = main.current?.querySelector<HTMLElement>(
-					'[data-active="true"] :is(a[href^="#/read/"],.private-card .continue .primary)',
+					'[data-active="true"] :is(a[href^="/read/"],.private-card .continue .primary)',
 				);
 				if (link) {
 					event.preventDefault();
@@ -320,7 +320,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	});
 	const fromCard =
 		page === "read" &&
-		hash.startsWith("#/read/") &&
+		routePath.startsWith("/read/") &&
 		story &&
 		isPrepared(story) &&
 		story.access === "complete" &&
@@ -333,7 +333,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			return (
 				<Suspense fallback={<ReaderLoader />}>
 					<Volume
-						key={hash}
+						key={routePath}
 						story={fromCard}
 						initial={point?.block ?? fromCard.sourceOrdinal ?? 0}
 						offset={point?.offset ?? 0}
@@ -346,7 +346,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			return (
 				<Suspense fallback={<ReaderLoader />}>
 					<Volume
-						key={hash}
+						key={routePath}
 						story={route.story}
 						initial={route.start}
 						noteId={route.noteId}
@@ -357,7 +357,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (route.kind === "source")
 			return (
 				<Source
-					key={hash}
+					key={routePath}
 					story={route.story}
 					paragraph={route.paragraph}
 					large={large}
@@ -388,7 +388,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							<LibraryView backdrop data={data} stories={allStories} />
 						</div>
 					)}
-					<Imports key={hash} id={route.id} action={route.action} />
+					<Imports key={routePath} id={route.id} action={route.action} />
 				</Suspense>
 			);
 		if (Room && page === "room" && prepared)
@@ -423,7 +423,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			return (
 				<Profile stories={allStories}>
 					<h2>Discovery</h2>
-					<a className="setting" href="#/onboarding" onClick={openLink}>
+					<a className="setting" href="/onboarding" onClick={openLink}>
 						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
 						<ChevronRight aria-hidden="true" />
 					</a>
@@ -503,7 +503,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		return (
 			<>
 				<h1>Page unavailable</h1>
-				<a onClick={openLink} className="primary" href="#/discover">
+				<a onClick={openLink} className="primary" href="/discover">
 					Discover
 				</a>
 			</>
@@ -553,7 +553,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							href={
 								path === "discover" && page !== "discover"
 									? mixedLink
-									: "#/" + path
+									: "/" + path
 							}
 							aria-current={page === path ? "page" : undefined}
 						>
@@ -619,7 +619,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						)}
 						{requiresFixtureCheck && story ? (
 							<Suspense fallback={<ReaderLoader />}>
-								<LiveEdition key={hash} page={page} story={story}>
+								<LiveEdition key={routePath} page={page} story={story}>
 									{renderPage()}
 								</LiveEdition>
 							</Suspense>

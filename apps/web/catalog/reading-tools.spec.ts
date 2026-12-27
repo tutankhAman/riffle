@@ -3,8 +3,8 @@ import { syntheticMic, withReader } from "./reader-session";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const id = "pride-and-prejudice-v1-1";
-const book = "#/book/" + id;
-const start = "#/volume/" + id + "/0";
+const book = "/book/" + id;
+const start = "/volume/" + id + "/0";
 const paragraph =
 	"It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.";
 const thought = "यह उनकी इच्छा है, उसकी नहीं।";
@@ -45,7 +45,7 @@ async function select(page: Page, block: number, phrase: string) {
 test("both preview recordings are opt-in, stop on leaving the book and earn no reading time", async ({
 	page,
 }, info) => {
-	await page.goto("/" + book);
+	await page.goto(book);
 	const player = page.locator(".book-preview audio");
 	await expect(player).toHaveCount(1);
 	await expect(player).toHaveJSProperty("paused", true);
@@ -66,7 +66,10 @@ test("both preview recordings are opt-in, stop on leaving the book and earn no r
 		.poll(() => player.evaluate((a: HTMLAudioElement) => a.currentTime))
 		.toBeGreaterThan(0);
 	const hindi = await player.elementHandle();
-	await page.goto("/#/stats");
+	// Navigate inside the app so the original audio element remains observable.
+	if (info.project.name === "phone")
+		await page.getByRole("button", { name: "Open sidebar" }).click();
+	await page.getByRole("link", { name: "Reading stats", exact: true }).click();
 	await expect(page.locator(".this-week")).toContainText("No reading");
 	await expect
 		.poll(() => hindi?.evaluate((a: HTMLAudioElement) => a.paused))
@@ -76,7 +79,7 @@ test("both preview recordings are opt-in, stop on leaving the book and earn no r
 test("single-block selection preserves native copy and every comparison keeps the original reading position", async ({
 	page,
 }, info) => {
-	await page.goto("/" + start);
+	await page.goto(start);
 	const text = page.locator(".volume-text");
 	await expect(text).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
@@ -139,7 +142,7 @@ test("a missing comparison recording leaves the translated passage readable", as
 	await page.route("**/assets/hi-*.mp3", (route) =>
 		route.fulfill({ status: 404 }),
 	);
-	await page.goto("/" + start);
+	await page.goto(start);
 	await select(page, 0, paragraph);
 	await button(page, "Translate").click();
 	await button(page, "Listen in Hindi").click();
@@ -152,7 +155,7 @@ test("a missing comparison recording leaves the translated passage readable", as
 test("a note survives reload and resize, reopens the exact source, and can be edited and deleted", async ({
 	page,
 }, info) => {
-	await page.goto("/" + start);
+	await page.goto(start);
 	await page.locator('[data-volume="0"]').waitFor();
 	const phrase = "possession of a good fortune";
 	await select(page, 0, phrase);
@@ -163,7 +166,7 @@ test("a note survives reload and resize, reopens the exact source, and can be ed
 	await button(page, "Save note").click();
 	await expect(page.getByText("Note saved to Library")).toBeVisible();
 	await page.reload();
-	await page.goto("/#/library");
+	await page.goto("/library");
 	const notes = page.locator(".book-notes");
 	await notes.locator("summary").click();
 	await expect(notes).toContainText(thought);
@@ -188,7 +191,7 @@ test("a note survives reload and resize, reopens the exact source, and can be ed
 	await expect(page.locator("mark.card-excerpt")).toBeInViewport();
 	await page.reload();
 	await expect(page.locator("mark.card-excerpt")).toHaveText(phrase);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await notes.locator("summary").click();
 	await button(page, "Delete note").click();
 	await button(page, "Confirm deletion").click();
@@ -204,7 +207,7 @@ test("a keyboard note stays private until a delayed response and weekly review c
 			requests.push(r.postData() ?? "");
 	});
 	await page.clock.install();
-	await page.goto("/#/read/" + id);
+	await page.goto("/read/" + id);
 	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 	await button(page, "Passage tools").focus();
 	await page.keyboard.press("Enter");
@@ -217,7 +220,7 @@ test("a keyboard note stays private until a delayed response and weekly review c
 	await button(page, "Save note").click();
 	await expect(page.getByText("Note saved to Library")).toBeVisible();
 	await page.clock.runFor(9600);
-	await page.goto("/#/stats");
+	await page.goto("/stats");
 	const week = page.locator(".this-week");
 	await expect(week).toContainText(/1 of the last 7 days/);
 	await expect(week.getByRole("link", { name: /Resume/ })).toBeVisible();
@@ -285,7 +288,7 @@ test("a late comparison cannot replace a new language or move the source", async
 		}
 		return route.continue();
 	});
-	await page.goto("/" + start);
+	await page.goto(start);
 	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 	await select(page, 0, paragraph);
 	const pending = page.waitForRequest("**/v1/reading/compare");
@@ -319,7 +322,7 @@ test("signed-in spoken notes stop on cancellation and are erased on account dele
 			uploads++;
 			return r.fulfill({ json: { transcript: thought } });
 		});
-		await page.goto("/" + start);
+		await page.goto(start);
 		await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 		await select(page, 0, "a good fortune");
 		await button(page, "Add note").click();
@@ -339,21 +342,21 @@ test("signed-in spoken notes stop on cancellation and are erased on account dele
 		await button(page, "Save note").click();
 		await expect(page.getByText("Note saved to Library")).toBeVisible();
 		expect(uploads).toBe(1);
-		await page.goto("/#/library");
+		await page.goto("/library");
 		await page.locator(".book-notes summary").click();
 		await expect(page.locator(".book-notes li p")).toHaveText(thought);
 		const noteUrl = await page
 			.getByRole("link", { name: "Open passage" })
 			.getAttribute("href");
 		expect(noteUrl).toContain("?note=");
-		await page.goto("/#/profile");
+		await page.goto("/profile");
 		await page.getByText("Delete account", { exact: true }).click();
 		await page.getByLabel("Password", { exact: true }).fill(password);
 		await page.getByText("Permanently delete account").click();
 		await expect(
 			page.getByRole("heading", { name: "Guest reader" }),
 		).toBeVisible();
-		await page.goto("/" + noteUrl);
+		await page.goto(noteUrl!);
 		await expect(page.getByText(/This note is unavailable/)).toBeVisible();
 		const exists = await page.evaluate(async (key) => {
 			const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -378,7 +381,7 @@ test("signed-in spoken notes stop on cancellation and are erased on account dele
 test("older notes recover their quote once and keep it while offline", async ({
 	page,
 }) => {
-	await page.goto("/" + start);
+	await page.goto(start);
 	await select(page, 0, "good fortune");
 	await button(page, "Add note").click();
 	await page.getByLabel("Your note").fill(thought);
@@ -406,7 +409,7 @@ test("older notes recover their quote once and keep it while offline", async ({
 		db.close();
 	});
 	await page.reload();
-	await page.goto("/#/library");
+	await page.goto("/library");
 	const notes = page.locator(".book-notes");
 	await notes.locator("summary").click();
 	await expect(notes.locator("blockquote")).toHaveText("good fortune");
@@ -423,7 +426,7 @@ test("a translated note quotes only the selected words and links to the original
 	await page.route("**/v1/audio/**/hi?part=translation**", (r) =>
 		r.fulfill({ json: { text: "पुस्तक का पहला वाक्य बहुत सुंदर था।" } }),
 	);
-	await page.goto("/" + start);
+	await page.goto(start);
 	await expect(page.locator('[data-volume="0"]')).toBeVisible();
 	await pickLanguage(page, "hi");
 	await expect(page.locator('[data-volume="0"]')).toHaveAttribute("lang", "hi");
@@ -435,7 +438,7 @@ test("a translated note quotes only the selected words and links to the original
 	await page.getByLabel("Your note").fill("First line");
 	await button(page, "Save note").click();
 	await expect(page.getByText("Note saved to Library")).toBeVisible();
-	await page.goto("/#/library");
+	await page.goto("/library");
 	const notes = page.locator(".book-notes");
 	await notes.locator("summary").click();
 	await expect(notes.locator("blockquote")).toHaveText("पहला वाक्य");

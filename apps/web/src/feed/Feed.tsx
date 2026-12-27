@@ -10,7 +10,7 @@ import {
 } from "react";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { account } from "../account/port";
-import { changeCard } from "../navigation";
+import { changeCard, openLink } from "../navigation";
 import { useActivity } from "../library/useActivity";
 import { Recall } from "../recall/Recall";
 import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
@@ -290,7 +290,7 @@ export function Feed({
 				?.click();
 		else if (tap || direction === "expand")
 			current.current
-				?.querySelector<HTMLAnchorElement>('a.primary[href^="#/read/"]')
+				?.querySelector<HTMLAnchorElement>('a.primary[href^="/read/"]')
 				?.click();
 		else if (direction === "next") go(next);
 		else if (direction === "previous") go(previous);
@@ -334,7 +334,9 @@ export function Feed({
 						{failed
 							? "Couldn’t load your cards."
 							: "Your private cards will appear here."}
-						<a href="#/library">View library</a>
+						<a href="/library" onClick={openLink}>
+							View library
+						</a>
 					</div>
 				)}
 				{feed.map((story, i) => {

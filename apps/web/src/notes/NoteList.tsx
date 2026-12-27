@@ -219,8 +219,8 @@ export function NoteList({
 							n.edition !== edition
 								? undefined
 								: idea
-									? "#/volume/" + idea + "/" + n.block + "?note=" + n.id
-									: "#/imports/" + n.book + "/note-" + n.id
+									? "/volume/" + idea + "/" + n.block + "?note=" + n.id
+									: "/imports/" + n.book + "/note-" + n.id
 						}
 					/>
 				))}

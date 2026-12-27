@@ -28,7 +28,7 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	await expect(current.locator("h1")).not.toHaveText(first!);
 	expect(blocking()).toBe(before);
 
-	const link = await current.locator('[href^="#/read/"]').getAttribute("href");
+	const link = await current.locator('[href^="/read/"]').getAttribute("href");
 	await current.getByRole("button", { name: "Save idea" }).click();
 	await current.getByRole("button", { name: "Like book" }).click();
 	await current.getByRole("button", { name: "Card settings" }).click();
@@ -36,27 +36,27 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 	await page.keyboard.press("Escape");
 	await expect(current.locator("h1")).toHaveAttribute("lang", "hi");
 	await save("hindi");
-	await current.locator('[href^="#/read/"]').click();
+	await current.locator('[href^="/read/"]').click();
 	await expect(page.locator(".volume-text")).toHaveAttribute("lang", "en");
 	await expect(page.locator(".prepared-answer")).toHaveCount(0);
 	await save("read");
 	await page.goBack();
-	await expect(current.locator('[href^="#/read/"]')).toHaveAttribute(
+	await expect(current.locator('[href^="/read/"]')).toHaveAttribute(
 		"href",
 		link!,
 	);
-	await current.locator('[href^="#/book/"]:visible').click();
+	await current.locator('[href^="/book/"]:visible').click();
 	await expect(page.locator(".chapters li")).toHaveCount(30);
 	await save("book");
 	await page.locator(".chapters a").first().click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
 	await page.getByText("Return to discovery").click();
-	await expect(current.locator('[href^="#/read/"]')).toHaveAttribute(
+	await expect(current.locator('[href^="/read/"]')).toHaveAttribute(
 		"href",
 		link!,
 	);
 	await page.reload();
-	await expect(current.locator('[href^="#/read/"]')).toHaveAttribute(
+	await expect(current.locator('[href^="/read/"]')).toHaveAttribute(
 		"href",
 		link!,
 	);
@@ -102,7 +102,7 @@ test("later pages follow their cursors and preserve the active card across cache
 	});
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
-	const read = active.locator('a[href^="#/read/"]');
+	const read = active.locator('a[href^="/read/"]');
 
 	await expect(read).toBeVisible();
 	await active.getByRole("button", { name: "Like book" }).click();
@@ -132,11 +132,11 @@ test("later pages follow their cursors and preserve the active card across cache
 			for (const card of result.cards) ids.push(card.id);
 			expect(new Set(ids).size).toBe(ids.length);
 		}
-		await expect(read).toHaveAttribute("href", "#/read/" + ids[index]);
+		await expect(read).toHaveAttribute("href", "/read/" + ids[index]);
 		if (index < 75) await nextStory(page);
 	}
 	await nextStory(page, true);
-	await expect(read).toHaveAttribute("href", "#/read/" + ids[74]);
+	await expect(read).toHaveAttribute("href", "/read/" + ids[74]);
 	expect(deliveries).toHaveLength(6);
 });
 
@@ -145,7 +145,7 @@ test("editing interests starts a fresh selection in the chosen language at the c
 }) => {
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
-	const read = active.locator('a[href^="#/read/"]');
+	const read = active.locator('a[href^="/read/"]');
 	async function interests() {
 		await preferences(page);
 		await page.getByRole("link", { name: "Edit interests" }).click();
@@ -153,7 +153,9 @@ test("editing interests starts a fresh selection in the chosen language at the c
 	await interests();
 	const genre = page.getByRole("button", { name: "Psychology" });
 	await genre.click();
-	await page.getByRole("button", { name: "Hindi", exact: true }).click();
+	await page
+		.getByRole("button", { name: "Hindi narration", exact: true })
+		.click();
 	const first = page.waitForResponse("**/v1/feed");
 	await page.getByRole("button", { name: "Show my feed" }).click();
 	const initial = await first;
@@ -168,7 +170,9 @@ test("editing interests starts a fresh selection in the chosen language at the c
 	await expect(genre).toHaveAttribute("aria-pressed", "true");
 	await genre.click();
 	await page.getByRole("button", { name: "Science and curiosity" }).click();
-	await page.getByRole("button", { name: "English", exact: true }).click();
+	await page
+		.getByRole("button", { name: "English narration", exact: true })
+		.click();
 	const changed = page.waitForResponse("**/v1/feed");
 	await page.getByRole("button", { name: "Save interests" }).click();
 	const fresh = await changed;
@@ -188,11 +192,11 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 }) => {
 	await page.goto("/");
 	const active = page.locator('[data-active="true"]');
-	const read = active.locator('a[href^="#/read/"]');
+	const read = active.locator('a[href^="/read/"]');
 	const next = page.getByLabel("Next story");
 	await nextStory(page);
 	const mixed = await read.getAttribute("href");
-	await active.locator('a[href^="#/book/"]:visible').click();
+	await active.locator('a[href^="/book/"]:visible').click();
 	const chapters = page.locator(".chapters a");
 	await expect(chapters).toHaveCount(30);
 	const last = await chapters.last().getAttribute("href");
@@ -207,13 +211,10 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	await expect(next).toBeDisabled();
 	expect(loads).toEqual([]);
 	await page.keyboard.press("ArrowDown");
-	await expect(read).toHaveAttribute(
-		"href",
-		last!.replace("#/mode/", "#/read/"),
-	);
+	await expect(read).toHaveAttribute("href", last!.replace("/mode/", "/read/"));
 	await expect(
 		page.getByRole("link", { name: "Return to discovery" }),
-	).toHaveAttribute("href", mixed!.replace("#/read/", "#/discover/"));
+	).toHaveAttribute("href", mixed!.replace("/read/", "/discover/"));
 	await page.getByRole("link", { name: "Return to discovery" }).click();
 	await expect(read).toHaveAttribute("href", mixed!);
 });

@@ -498,7 +498,7 @@ export function BookPlayer({
 						: "AI narration · " + language;
 	if (import.meta.env?.VITE_RIFFLE_CLOUD === "true" && !account)
 		return (
-			<a className="pill" href="#/login" onClick={openLink}>
+			<a className="pill" href="/login" onClick={openLink}>
 				Sign in to listen
 			</a>
 		);

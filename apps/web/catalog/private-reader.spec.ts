@@ -27,7 +27,7 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 			},
 		}),
 	);
-	await page.goto("/#/imports");
+	await page.goto("/imports");
 	const create = page.getByRole("button", {
 		name: "Create account",
 		exact: true,
@@ -42,9 +42,9 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 	try {
 		await page.getByRole("button", { name: "Tamil narration" }).click();
 		await page.getByRole("button", { name: "Continue", exact: true }).click();
-		await expect(page).toHaveURL(/#\/discover/);
+		await expect(page).toHaveURL(/\/discover/);
 		await page.locator(".welcome-quote").waitFor({ state: "detached" });
-		await page.goto("/#/imports/" + id);
+		await page.goto("/imports/" + id);
 		await expect(
 			page.getByLabel("Reading preferences", { exact: true }).first(),
 		).toBeVisible();

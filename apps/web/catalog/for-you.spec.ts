@@ -4,7 +4,7 @@ import { withReader } from "./reader-session";
 test("For you is reachable from main navigation and new readers can start a book", async ({
 	page,
 }, info) => {
-	await page.goto("/#/stats");
+	await page.goto("/stats");
 	await page.getByRole("link", { name: "For you", exact: true }).click();
 	await expect(page).toHaveTitle("For you · Riffle");
 	await expect(page.locator(".fy-days button")).toHaveCount(7);
@@ -35,10 +35,10 @@ test("For you resumes real progress, offers a connection and opens delayed recal
 	page,
 }, info) => {
 	await page.clock.install({ time: new Date(2026, 11, 23, 12) });
-	await page.goto("/#/read/pride-and-prejudice-v1-1");
+	await page.goto("/read/pride-and-prejudice-v1-1");
 	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 	await page.clock.runFor(9600);
-	await page.goto("/#/for-you");
+	await page.goto("/for-you");
 	const pick = page.locator(".fy-pick");
 	await expect(pick).toContainText("Pride and Prejudice");
 	await expect(pick.getByRole("link", { name: "Listen" })).toHaveAttribute(
@@ -76,7 +76,7 @@ test("signed-in readers can manage Cowork from For you", async ({
 		"Requires the isolated test connector",
 	);
 	await withReader(page, baseURL, async () => {
-		await page.goto("/#/for-you");
+		await page.goto("/for-you");
 		await page.locator(".fy-settings summary").click();
 		const setting = page.getByLabel("Use Cowork suggestions");
 		await setting.check();
@@ -86,8 +86,20 @@ test("signed-in readers can manage Cowork from For you", async ({
 		await setting.uncheck();
 		await expect(setting).not.toBeChecked();
 		await expect(setting).toBeEnabled();
-		await page.goto("/#/stats");
+		await page.goto("/stats");
 		await page.locator(".this-week summary").click();
 		await expect(page.getByLabel("Use Cowork suggestions")).not.toBeChecked();
 	});
+});
+
+test("a bookmarked volume preserves the resume intent and reader preview on refresh", async ({
+	page,
+}) => {
+	await page.goto("/?preview=reader#/volume/pride-and-prejudice-v1-1/0?resume");
+	await expect(page).toHaveURL(
+		"/volume/pride-and-prejudice-v1-1/0?resume&preview=reader",
+	);
+	await expect(page.locator(".volume")).toBeVisible();
+	await page.reload();
+	await expect(page.locator(".volume")).toBeVisible();
 });

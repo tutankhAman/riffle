@@ -641,7 +641,7 @@ function Pages({
 					<a
 						className="volume-name"
 						onClick={openLink}
-						href={"owner" in story ? "#/imports" : "#/book/" + story.id}
+						href={"owner" in story ? "/imports" : "/book/" + story.id}
 						aria-label={story.title}
 					>
 						{prefs.titles ? <span>{story.title}</span> : <BookOpen />}

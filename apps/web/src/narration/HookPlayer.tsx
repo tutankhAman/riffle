@@ -172,7 +172,7 @@ export function HookPlayer({
 						</select>
 					</label>
 				) : (
-					<a href="#/login" onClick={openLink} className="pill">
+					<a href="/login" onClick={openLink} className="pill">
 						Sign in to listen
 					</a>
 				)}

@@ -12,7 +12,7 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 		if (r.url().includes("/v1/audio/") && r.method() === "POST")
 			calls.push("write");
 	});
-	await page.goto("/#/book/" + id);
+	await page.goto("/book/" + id);
 	await page.getByRole("link", { name: "Read or listen", exact: true }).click();
 	await expect(page.locator('[data-volume="0"]')).toContainText(
 		"universally acknowledged",
@@ -47,7 +47,7 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 		page.locator('[data-volume="' + chapterStart + '"]'),
 	).not.toBeInViewport();
 	await page.waitForTimeout(2400);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(
 		page.getByRole("heading", { name: "Continue reading" }),
 	).toBeVisible();
@@ -62,10 +62,10 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 		page.locator(".current-book").getByRole("link", { name: "Listen" }),
 	).toHaveAttribute("href", href.replace("?resume", "?listen"));
 	// Visiting a different card from this book does not displace the saved place.
-	await page.goto("/#/read/" + id);
+	await page.goto("/read/" + id);
 	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
 	await page.waitForTimeout(3200);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(resume).toHaveAttribute("href", href);
 	await resume.click();
 	await expect(page.locator('[data-volume="' + start + '"]')).toBeInViewport();
@@ -75,11 +75,11 @@ test("read uncited paragraphs, jump to a chapter and resume without generating a
 test("a mid-paragraph bookmark survives reload and a change of screen size", async ({
 	page,
 }) => {
-	await page.goto("/#/read/beyond-good-and-evil-v1-1");
+	await page.goto("/read/beyond-good-and-evil-v1-1");
 	const first = page.locator('[data-volume="3"]');
 	await expect(first.locator("mark.card-excerpt")).toBeInViewport();
 	await page.waitForTimeout(2600);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(page.getByRole("link", { name: "Resume book" })).toBeVisible();
 	await page.reload();
 	await page.setViewportSize(
@@ -95,13 +95,13 @@ test("a mid-paragraph bookmark survives reload and a change of screen size", asy
 
 test("native reading keys update Library in scroll mode", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/#/volume/pride-and-prejudice-v1-1/0");
+	await page.goto("/volume/pride-and-prejudice-v1-1/0");
 	const text = page.locator(".volume-text");
 	await expect(text).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
 	await text.press("End");
 	await expect.poll(() => text.evaluate((n) => n.scrollTop)).toBeGreaterThan(0);
-	await page.goto("/#/library");
+	await page.goto("/library");
 	await expect(page.getByRole("link", { name: "Resume book" })).toHaveAttribute(
 		"href",
 		/\/[1-9]\d*\?resume$/,

@@ -22,8 +22,8 @@ export function useActivity(page: string, story: Story | undefined) {
 				card &&
 				performance.now() - entered < 2000 &&
 				visited &&
-				location.hash.startsWith("#/" + page + "/") &&
-				!location.hash.endsWith("/" + story.id)
+				location.pathname.startsWith("/" + page + "/") &&
+				!location.pathname.endsWith("/" + story.id)
 			)
 				activity(story, { kind: "skip" });
 		};

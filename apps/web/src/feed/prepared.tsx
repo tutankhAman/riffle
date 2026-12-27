@@ -16,7 +16,7 @@ import { displayGenre, reviewAt } from "@riffle/core/library";
 import { account } from "../account/port";
 import { interest } from "@riffle/core/ranking";
 import { currentData } from "../library/session";
-import { useHash } from "../navigation";
+import { openLink, useRoutePath } from "../navigation";
 
 const queries = createQueries();
 const client = createClient(location.origin);
@@ -95,7 +95,7 @@ function Unavailable() {
 				className="primary"
 				type="button"
 				onClick={() => {
-					history.replaceState(null, "", "#/discover");
+					history.replaceState(null, "", "/discover");
 					location.reload();
 				}}
 			>
@@ -159,7 +159,7 @@ function Failure({ retry }: { retry: () => void }) {
 			<button className="primary" type="button" onClick={retry}>
 				Try again
 			</button>{" "}
-			<a className="pill" href="#/discover">
+			<a className="pill" href="/discover" onClick={openLink}>
 				Discover
 			</a>
 		</main>
@@ -232,8 +232,8 @@ export function PreparedFeed({
 }: {
 	children: (feed: Selection) => ReactNode;
 }) {
-	const hash = useHash();
-	const [, page, id] = hash.split("/");
+	const routePath = useRoutePath();
+	const [, page, id] = routePath.split("?")[0]!.split("/");
 	const target = page === "discover" ? id : history.state?.mixed;
 	const [stories, setStories] = useState<Story[]>([]);
 	const [status, setStatus] = useState<Status>("idle");
@@ -241,7 +241,7 @@ export function PreparedFeed({
 	const cursor = useRef<string | undefined>(undefined);
 	const [round, change] = useState(0);
 	const index = stories.findIndex((s) => s.id === target);
-	const discovery = page === "discover" || !hash;
+	const discovery = page === "discover" || !page;
 	const missing = discovery && !!target && directory.has(target) && index < 0;
 	const near =
 		!stories.length || missing || (discovery && index >= stories.length - 5);

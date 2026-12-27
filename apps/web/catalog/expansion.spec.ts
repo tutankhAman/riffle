@@ -9,9 +9,9 @@ async function firstCard(page: Page) {
 	const { id, reveal } = cards[0];
 	const active = page.locator('[data-active="true"]');
 	await expect(active.locator("h1")).toBeVisible();
-	await expect(active.locator('a[href^="#/read/"]')).toHaveAttribute(
+	await expect(active.locator('a[href^="/read/"]')).toHaveAttribute(
 		"href",
-		"#/read/" + id,
+		"/read/" + id,
 	);
 	await page.evaluate(() => document.fonts.ready);
 	return {
@@ -20,7 +20,7 @@ async function firstCard(page: Page) {
 		original: page.locator("[data-volume]").first(),
 		expand: async () => {
 			await page.locator("main").press("ArrowRight");
-			await expect(page).toHaveURL(new RegExp("#/read/" + id + "$"));
+			await expect(page).toHaveURL(new RegExp("/read/" + id + "$"));
 		},
 	};
 }
@@ -127,7 +127,8 @@ test("a withdrawn edition cannot expose a previously opened passage", async ({
 	).toBeVisible();
 	await expect(page.locator('[data-active="true"]')).toHaveCount(0);
 	await page.evaluate(() => {
-		location.hash = "#/stats";
+		history.pushState(null, "", "/stats");
+		window.dispatchEvent(new Event("riffle-navigation"));
 	});
 	await expect(page.getByRole("heading", { name: "Reading DNA" })).toBeVisible({
 		timeout: 3000,
@@ -143,10 +144,10 @@ test("Book Mode also keeps an answer offline without serving the last authorized
 	context,
 }) => {
 	await firstCard(page);
-	await page.locator('[data-active="true"] a[href^="#/book/"]:visible').click();
+	await page.locator('[data-active="true"] a[href^="/book/"]:visible').click();
 	await page.locator(".chapters a").nth(20).click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
-	const read = page.locator('[data-active="true"] a[href^="#/read/"]');
+	const read = page.locator('[data-active="true"] a[href^="/read/"]');
 	await context.setOffline(true);
 	try {
 		await read.click();

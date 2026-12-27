@@ -3,7 +3,7 @@ import { nextStory } from "./navigation";
 
 async function guestReview(page: Page) {
 	await page.clock.install();
-	await page.goto("/#/read/tide");
+	await page.goto("/read/tide");
 	await expect(page.locator("[data-paragraph]").first()).toBeVisible();
 	for (const paragraph of await page.locator("[data-paragraph]").all()) {
 		await paragraph.evaluate((el) => el.scrollIntoView({ block: "center" }));

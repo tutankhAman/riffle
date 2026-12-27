@@ -1,3 +1,4 @@
+import { goTo } from "../navigation";
 import { narrationLanguages, narrationLocales } from "@riffle/core/languages";
 import { privateProgress } from "../reader/bookmark";
 import { useId, useState } from "react";
@@ -72,10 +73,9 @@ export function BookSetup({
 				},
 			);
 			if (cards) onCards();
-			else if (item.stage === "review")
-				location.hash = "#/imports/" + item.id + "/review";
-			else if (!item.cardInfo) location.hash = "#/imports/" + item.id;
-			else location.hash = "#/library/" + item.id;
+			else if (item.stage === "review") goTo("/imports/" + item.id + "/review");
+			else if (!item.cardInfo) goTo("/imports/" + item.id);
+			else goTo("/library/" + item.id);
 		} catch {
 			fail("Couldn’t save this book. Check your connection and try again.");
 		} finally {

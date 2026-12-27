@@ -181,7 +181,7 @@ export function Source({
 	return (
 		<>
 			<ReaderToolbar>
-				<a href={"#/book/" + current.id} onClick={openLink}>
+				<a href={"/book/" + current.id} onClick={openLink}>
 					{sourceLabel(current)}
 				</a>
 				<span>
@@ -190,12 +190,12 @@ export function Source({
 				{next && (
 					<a
 						onClick={(event) => {
-							if (event.currentTarget.hash !== location.hash)
+							if (event.currentTarget.pathname !== location.pathname)
 								return openLink(event);
 							event.preventDefault();
 							document.getElementById(next.id + "-1")?.scrollIntoView();
 						}}
-						href={"#/source/" + next.id + "/1"}
+						href={"/source/" + next.id + "/1"}
 					>
 						Next chapter
 					</a>
@@ -224,7 +224,7 @@ export function Source({
 							story={current}
 							paragraph={position.paragraph}
 						/>
-						<a href={"#/mode/" + current.id} onClick={openLink}>
+						<a href={"/mode/" + current.id} onClick={openLink}>
 							Book Mode
 						</a>
 						<a href={mixed} onClick={openLink}>
@@ -251,7 +251,7 @@ export function Source({
 							<a
 								className="pill"
 								href={
-									"#/volume/" + current.id + "/" + (current.sourceOrdinal ?? 0)
+									"/volume/" + current.id + "/" + (current.sourceOrdinal ?? 0)
 								}
 								onClick={openLink}
 							>
@@ -301,7 +301,7 @@ export function Source({
 				</article>
 			</FollowNarration>
 			<div className="actions">
-				<a className="pill" onClick={openLink} href={"#/mode/" + current.id}>
+				<a className="pill" onClick={openLink} href={"/mode/" + current.id}>
 					Book Mode
 				</a>
 				<a className="pill" onClick={openLink} href={mixed}>

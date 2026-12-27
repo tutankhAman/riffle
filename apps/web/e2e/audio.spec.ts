@@ -62,7 +62,7 @@ test("failed clip keeps text available and can retry", async ({ page }) => {
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 test("translated source remains anchored", async ({ page }) => {
-	await page.goto("/#/source/mirror/3");
+	await page.goto("/source/mirror/3");
 	await expect(page.getByText("¶ 3")).toBeVisible();
 	await page.getByText("Options").click();
 	await page.getByText("हिन्दी").click();
@@ -91,7 +91,7 @@ test("font reflow keeps the same paragraph across bilingual reloads", async ({
 	page,
 }) => {
 	for (let pass = 0; pass < 4; pass++) {
-		await page.goto("/?visit=" + pass + "#/source/mirror/3");
+		await page.goto("/source/mirror/3?visit=" + pass);
 		await page.getByText("Options").click();
 		await page
 			.locator("details")

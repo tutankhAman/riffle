@@ -10,7 +10,7 @@ test("the toolbar and Aa switch the page and audiobook together", async ({
 		await gate.promise;
 		await route.fulfill({ json: { text: "यह हिन्दी का पाठ है। ".repeat(8) } });
 	});
-	await page.goto("/#/volume/meditations-v1-1/0");
+	await page.goto("/volume/meditations-v1-1/0");
 	const toolbar = page.locator(".volume-bar > .language-trigger");
 	const first = page.locator(".volume-text p:visible").first();
 	await expect(first).toBeVisible();
@@ -61,7 +61,7 @@ test("desktop language menu stays under its toolbar button on resize", async ({
 	page,
 }) => {
 	test.skip(page.viewportSize()!.width <= 600, "Phones use Aa");
-	await page.goto("/#/volume/meditations-v1-1/0");
+	await page.goto("/volume/meditations-v1-1/0");
 	const button = page.locator(".volume-bar > .language-trigger");
 	const menu = page.locator(".volume-bar > .language-menu");
 	await button.click();
@@ -107,7 +107,7 @@ test("account language follows the reader into cards, audio and Pico", async ({
 		}),
 	);
 	await withReader(page, baseURL, async () => {
-		await page.goto("/#/preferences");
+		await page.goto("/preferences");
 		await page.getByLabel("Discover language").selectOption("ta");
 		await expect
 			.poll(
@@ -120,7 +120,7 @@ test("account language follows the reader into cards, audio and Pico", async ({
 		await expect(
 			page.locator('[data-active="true"] h1').first(),
 		).toHaveAttribute("lang", "ta");
-		await page.goto("/#/volume/meditations-v1-1/0");
+		await page.goto("/volume/meditations-v1-1/0");
 		await expect(page.locator(".volume-text p").first()).toHaveAttribute(
 			"lang",
 			"ta",

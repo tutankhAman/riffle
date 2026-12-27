@@ -302,7 +302,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 				{!prepared && " · Simulated feedback"}
 			</small>
 			{prepared && story.access === "complete" && (
-				<a className="primary" onClick={openLink} href={"#/read/" + story.id}>
+				<a className="primary" onClick={openLink} href={"/read/" + story.id}>
 					Continue reading <ArrowRight />
 				</a>
 			)}
@@ -315,8 +315,8 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 				onClick={openLink}
 				href={
 					original
-						? "#/source/" + story.id + "/" + (sample?.paragraph ?? 1)
-						: "#/read/" + story.id
+						? "/source/" + story.id + "/" + (sample?.paragraph ?? 1)
+						: "/read/" + story.id
 				}
 			>
 				{original ? "Revisit passage" : "Revisit retelling"} <ArrowRight />
@@ -324,7 +324,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 			{connection && outcome !== "skip" && (
 				<a
 					className="related-idea"
-					href={"#/read/" + connection.story.id}
+					href={"/read/" + connection.story.id}
 					onClick={openLink}
 				>
 					<span>Related passage · {connection.story.title}</span>

@@ -54,15 +54,15 @@ export function useResumeTarget(story: Story, entry: Entry | undefined) {
 
 	if (savedVolume)
 		return {
-			href: "#/volume/" + story.id + "/" + savedVolume.position + "?resume",
+			href: "/volume/" + story.id + "/" + savedVolume.position + "?resume",
 			label: "Resume book · ¶ " + (savedVolume.position + 1),
 		};
 	if (lookup && position)
 		return {
-			href: "#/source/" + position.id + "/" + position.paragraph,
+			href: "/source/" + position.id + "/" + position.paragraph,
 			label: "Resume · ¶ " + position.paragraph,
 		};
-	return { href: "#/read/" + story.id, label: "Read again" };
+	return { href: "/read/" + story.id, label: "Read again" };
 }
 
 function ResumeCover({ book }: { book: CatalogBook }) {
@@ -268,15 +268,15 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 		full && entry?.volume?.edition === story.editionId
 			? entry.volume
 			: undefined;
-	const base = "#/volume/" + story.id + "/";
+	const base = "/volume/" + story.id + "/";
 	const resumeSource =
-		reading && !finished && !volume && target.href.startsWith("#/source/");
+		reading && !finished && !volume && target.href.startsWith("/source/");
 	const href =
 		full && !resumeSource
 			? base + (volume && !finished ? volume.position + "?resume" : "0")
 			: reading
 				? target.href
-				: "#/read/" + story.id;
+				: "/read/" + story.id;
 	const label = finished
 		? "Read again"
 		: volume
@@ -290,7 +290,7 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 		<section className="current-book" aria-label="Selected book">
 			<div className="desk">
 				<a
-					href={"#/book/" + story.id}
+					href={"/book/" + story.id}
 					onClick={openLink}
 					aria-label={"About " + story.title}
 				>
@@ -306,7 +306,7 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 					</h2>
 					<div className="desk-title">
 						<h3>
-							<a onClick={openLink} href={"#/book/" + story.id}>
+							<a onClick={openLink} href={"/book/" + story.id}>
 								{story.title}
 							</a>
 						</h3>
@@ -362,7 +362,7 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 						{saved.map((item) => (
 							<div key={item.id}>
 								<a
-									href={(isPrepared(item) ? "#/idea/" : "#/read/") + item.id}
+									href={(isPrepared(item) ? "/idea/" : "/read/") + item.id}
 									onClick={openLink}
 								>
 									{"chapter" in item ? item.chapter : item.action}
@@ -482,7 +482,7 @@ export function LibraryView({
 				<h1>Library</h1>
 				<a
 					className="primary"
-					href={imports ? "#/imports" : "#/discover"}
+					href={imports ? "/imports" : "/discover"}
 					onClick={openLink}
 				>
 					<Plus />

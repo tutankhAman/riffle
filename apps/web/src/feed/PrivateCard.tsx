@@ -156,7 +156,7 @@ export function PrivateCard({
 				<div className="continue">
 					<a
 						className="primary"
-						href={"#/imports/" + item.id + "/source-" + number}
+						href={"/imports/" + item.id + "/source-" + number}
 						onClick={(event) => {
 							openLink(event, { privateSlot: slot.id, myBooks });
 						}}

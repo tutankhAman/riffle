@@ -54,7 +54,7 @@ function ReadingLink({
 		full && entry?.volume?.edition === story.editionId
 			? entry.volume
 			: undefined;
-	const href = kind === "resume" ? target.href : "#/read/" + story.id;
+	const href = kind === "resume" ? target.href : "/read/" + story.id;
 	const position =
 		bookmark?.position ?? (full ? story.sourceOrdinal : undefined) ?? 0;
 	const description = bookmark
@@ -113,7 +113,7 @@ function ReadingLink({
 				</a>
 				{full && import.meta.env.VITE_RIFFLE_READER_ONLY !== "true" && (
 					<a
-						href={"#/volume/" + story.id + "/" + position + "?listen"}
+						href={"/volume/" + story.id + "/" + position + "?listen"}
 						onClick={openLink}
 					>
 						<Headphones />
@@ -237,7 +237,7 @@ export function ForYou({ stories }: { stories: readonly Story[] }) {
 								{!account?.owner && live ? (
 									<>
 										{" "}
-										<a href="#/login" onClick={openLink}>
+										<a href="/login" onClick={openLink}>
 											Sign in
 										</a>{" "}
 										to check whether Cowork suggestions are available.
@@ -255,7 +255,7 @@ export function ForYou({ stories }: { stories: readonly Story[] }) {
 			) : (
 				<section className="fy-rest">
 					<h2>Choose your next read</h2>
-					<a href="#/discover" onClick={openLink}>
+					<a href="/discover" onClick={openLink}>
 						Explore Discover <ArrowRight />
 					</a>
 				</section>
@@ -379,12 +379,12 @@ export function ForYou({ stories }: { stories: readonly Story[] }) {
 							<h2>Between books</h2>
 							<p>{connection.reason}</p>
 							<p>
-								<a onClick={openLink} href={"#/read/" + connection.source.id}>
+								<a onClick={openLink} href={"/read/" + connection.source.id}>
 									{connection.source.title}
 								</a>{" "}
 								→ <i>{connection.story.title}</i>
 							</p>
-							<a onClick={openLink} href={"#/read/" + connection.story.id}>
+							<a onClick={openLink} href={"/read/" + connection.story.id}>
 								Explore the connection <ArrowRight />
 							</a>
 						</section>
@@ -396,7 +396,7 @@ export function ForYou({ stories }: { stories: readonly Story[] }) {
 								<p>
 									<i>{highlight.title}</i> by {highlight.author}
 								</p>
-								<a onClick={openLink} href={"#/book/" + highlight.id}>
+								<a onClick={openLink} href={"/book/" + highlight.id}>
 									Preview book <ArrowRight />
 								</a>
 							</section>

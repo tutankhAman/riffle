@@ -56,7 +56,7 @@ function waitForFeed() {
 }
 
 function openDiscover() {
-	history.replaceState(null, "", "#/discover");
+	history.replaceState(null, "", "/discover");
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 

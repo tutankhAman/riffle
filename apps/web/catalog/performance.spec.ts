@@ -31,7 +31,7 @@ function observeStartup(withAudio: boolean) {
 		if (
 			!heading?.textContent?.trim() ||
 			!heading.getClientRects().length ||
-			!document.querySelector('[data-active="true"] a[href^="#/read/"]') ||
+			!document.querySelector('[data-active="true"] a[href^="/read/"]') ||
 			!document.querySelector('button[aria-label="Next story"]:enabled')
 		)
 			return;
@@ -91,7 +91,7 @@ async function offlineSwipe(page: Page) {
 			.querySelector('[data-active="true"] .print.panel')!
 			.getBoundingClientRect();
 		const before = document.querySelector(
-			'[data-active="true"] a[href^="#/read/"]',
+			'[data-active="true"] a[href^="/read/"]',
 		)!;
 		for (let y = rect.top + rect.height * 0.75; y > rect.top + 90; y -= 15) {
 			for (let x = rect.left + 30; x < rect.right - 25; x += 20) {
@@ -108,7 +108,7 @@ async function offlineSwipe(page: Page) {
 						performance.mark("released");
 						function painted() {
 							const current = document.querySelector(
-								'[data-active="true"] a[href^="#/read/"]',
+								'[data-active="true"] a[href^="/read/"]',
 							);
 							if (!current || current === before)
 								requestAnimationFrame(painted);
@@ -148,8 +148,8 @@ async function advance(count: number) {
 		new Promise<number>((resolve) => requestAnimationFrame(resolve));
 	const link = () =>
 		document.querySelector<HTMLAnchorElement>(
-			'[data-active="true"] a[href^="#/read/"]',
-		)?.hash;
+			'[data-active="true"] a[href^="/read/"]',
+		)?.pathname;
 	const times: number[] = [],
 		frames: number[] = [];
 	const seen = new Set([link()]);

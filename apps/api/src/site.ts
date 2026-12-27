@@ -14,13 +14,12 @@ const policy = [
 	"form-action 'self'",
 ].join("; ");
 
-// Only the build's HTML shell and hashed assets are routable. Hash deep links
-// resolve to / without a catch-all that could hide API errors.
+// Only known reader routes get the HTML shell. API and asset misses stay 404s.
 export function site(root: string) {
 	if (readFileSync(join(root, "catalog-build"), "utf8") !== "v1")
 		throw Error("Build the integrated site first");
 	const app = new Elysia();
-	function add(path: string, name: string) {
+	function add(path: string, name: string, aliases: string[] = []) {
 		const file = join(root, name);
 		if (!lstatSync(file).isFile()) throw Error("Invalid build");
 		const data = readFileSync(file);
@@ -37,19 +36,42 @@ export function site(root: string) {
 				path === "/" ? "no-cache" : "public, max-age=31536000, immutable",
 			vary: "Accept-Encoding",
 		};
-		app.get(path, ({ request }) =>
-			compressed &&
-			request.headers
-				.get("accept-encoding")
-				?.split(",")
-				.some((v) => v.trim() === "gzip")
-				? new Response(compressed, {
-						headers: { ...headers, "content-encoding": "gzip" },
-					})
-				: new Response(data, { headers }),
-		);
+		for (const route of [path, ...aliases])
+			app.get(route, ({ request }) =>
+				compressed &&
+				request.headers
+					.get("accept-encoding")
+					?.split(",")
+					.some((v) => v.trim() === "gzip")
+					? new Response(compressed, {
+							headers: { ...headers, "content-encoding": "gzip" },
+						})
+					: new Response(data, { headers }),
+			);
 	}
-	add("/", "index.html");
+	const pages = [
+		"discover",
+		"mode",
+		"library",
+		"book",
+		"idea",
+		"read",
+		"volume",
+		"source",
+		"imports",
+		"profile",
+		"preferences",
+		"stats",
+		"for-you",
+		"onboarding",
+		"room",
+		"login",
+	];
+	add(
+		"/",
+		"index.html",
+		pages.flatMap((page) => ["/" + page, "/" + page + "/*"]),
+	);
 	for (const entry of readdirSync(join(root, "assets"), {
 		withFileTypes: true,
 	})) {

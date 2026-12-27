@@ -42,7 +42,7 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 		<div className="stats-page">
 			<header>
 				<h1>Reading stats</h1>
-				<a href="#/library" onClick={openLink}>
+				<a href="/library" onClick={openLink}>
 					View library <ArrowUpRight />
 				</a>
 			</header>
@@ -179,7 +179,7 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 								{detail.readings.map(({ book, ms }) => (
 									<a
 										key={book.bookId}
-										href={"#/book/" + book.id}
+										href={"/book/" + book.id}
 										onClick={openLink}
 									>
 										<Jacket story={book} />

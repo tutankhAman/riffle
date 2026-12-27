@@ -46,7 +46,7 @@ test("phone wordmark follows scrolling in the feed and Stats without covering na
 	page,
 }, info) => {
 	test.skip(info.project.name !== "phone", "Phone header");
-	await page.goto("/#/discover/pride-and-prejudice-v1-1");
+	await page.goto("/discover/pride-and-prejudice-v1-1");
 	const brand = page.locator(".mobile-brand");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(brand.getByRole("link", { name: "Riffle" })).toBeInViewport();
@@ -63,13 +63,13 @@ test("phone wordmark follows scrolling in the feed and Stats without covering na
 	await page.mouse.wheel(0, -670);
 	await expect(brand).toBeInViewport({ ratio: 1 });
 	await expect(active.locator("a.primary")).toHaveAttribute("href", href!);
-	await page.goto("/#/stats");
+	await page.goto("/stats");
 	await expect(brand).toBeInViewport();
 	await page.evaluate(() => window.scrollBy(0, 300));
 	await expect(brand).toBeHidden();
 	await page.evaluate(() => window.scrollBy(0, -80));
 	await expect(brand).toBeInViewport({ ratio: 1 });
-	await page.goto("/#/read/pride-and-prejudice-v1-1");
+	await page.goto("/read/pride-and-prejudice-v1-1");
 	await expect(page.locator(".volume-text")).toBeVisible();
 	await expect(brand).toHaveCount(0);
 });

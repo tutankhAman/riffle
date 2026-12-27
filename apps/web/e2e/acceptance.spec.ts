@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("all routes fit and preserve keyboard access", async ({ page }, info) => {
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(error.message));
-	await page.goto("/#/preferences");
+	await page.goto("/preferences");
 	await page.getByText("Large text").click();
 	for (const path of [
 		"library",
@@ -17,7 +17,7 @@ test("all routes fit and preserve keyboard access", async ({ page }, info) => {
 		"profile",
 		"missing",
 	]) {
-		await page.goto("/#/" + path);
+		await page.goto("/" + path);
 		await expect(page.locator("[data-page]")).toHaveAttribute(
 			"data-page",
 			path.split("/")[0] ?? "",

@@ -4,9 +4,9 @@ test("login keeps the form steady and respects motion preferences", async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/#/profile");
+	await page.goto("/profile");
 	await page.getByRole("link", { name: "Log in or sign up" }).click();
-	await expect(page).toHaveURL(/#\/login$/);
+	await expect(page).toHaveURL(/\/login$/);
 	const covers = page.locator(".book-sea img");
 	await expect(covers).toHaveCount(18);
 	const moving = () =>
@@ -70,7 +70,7 @@ test("login keeps the form steady and respects motion preferences", async ({
 	).toHaveCount(0);
 	expect(await card.boundingBox()).toEqual(rect);
 	await page.getByText("Continue as guest").click();
-	await expect(page).toHaveURL(/#\/profile$/);
+	await expect(page).toHaveURL(/\/profile$/);
 });
 
 test("sign-up catches invalid fields before sending credentials", async ({
@@ -81,7 +81,7 @@ test("sign-up catches invalid fields before sending credentials", async ({
 		submitted = true;
 		return route.abort();
 	});
-	await page.goto("/#/login");
+	await page.goto("/login");
 	await page.getByRole("button", { name: "Sign up" }).click();
 	const name = page.getByLabel("Name", { exact: true });
 	const confirm = page.getByLabel("Confirm password", { exact: true });

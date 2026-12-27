@@ -66,7 +66,7 @@ export async function showGuest() {
 onGuestReset(() => {
 	if (state.owner !== "guest") return;
 	// Leave any open passage before its dwell timer can create new activity.
-	history.replaceState(null, "", "#/profile");
+	history.replaceState(null, "", "/profile");
 	window.dispatchEvent(new Event("riffle-navigation"));
 	void showGuest();
 });

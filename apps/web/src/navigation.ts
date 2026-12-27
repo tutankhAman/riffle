@@ -32,18 +32,30 @@ type Route =
 	  };
 
 export function parseRoute(
-	hash: string,
+	path: string,
 	feed: readonly Story[],
 	book: (id: string) => Story | undefined,
 ): Route {
-	const [, page, id, raw, tail] = hash.split("/");
-	const [extra, intent, ...invalid] = raw?.split("?") ?? [];
-	if (!hash)
+	const queryStart = path.indexOf("?");
+	const pathname = queryStart < 0 ? path : path.slice(0, queryStart);
+	const [, page, id, extra, tail] = pathname.split("/");
+	if (!path || pathname === "/")
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
-	if (page === "volume" && hash.startsWith("#/") && id && tail === undefined) {
+	if (!path.startsWith("/")) return { kind: "missing" };
+	if (page === "volume" && id && tail === undefined) {
 		const story = book(id);
 		const start = Number(extra);
-		const noteId = intent?.match(/^note=([a-f0-9-]{36})$/)?.[1];
+		const params = new URLSearchParams(
+			queryStart < 0 ? "" : path.slice(queryStart),
+		);
+		const actions = [...params.keys()].filter(
+			(key) => key === "listen" || key === "resume" || key === "note",
+		);
+		const intent = actions[0];
+		const noteId =
+			intent === "note"
+				? params.get("note")?.match(/^([a-f0-9-]{36})$/)?.[1]
+				: undefined;
 		if (
 			story &&
 			isPrepared(story) &&
@@ -52,7 +64,9 @@ export function parseRoute(
 			start >= 0 &&
 			start < 50000 &&
 			String(start) === extra &&
-			!invalid.length &&
+			actions.length <= 1 &&
+			((intent !== "listen" && intent !== "resume") ||
+				params.get(intent) === "") &&
 			(intent === undefined ||
 				intent === "resume" ||
 				intent === "listen" ||
@@ -71,18 +85,17 @@ export function parseRoute(
 	}
 	if (
 		page === "imports" &&
-		hash.startsWith("#/") &&
 		id &&
 		/^[a-f0-9-]{36}$/.test(id) &&
-		raw &&
+		extra &&
 		/^(edit|cards|listen|review|note-[a-f0-9-]{36}|idea-\d{1,2}|source-\d{1,2})$/.test(
-			raw,
+			extra,
 		) &&
 		tail === undefined
 	)
-		return { kind: "imports", id, action: raw };
-	if (raw !== extra) return { kind: "missing" };
-	if (page === "source" && hash.startsWith("#/") && id && tail === undefined) {
+		return { kind: "imports", id, action: extra };
+
+	if (page === "source" && id && tail === undefined) {
 		const story = book(id);
 		const paragraph = Number(extra);
 		if (
@@ -96,7 +109,7 @@ export function parseRoute(
 			return { kind: "source", story, paragraph };
 		return { kind: "missing" };
 	}
-	if (!hash.startsWith("#/") || extra !== undefined) return { kind: "missing" };
+	if (extra !== undefined) return { kind: "missing" };
 	switch (page) {
 		case "imports":
 			return id === undefined || /^[a-f0-9-]{36}$/.test(id)
@@ -142,12 +155,47 @@ const listeners = new Set<() => void>();
 let rendered: string | undefined;
 let requested: string | undefined;
 let transition: ViewTransition | undefined;
-const isFeed = (hash: string) =>
-	!hash || /^#\/(discover|mode)(\/|$)/.test(hash);
-const isReader = (hash: string) => /^#\/(read|idea)\//.test(hash);
+const isFeed = (path: string) =>
+	!path ||
+	path === "/" ||
+	path.startsWith("/?") ||
+	/^\/(discover|mode)(\/|\?|$)/.test(path);
+const isReader = (path: string) => /^\/(read|idea)\//.test(path);
+
+function currentPath() {
+	return location.pathname + location.search;
+}
+
+// Convert previous bookmarks in place so Back never returns to the redirect.
+// Only accept app paths, never network URLs, API paths or dot segments.
+export function upgradeBookmark() {
+	const fragment = location.hash.slice(1);
+	if (
+		!/^\/(discover|mode|library|book|idea|read|volume|source|imports|profile|preferences|stats|for-you|onboarding|room|login)(?:\/[\w-]+)*\/?(?:\?[^#]*)?$/.test(
+			fragment,
+		)
+	)
+		return;
+	const destination = new URL(fragment, location.origin);
+	// Merge older preview links without reserializing bare ?listen or ?resume.
+	const params = new URLSearchParams(location.search);
+	for (const key of destination.searchParams.keys()) params.delete(key);
+	if (params.size)
+		destination.search += (destination.search ? "&" : "?") + params.toString();
+	history.replaceState(history.state, "", destination);
+}
+
+export function goTo(path: string, replace = false) {
+	if (currentPath() === path) return;
+	if (replace) history.replaceState(history.state, "", path);
+	else
+		history.pushState({ riffle: true, mixed: history.state?.mixed }, "", path);
+	window.dispatchEvent(new Event("riffle-navigation"));
+}
 
 function navigate(event: Event) {
-	const next = location.hash;
+	upgradeBookmark();
+	const next = currentPath();
 	if (requested === next) return;
 	requested = next;
 	transition?.skipTransition();
@@ -160,7 +208,7 @@ function navigate(event: Event) {
 				: undefined;
 	function commit() {
 		if (next !== requested) return;
-		if (/^#\/(read|idea|volume|book|source|mode)\//.test(next)) nextOpening();
+		if (/^\/(read|idea|volume|book|source|mode)\//.test(next)) nextOpening();
 		rendered = next;
 		for (const notify of listeners) notify();
 	}
@@ -189,7 +237,7 @@ function navigate(event: Event) {
 const navigationEvents = ["popstate", "hashchange", "riffle-navigation"];
 function subscribe(update: () => void) {
 	if (!listeners.size) {
-		requested = rendered = location.hash;
+		requested = rendered = currentPath();
 		for (const name of navigationEvents)
 			window.addEventListener(name, navigate);
 	}
@@ -202,8 +250,8 @@ function subscribe(update: () => void) {
 		requested = rendered = undefined;
 	};
 }
-export function useHash() {
-	return useSyncExternalStore(subscribe, () => rendered ?? location.hash);
+export function useRoutePath() {
+	return useSyncExternalStore(subscribe, () => rendered ?? currentPath());
 }
 export function openLink(
 	event: MouseEvent<HTMLAnchorElement>,
@@ -219,24 +267,31 @@ export function openLink(
 	)
 		return;
 	const link = event.currentTarget;
+	if (
+		link.origin !== location.origin ||
+		link.target ||
+		link.hasAttribute("download")
+	)
+		return;
+	const destination = link.pathname + link.search;
 	event.preventDefault();
-	if (location.hash === link.hash) return;
+	if (currentPath() === destination) return;
 	history.replaceState(
-		{ ...history.state, ...returnTo, focus: link.hash, scroll: window.scrollY },
+		{
+			...history.state,
+			...returnTo,
+			focus: destination,
+			scroll: window.scrollY,
+		},
 		"",
 	);
-	history.pushState(
-		{ riffle: true, mixed: history.state?.mixed },
-		"",
-		link.hash,
-	);
-	window.dispatchEvent(new Event("riffle-navigation"));
+	goTo(destination);
 }
 export function exploreImport(id: string) {
 	history.pushState(
 		{ riffle: true, privateSlot: id + ":0", myBooks: true },
 		"",
-		"#/discover",
+		"/discover",
 	);
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
@@ -245,12 +300,11 @@ export function changeCard(story: Story | undefined) {
 	history.replaceState(
 		{ riffle: history.state?.riffle, mixed: history.state?.mixed },
 		"",
-		(location.hash.startsWith("#/mode/") ? "#/mode/" : "#/discover/") +
-			story.id,
+		(currentPath().startsWith("/mode/") ? "/mode/" : "/discover/") + story.id,
 	);
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 export function back() {
 	if (history.state?.riffle) history.back();
-	else location.replace("#/discover");
+	else goTo("/discover", true);
 }

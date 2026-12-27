@@ -1,13 +1,13 @@
 import { defaults, styleKey } from "../src/reader/readingStyles";
 import { expect, test } from "@playwright/test";
 import { withReader } from "./reader-session";
-const book = "/#/volume/pride-and-prejudice-v1-1/0";
+const book = "/volume/pride-and-prejudice-v1-1/0";
 test("first book offers a skippable tour once per new account", async ({
 	page,
 	baseURL,
 }) => {
 	const password = crypto.randomUUID();
-	await page.goto("/#/login");
+	await page.goto("/login");
 	await page.getByRole("button", { name: "Sign up", exact: true }).click();
 	for (const [label, value] of Object.entries({
 		Name: "Mira Patel",
@@ -57,7 +57,7 @@ test.describe("direction practice", () => {
 					localStorage.setItem(key, JSON.stringify({ prefs, saved: [] })),
 				{ key: styleKey(false), prefs: { ...defaults(false), mode } },
 			);
-			await page.goto("/?preview=reader" + book.slice(1));
+			await page.goto(book + "?preview=reader");
 			await expect(page.locator(".volume-text")).toHaveAttribute(
 				"data-mode",
 				mode,
@@ -70,7 +70,7 @@ test.describe("direction practice", () => {
 	test("both sides turn the real page without leaving the first tip", async ({
 		page,
 	}) => {
-		await page.goto("/?preview=reader" + book.slice(1));
+		await page.goto(book + "?preview=reader");
 		const tour = page.locator(".reader-tour");
 		await expect(tour).toBeVisible();
 		await page.evaluate(() => document.fonts.ready);
@@ -94,7 +94,7 @@ test.describe("direction practice", () => {
 	});
 });
 test("preview guides the reader without moving the book", async ({ page }) => {
-	await page.goto("/?preview=reader" + book.slice(1));
+	await page.goto(book + "?preview=reader");
 	const tour = page.locator(".reader-tour");
 	await expect(tour).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);

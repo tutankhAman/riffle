@@ -11,6 +11,70 @@
 		{
 			"source": "/api/auth/:path*",
 			"destination": "/api/server"
+		},
+		{
+			"source": "/discover/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/mode/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/library/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/book/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/idea/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/read/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/volume/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/source/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/imports/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/profile/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/preferences/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/stats/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/for-you/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/onboarding/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/room/:path*",
+			"destination": "/index.html"
+		},
+		{
+			"source": "/login/:path*",
+			"destination": "/index.html"
 		}
 	],
 	"headers": [

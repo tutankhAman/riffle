@@ -34,7 +34,7 @@ export function PrivateDesk({
 	book: ReturnType<typeof privateBooks>[number];
 }) {
 	const { owner, item, story, percent, reading, finished, state } = book;
-	const base = "#/imports/" + item.id;
+	const base = "/imports/" + item.id;
 	return (
 		<section className="current-book" aria-label="Selected book">
 			<div className="desk">

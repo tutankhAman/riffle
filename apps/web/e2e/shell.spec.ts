@@ -53,13 +53,13 @@ test("save, library, book and narrow long title", async ({ page }) => {
 test("Back restores the selected story action and invalid links recover", async ({
 	page,
 }) => {
-	await page.goto("/#/discover/tide");
+	await page.goto("/discover/tide");
 	await expect(page.getByText("Follow the tide")).toBeVisible();
 	await page.keyboard.press("ArrowRight");
 	await expect(page.getByText("Original excerpt")).toBeVisible();
 	await page.goBack();
 	await expect(page.getByText("Follow the tide")).toBeFocused({ timeout: 800 });
-	await page.goto("/#/read");
+	await page.goto("/read");
 	await expect(page.getByText("Page unavailable")).toBeVisible();
 });
 test("focused controls keep their arrow keys", async ({ page }) => {
@@ -98,7 +98,7 @@ test("sidebar keeps recent covers and progress accessible when collapsed", async
 	page,
 }, info) => {
 	test.skip(info.project.name !== "desktop");
-	await page.goto("/#/source/bell/2");
+	await page.goto("/source/bell/2");
 	const sidebar = page.getByRole("complementary", { name: "Sidebar" });
 	const book = sidebar.getByRole("link", { name: /The Lightkeeper.*% read/ });
 	await expect(book).toBeVisible();
