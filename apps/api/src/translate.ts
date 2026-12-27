@@ -16,7 +16,9 @@ export async function translate(
 	const key = new Bun.CryptoHasher("sha256")
 		.update(
 			JSON.stringify([
-				previous === undefined ? "v1" : ["reader-prose-v1", previous],
+				previous === undefined
+					? "v1"
+					: [target === "hi" ? "reader-hi-v3" : "reader-prose-v1", previous],
 				owner,
 				source,
 				target,
