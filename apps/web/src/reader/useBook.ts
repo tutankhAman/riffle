@@ -13,7 +13,7 @@ export type WindowData = {
 const client = createClient(location.origin);
 
 export async function volumeWindow(
-	story: ReadingBook,
+	story: Pick<ReadingBook, "id" | "editionId">,
 	start: number,
 	signal: AbortSignal,
 ) {

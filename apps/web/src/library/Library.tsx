@@ -176,7 +176,14 @@ function ManageBook({
 		</>
 	);
 }
-const filters = ["All", "Reading", "Finished", "Liked", "Saved"] as const;
+const filters = [
+	"All",
+	"Reading",
+	"Finished",
+	"Liked",
+	"Saved",
+	"Notes",
+] as const;
 export function uniqueBooks(stories: readonly Story[]) {
 	return [...new Map(stories.map((item) => [item.bookId, item])).values()];
 }
@@ -418,6 +425,10 @@ export function LibraryView({
 		return () => window.removeEventListener("private-marks", sync);
 	}, []);
 	const notebook = useNotes();
+	const [showNotes, showNotebook] = useState<{ book: string }>();
+	const counts = new Map<string, number>();
+	for (const { book } of notebook?.notes ?? [])
+		counts.set(book, (counts.get(book) ?? 0) + 1);
 	const catalog = useMemo(
 		() => collection(data, stories, notebook?.notes),
 		[data, stories, notebook],
@@ -451,6 +462,7 @@ export function LibraryView({
 					Finished: finished,
 					Liked: liked,
 					Saved: saved.length > 0,
+					Notes: counts.has(story.bookId),
 				})[filter] &&
 				(story.title + " " + story.author)
 					.toLowerCase()
@@ -494,6 +506,10 @@ export function LibraryView({
 			)}
 			{current && notebook && !backdrop && (
 				<NoteList
+					title={current.story.title}
+					reveal={
+						showNotes?.book === current.story.bookId ? showNotes : undefined
+					}
 					key={"notes:" + notebook.owner + ":" + current.story.bookId}
 					owner={notebook.owner}
 					notes={notebook.notes.filter((n) => n.book === current.story.bookId)}
@@ -554,13 +570,24 @@ export function LibraryView({
 							aria-label={story.title + " by " + story.author}
 							onClick={() => {
 								choose(story.bookId);
+								if (filter === "Notes") {
+									showNotebook({ book: story.bookId });
+									return;
+								}
+								showNotebook(undefined);
 								top.current?.focus({ preventScroll: true });
 								top.current?.scrollIntoView({ block: "start" });
 							}}
 						>
 							<Jacket story={story} />
 							<strong>{story.title}</strong>
-							<span>{story.author}</span>
+							<span>
+								{filter === "Notes"
+									? counts.get(story.bookId) === 1
+										? "1 note"
+										: counts.get(story.bookId) + " notes"
+									: story.author}
+							</span>
 						</button>
 					))}
 				</div>
@@ -568,7 +595,9 @@ export function LibraryView({
 					<div className="no-books">
 						{query.trim()
 							? "No matches. Try another title or author."
-							: "No books here yet"}
+							: filter === "Notes"
+								? "Select a passage in the reader and choose Add note."
+								: "No books here yet"}
 					</div>
 				)}
 			</section>

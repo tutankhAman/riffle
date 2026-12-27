@@ -5,16 +5,22 @@ import { useSession } from "../library/session";
 import { db } from "../library/storage";
 
 // Notes never enter ReaderData, the account sync queue or the assessment body.
-// Editions are immutable. Only keep source coordinates, never copied book text.
+// Keep the original excerpt on device. Older records only have coordinates.
 export type Anchor = {
 	book: string;
 	idea?: string;
+	quoteLanguage?: string;
+	quote?: string;
 	edition: string;
 	block: number;
 	start: number;
 	end: number;
 };
-export type Note = Anchor & { id: string; body: string; updated: number };
+export type Note = Anchor & {
+	id: string;
+	body: string;
+	updated: number;
+};
 type Notebook = { notes: Note[]; removed: string[] };
 export const notebookKey = (owner: string) => "notes:v1:" + owner;
 const blank: Notebook = { notes: [], removed: [] };
@@ -81,7 +87,14 @@ export function saveNote(
 		)
 			throw Error("Note changed");
 		const { book: id, edition, block, start, end } = anchor;
+		const quote =
+			anchor.quote ??
+			(previous
+				? book.notes.find((n) => n.id === previous.id)?.quote
+				: undefined);
 		const note = {
+			...(quote ? { quote } : {}),
+			...(anchor.quoteLanguage ? { quoteLanguage: anchor.quoteLanguage } : {}),
 			book: id,
 			...(anchor.idea ? { idea: anchor.idea } : {}),
 			edition,
@@ -108,5 +121,15 @@ export function removeImportNotes(owner: string, id: string) {
 	return modify("account:" + owner, (book) => ({
 		notes: book.notes.filter((n) => n.book !== id),
 		removed: [...new Set([...book.removed, id])],
+	}));
+}
+
+export function preserveQuotes(owner: string, quotes: Map<string, string>) {
+	return modify(owner, (book) => ({
+		...book,
+		notes: book.notes.map((note) => {
+			const quote = quotes.get(note.id);
+			return !note.quote && quote ? { ...note, quote } : note;
+		}),
 	}));
 }

@@ -1,3 +1,4 @@
+import { pickLanguage } from "./pick-language";
 import { syntheticMic, withReader } from "./reader-session";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
@@ -105,8 +106,7 @@ test("single-block selection preserves native copy and every comparison keeps th
 		pa: /\p{Script=Gurmukhi}/u,
 		od: /\p{Script=Oriya}/u,
 	})) {
-		if (locale !== "hi")
-			await page.getByLabel("Translate into").selectOption(locale);
+		if (locale !== "hi") await pickLanguage(page, locale, true);
 		await expect(copy).toHaveAttribute("lang", locale === "od" ? "or" : locale);
 		await expect(copy).toHaveText(expected);
 		if (previous)
@@ -145,7 +145,7 @@ test("a missing comparison recording leaves the translated passage readable", as
 	await button(page, "Listen in Hindi").click();
 	await expect(page.getByText("Recording unavailable.")).toBeVisible();
 	await expect(page.locator(".compare-copy")).toContainText("दौलतमंद");
-	await page.getByLabel("Translate into").selectOption("bn");
+	await pickLanguage(page, "bn", true);
 	await expect(button(page, "Listen in Bengali")).toBeVisible();
 });
 
@@ -167,11 +167,17 @@ test("a note survives reload and resize, reopens the exact source, and can be ed
 	const notes = page.locator(".book-notes");
 	await notes.locator("summary").click();
 	await expect(notes).toContainText(thought);
+	await expect(notes.locator("blockquote")).toHaveText(phrase);
 	await capture(page, info, "library");
 	await button(page, "Edit note").click();
 	await page.getByLabel("Edit note").fill("Fortune means wealth here.");
 	await button(page, "Save changes").click();
 	await expect(notes.locator("li p")).toHaveText("Fortune means wealth here.");
+	await expect(notes.locator("blockquote")).toHaveText(phrase);
+	await notes.locator("summary").click();
+	await button(page, "Notes").click();
+	await page.locator(".cover-grid button").first().click();
+	await expect(notes.locator("blockquote")).toBeInViewport();
 	await page.setViewportSize(
 		page.viewportSize()!.width > 500
 			? { width: 375, height: 812 }
@@ -285,7 +291,7 @@ test("a late comparison cannot replace a new language or move the source", async
 	const pending = page.waitForRequest("**/v1/reading/compare");
 	await button(page, "Translate").click();
 	await pending;
-	await page.getByLabel("Translate into").selectOption("ta");
+	await pickLanguage(page, "ta", true);
 	await expect(page.locator(".compare-copy")).toHaveText(/\p{Script=Tamil}/u);
 	release();
 	await page.keyboard.press("Escape");
@@ -367,4 +373,75 @@ test("signed-in spoken notes stop on cancellation and are erased on account dele
 		}, "notes:v1:account:" + owner);
 		expect(exists).toBe(false);
 	});
+});
+
+test("older notes recover their quote once and keep it while offline", async ({
+	page,
+}) => {
+	await page.goto("/" + start);
+	await select(page, 0, "good fortune");
+	await button(page, "Add note").click();
+	await page.getByLabel("Your note").fill(thought);
+	await button(page, "Save note").click();
+	await expect(page.getByText("Note saved to Library")).toBeVisible();
+	await page.evaluate(async () => {
+		const db = await new Promise<IDBDatabase>((resolve, reject) => {
+			const r = indexedDB.open("riffle-guest");
+			r.onsuccess = () => resolve(r.result);
+			r.onerror = () => reject(r.error);
+		});
+		const key = "notes:v1:guest";
+		const tx = db.transaction("activity", "readwrite");
+		const store = tx.objectStore("activity");
+		const r = store.get(key);
+		r.onsuccess = () => {
+			const data = r.result;
+			delete data.notes[0].quote;
+			store.put(data, key);
+		};
+		await new Promise<void>((ok, fail) => {
+			tx.oncomplete = () => ok();
+			tx.onabort = () => fail(tx.error);
+		});
+		db.close();
+	});
+	await page.reload();
+	await page.goto("/#/library");
+	const notes = page.locator(".book-notes");
+	await notes.locator("summary").click();
+	await expect(notes.locator("blockquote")).toHaveText("good fortune");
+	await expect(notes.locator("li p")).toHaveText(thought);
+	await page.route("**/v1/editions/**/volume**", (r) => r.abort());
+	await page.reload();
+	await notes.locator("summary").click();
+	await expect(notes.locator("blockquote")).toHaveText("good fortune");
+});
+
+test("a translated note quotes only the selected words and links to the original paragraph", async ({
+	page,
+}) => {
+	await page.route("**/v1/audio/**/hi?part=translation**", (r) =>
+		r.fulfill({ json: { text: "पुस्तक का पहला वाक्य बहुत सुंदर था।" } }),
+	);
+	await page.goto("/" + start);
+	await expect(page.locator('[data-volume="0"]')).toBeVisible();
+	await pickLanguage(page, "hi");
+	await expect(page.locator('[data-volume="0"]')).toHaveAttribute("lang", "hi");
+	await select(page, 0, "पहला वाक्य");
+	await button(page, "Add note").click();
+	await expect(page.locator(".passage-panel blockquote")).toHaveText(
+		"पहला वाक्य",
+	);
+	await page.getByLabel("Your note").fill("First line");
+	await button(page, "Save note").click();
+	await expect(page.getByText("Note saved to Library")).toBeVisible();
+	await page.goto("/#/library");
+	const notes = page.locator(".book-notes");
+	await notes.locator("summary").click();
+	await expect(notes.locator("blockquote")).toHaveText("पहला वाक्य");
+	await expect(notes.locator("blockquote")).toHaveAttribute("lang", "hi");
+	await notes.getByRole("link", { name: "Open passage" }).click();
+	await expect(page.locator("mark.card-excerpt").first()).toContainText(
+		"universally",
+	);
 });

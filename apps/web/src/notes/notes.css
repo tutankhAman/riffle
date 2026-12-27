@@ -1,6 +1,7 @@
 .book-notes {
 	border: 1px solid var(--line);
-	background: #f7f6ef;
+	background: var(--paper);
+	scroll-margin-top: 5rem;
 	border-radius: 1rem;
 	margin: 0.85rem 0 1.5rem;
 	padding: 0.3rem 1.15rem;
@@ -37,7 +38,9 @@
 	padding-block: 0.35rem;
 }
 .book-notes li p {
-	font: 1.2rem / 1.46 var(--serif);
+	font-size: 1rem;
+	line-height: 1.55;
+	margin: 0.7rem 0;
 	white-space: pre-wrap;
 }
 .book-notes a svg {
@@ -56,4 +59,31 @@
 	padding: 0.75rem;
 	width: 100%;
 	font-size: 1rem;
+}
+
+.book-notes h3 {
+	font: 550 1.55rem / 1.25 var(--serif);
+	margin: 0.75rem 0;
+}
+.book-notes blockquote {
+	margin: 0.65rem 0;
+	padding: 0.12rem 0 0.12rem 0.9rem;
+	border-inline-start: 2px solid var(--rust);
+	font: 1.16rem / 1.5 var(--serif);
+	white-space: pre-wrap;
+	max-height: 15rem;
+	overflow: auto;
+}
+.book-notes li > div:last-child {
+	justify-content: flex-end;
+	gap: 1.2rem;
+}
+.book-notes li > div:first-child {
+	justify-content: space-between;
+}
+.book-notes summary::-webkit-details-marker {
+	display: none;
+}
+.book-notes summary span {
+	font-size: 0.78rem;
 }

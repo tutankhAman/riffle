@@ -213,8 +213,8 @@ function Reflection({ story }: { story: PreparedStory }) {
 	);
 	const [quote, setQuote] = useState("");
 	useEffect(() => {
-		setQuote("");
-		if (!note) return;
+		setQuote(note?.quote ?? "");
+		if (!note || note.quote) return;
 		const controller = new AbortController();
 		void import("../reader/useBook")
 			.then(({ volumeWindow }) =>
@@ -230,7 +230,7 @@ function Reflection({ story }: { story: PreparedStory }) {
 	return note ? (
 		<details className="earlier-thought" open>
 			<summary>Your earlier note</summary>
-			{quote && <blockquote>{quote}</blockquote>}
+			{quote && <blockquote lang={note.quoteLanguage}>{quote}</blockquote>}
 			<p dir="auto">{note.body}</p>
 		</details>
 	) : null;

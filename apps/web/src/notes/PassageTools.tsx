@@ -29,6 +29,8 @@ type Passage = {
 	end: number;
 	text: string;
 	translated: boolean;
+	displayQuote?: string;
+	displayLanguage?: string;
 };
 type Action = "note" | "compare" | "pick";
 function passage(
@@ -57,7 +59,17 @@ function passage(
 		end = start + selected.trim().length;
 		if (end <= start || source.slice(start, end) !== selected.trim()) return;
 	}
-	return { block, start, end, text: source.slice(start, end), translated };
+	const displayQuote = translated
+		? (range ? range.toString() : element.textContent)?.trim()
+		: undefined;
+	return {
+		block,
+		start,
+		end,
+		text: source.slice(start, end),
+		translated,
+		...(displayQuote ? { displayQuote, displayLanguage: element.lang } : {}),
+	};
 }
 
 function Comparison({
@@ -379,6 +391,7 @@ export function PassageTools({
 	const trigger = useRef<HTMLButtonElement>(null);
 	const source = "owner" in story ? (story.language ?? "en") : "en";
 	const canTranslate = source !== "other";
+	const translatedNote = panel?.action === "note" && panel.item.displayQuote;
 	const reveal = useRef(showBars);
 	useLayoutEffect(() => {
 		reveal.current = showBars;
@@ -546,13 +559,23 @@ export function PassageTools({
 					) : (
 						<small>
 							Paragraph {panel.item.block + 1} ·{" "}
-							{panel.item.translated ? "Full original paragraph" : "Original"}
+							{translatedNote
+								? "Translation · Linked to original paragraph"
+								: panel.item.translated
+									? "Full original paragraph"
+									: "Original"}
 						</small>
 					)}
 					<blockquote
-						lang={source === "other" ? undefined : languageTag(source)}
+						lang={
+							translatedNote
+								? panel.item.displayLanguage
+								: source === "other"
+									? undefined
+									: languageTag(source)
+						}
 					>
-						{panel.item.text}
+						{translatedNote || panel.item.text}
 					</blockquote>
 					{panel.action === "pick" ? (
 						<div className="passage-actions">{actions(panel.item)}</div>
@@ -575,7 +598,13 @@ export function PassageTools({
 									? { idea: story.id }
 									: {}),
 								edition: story.editionId,
-								...panel.item,
+								block: panel.item.block,
+								start: panel.item.start,
+								end: panel.item.end,
+								quote: panel.item.displayQuote ?? panel.item.text,
+								...(panel.item.displayLanguage
+									? { quoteLanguage: panel.item.displayLanguage }
+									: {}),
 							}}
 							pause={pause}
 							onSave={() => {
