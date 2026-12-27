@@ -43,9 +43,9 @@ test("translated fields stay aligned and invalid results still settle their usag
 
 test("Hindi prose uses preceding dialogue as context and rejects leftover English", async () => {
 	const ledger = new Ledger(":memory:", 5);
-	const run = (text: string) =>
+	const run = (text: string, source = "He had not.", corrected = text) =>
 		translateCopy(
-			{ text: "He had not." },
+			{ text: source },
 			"hi",
 			"reader",
 			ledger,
@@ -53,13 +53,18 @@ test("Hindi prose uses preceding dialogue as context and rejects leftover Englis
 			undefined,
 			async (_, init) => {
 				const messages = JSON.parse(String(init.body)).messages;
-				expect(messages[1].content).toContain("Have you heard?");
+				if (messages.length === 2) {
+					expect(messages[1].content).toBe(text);
+				} else {
+					expect(messages[1].content).toContain("Have you heard?");
+					expect(messages.at(-1).content).toBe("He had not.");
+				}
 				return Response.json({
 					usage: { prompt_tokens: 100, completion_tokens: 40 },
 					choices: [
 						{
 							finish_reason: "stop",
-							message: { content: text },
+							message: { content: messages.length === 2 ? corrected : text },
 						},
 					],
 				});
@@ -70,9 +75,16 @@ test("Hindi prose uses preceding dialogue as context and rejects leftover Englis
 		await expect(run("उन्होंने नहीं सुना था।")).resolves.toEqual({
 			text: "उन्होंने नहीं सुना था।",
 		});
+		await expect(run("उन्होंने नहीं सुना था।", "III. He had not.")).resolves.toEqual(
+			{ text: "III. उन्होंने नहीं सुना था।" },
+		);
+		await expect(
+			run("उन्होंने नहीं सुना था, said he.", "IV. He had not.", "उन्होंने नहीं सुना था।"),
+		).resolves.toEqual({ text: "IV. उन्होंने नहीं सुना था।" });
 		await expect(run("उन्होंने impatiently जवाब दिया।")).rejects.toThrow(
 			"Invalid translation",
 		);
+		expect(ledger.total()).toBe(6 * 2400);
 	} finally {
 		ledger.close();
 	}

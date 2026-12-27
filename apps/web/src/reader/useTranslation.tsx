@@ -41,7 +41,10 @@ async function translateParagraph(
 			method: "POST",
 			redirect: "error",
 			cache: "no-store",
-			signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+			signal: AbortSignal.any([
+				signal,
+				AbortSignal.timeout(locale === "hi" ? 75000 : 45000),
+			]),
 			headers:
 				"owner" in story
 					? {
