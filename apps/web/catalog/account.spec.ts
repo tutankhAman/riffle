@@ -122,6 +122,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		await expect(stats.getByText("Saved ideas").locator("strong")).toHaveText(
 			"1",
 		);
+		await second.goto("/#/stats");
 		await expect(second.locator(".dna progress")).toHaveAttribute(
 			"value",
 			"100",

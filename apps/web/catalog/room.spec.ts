@@ -69,7 +69,7 @@ test(
 		await page.goto("/#/library");
 		await page.getByRole("button", { name: "Liked", exact: true }).click();
 		await expect(page.getByText(/No books here/)).toBeVisible();
-		await page.goto("/#/profile");
+		await page.goto("/#/stats");
 		await page.getByRole("button", { name: "This month" }).click();
 		await expect(page.getByText(/three days this month/)).toBeVisible();
 	},

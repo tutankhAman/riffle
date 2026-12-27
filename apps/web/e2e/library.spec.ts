@@ -153,7 +153,7 @@ test("active original reading creates a current read and genre breakdown", async
 		.toMatchObject({
 			history: { ledger: { seen: expect.arrayContaining(["bell:2"]) } },
 		});
-	await page.goto("/#/profile");
+	await page.goto("/#/stats");
 	await expect(page.getByText("Mystery and thriller")).toBeVisible();
 	await page.screenshot({
 		path: info.outputPath("profile.png"),

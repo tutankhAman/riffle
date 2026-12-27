@@ -28,6 +28,7 @@ import { Feed } from "./feed/Feed";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
+import { ReadingStats } from "./profile/ReadingStats";
 import { Profile } from "./profile/Profile";
 import { finishWelcome } from "./onboarding/enterDiscover";
 import { Tastes } from "./onboarding/Tastes";
@@ -212,11 +213,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			? undefined
 			: story,
 	);
-	const canGoBack =
-		page === "imports" ||
-		detail ||
-		page === "preferences" ||
-		page === "onboarding";
+	const canGoBack = page === "imports" || detail || page === "onboarding";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
 	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
@@ -235,7 +232,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						["login", "Log in or sign up"],
 						["imports", "Add your own book"],
 						["room", "Reading room"],
-						["preferences", "Preferences"],
+						["stats", "Reading stats"],
 						["onboarding", "Interests"],
 					]).get(page) ??
 					"Page unavailable")) + " · Riffle";
@@ -397,7 +394,7 @@ function Shell({ selection }: { selection?: Selection }) {
 					stories={allStories}
 				/>
 			);
-		if (page === "profile") return <Profile stories={allStories} />;
+		if (page === "stats") return <ReadingStats stories={allStories} />;
 		if (page === "onboarding")
 			return (
 				<Tastes
@@ -408,10 +405,9 @@ function Shell({ selection }: { selection?: Selection }) {
 					first={!taste.introduced}
 				/>
 			);
-		if (page === "preferences")
+		if (page === "profile")
 			return (
-				<>
-					<h1>Account settings</h1>
+				<Profile stories={allStories}>
 					<h2>Discovery</h2>
 					<a className="setting" href="#/onboarding" onClick={openLink}>
 						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
@@ -459,7 +455,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							Reset preferences
 						</button>
 					</div>
-				</>
+				</Profile>
 			);
 		return (
 			<>

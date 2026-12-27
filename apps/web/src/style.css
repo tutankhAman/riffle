@@ -556,7 +556,7 @@ textarea {
 		[data-page="imports"],
 		[data-page="library"],
 		[data-page="room"],
-		[data-page="preferences"]
+		[data-page="stats"]
 	) {
 		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 	}

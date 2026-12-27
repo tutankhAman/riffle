@@ -8,7 +8,7 @@ test("all routes fit and preserve keyboard access", async ({ page }, info) => {
 	for (const path of [
 		"library",
 		"onboarding",
-		"preferences",
+		"stats",
 		"discover/station",
 		"read/tide",
 		"book/tide",

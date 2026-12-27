@@ -20,13 +20,7 @@ type Route =
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
 	| {
-			kind:
-				| "onboarding"
-				| "preferences"
-				| "room"
-				| "login"
-				| "profile"
-				| "missing";
+			kind: "onboarding" | "stats" | "room" | "login" | "profile" | "missing";
 	  };
 
 export function parseRoute(
@@ -96,10 +90,12 @@ export function parseRoute(
 				: /^[a-f0-9-]{36}$/.test(id)
 					? { kind: page, selected: id }
 					: { kind: "missing" };
+		case "preferences":
+			return id === undefined ? { kind: "profile" } : { kind: "missing" };
 		case "login":
 		case "profile":
 		case "onboarding":
-		case "preferences":
+		case "stats":
 			return id === undefined ? { kind: page } : { kind: "missing" };
 		case "discover":
 		case "mode":

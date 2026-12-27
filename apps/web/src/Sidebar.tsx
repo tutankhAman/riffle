@@ -11,7 +11,7 @@ import {
 	Library,
 	Armchair,
 	Search,
-	Settings2,
+	ChartNoAxesColumn,
 	UserRound,
 	BookPlus,
 } from "lucide-react";
@@ -215,7 +215,7 @@ export function Sidebar({
 		...(prepared
 			? [{ path: "imports", label: "Add your own book", icon: BookPlus }]
 			: []),
-		{ path: "preferences", label: "Preferences", icon: Settings2 },
+		{ path: "stats", label: "Reading stats", icon: ChartNoAxesColumn },
 	];
 	return (
 		<aside className="sidebar" data-compact={collapsed} aria-label="Sidebar">
