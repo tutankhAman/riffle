@@ -23,8 +23,13 @@ export function browserSpeech() {
 }
 
 // Each result list is a fresh snapshot, including revisions to the last words.
-export function spokenText(results: SpeechRecognitionResultList) {
-	return Array.from(results, (result) => result[0]?.transcript.trim())
+export function spokenText(
+	results: SpeechRecognitionResultList,
+	finalOnly = false,
+) {
+	return Array.from(results)
+		.filter((result) => !finalOnly || result.isFinal)
+		.map((result) => result[0]?.transcript.trim())
 		.filter(Boolean)
 		.join(" ");
 }
@@ -40,9 +45,10 @@ export function recognize(
 	recognition.lang = languageTag(language) + "-IN";
 	recognition.continuous = true;
 	recognition.interimResults = true;
-	let latest = "";
+	let confirmed = "";
 	let stopping = false;
-	recognition.onerror = ({ error }) =>
+	recognition.onerror = ({ error }) => {
+		if (confirmed) return accept(confirmed);
 		fail(
 			error === "not-allowed" || error === "service-not-allowed"
 				? "Microphone blocked. You can still type."
@@ -50,18 +56,19 @@ export function recognize(
 					? "No speech detected. Try again or type."
 					: "Couldn’t dictate. Try the microphone on your keyboard or type.",
 		);
+	};
 	recognition.onresult = ({ results }) => {
-		latest = spokenText(results);
-		preview(latest);
+		confirmed = spokenText(results, true);
+		preview(spokenText(results));
 		if (
 			stopping &&
-			latest &&
+			confirmed &&
 			Array.from(results).every((result) => result.isFinal)
 		)
-			accept(latest);
+			accept(confirmed);
 	};
 	function finish() {
-		if (latest) accept(latest);
+		if (confirmed) accept(confirmed);
 		else fail("No speech detected. Try again or type.");
 	}
 	recognition.onend = finish;

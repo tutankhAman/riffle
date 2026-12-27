@@ -31,6 +31,7 @@ type Options = {
 				role: "user" | "bot",
 				text: string,
 				replace: boolean,
+				partial?: boolean,
 			) => void;
 	  }
 );
@@ -49,6 +50,9 @@ export function startSession(options: Options) {
 	const asked = new Set<string>();
 	let lastTurn = "";
 	let chunks = "";
+	let localIndex = -1;
+	let finalizedIndex = -1;
+	let awaitingBotTranscript = false;
 	let pending: "user" | "bot" | undefined;
 	// Some voice sessions send a complete line while its audio is still
 	// playing. Reveal those words progressively. Real deltas bypass pacing.
@@ -79,22 +83,31 @@ export function startSession(options: Options) {
 			if (!signal.aborted) write(text, true);
 		};
 	}
-	function caption(role: "user" | "bot", text: string, partial = false) {
+	function caption(
+		role: "user" | "bot",
+		text: string,
+		partial = false,
+		media = false,
+	) {
 		if (!options.pico || !text) return;
 		if (text.length > 4000) return failed();
 		if (role === "user") {
 			activity();
+			if (!partial) finalizedIndex = localIndex;
 			receivingAudio = false;
 		}
 		options.preview("");
+		// A completed media stream may be followed by its punctuated transcript.
+		const reconcile = role === "bot" && !media && awaitingBotTranscript;
+		awaitingBotTranscript = media && !partial;
 		const turn = role + " " + text;
 		if (turn === lastTurn && !pending) return;
 		finishLine?.();
-		if (role === "bot" && !partial && pending !== "bot")
+		if (role === "bot" && !partial && pending !== "bot" && !reconcile && !media)
 			displayLine(text, (line, replace) =>
 				options.transcript("bot", line, replace),
 			);
-		else options.transcript(role, text, pending === role);
+		else options.transcript(role, text, reconcile || pending === role, partial);
 		options.replying(role === "bot" && (partial || !!finishLine));
 		pending = partial ? role : undefined;
 		lastTurn = turn;
@@ -298,13 +311,19 @@ export function startSession(options: Options) {
 					if (data.status === "failed") return failed();
 					if (typeof data.text === "string") chunks += data.text;
 					if (chunks.length > 4000) return failed();
-					return caption("bot", chunks.trim(), data.status !== "completed");
+					return caption(
+						"bot",
+						chunks.trim(),
+						data.status !== "completed",
+						true,
+					);
 				case "server.media.text":
 					if (options.pico && typeof data.text === "string")
-						caption("bot", data.text.trim());
+						caption("bot", data.text.trim(), false, true);
 					return;
 				case "server.event.user_interrupt":
 					chunks = "";
+					awaitingBotTranscript = false;
 					if (pending === "bot") pending = undefined;
 					if (options.pico) options.replying(false);
 					receivingAudio = false;
@@ -460,9 +479,16 @@ export function startSession(options: Options) {
 					reserveNext();
 					const track = stream?.getAudioTracks()[0];
 					if (track)
-						void previewSpeech(track, options.language, signal, (text) => {
-							if (pending !== "user") options.preview(text);
-						});
+						void previewSpeech(
+							track,
+							options.language,
+							signal,
+							(text, index) => {
+								localIndex = index;
+								if (index > finalizedIndex && pending !== "user")
+									options.preview(text);
+							},
+						);
 				}
 				send("client.action.interaction_start", {
 					initial_language_name: narrationLanguages[options.language],

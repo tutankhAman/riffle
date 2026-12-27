@@ -319,6 +319,7 @@ test("local captions follow the draft and are replaced by one Saaras transcript"
 	await page.clock.runFor(700);
 	await expect(field).toHaveValue("They see");
 	expect(uploads).toBe(0);
+	await page.evaluate(() => sessionStorage.removeItem("local-stopped"));
 	await dictate.click();
 	await page.clock.runFor(700);
 	await expect(field).toHaveValue("They see a husband for there");

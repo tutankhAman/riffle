@@ -123,3 +123,35 @@ test("Dictate opens the keyboard when browser recognition is unavailable", async
 	await field.fill("Can still type");
 	await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
+
+test("an interrupted recognition keeps only confirmed words", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		class Speech {
+			onresult?: (event: object) => void;
+			onerror?: (event: object) => void;
+			start() {
+				this.onresult?.({
+					results: [
+						{ isFinal: true, 0: { transcript: "left" } },
+						{ isFinal: false, 0: { transcript: "bottles" } },
+					],
+				});
+			}
+			stop() {
+				this.onerror?.({ error: "network" });
+			}
+			abort() {}
+		}
+		Object.defineProperty(window, "SpeechRecognition", { value: Speech });
+	});
+	const dictate = await guestReview(page);
+	const field = page.getByLabel("Your answer");
+	await field.fill("They");
+	await dictate.click();
+	await expect(field).toHaveValue("They left bottles");
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	await expect(field).toHaveValue("They left");
+	await expect(field).toBeEditable();
+});

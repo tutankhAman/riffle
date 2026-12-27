@@ -476,6 +476,12 @@ test("live captions reconcile both speakers in place and keep the sheet stable",
 			}
 			onresult?: (event: object) => void;
 			start(track: MediaStreamTrack) {
+				window.addEventListener("late-interim", () =>
+					this.onresult?.({
+						resultIndex: 0,
+						results: [[{ transcript: "Who is Mr" }]],
+					}),
+				);
 				if (this.processLocally && track.readyState === "live")
 					this.onresult?.({
 						resultIndex: 0,
@@ -518,22 +524,35 @@ test("live captions reconcile both speakers in place and keep the sheet stable",
 	await expect(sheet.locator(".bot p")).toHaveText("He is");
 	chunk(" Elizabeth’s");
 	await expect(sheet.locator(".bot p")).toHaveText("He is Elizabeth’s");
-	chunk(" father.", "completed");
+	chunk(" father", "completed");
 	event({
 		type: "server.event.transcription",
 		role: "bot",
 		content: "He is Elizabeth’s father.",
 	});
 	await expect(sheet.locator(".bot p")).toHaveText("He is Elizabeth’s father.");
+	await page.evaluate(() => window.dispatchEvent(new Event("late-interim")));
+	await expect(sheet.locator(".user")).toHaveCount(1);
 	await expect(sheet.locator(".user p")).toHaveText("Who is Mr Bennet?");
 	expect(await sheet.boundingBox()).toEqual(rect);
+	user("What else?", true);
+	chunk("This is an incomplete reply");
+	await expect(sheet.locator(".bot p").last()).toHaveText(
+		"This is an incomplete reply",
+	);
 	await button(page, "End conversation").click();
 	expect(await page.evaluate(() => sessionStorage.getItem("captions"))).toBe(
 		"closed",
 	);
 	await button(page, "Text").click();
-	await expect(sheet.locator(".pico-turn")).toHaveCount(2);
-	await expect(page.getByLabel("Message Pico")).toBeVisible();
+	await expect(sheet.locator(".pico-turn")).toHaveCount(4);
+	await page.route("**/v1/pico", (route) => route.fulfill({ body: response }));
+	await page.getByLabel("Message Pico").fill("Tell me more.");
+	const posted = page.waitForRequest("**/v1/pico");
+	await button(page, "Send message").click();
+	expect((await posted).postDataJSON().history).toEqual([
+		{ question: "Who is Mr Bennet?", answer: "He is Elizabeth’s father." },
+	]);
 });
 
 test("Pico follows the latest reply until the reader scrolls back", async ({

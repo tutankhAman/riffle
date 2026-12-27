@@ -45,7 +45,12 @@ type Props = {
 	pause: () => void;
 	jump: (n: number) => void;
 };
-type Message = { role: "user" | "bot"; text: string; refs?: Reference[] };
+type Message = {
+	role: "user" | "bot";
+	text: string;
+	partial?: boolean;
+	refs?: Reference[];
+};
 type Features = {
 	voiceBudget?: boolean;
 	guest: boolean;
@@ -256,7 +261,13 @@ function Chat({
 		for (let i = messages.length - 1; i > 0 && turns.length < 2; i--) {
 			const answer = messages[i]!,
 				question = messages[i - 1]!;
-			if (answer.role === "bot" && question.role === "user" && answer.text)
+			if (
+				answer.role === "bot" &&
+				question.role === "user" &&
+				!answer.partial &&
+				!question.partial &&
+				answer.text
+			)
 				turns.unshift({
 					question: question.text.slice(0, 600),
 					answer: answer.text.slice(0, 1200),
@@ -432,10 +443,10 @@ function Chat({
 			speaking: speak,
 			replying: reply,
 			preview: showPreview,
-			transcript: (role, text, replace) =>
+			transcript: (role, text, replace, partial = false) =>
 				set((old) => [
 					...(replace && old.at(-1)?.role === role ? old.slice(0, -1) : old),
-					{ role, text },
+					{ role, text, partial },
 				]),
 			done: (reason) => {
 				session.current = null;

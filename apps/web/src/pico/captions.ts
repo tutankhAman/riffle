@@ -29,7 +29,7 @@ export async function previewSpeech(
 	track: MediaStreamTrack,
 	language: NarrationLocale,
 	signal: AbortSignal,
-	show: (text: string) => void,
+	show: (text: string, index: number) => void,
 	mode: "turn" | "dictation" = "turn",
 ) {
 	const api = window as Window & {
@@ -57,7 +57,7 @@ export async function previewSpeech(
 		recognizer.onresult = ({ results, resultIndex }) => {
 			if (signal.aborted) return;
 			if (mode === "dictation") {
-				show(spokenText(results).slice(0, 4000));
+				show(spokenText(results).slice(0, 4000), resultIndex);
 				return;
 			}
 			// The agent's own transcript is authoritative, including punctuation.
@@ -67,8 +67,7 @@ export async function previewSpeech(
 				if (result && !result.isFinal && result[0])
 					parts.push(result[0].transcript);
 			}
-			if (parts.length && !signal.aborted)
-				show(parts.join(" ").trim().slice(0, 4000));
+			show(parts.join(" ").trim().slice(0, 4000), results.length - 1);
 		};
 		recognizer.start(track);
 		signal.addEventListener(
