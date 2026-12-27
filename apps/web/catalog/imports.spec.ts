@@ -131,3 +131,30 @@ test("import private books, review scans, recover and delete", async ({
 		expect(result.ok()).toBe(true);
 	}
 });
+
+test("import pane keeps sidebar navigation usable", async ({ page }, info) => {
+	await page.goto("/#/imports");
+	const pane = page.locator(".import-flow");
+	await expect(pane).toBeVisible();
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	if (info.project.name === "desktop") {
+		const width = await pane.evaluate((node) => node.clientWidth);
+		await button("Collapse sidebar").click();
+		await expect
+			.poll(() => pane.evaluate((node) => node.clientWidth))
+			.toBeGreaterThan(width);
+		await button("Expand sidebar").click();
+	} else {
+		await button("Open sidebar").click();
+		await expect(page.locator(".side-drawer")).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(pane).toBeVisible();
+		await button("Open sidebar").click();
+	}
+	await page
+		.locator(".sidebar")
+		.getByRole("link", { name: "Library", exact: true })
+		.click();
+	await expect(page).toHaveURL(/#\/library$/);
+});

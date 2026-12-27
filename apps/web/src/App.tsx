@@ -250,14 +250,17 @@ function Shell({ selection }: { selection?: Selection }) {
 	useEffect(() => {
 		function keyboard(event: KeyboardEvent) {
 			if (
-				document.querySelector(".volume, .import-flow[open]") ||
+				document.querySelector(".volume") ||
 				!isPlainKey(event) ||
 				page === "read" ||
 				page === "volume"
 			)
 				return;
 			if (canGoBack && event.key === "Escape") {
-				back();
+				const close =
+					main.current?.querySelector<HTMLAnchorElement>(".import-close");
+				if (close) close.click();
+				else back();
 				return;
 			}
 			if (

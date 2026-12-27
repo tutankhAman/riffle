@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { X, Check, ArrowRight } from "lucide-react";
 import { Logo } from "../Logo";
 import { openLink } from "../navigation";
@@ -15,25 +15,17 @@ export function ImportFlow({
 	bookId?: string;
 }) {
 	const library = bookId ? "#/library/" + bookId : "#/library";
-	const ref = useRef<HTMLDialogElement>(null);
+
 	const [drag, setDrag] = useState(false);
-	useLayoutEffect(() => {
-		const dialog = ref.current!;
-		dialog.showModal();
-		return () => dialog.close();
-	}, []);
 	return (
-		<dialog
-			ref={ref}
+		<section
 			className="imports import-flow"
 			aria-label="Add your own book"
-			onCancel={(e) => {
-				e.preventDefault();
-				location.hash = library;
-			}}
 			onDragOver={(e) => {
 				e.preventDefault();
-				if (ref.current?.querySelector(".upload-book input[type=file]:enabled"))
+				if (
+					e.currentTarget.querySelector(".upload-book input[type=file]:enabled")
+				)
 					setDrag(true);
 			}}
 			onDragLeave={(e) => {
@@ -43,7 +35,7 @@ export function ImportFlow({
 			onDrop={(e) => {
 				e.preventDefault();
 				setDrag(false);
-				const input = ref.current?.querySelector<HTMLInputElement>(
+				const input = e.currentTarget.querySelector<HTMLInputElement>(
 					".upload-book input[type=file]:enabled",
 				);
 				if (!input || !e.dataTransfer.files.length) return;
@@ -54,12 +46,12 @@ export function ImportFlow({
 		>
 			<header>
 				<Logo />
-				<a href={library} onClick={openLink}>
+				<a className="import-close" href={library} onClick={openLink}>
 					Back to Library <X size={17} />
 				</a>
 			</header>
 			<div className="import-body">{children}</div>
-		</dialog>
+		</section>
 	);
 }
 
