@@ -63,14 +63,42 @@ export function useResumeTarget(story: Story, entry: Entry | undefined) {
 	return { href: "#/read/" + story.id, label: "Read again" };
 }
 
-export function ResumeLink({ story }: { story: Story }) {
-	const entry = useSession().data.history[story.bookId];
+function ResumeCover({ book }: { book: CatalogBook }) {
+	const { story, entry } = book;
 	const target = useResumeTarget(story, entry);
-	if (story.credit !== "Original") return null;
+	const progress = percent(book);
 	return (
-		<a className="pill" onClick={openLink} href={target.href}>
-			{target.label}
+		<a
+			href={target.href}
+			onClick={openLink}
+			aria-label={`Resume reading ${story.title}, ${progress}% complete`}
+		>
+			<Jacket story={story} />
+			<span className="resume-progress">
+				<progress aria-hidden="true" value={progress} max={100} />
+				{progress}%
+			</span>
+			<span className="resume-action">Resume reading</span>
 		</a>
+	);
+}
+
+export function ContinueReading({ stories }: { stories: readonly Story[] }) {
+	const { data } = useSession();
+	const current = useMemo(
+		() => collection(data, stories).filter((book) => book.reading),
+		[data, stories],
+	);
+	if (!current.length) return null;
+	return (
+		<section className="return-books" aria-label="Continue reading">
+			<h2>Continue reading</h2>
+			<div>
+				{current.map((book) => (
+					<ResumeCover key={book.story.bookId} book={book} />
+				))}
+			</div>
+		</section>
 	);
 }
 

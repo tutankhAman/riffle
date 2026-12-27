@@ -3,9 +3,9 @@ import { useState } from "react";
 import { statistics } from "../recall/model";
 import type { Story } from "@riffle/core/catalog";
 import { openLink } from "../navigation";
-import { uniqueBooks, ResumeLink } from "../library/Library";
+import { uniqueBooks, ContinueReading } from "../library/Library";
 import { Jacket } from "../library/Bookshelf";
-import { summary, metrics, dayKey, lastReadAt } from "@riffle/core/library";
+import { summary, dayKey } from "@riffle/core/library";
 import { useSession } from "../library/session";
 import { calendar, duration, startOf, type Period } from "./calendar";
 import "./stats.css";
@@ -30,17 +30,6 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 	const { ms: total, streak } = summary(data, books, today, 0);
 	const recall = statistics(data);
 	const complete = books.filter((b) => data.history[b.bookId]?.completed);
-	const current = books
-		.filter((b) => {
-			const entry = data.history[b.bookId];
-			return (
-				entry && !entry.completed && (entry.volume || metrics(b, entry).units)
-			);
-		})
-		.sort(
-			(a, b) =>
-				lastReadAt(data.history[b.bookId]) - lastReadAt(data.history[a.bookId]),
-		);
 	const detail =
 		days.find((d) => d.key === selected) ??
 		[...days].reverse().find((d) => d.ms > 0);
@@ -289,20 +278,7 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 					</section>
 				</aside>
 			</div>
-			{current.length > 0 && (
-				<section className="return-books">
-					<h2>Continue reading</h2>
-					{current.map((book) => (
-						<div key={book.bookId}>
-							<a href={"#/book/" + book.id} onClick={openLink}>
-								<Jacket story={book} />
-								{book.title}
-							</a>
-							<ResumeLink story={book} />
-						</div>
-					))}
-				</section>
-			)}
+			<ContinueReading stories={stories} />
 		</div>
 	);
 }

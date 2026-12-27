@@ -141,7 +141,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		const { data } = await (await second.request.get("/v1/me/library")).json();
 		expect(data.saved).toEqual([idea]);
 		await expect(
-			second.getByRole("link", { name: /Resume book/ }).first(),
+			second.getByRole("link", { name: /Resume reading/ }).first(),
 		).toHaveAttribute(
 			"href",
 			new RegExp(

@@ -10,7 +10,7 @@
 	letter-spacing: -0.015em;
 	font-variant-numeric: tabular-nums;
 }
-.stats-page :is(header, .activity-heading, .date-nav, .return-books > div) {
+.stats-page :is(header, .activity-heading, .date-nav) {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -229,8 +229,7 @@
 	outline: 2px solid #518573;
 	outline-offset: 1px;
 }
-.day-detail,
-.return-books > div {
+.day-detail {
 	padding-top: 16px;
 	margin-top: 18px;
 	border-top: 1px solid var(--line);
@@ -238,8 +237,7 @@
 .day-detail p {
 	margin: 0;
 }
-.day-detail a,
-.return-books a:first-child {
+.day-detail a {
 	justify-content: flex-start;
 	gap: 14px;
 	text-align: left;
@@ -252,15 +250,71 @@
 	margin-left: auto;
 	white-space: nowrap;
 }
-.stats-page .jacket {
+.day-detail .jacket {
 	width: 32px;
 	flex: none;
 }
 .return-books {
 	margin-top: 30px;
 }
-.return-books .pill {
-	flex: none;
+.return-books > div {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(146px, 45%), 1fr));
+	gap: 26px clamp(16px, 2.5cqw, 32px);
+	margin-top: 20px;
+}
+.return-books a {
+	flex-direction: column;
+	width: 100%;
+	max-width: 184px;
+	gap: 9px;
+	border-radius: 7px;
+}
+.return-books .jacket {
+	width: 100%;
+}
+.resume-progress {
+	white-space: nowrap;
+	display: flex;
+	align-items: center;
+	width: 100%;
+	gap: 10px;
+	margin-top: 4px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.resume-progress progress {
+	min-width: 0;
+	height: 5px;
+	border-radius: 4px;
+	overflow: hidden;
+	appearance: none;
+	background: #e4e9e1;
+}
+.resume-progress progress::-webkit-progress-bar {
+	background: #e4e9e1;
+}
+.resume-progress progress::-webkit-progress-value {
+	background: #518573;
+}
+.resume-progress progress::-moz-progress-bar {
+	background: #518573;
+}
+.resume-action {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: 44px;
+	font-size: clamp(12px, 3.5cqw, 14px);
+	border-radius: 24px;
+	background: #e4eee6;
+	color: #23493a;
+}
+.stats-page .return-books a:hover {
+	text-decoration: none;
+}
+.return-books a:is(:hover, :focus-visible) .resume-action {
+	background: #d1e5d7;
 }
 @container (max-width: 860px) {
 	.totals {
@@ -351,9 +405,6 @@
 	.calendar p,
 	.day-detail {
 		font-size: 13px;
-	}
-	.return-books > div {
-		flex-wrap: wrap;
 	}
 }
 @container (max-width: 310px) {
