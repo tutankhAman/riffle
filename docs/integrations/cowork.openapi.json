@@ -1,0 +1,134 @@
+{
+	"openapi": "3.0.3",
+	"info": {
+		"title": "Riffle weekly reading suggestions",
+		"description": "Choose from reader-approved, anonymous options. No other reader access.",
+		"version": "1.0.0"
+	},
+	"servers": [{ "url": "https://riffle.example" }],
+	"security": [{ "coworkSecret": [] }],
+	"paths": {
+		"/v1/cowork/week": {
+			"post": {
+				"operationId": "claimReadingWeek",
+				"summary": "Claim one opt-in weekly suggestion or stop if job is null",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": { "type": "object", "additionalProperties": false },
+							"example": {}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "An expiring suggestion request or an empty queue",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["job"],
+									"properties": {
+										"job": {
+											"type": "string",
+											"format": "uuid",
+											"nullable": true
+										},
+										"expires": { "type": "string", "format": "date-time" },
+										"days": { "type": "integer", "minimum": 0, "maximum": 7 },
+										"minutes": { "type": "integer", "minimum": 0 },
+										"options": {
+											"type": "array",
+											"maxItems": 5,
+											"items": { "$ref": "#/components/schemas/Option" }
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": { "description": "Invalid connector secret" },
+					"404": { "description": "Connector disabled" }
+				}
+			}
+		},
+		"/v1/cowork/week/{job}": {
+			"post": {
+				"operationId": "selectReadingOption",
+				"summary": "Return one supplied option and an exact approved reason before expiry",
+				"parameters": [
+					{
+						"name": "job",
+						"required": true,
+						"in": "path",
+						"schema": { "type": "string", "format": "uuid" }
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": ["id", "reason"],
+								"additionalProperties": false,
+								"properties": {
+									"id": { "type": "string", "format": "uuid" },
+									"reason": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 96
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Selection recorded",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["accepted"],
+									"properties": {
+										"accepted": { "type": "boolean", "enum": [true] }
+									}
+								}
+							}
+						}
+					},
+					"400": { "description": "Invalid request" },
+					"401": { "description": "Invalid connector secret" },
+					"404": { "description": "Connector disabled" },
+					"409": {
+						"description": "Unavailable, expired, already answered or stale. Discard the job."
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"securitySchemes": {
+			"coworkSecret": { "type": "http", "scheme": "bearer" }
+		},
+		"schemas": {
+			"Option": {
+				"type": "object",
+				"required": ["id", "kind", "daysSince", "reasons"],
+				"properties": {
+					"id": { "type": "string", "format": "uuid" },
+					"kind": { "type": "string", "enum": ["review", "resume", "related"] },
+					"daysSince": { "type": "integer", "minimum": 0 },
+					"reasons": {
+						"type": "array",
+						"minItems": 1,
+						"items": { "type": "string", "maxLength": 96 }
+					}
+				}
+			}
+		}
+	}
+}
