@@ -2,6 +2,8 @@
 
 Explore 720 ideas from 24 public-domain classics across eight genres. Follow a card into the book, compare a passage in an Indian language and save a thought. Come back to see what stayed with you. Guest reading data and passage notes live on the device. Accounts sync reading progress through the API and PostgreSQL.
 
+[Watch the 90-second reading journey](docs/visuals/release/reading-journey.mp4) · [English captions](docs/visuals/release/reading-journey.en.vtt) · [Live service setup](docs/reading-tools.md)
+
 ## Run the integrated reader
 
 Use Bun 1.5.0, Node 22.13+ and Docker with PostgreSQL 18 available. From the repository root run
