@@ -173,3 +173,40 @@ test("a handle drag that briefly collapses a selection never becomes a swipe", a
 	expect(await text.evaluate((el) => el.scrollLeft)).toBe(left);
 	await expect(page.locator(".volume-name")).toBeVisible();
 });
+
+test("desktop whitespace cannot select a nearby word or clear selected passage tools", async ({
+	page,
+}) => {
+	test.skip(page.viewportSize()!.width < 900, "Desktop mouse selection");
+	const points = await page.locator('[data-volume="0"]').evaluate((p) => {
+		const range = document.createRange();
+		range.selectNodeContents(p);
+		const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+		const first = rects[0]!;
+		const last = rects[rects.length - 1]!;
+		return {
+			x: first.left + 3,
+			y: first.top + first.height / 2,
+			blank: last.right + 12,
+			row: last.top + last.height / 2,
+		};
+	});
+	const tools = page.getByRole("group", { name: "Selected text" });
+	await page.mouse.move(points.blank, points.row);
+	await page.mouse.down();
+	await page.mouse.move(points.x + 18, points.y, { steps: 5 });
+	await page.mouse.up();
+	await expect(tools).toHaveCount(0);
+	expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+	await page.mouse.move(points.x, points.y);
+	await page.mouse.down();
+	await page.mouse.move(points.x + 135, points.y, { steps: 6 });
+	await page.mouse.up();
+	await expect(tools).toBeVisible();
+	const selected = await page.evaluate(() => window.getSelection()?.toString());
+	await page.mouse.click(12, points.row);
+	await expect(tools).toBeVisible();
+	expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+		selected,
+	);
+});
