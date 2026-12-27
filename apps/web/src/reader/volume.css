@@ -569,6 +569,16 @@ main.book-stage {
 	}
 }
 
+/* Only the desktop toolbar exposes this button outside a sheet. */
+.volume-bar > .language-menu {
+	--menu-width: min(18rem, 100vw - 24px);
+	inset: var(--language-top) auto auto
+		clamp(12px, var(--language-left), 100vw - var(--menu-width) - 12px);
+	margin: 0;
+	width: var(--menu-width);
+	max-height: min(34rem, 100dvh - var(--language-top) - 12px);
+}
+
 /* Keep the outer sheet mounted for selection, draft and focus restoration. */
 .volume :is(.aa-panel, .passage-panel):has(.language-menu[open]) {
 	visibility: hidden;

@@ -55,3 +55,35 @@ test("the toolbar and Aa switch the page and audiobook together", async ({
 			.getByRole("button", { name: /Listen from here|Start listening/ }),
 	).toBeVisible();
 });
+
+test("desktop language menu stays under its toolbar button on resize", async ({
+	page,
+}) => {
+	test.skip(page.viewportSize()!.width <= 600, "Phones use Aa");
+	await page.goto("/#/volume/meditations-v1-1/0");
+	const button = page.locator(".volume-bar > .language-trigger");
+	const menu = page.locator(".volume-bar > .language-menu");
+	await button.click();
+	await expect(menu).toBeVisible();
+	for (const width of [1440, 930, 1250]) {
+		await page.setViewportSize({ width, height: 590 });
+		await expect
+			.poll(async () => {
+				const a = await button.boundingBox();
+				const b = await menu.boundingBox();
+				return (
+					!!a &&
+					!!b &&
+					Math.abs(b.y - a.y - a.height - 6) < 1 &&
+					b.x <= a.x + 1 &&
+					b.x + b.width >= a.x + a.width - 1 &&
+					b.x + b.width <= width - 11 &&
+					b.y + b.height <= 579
+				);
+			})
+			.toBe(true);
+	}
+	await page.keyboard.press("Escape");
+	await expect(menu).toBeHidden();
+	await expect(button).toBeFocused();
+});
