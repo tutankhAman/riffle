@@ -160,8 +160,7 @@ button.setting[aria-pressed="true"]:after {
 	border: 0;
 	padding-inline: 1.45rem;
 }
-.profile-heading,
-.activity-line {
+.profile-heading {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -171,8 +170,7 @@ button.setting[aria-pressed="true"]:after {
 .profile-heading .actions {
 	margin: 0;
 }
-.profile-heading svg,
-.activity-line svg {
+.profile-heading svg {
 	width: 1rem;
 }
 .folio .stats {
@@ -198,20 +196,6 @@ button.setting[aria-pressed="true"]:after {
 	color: var(--ink);
 	font-size: clamp(1.7rem, 3vw, 2.35rem);
 }
-.activity-line {
-	color: var(--muted);
-	font-size: 0.84rem;
-	padding-block: 1.2rem;
-	border-bottom: 1px solid var(--line);
-}
-.activity-line span {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-}
-.activity-line b {
-	color: var(--ink);
-}
 [data-page="profile"] .folio > h2:not(:first-of-type) {
 	padding-top: 1.7rem;
 	border-top: 1px solid var(--line);
@@ -221,13 +205,6 @@ button.setting[aria-pressed="true"]:after {
 	margin-top: 1rem;
 }
 @media (max-width: 540px) {
-	.folio .activity-line {
-		display: grid;
-		grid-template-columns: 1fr;
-	}
-	.folio .activity-line b {
-		margin-left: auto;
-	}
 	.folio .stats {
 		grid-template-columns: repeat(2, 1fr);
 		row-gap: 1rem;

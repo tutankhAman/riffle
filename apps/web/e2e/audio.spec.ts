@@ -14,7 +14,9 @@ test("text and sound switch independently without microphone access", async ({
 	await page.getByLabel("Switch text language").click();
 	await expect(page.getByRole("heading")).toContainText("कौए");
 	await page.getByRole("link", { name: "तरकीब जानें" }).click();
-	await expect(page.getByLabel("Narration language")).toHaveValue("en");
+	await expect(
+		page.getByRole("combobox", { name: "Narration language" }),
+	).toHaveValue("en");
 	await page.getByRole("button", { name: "Listen" }).click();
 	const audio = page.locator("audio");
 	await expect(audio).toHaveJSProperty("paused", false);
@@ -30,7 +32,9 @@ test("text and sound switch independently without microphone access", async ({
 		)
 		.toBeGreaterThan(0);
 	await page.getByRole("button", { name: "Listen" }).click();
-	await page.getByLabel("Narration language").selectOption("hi");
+	await page
+		.getByRole("combobox", { name: "Narration language" })
+		.selectOption("hi");
 	await expect(audio).toHaveJSProperty("paused", true);
 	await expect(audio).toHaveAttribute("src", "/audio/crow-hi-read.mp3");
 	await page.getByRole("button", { name: "Listen" }).click();

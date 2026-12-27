@@ -125,6 +125,7 @@
 	background: #e4e5da;
 }
 .journal {
+	align-items: start;
 	display: grid;
 	grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
 	gap: 18px;
@@ -366,7 +367,7 @@
 		display: none;
 	}
 }
-.journal .habits {
+.journal aside .habits {
 	background: #f1eff9;
 }
 .habits strong {
@@ -377,12 +378,4 @@
 }
 .habits strong:last-child {
 	margin-bottom: 0;
-}
-.stats-page .journal {
-	align-items: start;
-}
-@container (max-width: 540px) {
-	.stats-page .activity-heading {
-		align-items: flex-start;
-	}
 }
