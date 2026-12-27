@@ -33,7 +33,10 @@ export type Step = {
 	story: Story;
 	at: number;
 };
-export type Suggestion = { idea: string; kind: Step["kind"]; reason: string };
+export type Selection = { idea: string; kind: Step["kind"]; reason: string };
+export type Suggestion = Selection & {
+	schedule?: (Selection & { day: number })[];
+};
 export function selectedStep(steps: Step[], choice: Suggestion | undefined) {
 	return (
 		choice &&
@@ -53,7 +56,7 @@ export function weekOf(today: Date) {
 	monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
 	return dayKey(monday);
 }
-export function weekly(
+export function candidates(
 	data: ReaderData,
 	stories: readonly Story[],
 	today: Date,
@@ -102,12 +105,46 @@ export function weekly(
 				connected.push({ kind: "related", story: next, at: read });
 		}
 	}
-	// A remote choice can only break ties inside the current priority group.
-	const options = due.length
-		? due.sort((a, b) => a.at - b.at)
-		: (resume.length ? resume : connected).sort((a, b) => b.at - a.at);
-	const steps = options
-		.filter((s, i) => options.findIndex((o) => o.story.id === s.story.id) === i)
-		.slice(0, 5);
-	return { ms, active: days.size, steps };
+	const distinct = (items: Step[]) => {
+		const seen = new Set<string>();
+		return items.filter(({ story }) => {
+			if (seen.has(story.id)) return false;
+			seen.add(story.id);
+			return true;
+		});
+	};
+	const reviews = distinct(due.sort((a, b) => a.at - b.at));
+	const bookmarks = distinct(resume.sort((a, b) => b.at - a.at));
+	const connections = distinct(connected.sort((a, b) => b.at - a.at));
+	// Keep the original Stats priority and single-choice contract.
+	const steps = (
+		reviews.length ? reviews : bookmarks.length ? bookmarks : connections
+	).slice(0, 5);
+	return { ms, active: days.size, steps, reviews, bookmarks, connections };
+}
+
+export function weekly(...args: Parameters<typeof candidates>) {
+	const { ms, active, steps } = candidates(...args);
+	return { ms, active, steps };
+}
+
+// Alternate categories so a long review queue cannot crowd out reading slots.
+export function planOptions(groups: ReturnType<typeof candidates>) {
+	const options: Step[] = [];
+	const seen = new Set<string>();
+	for (let i = 0; i < 7; i++) {
+		for (const group of [
+			groups.reviews,
+			groups.bookmarks,
+			groups.connections,
+		]) {
+			const step = group[i];
+			if (step && !seen.has(step.story.id)) {
+				seen.add(step.story.id);
+				options.push(step);
+				if (options.length === 7) return options;
+			}
+		}
+	}
+	return options;
 }

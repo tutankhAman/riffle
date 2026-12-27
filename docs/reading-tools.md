@@ -150,6 +150,16 @@ Riffle computes and displays a weekly summary on its own. Cowork is an optional 
 
 The [connector](../apps/api/src/weekly.ts) exposes no account IDs, titles, filenames, dates of reading, source text, notes, answers or audio. A reader can receive one job per local Monday-to-Sunday week. An unanswered job falls back to the local choice. A reader without eligible options can be checked again after six hours. Opting out removes the pending job and suggestion. Removing the secret disables the connector for the deployment.
 
+### Optional multi-day suggestions
+
+Open **For you → Indus Cowork** to manage the same preference and inspect accepted suggestions. The header opens settings even when the plan is local. The icon comes from [Sarvam’s Cowork page](https://www.sarvam.ai/indus-cowork).
+
+Use the same private connector and replace the single-choice instructions with the following for a scheduled plan. Both modes consume the same weekly job. Use one mode per installation.
+
+> Call claimReadingWeek with `{"plan":true}`. Stop if job is null. Choose a lead option of the same kind as the first option. Favor the most overdue review or the most recent bookmark. Choose up to six other options for later days, alternating reading and review where possible. Each option ID and day may appear once. Monday is 0 and Sunday is 6. Only use days greater than firstDay and at most 6. Call selectReadingOption once with the lead id and exact supplied reason. Put the remaining choices in schedule as objects containing day, id and the exact supplied reason for that ID. Omit schedule if there are no later choices. Never infer identity or retain the payload. Stop on authorization errors, discard rejected jobs and process at most five jobs per run.
+
+This mode returns the current weekday and up to seven anonymous options. Riffle rejects the entire response if any selection is invalid. For a multi-day response the lead is anchored to the current weekday. Riffle fills open slots locally, drops invalid suggestions after progress and never rolls missed assignments into a backlog. Verify the scheduled options in For you using an opted-in test account before enabling recurring runs.
+
 ## Reproduce the published material
 
 Existing assets work without rerunning these commands. Publication uses real provider credits and reads server-only variables. Set the local limits intentionally first. Run from the repository root with Bun, FFmpeg and ffprobe. Keep `.riffle/` private and persistent. Inspect the generated files before committing.

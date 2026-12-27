@@ -23,7 +23,7 @@ type Preferences = {
 	choice: Suggestion | null;
 };
 
-function Review({ story, close }: { story: Story; close: () => void }) {
+export function Review({ story, close }: { story: Story; close: () => void }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const [state, show] = useState<"loading" | "ready" | "unavailable">(
 		"loading",
@@ -84,16 +84,20 @@ function Review({ story, close }: { story: Story; close: () => void }) {
 	);
 }
 
-function useWeeklyChoice(owner: string | undefined) {
+export function useWeeklyChoice(owner: string | undefined) {
 	const [settings, set] = useState<Preferences>();
-	const [busy, wait] = useState(false);
+	const [saving, save] = useState<boolean>();
 	const [failed, fail] = useState(false);
 	const pending = useRef<AbortController | null>(null);
 	async function refresh(enabled?: boolean) {
-		if (!owner || pending.current) return;
+		if (!owner) return;
+		if (pending.current) {
+			if (enabled === undefined || saving !== undefined) return;
+			pending.current.abort();
+		}
 		const controller = new AbortController();
 		pending.current = controller;
-		if (enabled !== undefined) wait(true);
+		if (enabled !== undefined) save(enabled);
 		try {
 			const result = await fetch("/v1/me/week", {
 				cache: "no-store",
@@ -124,7 +128,7 @@ function useWeeklyChoice(owner: string | undefined) {
 		} finally {
 			if (pending.current === controller) {
 				pending.current = null;
-				wait(false);
+				save(undefined);
 			}
 		}
 	}
@@ -144,21 +148,23 @@ function useWeeklyChoice(owner: string | undefined) {
 		};
 	}, [owner]);
 	useEffect(() => {
-		if (!settings?.enabled || settings.choice) return;
+		if (!settings?.enabled || !settings.available) return;
 		const timer = window.setInterval(() => {
-			if (!document.hidden) void latest.current();
+			if (
+				!document.hidden &&
+				(!settings.choice || settings.week !== weekOf(new Date()))
+			)
+				void latest.current();
 		}, 60000);
 		return () => window.clearInterval(timer);
 	}, [settings]);
-	return { settings, busy, failed, refresh };
+	return { settings, saving, busy: saving !== undefined, failed, refresh };
 }
 
-export function ThisWeek({ stories }: { stories: readonly Story[] }) {
+export function useReadingDate() {
 	const { data } = useSession();
 	const [now, tick] = useState(() => Date.now());
 	const today = new Date(now);
-	const [review, ask] = useState<Story>();
-	const { settings, busy, failed, refresh } = useWeeklyChoice(account?.owner);
 	useEffect(() => {
 		const current = Date.now();
 		const midnight = new Date(current);
@@ -178,6 +184,15 @@ export function ThisWeek({ stories }: { stories: readonly Story[] }) {
 			document.removeEventListener("visibilitychange", update);
 		};
 	}, [data, now]);
+	return today;
+}
+export function ThisWeek({ stories }: { stories: readonly Story[] }) {
+	const { data } = useSession();
+	const today = useReadingDate();
+	const [review, ask] = useState<Story>();
+	const { settings, saving, busy, failed, refresh } = useWeeklyChoice(
+		account?.owner,
+	);
 	const { steps, ms, active } = weekly(data, stories, today);
 	const choice =
 		settings?.enabled && settings.week === weekOf(today)
@@ -224,7 +239,7 @@ export function ThisWeek({ stories }: { stories: readonly Story[] }) {
 						<label>
 							<input
 								type="checkbox"
-								checked={settings.enabled}
+								checked={saving ?? settings.enabled}
 								disabled={busy}
 								onChange={(e) => void refresh(e.currentTarget.checked)}
 							/>{" "}

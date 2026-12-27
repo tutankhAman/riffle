@@ -3,7 +3,8 @@ import { makePrepared } from "@riffle/core/catalog";
 import {
 	reasons,
 	selectedStep,
-	weekly,
+	candidates as readingCandidates,
+	planOptions,
 	weekOf,
 	type Suggestion,
 } from "@riffle/core/weekly";
@@ -76,12 +77,12 @@ async function eligibleWeek(tx: Tx, userId: string, today: Date, now: number) {
 		.where(eq(readers.userId, userId));
 	if (!reader || !Object.keys(reader.data.history).length) return;
 	const stories = (await directory(tx)).map((item) => makePrepared(item));
-	return weekly(reader.data, stories, today, now);
+	return readingCandidates(reader.data, stories, today, now);
 }
 
 // Only the Riffle server can translate one-time candidate IDs back to catalog
 // passages. No account ID, calendar date, book, answer or free text crosses out.
-async function claim(db: Database) {
+async function claim(db: Database, plan: boolean) {
 	return db.transaction(async (tx) => {
 		const now = Date.now();
 		const waiting = await tx
@@ -116,22 +117,25 @@ async function claim(db: Database) {
 			const job = crypto.randomUUID();
 			const expires = new Date(now + 10 * 60000);
 			const candidates: Record<string, Omit<Suggestion, "reason">> = {};
-			const options = data.steps.map(({ story, kind, at }) => {
-				const id = crypto.randomUUID();
-				candidates[id] = { kind, idea: story.id };
-				return {
-					id,
-					kind,
-					daysSince: Math.max(0, Math.floor((now - at) / 86400000)),
-					reasons: reasons[kind],
-				};
-			});
+			const options = (plan ? planOptions(data) : data.steps).map(
+				({ story, kind, at }) => {
+					const id = crypto.randomUUID();
+					candidates[id] = { kind, idea: story.id };
+					return {
+						id,
+						kind,
+						daysSince: Math.max(0, Math.floor((now - at) / 86400000)),
+						reasons: reasons[kind],
+					};
+				},
+			);
 			await tx
 				.update(choices)
 				.set({ week, job, expires, candidates, choice: null, nextAt })
 				.where(where);
 			return {
 				job,
+				...(plan ? { firstDay: (today.getDay() + 6) % 7 } : {}),
 				expires,
 				days: data.active,
 				minutes: Math.floor(data.ms / 60000),
@@ -141,7 +145,13 @@ async function claim(db: Database) {
 		return { job: null };
 	});
 }
-async function finish(db: Database, job: string, id: string, reason: string) {
+async function finish(
+	db: Database,
+	job: string,
+	id: string,
+	reason: string,
+	schedule?: { day: number; id: string; reason: string }[],
+) {
 	return db.transaction(async (tx) => {
 		const now = Date.now();
 		const [reader] = await tx
@@ -153,9 +163,33 @@ async function finish(db: Database, job: string, id: string, reason: string) {
 		if (!reader || !candidate) return false;
 		const { week, today } = localWeek(now, reader.offsetMinutes);
 		if (week !== reader.week) return false;
-		const choice = { ...candidate, reason };
+		const choice: Suggestion = { ...candidate, reason };
 		const data = await eligibleWeek(tx, reader.userId, today, now);
 		if (!data || !selectedStep(data.steps, choice)) return false;
+		if (schedule?.length) {
+			const allowed = planOptions(data);
+			const firstDay = (today.getDay() + 6) % 7;
+			const days = new Set<number>();
+			const ids = new Set([id]);
+			choice.schedule = [];
+			for (const item of schedule) {
+				const option = reader.candidates?.[item.id];
+				if (
+					!option ||
+					item.day <= firstDay ||
+					days.has(item.day) ||
+					ids.has(item.id)
+				)
+					return false;
+				const slot = { ...option, day: item.day, reason: item.reason };
+				if (!selectedStep(allowed, slot)) return false;
+				days.add(item.day);
+				ids.add(item.id);
+				choice.schedule.push(slot);
+			}
+			// Anchor the leading selection to the original day, even after a reload.
+			choice.schedule.unshift({ ...candidate, reason, day: firstDay });
+		}
 		await tx
 			.update(choices)
 			.set({ choice, job: null, candidates: null, expires: null })
@@ -175,13 +209,16 @@ export function coworkRoutes(db: Database) {
 			if (auth.length !== expected.length || !timingSafeEqual(auth, expected))
 				return status(401, { error: "unauthorized" });
 		})
-		.post("/week", () => claim(db), {
-			body: t.Object({}, { additionalProperties: false }),
+		.post("/week", ({ body }) => claim(db, body.plan === true), {
+			body: t.Object(
+				{ plan: t.Optional(t.Boolean()) },
+				{ additionalProperties: false },
+			),
 		})
 		.post(
 			"/week/:job",
 			async ({ body, params, status }) =>
-				(await finish(db, params.job, body.id, body.reason))
+				(await finish(db, params.job, body.id, body.reason, body.schedule))
 					? { accepted: true }
 					: status(409, { error: "unavailable" }),
 			{
@@ -190,6 +227,19 @@ export function coworkRoutes(db: Database) {
 					{
 						id: t.String({ format: "uuid" }),
 						reason: t.String({ minLength: 1, maxLength: 96 }),
+						schedule: t.Optional(
+							t.Array(
+								t.Object(
+									{
+										day: t.Integer({ minimum: 0, maximum: 6 }),
+										id: t.String({ format: "uuid" }),
+										reason: t.String({ minLength: 1, maxLength: 96 }),
+									},
+									{ additionalProperties: false },
+								),
+								{ maxItems: 6 },
+							),
+						),
 					},
 					{ additionalProperties: false },
 				),

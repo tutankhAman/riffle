@@ -1,0 +1,304 @@
+[data-page="for-you"] .sheet.folio {
+	background: #fffefa;
+}
+.for-you {
+	overflow-wrap: anywhere;
+}
+.fy-settings {
+	position: relative;
+	z-index: 2;
+}
+.fy-settings summary {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	cursor: pointer;
+	font-weight: 650;
+	letter-spacing: -0.035em;
+	min-height: 44px;
+}
+.fy-settings img {
+	width: 21px;
+}
+.fy-settings > div {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	width: min(320px, 100cqw);
+	background: white;
+	border: 1px solid var(--line);
+	box-shadow: 0 10px 30px #10231216;
+	border-radius: 16px;
+	padding: 18px;
+	max-height: 65dvh;
+	overflow: auto;
+}
+.fy-settings label {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-height: 44px;
+	accent-color: #254639;
+}
+.fy-settings a {
+	min-height: 0;
+}
+.fy-pick,
+.fy-rest {
+	background: #dceae1;
+	color: #204538;
+	padding: clamp(18px, 2.6cqw, 30px);
+	border-radius: 20px;
+	margin: 22px 0 28px;
+}
+.fy-pick {
+	display: grid;
+	grid-template-columns: clamp(100px, 12cqw, 135px) 1fr;
+	gap: 18px 28px;
+	align-items: center;
+}
+.fy-pick .jacket {
+	grid-row: 1 / 3;
+	width: 100%;
+}
+.fy-copy {
+	align-self: end;
+}
+.fy-copy strong {
+	display: block;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	color: #395e50;
+	margin-bottom: 8px;
+}
+.fy-pick h2 {
+	font-size: clamp(22px, 3cqw, 34px);
+	line-height: 1.13;
+}
+.fy-pick p {
+	color: #40594f;
+	font-size: 15px;
+}
+.fy-actions {
+	align-self: start;
+	display: flex;
+	gap: 20px;
+	flex-wrap: wrap;
+}
+.fy-actions a:first-child {
+	background: #244638;
+	border-radius: 28px;
+	color: white;
+	padding: 10px 20px;
+	text-align: center;
+	font-weight: 700;
+}
+.fy-actions a:first-child:hover {
+	background: #193529;
+	text-decoration: none;
+}
+.fy-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+	gap: 18px;
+	margin-top: 16px;
+}
+.fy-plan,
+.fy-notes section {
+	background: white;
+	border-radius: 20px;
+	padding: 22px;
+}
+.fy-plan {
+	border: 1px solid var(--line);
+}
+.fy-line,
+.fy-task {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.fy-line span {
+	font-size: 14px;
+	font-weight: 650;
+	color: #345b4c;
+}
+.fy-line p,
+.fy-task p {
+	margin: 0;
+}
+.fy-days {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 6px;
+	margin: 18px 0 22px;
+}
+.fy-days button {
+	flex-direction: column;
+	background: #f7f5f1;
+	padding: 10px 0;
+	border-radius: 11px;
+	gap: 5px;
+	font-size: 13px;
+	font-weight: 500;
+}
+.fy-days b {
+	font-size: 17px;
+}
+.fy-days svg {
+	height: 25px;
+	stroke-width: 2.4;
+}
+.fy-days [data-read="true"] {
+	background: #e4eee6;
+	color: #315b48;
+}
+.fy-days [aria-pressed="true"] {
+	background: #244638;
+	color: white;
+}
+.fy-days button:hover,
+.fy-days [aria-current="date"]:not([aria-pressed="true"]) {
+	box-shadow: inset 0 0 0 1px #345b4c;
+}
+.fy-plan .fy-line {
+	margin-bottom: 14px;
+}
+.fy-task {
+	padding: 16px 0;
+	border-top: 1px solid var(--line);
+	width: 100%;
+	justify-content: flex-start;
+	text-align: left;
+	font-weight: 400;
+}
+.fy-task:last-child {
+	padding-bottom: 0;
+}
+.fy-task > svg {
+	margin-left: auto;
+}
+.fy-task > span {
+	width: 48px;
+	height: 48px;
+	display: grid;
+	place-items: center;
+	border-radius: 13px;
+	flex: none;
+	background: #f8dfdc;
+	color: #733d44;
+}
+.fy-task > span svg {
+	width: 24px;
+	height: 24px;
+}
+button.fy-task > span {
+	background: #e6dff8;
+	color: #42355d;
+}
+.fy-task:hover h3,
+.fy-notes button:hover {
+	text-decoration: underline;
+}
+.fy-notes {
+	display: grid;
+	gap: 16px;
+	align-content: start;
+}
+.fy-notes section {
+	background: #e6dff8;
+	color: #42355d;
+	position: relative;
+}
+.fy-notes section + section {
+	background: #fbe7bd;
+	color: #6c421e;
+}
+.fy-notes p {
+	color: inherit;
+	margin-top: 12px;
+}
+.fy-notes p a {
+	min-height: 0;
+	display: inline;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.fy-notes section > :is(a, button) {
+	font-size: 14px;
+	gap: 6px;
+	margin: 8px 0 -10px;
+	text-align: left;
+}
+.fy-ink {
+	float: right;
+	margin: -5px 0 4px 12px;
+	width: 46px;
+	height: 46px;
+	opacity: 0.65;
+	transform: rotate(9deg);
+}
+@container (max-width: 810px) {
+	.fy-grid {
+		grid-template-columns: 1fr;
+	}
+	.fy-notes {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@container (max-width: 570px) {
+	.fy-pick {
+		grid-template-columns: clamp(64px, 24cqw, 100px) 1fr;
+		gap: 15px;
+		margin: 15px 0 20px;
+	}
+	.fy-pick .jacket {
+		grid-row: auto;
+	}
+	.fy-actions {
+		grid-column: 1 / -1;
+		gap: 12px;
+	}
+	.fy-actions a:first-child {
+		padding: 8px 13px;
+	}
+	.fy-actions a,
+	.fy-pick p,
+	.fy-settings summary,
+	.fy-line span,
+	.fy-task p {
+		font-size: 13px;
+	}
+	.fy-settings img {
+		width: 18px;
+	}
+	.fy-notes {
+		grid-template-columns: 1fr;
+	}
+	.fy-plan,
+	.fy-notes section {
+		padding: 16px;
+	}
+	.fy-days {
+		gap: 4px;
+		margin: 14px 0;
+	}
+	.fy-days button {
+		padding: 8px 0;
+		font-size: 12px;
+	}
+	.fy-task {
+		gap: 10px;
+		padding: 13px 0;
+	}
+	.fy-task > span {
+		width: 39px;
+		height: 42px;
+	}
+	.fy-line h3,
+	.fy-task h3 {
+		font-size: 15px;
+	}
+}

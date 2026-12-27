@@ -1,3 +1,4 @@
+import { Daybook } from "./for-you/Daybook";
 import { MobileBrand } from "./MobileBrand";
 import { AppLoader } from "./AppLoader";
 import { readingRoomEnabled } from "./features";
@@ -30,6 +31,7 @@ import { Feed } from "./feed/Feed";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
+import { ForYou } from "./for-you/ForYou";
 import { ReadingStats } from "./profile/ReadingStats";
 import {
 	discoverLanguage,
@@ -62,6 +64,7 @@ const catalog = createCatalog();
 const editorial = catalog.feed();
 const tabs = [
 	{ label: "Discover", icon: Compass, path: "discover" },
+	{ label: "For you", icon: Daybook, path: "for-you" },
 	{ label: "Library", icon: Library, path: "library" },
 	{ label: "Profile", icon: UserRound, path: "profile" },
 ];
@@ -403,6 +406,8 @@ function Shell({ selection }: { selection?: Selection }) {
 					stories={allStories}
 				/>
 			);
+		if (page === "for-you")
+			return <ForYou key={account?.owner} stories={allStories} />;
 		if (page === "stats") return <ReadingStats stories={allStories} />;
 		if (page === "onboarding")
 			return (

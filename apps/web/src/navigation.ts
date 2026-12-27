@@ -21,7 +21,14 @@ type Route =
 	| { kind: "discover" | "book" | "read" | "mode"; story: Story }
 	| { kind: "source"; story: Story; paragraph: number }
 	| {
-			kind: "onboarding" | "stats" | "room" | "login" | "profile" | "missing";
+			kind:
+				| "onboarding"
+				| "for-you"
+				| "stats"
+				| "room"
+				| "login"
+				| "profile"
+				| "missing";
 	  };
 
 export function parseRoute(
@@ -110,6 +117,7 @@ export function parseRoute(
 		case "login":
 		case "profile":
 		case "onboarding":
+		case "for-you":
 		case "stats":
 			return id === undefined ? { kind: page } : { kind: "missing" };
 		case "discover":

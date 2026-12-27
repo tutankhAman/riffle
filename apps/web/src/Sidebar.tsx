@@ -1,3 +1,4 @@
+import { Daybook } from "./for-you/Daybook";
 import { readingRoomEnabled } from "./features";
 import { Logo } from "./Logo";
 import { allStories, isPrepared, type Story } from "@riffle/core/catalog";
@@ -208,6 +209,7 @@ export function Sidebar({
 	}, []);
 	const links = [
 		{ path: "discover", label: "Discover", icon: Compass },
+		{ path: "for-you", label: "For you", icon: Daybook },
 		{ path: "library", label: "Library", icon: Library },
 		...(prepared && readingRoomEnabled
 			? [{ path: "room", label: "Reading room", icon: Armchair }]

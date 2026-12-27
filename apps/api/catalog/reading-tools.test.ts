@@ -432,3 +432,43 @@ test("voice renewals are scoped, time bounded and consumed once across concurren
 	expect(await claimMinute(db, a.userId, next[0]!)).toBeUndefined();
 	expect((await call("/v1/pico/minute", {}, a.headers)).status).toBe(400);
 });
+
+test("a plan accepts only distinct future slots from the same anonymous job", async () => {
+	process.env.RIFFLE_COWORK_SECRET = secret;
+	const a = await reader();
+	// Choose a valid offset with at least one remaining day, even on Sunday.
+	const offsetMinutes =
+		new Date(Date.now() + 840 * 60000).getUTCDay() === 0 ? 720 : -840;
+	await call(week, { enabled: true, offsetMinutes }, a.headers);
+	const plan = await (await call(claim, { plan: true }, auth)).json();
+	expect(plan.firstDay).toBeLessThan(6);
+	expect(plan.options.map((o: { kind: string }) => o.kind)).toContain(
+		"related",
+	);
+	expect(JSON.stringify(plan)).not.toContain(book);
+	const [first, second] = plan.options;
+	const lead = { id: first.id, reason: first.reasons[0] };
+	const next = {
+		id: second.id,
+		reason: second.reasons[0],
+		day: plan.firstDay + 1,
+	};
+	const submit = (...schedule: object[]) =>
+		call(claim + "/" + plan.job, { ...lead, schedule }, auth);
+	for (const invalid of [
+		{ ...next, day: plan.firstDay },
+		{ ...next, id: crypto.randomUUID() },
+		{ ...next, ...lead },
+		{ ...next, reason: "Invented" },
+	]) {
+		expect((await submit(invalid)).status).toBe(409);
+	}
+	expect((await submit(next, next)).status).toBe(409);
+	expect((await submit(next)).status).toBe(200);
+	expect((await submit(next)).status).toBe(409);
+	const prefs = await (await call(week, undefined, a.headers)).json();
+	expect(prefs.choice.schedule).toMatchObject([
+		{ kind: "review", day: plan.firstDay },
+		{ kind: "related", day: plan.firstDay + 1 },
+	]);
+});
