@@ -76,7 +76,7 @@ function Spine({ book }: { book: LibraryBook }) {
 							(v, k, i) =>
 								v +
 								k *
-									parseInt(
+									Number.parseInt(
 										story.personal.color.slice(i * 2 + 1, i * 2 + 3),
 										16,
 									),

@@ -94,7 +94,9 @@ export async function inspect(file: File): Promise<Partial<Details>> {
 			data.author = field("creator");
 			if (field("language")) data.language = bookLanguage(field("language"));
 			for (const node of opf.getElementsByTagNameNS("*", "identifier")) {
-				const isbn = node.textContent?.replace(/^urn:isbn:|[\s-]/gi, "");
+				const isbn = node.textContent
+					?.replace(/^urn:isbn:/i, "")
+					.replace(/[\s-]/g, "");
 				if (isbn && /^(?:\d{9}[\dX]|\d{13})$/.test(isbn)) data.isbn = isbn;
 			}
 			const legacy = opf
