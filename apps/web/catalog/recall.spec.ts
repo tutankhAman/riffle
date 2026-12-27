@@ -256,3 +256,79 @@ test("a paragraph taller than the phone can earn recall after full dwell", async
 	await page.keyboard.press("ArrowUp");
 	await expect(page.locator('[data-active="true"] .copy')).toBeVisible();
 });
+
+test("local captions follow the draft and are replaced by one Saaras transcript", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "userAgent", {
+			value: "Test browser with local speech",
+		});
+		class LocalSpeech {
+			processLocally = false;
+			interimResults = false;
+			onresult?: (event: object) => void;
+			static async available() {
+				return "available";
+			}
+			start(track: MediaStreamTrack) {
+				if (
+					!this.processLocally ||
+					!this.interimResults ||
+					track.readyState !== "live"
+				)
+					return;
+				const result = this.onresult;
+				result?.({
+					resultIndex: 0,
+					results: [{ isFinal: false, 0: { transcript: "a match" } }],
+				});
+				setTimeout(
+					() =>
+						result?.({
+							resultIndex: 1,
+							results: [
+								{ isFinal: true, 0: { transcript: "a husband" } },
+								{ isFinal: false, 0: { transcript: "for there" } },
+							],
+						}),
+					500,
+				);
+			}
+			abort() {
+				sessionStorage.setItem("local-stopped", "yes");
+			}
+		}
+		Object.defineProperty(window, "SpeechRecognition", { value: LocalSpeech });
+	});
+	let uploads = 0;
+	await page.route("**/v1/recall/transcribe", (route) => {
+		uploads++;
+		return route.fulfill({
+			json: { transcript: "a husband for their daughters." },
+		});
+	});
+	await openReview(page);
+	const field = page.getByLabel("Your answer");
+	const dictate = page.getByRole("button", { name: "Dictate", exact: true });
+	await field.fill("They see");
+	await dictate.click();
+	await expect(field).toHaveValue("They see a match");
+	await page.getByRole("button", { name: "Cancel", exact: true }).click();
+	await page.clock.runFor(700);
+	await expect(field).toHaveValue("They see");
+	expect(uploads).toBe(0);
+	await page.evaluate(() => sessionStorage.removeItem("local-stopped"));
+	await dictate.click();
+	await page.clock.runFor(700);
+	await expect(field).toHaveValue("They see a husband for there");
+	expect(uploads).toBe(0);
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	await expect(field).toHaveValue("They see a husband for their daughters.");
+	await expect(field).toBeEditable();
+	expect(uploads).toBe(1);
+	expect(
+		await page.evaluate(() => sessionStorage.getItem("local-stopped")),
+	).toBe("yes");
+});

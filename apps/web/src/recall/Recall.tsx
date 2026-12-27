@@ -29,7 +29,7 @@ import { coverUrl } from "../feed/covers";
 import { useSession, update } from "../library/session";
 import { openLink } from "../navigation";
 import { assess, complete, matchesReference, prompts } from "./model";
-import { useDictation } from "./useDictation";
+import { useDictation, withDictation } from "./useDictation";
 import "./recall.css";
 
 type Props = { story: Story; active: boolean };
@@ -65,13 +65,13 @@ function Answer({
 		? Boolean(account)
 		: features?.speech === true ||
 			import.meta.env?.VITE_RIFFLE_TEST_DICTATION === "true";
-	const field = useRef<HTMLTextAreaElement>(null);
+	const language = discoverLanguage(data.taste);
 	const voice = useDictation(
 		active && !talk,
 		(text) => {
-			setAnswer((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
+			setAnswer((draft) => withDictation(draft, text));
 		},
-		enabled ? undefined : { browser: discoverLanguage(data.taste) },
+		enabled ? { sarvam: language } : { browser: language },
 	);
 	useEffect(() => {
 		if (!active) open(false);
@@ -88,7 +88,7 @@ function Answer({
 		>
 			<div className="recall-input">
 				<textarea
-					ref={field}
+					ref={voice.field}
 					aria-label="Your answer"
 					placeholder="In your own words…"
 					required
@@ -97,7 +97,7 @@ function Answer({
 					autoComplete="off"
 					rows={3}
 					maxLength={limit}
-					value={answer}
+					value={withDictation(answer, voice.preview)}
 					onChange={(event) => setAnswer(event.currentTarget.value)}
 				/>
 				<div className="recall-mic">
@@ -126,7 +126,7 @@ function Answer({
 							type="button"
 							disabled={disabled}
 							onClick={() => {
-								if (!voice.available) field.current?.focus();
+								if (!voice.available) voice.field.current?.focus();
 								void voice.start();
 							}}
 						>

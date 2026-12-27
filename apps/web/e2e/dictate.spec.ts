@@ -31,10 +31,30 @@ test("guest dictation in the browser is opt-in and editable and ignores late res
 	await page.addInitScript(() => {
 		class Speech {
 			lang = "";
+			interimResults = false;
 			onresult?: (event: unknown) => void;
 			start() {
 				sessionStorage.setItem("lang", this.lang);
 				const reply = this.onresult;
+				if (this.interimResults) {
+					setTimeout(
+						() =>
+							reply?.({
+								results: [{ isFinal: false, 0: { transcript: "lift" } }],
+							}),
+						200,
+					);
+					setTimeout(
+						() =>
+							reply?.({
+								results: [
+									{ isFinal: true, 0: { transcript: "left" } },
+									{ isFinal: false, 0: { transcript: "box" } },
+								],
+							}),
+						600,
+					);
+				}
 				const event = {
 					results: [{ isFinal: true, 0: { transcript: "left boxes" } }],
 				};
@@ -65,6 +85,9 @@ test("guest dictation in the browser is opt-in and editable and ignores late res
 	expect(await page.evaluate(() => sessionStorage.getItem("lang"))).toBe(
 		"en-IN",
 	);
+	await page.clock.runFor(300);
+	await expect(field).toHaveValue("My answer lift");
+	await expect(field).not.toBeEditable();
 	await page.getByRole("button", { name: "Cancel", exact: true }).click();
 	await page.clock.fastForward(1800);
 	await expect(field).toHaveValue("My answer");
@@ -72,6 +95,9 @@ test("guest dictation in the browser is opt-in and editable and ignores late res
 		"true",
 	);
 	await dictate.click();
+	await page.clock.runFor(700);
+	await expect(field).toHaveValue("My answer left box");
+	await expect(page.getByRole("button", { name: "Submit" })).toBeDisabled();
 	await page.getByRole("button", { name: "Stop", exact: true }).click();
 	await page.clock.fastForward(1800);
 	await expect(field).toHaveValue("My answer left boxes");
@@ -96,4 +122,36 @@ test("Dictate opens the keyboard when browser recognition is unavailable", async
 	await expect(page.getByText(/Tap the microphone/)).toBeVisible();
 	await field.fill("Can still type");
 	await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
+});
+
+test("an interrupted recognition keeps only confirmed words", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		class Speech {
+			onresult?: (event: object) => void;
+			onerror?: (event: object) => void;
+			start() {
+				this.onresult?.({
+					results: [
+						{ isFinal: true, 0: { transcript: "left" } },
+						{ isFinal: false, 0: { transcript: "bottles" } },
+					],
+				});
+			}
+			stop() {
+				this.onerror?.({ error: "network" });
+			}
+			abort() {}
+		}
+		Object.defineProperty(window, "SpeechRecognition", { value: Speech });
+	});
+	const dictate = await guestReview(page);
+	const field = page.getByLabel("Your answer");
+	await field.fill("They");
+	await dictate.click();
+	await expect(field).toHaveValue("They left bottles");
+	await page.getByRole("button", { name: "Stop", exact: true }).click();
+	await expect(field).toHaveValue("They left");
+	await expect(field).toBeEditable();
 });

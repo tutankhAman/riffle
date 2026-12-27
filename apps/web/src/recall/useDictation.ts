@@ -1,10 +1,12 @@
 import type { NarrationLocale } from "@riffle/core/languages";
+import { previewSpeech } from "../pico/captions";
 import { browserSpeech, recognize } from "./browserSpeech";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Session = {
 	controller: AbortController;
 	recorder?: MediaRecorder;
+	captions?: AbortController;
 	speech?: ReturnType<typeof recognize>;
 	timer?: number;
 };
@@ -12,6 +14,7 @@ type Session = {
 function release(session: Session) {
 	window.clearTimeout(session.timer);
 	session.speech?.cancel();
+	session.captions?.abort();
 	const recorder = session.recorder;
 	if (!recorder) return;
 	recorder.onstop = null;
@@ -22,20 +25,32 @@ function release(session: Session) {
 	delete session.recorder;
 }
 
+export function withDictation(draft: string, words: string) {
+	return words ? [draft.trimEnd(), words].filter(Boolean).join(" ") : draft;
+}
+
 export function useDictation(
 	active: boolean,
 	append: (text: string) => void,
 	options?:
 		| { owner: string; book?: string | undefined }
-		| { browser: NarrationLocale },
+		| { browser: NarrationLocale }
+		| { sarvam: NarrationLocale },
 ) {
 	const note = options && "owner" in options ? options : undefined;
 	const browser = options && "browser" in options ? options.browser : undefined;
+	const sarvam = options && "sarvam" in options ? options.sarvam : undefined;
 	const Recognition = browser && browserSpeech();
 	const current = useRef<Session | null>(null);
 	const [phase, setPhase] = useState<
 		"idle" | "requesting" | "recording" | "transcribing"
 	>("idle");
+	const [preview, show] = useState("");
+	const field = useRef<HTMLTextAreaElement>(null);
+	useLayoutEffect(() => {
+		const el = field.current;
+		if (el && preview) el.scrollTop = el.scrollHeight;
+	}, [preview]);
 	const [notice, setNotice] = useState("");
 	const mimeType =
 		!browser &&
@@ -56,6 +71,7 @@ export function useDictation(
 		current.current = null;
 		session.controller.abort();
 		release(session);
+		show("");
 		setPhase("idle");
 	}
 
@@ -71,7 +87,7 @@ export function useDictation(
 			window.removeEventListener("pagehide", cancel);
 			cancel();
 		};
-	}, [active, browser, note?.owner, note?.book]);
+	}, [active, browser, sarvam, note?.owner, note?.book]);
 
 	function stop() {
 		const session = current.current;
@@ -80,8 +96,7 @@ export function useDictation(
 			setPhase("transcribing");
 			session.timer = window.setTimeout(() => {
 				if (current.current !== session) return;
-				cancel();
-				setNotice("No speech detected. Try again or type.");
+				session.speech?.finish();
 			}, 5000);
 			session.speech.stop();
 			return;
@@ -107,12 +122,16 @@ export function useDictation(
 			cancel();
 			setNotice(message);
 		}
+		function update(text: string) {
+			if (current.current === session) show(text);
+		}
 		let stream: MediaStream | undefined;
 		try {
 			if (browser && Recognition) {
 				session.speech = recognize(
 					Recognition,
 					browser,
+					update,
 					(text) => {
 						if (current.current !== session) return;
 						append(text);
@@ -177,6 +196,17 @@ export function useDictation(
 				}
 			};
 			recorder.start();
+			const track = stream.getAudioTracks()[0];
+			if (sarvam && track) {
+				session.captions = new AbortController();
+				void previewSpeech(
+					track,
+					sarvam,
+					session.captions.signal,
+					update,
+					"dictation",
+				);
+			}
 			setPhase("recording");
 			// Leave headroom for encoder padding under Sarvam's 30-second limit.
 			session.timer = window.setTimeout(stop, 28000);
@@ -200,6 +230,8 @@ export function useDictation(
 		? "Finishing dictation…"
 		: "Transcribing with Sarvam…";
 	return {
+		field,
+		preview,
 		available,
 		disclosure,
 		processing,
