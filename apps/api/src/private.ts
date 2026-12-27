@@ -196,7 +196,8 @@ export function privateRoutes(
 			async ({ body, userId, status }) => {
 				if (body.owner !== userId) return status(403, { error: "owner" });
 				return db.transaction(async (tx) => {
-					await lockReader(tx, userId);
+					if (!(await lockReader(tx, userId)))
+						return status(401, { error: "unauthorized" });
 					const [usage] = await tx
 						.select({ n: count() })
 						.from(reports)
