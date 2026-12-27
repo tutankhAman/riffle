@@ -407,7 +407,12 @@ export function LibraryView({
 	const imports =
 		prepared && import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true";
 	return (
-		<div className="library" ref={top} tabIndex={-1}>
+		<div
+			className="library"
+			data-arrival={(initial && current?.story.bookId === initial) || undefined}
+			ref={top}
+			tabIndex={-1}
+		>
 			<header>
 				<h1>Library</h1>
 				<a

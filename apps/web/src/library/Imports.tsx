@@ -62,7 +62,7 @@ export default function Imports({
 		);
 	if (id && action === "cards")
 		return (
-			<ImportFlow>
+			<ImportFlow bookId={id}>
 				<CardJob id={id} owner={account.owner} />
 			</ImportFlow>
 		);

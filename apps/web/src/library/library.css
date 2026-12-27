@@ -855,3 +855,20 @@
 	text-transform: uppercase;
 	-webkit-line-clamp: 2;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+	.library[data-arrival] .volumes > button[aria-pressed="true"] .binding {
+		animation: shelf-arrival 0.44s cubic-bezier(0.2, 0.75, 0.24, 1);
+	}
+	@keyframes shelf-arrival {
+		from {
+			translate: 0 -22px;
+			rotate: -5deg;
+			opacity: 0.25;
+		}
+		75% {
+			translate: 0 2px;
+			rotate: 0.6deg;
+		}
+	}
+}

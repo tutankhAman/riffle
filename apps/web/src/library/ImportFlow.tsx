@@ -7,7 +7,14 @@ import blue from "../account/covers/the-great-gatsby.webp";
 import red from "../account/covers/pride-and-prejudice.webp";
 import "./importFlow.css";
 
-export function ImportFlow({ children }: { children: ReactNode }) {
+export function ImportFlow({
+	children,
+	bookId,
+}: {
+	children: ReactNode;
+	bookId?: string;
+}) {
+	const library = bookId ? "#/library/" + bookId : "#/library";
 	const ref = useRef<HTMLDialogElement>(null);
 	const [drag, setDrag] = useState(false);
 	useLayoutEffect(() => {
@@ -22,7 +29,7 @@ export function ImportFlow({ children }: { children: ReactNode }) {
 			aria-label="Add your own book"
 			onCancel={(e) => {
 				e.preventDefault();
-				location.hash = "#/library";
+				location.hash = library;
 			}}
 			onDragOver={(e) => {
 				e.preventDefault();
@@ -47,7 +54,7 @@ export function ImportFlow({ children }: { children: ReactNode }) {
 		>
 			<header>
 				<Logo />
-				<a href="#/library" onClick={openLink}>
+				<a href={library} onClick={openLink}>
 					Back to Library <X size={17} />
 				</a>
 			</header>
