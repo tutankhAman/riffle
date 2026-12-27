@@ -127,7 +127,7 @@ test("a withdrawn edition cannot expose a previously opened passage", async ({
 	).toBeVisible();
 	await expect(page.locator('[data-active="true"]')).toHaveCount(0);
 	await page.evaluate(() => {
-		location.hash = "#/profile";
+		location.hash = "#/stats";
 	});
 	await expect(page.getByRole("heading", { name: "Reading DNA" })).toBeVisible({
 		timeout: 3000,

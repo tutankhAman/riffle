@@ -28,7 +28,13 @@ import { Feed } from "./feed/Feed";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 import { LibraryView } from "./library/Library";
-import { Profile } from "./profile/Profile";
+import { ReadingStats } from "./profile/ReadingStats";
+import {
+	discoverLanguage,
+	narrationLanguages,
+	narrationLocales,
+} from "@riffle/core/languages";
+import { Profile, ReadingSettings } from "./profile/Profile";
 import { finishWelcome } from "./onboarding/enterDiscover";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
@@ -212,11 +218,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			? undefined
 			: story,
 	);
-	const canGoBack =
-		page === "imports" ||
-		detail ||
-		page === "preferences" ||
-		page === "onboarding";
+	const canGoBack = page === "imports" || detail || page === "onboarding";
 	const mixed =
 		stories.find((item) => item.id === history.state?.mixed) ?? stories[0];
 	const mixedLink = mixed ? "#/discover/" + mixed.id : "#/discover";
@@ -235,7 +237,7 @@ function Shell({ selection }: { selection?: Selection }) {
 						["login", "Log in or sign up"],
 						["imports", "Add your own book"],
 						["room", "Reading room"],
-						["preferences", "Preferences"],
+						["stats", "Reading stats"],
 						["onboarding", "Interests"],
 					]).get(page) ??
 					"Page unavailable")) + " · Riffle";
@@ -397,7 +399,7 @@ function Shell({ selection }: { selection?: Selection }) {
 					stories={allStories}
 				/>
 			);
-		if (page === "profile") return <Profile stories={allStories} />;
+		if (page === "stats") return <ReadingStats stories={allStories} />;
 		if (page === "onboarding")
 			return (
 				<Tastes
@@ -408,10 +410,9 @@ function Shell({ selection }: { selection?: Selection }) {
 					first={!taste.introduced}
 				/>
 			);
-		if (page === "preferences")
+		if (page === "profile")
 			return (
-				<>
-					<h1>Account settings</h1>
+				<Profile stories={allStories}>
 					<h2>Discovery</h2>
 					<a className="setting" href="#/onboarding" onClick={openLink}>
 						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
@@ -426,26 +427,76 @@ function Shell({ selection }: { selection?: Selection }) {
 					>
 						<Type aria-hidden="true" /> Large text
 					</button>
-					<button
-						className="setting"
-						type="button"
-						aria-pressed={hindi}
-						onClick={() => setHindi(!hindi)}
-					>
-						<Languages aria-hidden="true" /> Prefer Hindi
-					</button>
-					{!prepared && (
-						<button
-							type="button"
-							className="setting"
-							aria-pressed={taste.narrateHindi}
-							onClick={() =>
-								setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
-							}
-						>
-							<AudioLines aria-hidden="true" /> Hindi narration
-						</button>
+					{prepared ? (
+						(["discoverLocale", "narrationLocale"] as const).map((field) => {
+							const discover = field === "discoverLocale";
+							return (
+								<label key={field} className="setting">
+									{discover ? (
+										<Languages aria-hidden="true" />
+									) : (
+										<AudioLines aria-hidden="true" />
+									)}
+									{discover ? "Discover language" : "Narration language"}
+									<select
+										value={
+											discover
+												? discoverLanguage(taste)
+												: (taste.narrationLocale ?? "en")
+										}
+										onChange={(event) => {
+											const locale = narrationLocales.find(
+												(code) => code === event.currentTarget.value,
+											);
+											if (locale)
+												setTaste(
+													discover
+														? {
+																...taste,
+																discoverLocale: locale,
+																hindi: locale === "hi",
+															}
+														: { ...taste, narrationLocale: locale },
+												);
+										}}
+									>
+										{narrationLocales.map((code) => (
+											<option key={code} value={code}>
+												{narrationLanguages[code]}
+											</option>
+										))}
+									</select>
+								</label>
+							);
+						})
+					) : (
+						<>
+							<button
+								className="setting"
+								type="button"
+								aria-pressed={hindi}
+								onClick={() => setHindi(!hindi)}
+							>
+								<Languages aria-hidden="true" /> Prefer Hindi
+							</button>
+
+							<button
+								type="button"
+								className="setting"
+								aria-pressed={taste.narrateHindi}
+								onClick={() =>
+									setTaste({ ...taste, narrateHindi: !taste.narrateHindi })
+								}
+							>
+								<AudioLines aria-hidden="true" /> Hindi narration
+							</button>
+						</>
 					)}
+					<Suspense
+						fallback={<span role="status">Loading reading preferences…</span>}
+					>
+						<ReadingSettings />
+					</Suspense>
 					<div className="reset-row">
 						<button
 							type="button"
@@ -459,7 +510,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							Reset preferences
 						</button>
 					</div>
-				</>
+				</Profile>
 			);
 		return (
 			<>

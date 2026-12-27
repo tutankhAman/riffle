@@ -1,19 +1,19 @@
-#root:has([data-page="library"])::before {
+#root:has(:is([data-page="library"], [data-page="stats"]))::before {
 	background: linear-gradient(170deg, #dce8df, #f8f5eb 55%, #f3dfd1);
 }
-[data-page="library"] main {
+:is([data-page="library"], [data-page="stats"]) main {
 	min-width: 0;
 	padding: 14px;
 }
-[data-page="library"]:has(> .sidebar) main {
+:is([data-page="library"], [data-page="stats"]):has(> .sidebar) main {
 	padding-left: 8px;
 }
 @media (max-width: 959px) {
-	[data-page="library"] main {
+	:is([data-page="library"], [data-page="stats"]) main {
 		padding: 8px 8px calc(6rem + env(safe-area-inset-bottom));
 	}
 }
-[data-page="library"] .folio {
+:is([data-page="library"], [data-page="stats"]) .folio {
 	max-width: none;
 	width: 100%;
 	min-height: calc(100svh - 28px);

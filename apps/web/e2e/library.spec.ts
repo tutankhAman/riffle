@@ -12,8 +12,8 @@ test("onboarding tunes discovery without liking samples", async ({
 	await page.getByText("Money and business").click();
 	await page.getByRole("button", { name: "Hindi", exact: true }).click();
 	await page.getByText("Show samples").click();
-	await page.getByText("Pass").click();
-	await page.getByText("Pass").click();
+	await page.getByRole("button", { name: "Pass", exact: true }).click();
+	await page.getByRole("button", { name: "Pass", exact: true }).click();
 	await page.getByText("More like this").click();
 	await page.screenshot({
 		path: info.outputPath("interests.png"),
@@ -153,7 +153,7 @@ test("active original reading creates a current read and genre breakdown", async
 		.toMatchObject({
 			history: { ledger: { seen: expect.arrayContaining(["bell:2"]) } },
 		});
-	await page.goto("/#/profile");
+	await page.goto("/#/stats");
 	await expect(page.getByText("Mystery and thriller")).toBeVisible();
 	await page.screenshot({
 		path: info.outputPath("profile.png"),
@@ -284,7 +284,19 @@ test("shelf previews, selection, and collection controls work together", async (
 		});
 		connection.close();
 	}, empty());
+	await page.goto("/#/stats");
 	await page.reload();
+	const covers = page.locator(".return-books a");
+	await expect(covers).toHaveCount(4);
+	await expect(covers.first().locator(".jacket")).toBeVisible();
+	await expect(covers.first()).toHaveAccessibleName(
+		/Resume reading .+, \d+% complete/,
+	);
+	const [first, second] = await covers.evaluateAll((links) =>
+		links.map((link) => link.getBoundingClientRect().top),
+	);
+	expect(first).toEqual(second);
+	await page.goto("/#/library");
 	const spines = page.locator(".volumes button");
 	const grid = page.locator(".cover-grid button");
 	const title = page.locator(".desk-title h3");

@@ -6,7 +6,7 @@ test("visual references", async ({ page }, info) => {
 		source: "source/mirror/3",
 		profile: "profile",
 		book: "book/bell",
-		preferences: "preferences",
+		stats: "stats",
 		onboarding: "onboarding",
 	})) {
 		await page.goto("/#/" + path);

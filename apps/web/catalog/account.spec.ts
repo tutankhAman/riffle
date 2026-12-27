@@ -122,6 +122,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		await expect(stats.getByText("Saved ideas").locator("strong")).toHaveText(
 			"1",
 		);
+		await second.goto("/#/stats");
 		await expect(second.locator(".dna progress")).toHaveAttribute(
 			"value",
 			"100",
@@ -140,7 +141,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		const { data } = await (await second.request.get("/v1/me/library")).json();
 		expect(data.saved).toEqual([idea]);
 		await expect(
-			second.getByRole("link", { name: /Resume book/ }).first(),
+			second.getByRole("link", { name: /Resume reading/ }).first(),
 		).toHaveAttribute(
 			"href",
 			new RegExp(
@@ -149,10 +150,10 @@ test("prepared reading and preferences sync across devices until account deletio
 		);
 		expect(data.likes).toHaveLength(1);
 		await second.goto("/#/preferences");
-		for (const name of ["Large text", "Prefer Hindi"])
-			await expect(
-				second.getByRole("button", { name, exact: true }),
-			).toHaveAttribute("aria-pressed", "true");
+		await expect(second.getByLabel("Discover language")).toHaveValue("hi");
+		await expect(
+			second.getByRole("button", { name: "Large text", exact: true }),
+		).toHaveAttribute("aria-pressed", "true");
 
 		await page.getByText("Delete account", { exact: true }).click();
 		await page.getByLabel("Password", { exact: true }).fill(password);

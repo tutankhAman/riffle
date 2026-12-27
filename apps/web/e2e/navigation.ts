@@ -8,8 +8,5 @@ export async function nextStory(page: Page, previous = false) {
 }
 
 export async function preferences(page: Page) {
-	const menu = page.getByRole("button", { name: "Open sidebar" });
-	await expect(page.getByRole("main")).toBeVisible();
-	if (await menu.isVisible()) await menu.click();
-	await page.getByLabel("Preferences").click();
+	await page.getByRole("link", { name: "Profile", exact: true }).click();
 }
