@@ -460,9 +460,30 @@ function Pages({
 		};
 	}, []);
 	const excerpt =
-		intent === "card" && !("owner" in story)
+		intent === "card" && !noteId && !("owner" in story)
 			? story.passage.continuation
 			: undefined;
+	// The visible highlight and recall notes must use the same source range.
+	// Opening an unrelated note also highlights text, but never creates a card.
+	const cardRange = useCallback(
+		(ordinal: number) => {
+			if (
+				!excerpt?.start ||
+				excerpt.block === undefined ||
+				ordinal < initial ||
+				ordinal > excerpt.block
+			)
+				return;
+			return {
+				from: ordinal === initial ? opening.offset : 0,
+				to:
+					ordinal === excerpt.block
+						? Math.max(0, (excerpt.offset ?? 0) - 1)
+						: Infinity,
+			};
+		},
+		[excerpt, initial, opening.offset],
+	);
 	// Reuse the laid-out text when controls or the visible position change.
 	const paragraphs = useMemo(
 		() =>
@@ -512,18 +533,7 @@ function Pages({
 								excerpt={
 									quoteLength && b.ordinal === initial
 										? { from: opening.offset, to: opening.offset + quoteLength }
-										: excerpt?.start &&
-												excerpt.block !== undefined &&
-												b.ordinal >= initial &&
-												b.ordinal <= excerpt.block
-											? {
-													from: b.ordinal === initial ? opening.offset : 0,
-													to:
-														b.ordinal === excerpt.block
-															? Math.max(0, (excerpt.offset ?? 0) - 1)
-															: b.text.length,
-												}
-											: undefined
+										: cardRange(b.ordinal)
 								}
 							/>
 						)}
@@ -535,7 +545,7 @@ function Pages({
 			lines,
 			translation.locale,
 			trim,
-			excerpt,
+			cardRange,
 			initial,
 			opening.offset,
 			quoteLength,
@@ -765,6 +775,7 @@ function Pages({
 					</button>
 					{data && (
 						<PassageTools
+							cardRange={cardRange}
 							article={text}
 							data={data}
 							story={story}

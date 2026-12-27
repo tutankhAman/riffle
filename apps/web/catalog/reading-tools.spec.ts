@@ -1,3 +1,4 @@
+import { syntheticMic, withReader } from "./reader-session";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const id = "pride-and-prejudice-v1-1";
@@ -226,4 +227,108 @@ test("a keyboard note stays private until a delayed response and weekly review c
 		.getByRole("link", { name: "Continue reading", exact: true })
 		.click();
 	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+});
+
+test("a late comparison cannot replace a new language or move the source", async ({
+	page,
+}) => {
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route("**/v1/reading/compare", async (route) => {
+		if (route.request().postDataJSON().target === "hi") {
+			await gate;
+			return route.fulfill({ json: { text: "stale" } });
+		}
+		return route.continue();
+	});
+	await page.goto("/" + start);
+	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+	await select(page, 0, paragraph);
+	const pending = page.waitForRequest("**/v1/reading/compare");
+	await button(page, "Translate").click();
+	await pending;
+	await page.getByLabel("Translate into").selectOption("ta");
+	await expect(page.locator(".compare-copy")).toHaveText(/\p{Script=Tamil}/u);
+	release();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+	await expect(page.getByText("stale")).toHaveCount(0);
+});
+
+test("signed-in spoken notes stop on cancellation and are erased on account deletion", async ({
+	page,
+	baseURL,
+}) => {
+	await syntheticMic(page);
+	await page.route("**/v1/reading/features", (r) =>
+		r.fulfill({ json: { dictate: true, speech: true, conversation: false } }),
+	);
+	await withReader(page, baseURL, async (owner, password) => {
+		let uploads = 0;
+		await page.route("**/v1/notes/dictate", (r) => {
+			const req = r.request();
+			expect(req.headers()["x-reader"]).toBe(owner);
+			expect(req.headers()["x-book"]).toBe("pride-and-prejudice");
+			expect(req.headers()["content-type"]).toContain("audio/webm");
+			expect(req.postDataBuffer()?.byteLength).toBeGreaterThan(0);
+			uploads++;
+			return r.fulfill({ json: { transcript: thought } });
+		});
+		await page.goto("/" + start);
+		await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+		await select(page, 0, "a good fortune");
+		await button(page, "Add note").click();
+		const field = page.getByLabel("Your note");
+		await field.fill("Draft");
+		await button(page, "Dictate").click();
+		await button(page, "Cancel").click();
+		await expect(field).toHaveValue("Draft");
+		expect(uploads).toBe(0);
+		expect(await page.evaluate(() => sessionStorage.getItem("released"))).toBe(
+			"ended",
+		);
+		await button(page, "Dictate").click();
+		await button(page, "Stop").click();
+		await expect(field).toHaveValue("Draft " + thought);
+		await field.fill(thought);
+		await button(page, "Save note").click();
+		await expect(page.getByText("Note saved to Library")).toBeVisible();
+		expect(uploads).toBe(1);
+		await page.goto("/#/library");
+		await page.locator(".book-notes summary").click();
+		await expect(page.locator(".book-notes li p")).toHaveText(thought);
+		const noteUrl = await page
+			.getByRole("link", { name: "Open passage" })
+			.getAttribute("href");
+		expect(noteUrl).toContain("?note=");
+		await page.goto("/#/profile");
+		await page.getByText("Delete account", { exact: true }).click();
+		await page.getByLabel("Password", { exact: true }).fill(password);
+		await page.getByText("Permanently delete account").click();
+		await expect(
+			page.getByRole("heading", { name: "Guest reader" }),
+		).toBeVisible();
+		await page.goto("/" + noteUrl);
+		await expect(page.getByText(/This note is unavailable/)).toBeVisible();
+		const exists = await page.evaluate(async (key) => {
+			const db = await new Promise<IDBDatabase>((resolve, reject) => {
+				const r = indexedDB.open("riffle-guest");
+				r.onsuccess = () => resolve(r.result);
+				r.onerror = () => reject(r.error);
+			});
+			try {
+				return await new Promise<boolean>((resolve, reject) => {
+					const q = db.transaction("activity").objectStore("activity").get(key);
+					q.onsuccess = () => resolve(q.result !== undefined);
+					q.onerror = () => reject(q.error);
+				});
+			} finally {
+				db.close();
+			}
+		}, "notes:v1:account:" + owner);
+		expect(exists).toBe(false);
+	});
 });

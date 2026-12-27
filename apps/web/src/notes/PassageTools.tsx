@@ -257,7 +257,13 @@ function NoteDraft({
 			/>
 			<small>On this device · Find your notes in Library.</small>
 			{enabled && voice.available && (
-				<small>Dictate sends only your recording to Sarvam.</small>
+				<small>
+					{personal
+						? "Dictate sends your recording to Sarvam. No book text is sent."
+						: anchor.book === "pride-and-prejudice"
+							? "Dictate sends your recording and public character names to Sarvam."
+							: "Dictate sends your recording to Sarvam."}
+				</small>
 			)}
 			{error && (
 				<p role="alert">Couldn’t save your note. Check browser storage.</p>
@@ -317,7 +323,15 @@ function NoteDraft({
 	);
 }
 
+function overlaps(
+	selection: Passage,
+	range: { from: number; to: number } | undefined,
+) {
+	return range && selection.start < range.to && selection.end > range.from;
+}
+
 export function PassageTools({
+	cardRange,
 	article,
 	data,
 	story,
@@ -325,6 +339,7 @@ export function PassageTools({
 	pause,
 	showBars,
 }: {
+	cardRange: (ordinal: number) => { from: number; to: number } | undefined;
 	article: RefObject<HTMLElement | null>;
 	data: WindowData;
 	story: ReadingBook;
@@ -537,9 +552,7 @@ export function PassageTools({
 							anchor={{
 								book: story.bookId,
 								...(!("owner" in story) &&
-								(article.current?.querySelector(
-									'p[data-volume="' + panel.item.block + '"] .card-excerpt',
-								) ||
+								(overlaps(panel.item, cardRange(panel.item.block)) ||
 									panel.item.block === story.sourceOrdinal)
 									? { idea: story.id }
 									: {}),
