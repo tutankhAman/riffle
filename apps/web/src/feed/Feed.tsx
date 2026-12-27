@@ -9,7 +9,8 @@ import {
 	type PointerEvent,
 } from "react";
 import { isPrepared, type Story } from "@riffle/core/catalog";
-import { account } from "../account/port";
+import { GuestInvite } from "../account/GuestInvite";
+import { account, live } from "../account/port";
 import { changeCard, openLink } from "../navigation";
 import { useActivity } from "../library/useActivity";
 import { Recall } from "../recall/Recall";
@@ -298,6 +299,13 @@ export function Feed({
 
 	return (
 		<>
+			{live &&
+				discovery &&
+				!account &&
+				anchor &&
+				!review.active &&
+				!chosen &&
+				!restoring && <GuestInvite story={anchor.id} />}
 			{available && (
 				<fieldset className="source-tabs" aria-label="Discover from">
 					{["For you", "My books", "Classics"].map((label) => (

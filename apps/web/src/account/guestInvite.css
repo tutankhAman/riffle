@@ -1,0 +1,115 @@
+.guest-invite {
+	position: fixed;
+	inset: auto 0 0;
+	margin: 0 auto;
+	width: min(100%, 434px);
+	max-width: 100%;
+	max-height: 95dvh;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: 22px 22px 0 0;
+	padding: 30px 21px max(22px, env(safe-area-inset-bottom));
+	background: white;
+	color: #151412;
+	font:
+		450 15px / 1.45 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.02em;
+	box-shadow: 0 24px 48px -18px #492d1b36;
+}
+.guest-invite::backdrop {
+	background: #15120e5c;
+	backdrop-filter: blur(1.6px);
+}
+.guest-invite header,
+.guest-invite footer,
+.guest-invite li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.guest-invite header,
+.guest-invite footer {
+	justify-content: space-between;
+}
+.guest-invite header {
+	padding-bottom: 20px;
+}
+.guest-invite img {
+	width: min(31%, 108px);
+	height: auto;
+	flex: none;
+}
+.guest-invite h2 {
+	font:
+		775 clamp(25px, 7.7vw, 30px) / 1.1 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.06em;
+}
+.guest-invite p {
+	color: #615e5a;
+	margin-top: 7px;
+}
+.guest-invite ul,
+.guest-invite footer {
+	background:
+		radial-gradient(circle at 1px 1px, #cccac7 1px, transparent 1.15px) repeat-x
+		top left / 9px 2px;
+}
+.guest-invite ul {
+	display: grid;
+	gap: 15px;
+	padding: 18px 0;
+	font-weight: 560;
+	letter-spacing: -0.026em;
+}
+.guest-invite svg {
+	width: 21px;
+	height: 21px;
+}
+.guest-invite footer {
+	padding-top: 20px;
+}
+.guest-invite button {
+	color: #635e57;
+	letter-spacing: -0.025em;
+	padding: 0 4px;
+}
+.guest-invite a {
+	background: #111;
+	color: white;
+	border-radius: 12px;
+	min-height: 50px;
+	padding: 0 20px;
+	gap: 10px;
+	font-size: 16px;
+	white-space: nowrap;
+}
+@media (max-width: 360px) {
+	.guest-invite {
+		padding-inline: 15px;
+	}
+	.guest-invite a {
+		padding-inline: 12px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.guest-invite[open] {
+		animation: invite-rise 250ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	.guest-invite[open]::backdrop {
+		animation: invite-fade 200ms ease-out;
+	}
+	@keyframes invite-rise {
+		from {
+			transform: translateY(100%);
+		}
+	}
+	@keyframes invite-fade {
+		from {
+			opacity: 0;
+		}
+	}
+}

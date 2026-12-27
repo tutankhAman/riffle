@@ -1,5 +1,8 @@
-import type { Remote } from "../account/remote";
 import type { Taste } from "@riffle/core/library";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { AppLoader } from "../AppLoader";
+import type { Remote } from "../account/remote";
 import { update } from "../library/session";
 
 function addQuote(dialog: HTMLDialogElement) {
@@ -21,17 +24,23 @@ function addQuote(dialog: HTMLDialogElement) {
 }
 
 // Stay in the top layer across the session change, which unmounts Login.
-function showWipe(quote: boolean) {
+function showDialog(className: string) {
 	const dialog = document.createElement("dialog");
-	dialog.className = quote ? "welcome-quote" : "login-wipe";
+	dialog.className = className;
 	dialog.setAttribute("aria-label", "Welcome to Riffle");
-	const surface = document.createElement("div");
-	surface.className = "quote-surface";
-	dialog.append(surface);
-	if (quote) addQuote(dialog);
+	dialog.onkeydown = (event) => event.stopPropagation();
+	dialog.oncancel = (event) => event.preventDefault();
 	document.body.append(dialog);
 	dialog.showModal();
-	return { dialog, surface };
+	return dialog;
+}
+
+function closeDialog(dialog: HTMLDialogElement) {
+	dialog.close();
+	dialog.remove();
+	document
+		.querySelector<HTMLElement>('[data-page="discover"] main')
+		?.focus({ preventScroll: true });
 }
 
 // Allow slow catalog responses a little extra time, but always expose retry UI.
@@ -60,8 +69,11 @@ function openDiscover() {
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 
-export function finishLogin(reader: Remote, revalidate = false) {
-	return runWipe(async () => {
+export async function finishLogin(reader: Remote, revalidate = false) {
+	const dialog = showDialog("login-loader");
+	const root = createRoot(dialog);
+	try {
+		root.render(createElement(AppLoader));
 		await reader.start(revalidate, openDiscover);
 		// Returning after an interrupted signup keeps all existing preferences.
 		if (!reader.snapshot.data.taste.introduced)
@@ -69,7 +81,11 @@ export function finishLogin(reader: Remote, revalidate = false) {
 				...current,
 				taste: { ...current.taste, introduced: true },
 			}));
-	}, false);
+		await waitForDiscover();
+	} finally {
+		root.unmount();
+		closeDialog(dialog);
+	}
 }
 
 export async function finishWelcome(
@@ -85,14 +101,18 @@ export async function finishWelcome(
 		update((current) => ({ ...current, taste }));
 	}
 	if (skip) return save();
-	return runWipe(save, true);
+	return runWelcome(save);
 }
 
-async function runWipe(save: () => Promise<void>, quote: boolean) {
+async function runWelcome(save: () => Promise<void>) {
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return save();
-	const { dialog, surface } = showWipe(quote);
+	const dialog = showDialog("welcome-quote");
+	const surface = document.createElement("div");
+	surface.className = "quote-surface";
+	dialog.append(surface);
+	addQuote(dialog);
 	const timing = {
-		duration: quote ? 880 : 490,
+		duration: 880,
 		easing: "cubic-bezier(.45,0,.22,1)",
 		fill: "forwards",
 	} as const;
@@ -106,45 +126,41 @@ async function runWipe(save: () => Promise<void>, quote: boolean) {
 	// The opaque center travels from below the viewport to above it.
 	const entrance = wipe(100, 0);
 	let timer: number | undefined;
-	dialog.onkeydown = (event) => event.stopPropagation();
-	dialog.oncancel = (event) => event.preventDefault();
-	const hold = quote
-		? new Promise<void>((advance) => {
-				timer = window.setTimeout(advance, 3800);
-				// Advance early without interrupting the save.
-				dialog.oncancel = (event) => {
-					event.preventDefault();
-					advance();
-				};
+	const hold = new Promise<void>((advance) => {
+		timer = window.setTimeout(advance, 3800);
+		// Advance early without interrupting the save.
+		dialog.oncancel = (event) => {
+			event.preventDefault();
+			advance();
+		};
 
-				dialog.onclick = (event) => {
-					if (!(event.target instanceof HTMLAnchorElement)) advance();
-				};
-			})
-		: undefined;
+		dialog.onclick = (event) => {
+			if (!(event.target instanceof HTMLAnchorElement)) advance();
+		};
+	});
 	try {
 		await entrance.finished;
 		await save();
 		await hold;
-		await waitForFeed();
-		// Give the first illustration a short head start on a cold cache.
-		const art = document.querySelector<HTMLImageElement>(
-			'[data-page="discover"] [data-active="true"] .art img',
-		);
-		if (art && !art.complete) {
-			await Promise.race([
-				art.decode().catch(() => {}),
-				new Promise((resolve) => setTimeout(resolve, 500)),
-			]);
-		}
+		await waitForDiscover();
 		dialog.classList.add("leaving");
 		await wipe(0, -100).finished;
 	} finally {
 		clearTimeout(timer);
-		dialog.close();
-		dialog.remove();
-		document
-			.querySelector<HTMLElement>('[data-page="discover"] main')
-			?.focus({ preventScroll: true });
+		closeDialog(dialog);
+	}
+}
+
+async function waitForDiscover() {
+	await waitForFeed();
+	// Give the first illustration a short head start on a cold cache.
+	const art = document.querySelector<HTMLImageElement>(
+		'[data-page="discover"] [data-active="true"] .art img',
+	);
+	if (art && !art.complete) {
+		await Promise.race([
+			art.decode().catch(() => {}),
+			new Promise((resolve) => setTimeout(resolve, 500)),
+		]);
 	}
 }

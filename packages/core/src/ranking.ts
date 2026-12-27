@@ -1,5 +1,5 @@
-import { reviewAt } from "./library";
 import type { Entry, ReaderData } from "./library";
+import { reviewAt } from "./library";
 
 export type Candidate = {
 	id: string;
@@ -67,6 +67,43 @@ export function interest(
 }
 
 type Option = Candidate & { pool: Pool; score: number; deferred: boolean };
+// A book that is the sole choice in one or more pools (e.g. active
+// and recall) can fill at most half the slots when alternatives exist.
+// Redistribute excess weight proportionally so blocked pools don't accrue
+// unpayable credit and starve smaller pools on subsequent pages.
+function rotationWeights(rows: readonly Option[], targets: typeof warm) {
+	const sole = new Map<Pool, string | null>();
+	for (const { pool, book } of rows) {
+		if (!sole.has(pool)) sole.set(pool, book);
+		else if (sole.get(pool) !== book) sole.set(pool, null);
+	}
+	const allocation = { ...targets };
+	const byBook = new Map<string, number>();
+	let total = 0;
+	for (const [pool, book] of sole) {
+		total += allocation[pool];
+		if (book !== null)
+			byBook.set(book, (byBook.get(book) ?? 0) + allocation[pool]);
+	}
+	for (const [book, weight] of byBook) {
+		const other = total - weight;
+		if (!other || weight <= other) continue;
+		// Keep scheduled reviews ahead of extra discovery slots for this title.
+		const reserved =
+			sole.get("recall") === book ? Math.min(other, targets.recall) : 0;
+		for (const [pool, title] of sole) {
+			if (title !== book) continue;
+			allocation[pool] =
+				pool === "recall"
+					? reserved
+					: (targets[pool] * (other - reserved)) / (weight - reserved);
+		}
+		total = 2 * other;
+		break;
+	}
+	return { allocation, total, available: sole };
+}
+
 export function rankPage(
 	candidates: readonly Candidate[],
 	profile: Profile,
@@ -175,44 +212,41 @@ export function rankPage(
 	let last = byId.get(delivered.at(-1) ?? "");
 	while (picks.length < 15 && options.length) {
 		const fresh = options.some((c) => !c.deferred);
+		// Apply rotation across pools, but never pull a deferred card forward
+		// just to break a run of fresh ideas from the only remaining title.
+		const eligible = fresh ? options.filter((row) => !row.deferred) : options;
+		const { allocation, total, available } = rotationWeights(
+			eligible,
+			weightsByPool,
+		);
+		const rotate = eligible.some(
+			(row) => row.book !== last?.book && (!total || allocation[row.pool] > 0),
+		);
 		const best = new Map<Pool, { index: number; score: number }>();
 		for (const [index, row] of options.entries()) {
 			if (fresh && row.deferred) continue;
+			if (rotate && row.book === last?.book) continue;
 			const score =
 				row.score -
 				(counts.get(row.book) ?? 0) * 4 -
-				(last?.book === row.book
-					? 1000
-					: last?.author === row.author
-						? 100
-						: 0);
+				(last?.author === row.author ? 100 : 0);
 			if (score > (best.get(row.pool)?.score ?? -Infinity))
 				best.set(row.pool, { index, score });
 		}
-		const total = pools.reduce(
-			(sum, p) => sum + (best.has(p) ? weightsByPool[p] : 0),
-			0,
-		);
 		let selected: Pool | undefined;
 		let priority = -Infinity;
 		for (const p of pools) {
-			const candidate = best.get(p);
-			if (!candidate) {
+			if (!available.has(p)) {
 				balance[p] = 0;
 				continue;
 			}
-			const share = total ? weightsByPool[p] / total : 1 / best.size;
+			const share = total ? allocation[p] / total : 1 / available.size;
 			if (!share) continue;
 			balance[p] = (balance[p] ?? 0) + share;
-			// Borrow one slot to break adjacency, repaying the pool on later turns.
+			const candidate = best.get(p);
+			if (!candidate) continue;
 			const top = options[candidate.index]!;
-			const value =
-				balance[p] -
-				(last?.book === top.book
-					? 0.35
-					: last?.author === top.author
-						? 0.1
-						: 0);
+			const value = balance[p] - (last?.author === top.author ? 0.1 : 0);
 			if (value > priority) {
 				priority = value;
 				selected = p;

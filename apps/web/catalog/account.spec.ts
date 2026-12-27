@@ -31,7 +31,7 @@ test("prepared reading and preferences sync across devices until account deletio
 		await client.locator('button[type="submit"]').click();
 		if (!create) {
 			await expect(client).toHaveURL(/\/discover/);
-			await client.locator(".login-wipe").waitFor({ state: "detached" });
+			await client.locator(".login-loader").waitFor({ state: "detached" });
 			await client.goto("/profile");
 		}
 		if (create)

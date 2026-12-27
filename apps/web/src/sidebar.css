@@ -413,21 +413,79 @@ html:has(.side-drawer[open]) {
 	top: 0;
 	z-index: 5;
 	display: flex;
-	align-items: center;
 	justify-content: center;
-	padding-top: env(safe-area-inset-top);
-	height: calc(48px + env(safe-area-inset-top));
-	background: rgb(249 248 244 / 94%);
-	backdrop-filter: blur(16px);
+	padding-top: calc(12px + env(safe-area-inset-top));
+	pointer-events: none;
+}
+:is([data-page="discover"], [data-page="mode"]) > .mobile-brand {
+	position: fixed;
+	inset: 0 0 auto;
+}
+.mobile-brand ~ main :is(.mode-bar, .source-tabs) {
+	margin-top: calc(66px + env(safe-area-inset-top));
+}
+.brand-pill {
+	position: relative;
+	max-width: calc(100% - 24px);
+	pointer-events: auto;
+}
+.brand-glass {
+	position: absolute;
+	inset: 0;
+	border: 1px solid #ffffffeb;
+	border-radius: 99px;
+	background: linear-gradient(160deg, #fffefaed, #faf9f2bd);
+	backdrop-filter: blur(22px) saturate(150%);
+	box-shadow:
+		0 5px 19px #152a2621,
+		0 1px 3px #172b2821,
+		inset 0 -1px 3px #ffffff90;
+}
+.brand-content {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 46px;
+	padding: 0 20px 0 16px;
 }
 .mobile-brand .logo {
-	font-size: 1.36rem;
-	padding-inline: 0.6rem;
+	flex: none;
+	font-size: 20px;
+	gap: 7px;
+}
+.mobile-brand .logo::after {
+	content: "—";
+	margin: 0 10px 0 3px;
+	color: #90785f;
+	font-size: 15px;
+	font-weight: 400;
+}
+.brand-quotes {
+	min-width: 0;
+	font:
+		500 14px "DM Sans Variable",
+		sans-serif;
+	color: #354d45;
+}
+.brand-line {
+	display: flex;
+	align-items: center;
+	height: 28px;
+	overflow: hidden;
+	white-space: pre;
+}
+.brand-line[data-current="false"] {
+	position: absolute;
+	top: 9px;
+	width: max-content;
+	visibility: hidden;
+}
+.brand-line > span {
+	flex: none;
 }
 .mobile-brand[data-hidden="true"] {
-	transform: translateY(-105%);
+	transform: translateY(-110%);
 	visibility: hidden;
-	pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
 	.mobile-brand {
@@ -439,27 +497,16 @@ html:has(.side-drawer[open]) {
 		transition-delay: 0s, 0.2s;
 	}
 }
-:is([data-page="discover"], [data-page="mode"]) > .mobile-brand {
-	position: fixed;
-	inset: 0 0 auto;
-	background: transparent;
-	backdrop-filter: none;
+@media (max-width: 374px) {
+	.brand-quotes {
+		font-size: 12px;
+	}
+	.brand-content {
+		padding-inline: 11px;
+	}
 }
-.mobile-brand ~ main {
-	--brand-inset: calc(48px + env(safe-area-inset-top));
-}
-.mobile-brand[data-hidden="true"] ~ main {
-	--brand-inset: 0px;
-}
-/* Keep every snap target the same height as the wordmark slides away. */
-.mobile-brand ~ main .slide[data-active="true"] {
-	padding-top: calc(var(--gap) + var(--brand-inset));
-}
-.mobile-brand ~ main .slide[data-active="true"] .card {
-	min-height: calc(var(--height) - var(--brand-inset));
-}
-.mobile-brand ~ main :is(.mode-bar, .source-tabs) {
-	position: relative;
-	z-index: 2;
-	translate: 0 var(--brand-inset);
+/* Keep artwork controls reachable while the pill floats above them. */
+.mobile-brand ~ main .card .art :is(.clip, .switch-text),
+.mobile-brand ~ main .card .hook-player {
+	top: max(60px, calc(60px + env(safe-area-inset-top)));
 }

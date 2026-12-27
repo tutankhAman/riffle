@@ -75,7 +75,7 @@ export default function Login() {
 	const card = useRef<HTMLFieldSetElement>(null);
 	const [guest, setGuest] = useState<Remote["snapshot"]>();
 	const [pending, setPending] = useState<Remote>();
-	const [create, setCreate] = useState(false);
+	const [create, setCreate] = useState(location.pathname === "/login/signup");
 	const [invalid, setInvalid] = useState<string>();
 	const { busy, error, run, setError } = useAccountAction();
 

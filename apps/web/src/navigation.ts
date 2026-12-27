@@ -128,6 +128,9 @@ export function parseRoute(
 		case "preferences":
 			return id === undefined ? { kind: "profile" } : { kind: "missing" };
 		case "login":
+			return id === undefined || id === "signup"
+				? { kind: page }
+				: { kind: "missing" };
 		case "profile":
 		case "onboarding":
 		case "for-you":

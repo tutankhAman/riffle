@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Logo } from "./Logo";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { BrandQuote } from "./BrandQuote";
 
 // Discover scrolls inside its snap rail. Library, Stats and Profile scroll the
 // document. Compare accumulated travel so small iOS bounce events don't flicker.
@@ -41,7 +41,7 @@ export function MobileBrand({ main }: { main: RefObject<HTMLElement | null> }) {
 			data-hidden={hidden}
 			inert={hidden}
 		>
-			<Logo />
+			<BrandQuote hidden={hidden} />
 		</header>
 	);
 }

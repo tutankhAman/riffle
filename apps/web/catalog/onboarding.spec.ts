@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { expect, test } from "@playwright/test";
+
 test("signup opens setup, saves the reader’s choices and manages one private photo", async ({
 	page,
 	baseURL,
@@ -104,7 +105,7 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 	}
 });
 
-test("returning readers wipe straight to Discover without the quote", async ({
+test("returning readers see the Riffle loader until Discover is ready", async ({
 	page,
 	request,
 	baseURL,
@@ -118,17 +119,36 @@ test("returning readers wipe straight to Discover without the quote", async ({
 	});
 	expect(created.ok()).toBe(true);
 	try {
-		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.emulateMedia({
+			reducedMotion:
+				page.viewportSize()!.width < 700 ? "reduce" : "no-preference",
+		});
+		// Keep the library refresh pending while checking the loading screen.
+		let release!: () => void;
+		const ready = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let reads = 0;
+		await page.route("**/v1/me/library", async (route) => {
+			if (++reads === 2) await ready;
+			await route.continue();
+		});
 		await page.goto("/profile");
 		await page.getByRole("link", { name: "Log in or sign up" }).click();
 		await page.getByLabel("Email").fill(email);
 		await page.getByLabel("Password", { exact: true }).fill(password);
 		await page.locator('button[type="submit"]').click();
-		const wipe = page.locator(".login-wipe");
-		await expect(wipe).toBeVisible();
-		await expect(wipe.locator("blockquote")).toHaveCount(0);
+		const loader = page.locator(".login-loader");
+		try {
+			await expect(
+				loader.getByRole("status", { name: "Opening Riffle" }),
+			).toBeVisible();
+			await expect(loader.locator(".opening-line p")).not.toBeEmpty();
+		} finally {
+			release();
+		}
 		await expect(page).toHaveURL(/\/discover/);
-		await expect(wipe).toHaveCount(0);
+		await expect(loader).toHaveCount(0);
 		await expect(page.locator('[data-page="discover"] main')).toBeVisible();
 		await expect(page.locator(".reader-setup,.welcome-quote")).toHaveCount(0);
 	} finally {

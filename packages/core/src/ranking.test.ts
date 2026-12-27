@@ -1,6 +1,6 @@
-import { test, expect } from "bun:test";
-import { empty, type Entry } from "./library";
-import { rankPage, interest, type Candidate, type Profile } from "./ranking";
+import { expect, test } from "bun:test";
+import { type Entry, empty } from "./library";
+import { type Candidate, interest, type Profile, rankPage } from "./ranking";
 
 const now = 1800000000000;
 const inactive: Profile = {
@@ -255,4 +255,61 @@ test("listens and previews surface unopened siblings without granting source cov
 	).toBe(false);
 	expect(picks.some((p) => p.pool === "recall")).toBe(false);
 	expect(entry).toEqual(before);
+});
+
+test("one genre with three books rotates a favorite across page boundaries", () => {
+	const rows = catalog.filter((row) => row.genre === "Fiction");
+	const profile = { ...inactive, likes: ["favorite"] };
+	const delivered: string[] = [];
+	let balance: Record<string, number> = {};
+	for (let i = 0; i < 4; i++) {
+		const page = rankPage(rows, profile, now, delivered, balance);
+		balance = page.balance;
+		delivered.push(...page.picks.map((p) => p.id));
+	}
+	const titles = delivered.map((id) => id.split("-")[0]);
+	expect(new Set(delivered).size).toBe(60);
+	expect(titles[0]).toBe("favorite");
+	for (let i = 1; i < titles.length; i++) {
+		expect(titles[i]).not.toBe(titles[i - 1]);
+	}
+	expect(titles.filter((title) => title === "favorite")).toHaveLength(30);
+	expect(new Set(titles.slice(0, 5)).size).toBe(3);
+});
+
+test("a lone preferred title borrows alternatives, then finishes without looping", () => {
+	const rows = [
+		...book("only", "Fiction").slice(0, 6),
+		...book("other", "Science").slice(0, 2),
+	];
+	const page = rankPage(rows, inactive, now);
+	const ids = page.picks.map((pick) => pick.id);
+	expect(ids).toEqual([
+		"only-0",
+		"other-0",
+		"only-1",
+		"other-1",
+		"only-2",
+		"only-3",
+		"only-4",
+		"only-5",
+	]);
+	expect(rankPage(rows, inactive, now, ids, page.balance).picks).toEqual([]);
+});
+
+test("a new reader choosing one of two three-book genres gets variety and exploration", () => {
+	const rows = ["a", "b", "c", "d", "e", "f"].flatMap((title, i) =>
+		book(title, i < 3 ? "Fiction" : "Science"),
+	);
+	const { picks } = rankPage(rows, inactive, now);
+	const preferred = picks.filter((pick) => pick.pool === "preferred");
+	expect(preferred.length).toBeGreaterThan(10);
+	expect(preferred.length).toBeLessThan(15);
+	expect(new Set(preferred.map((pick) => pick.id[0])).size).toBe(3);
+});
+
+test("rotation doesn't promote an avoided book over fresh ideas", () => {
+	const rows = [...book("a", "Fiction").slice(0, 3), ...book("b", "Fiction")];
+	const { picks } = rankPage(rows, { ...inactive, avoided: ["b"] }, now);
+	expect(picks.slice(0, 3).map((p) => p.id)).toEqual(["a-0", "a-1", "a-2"]);
 });

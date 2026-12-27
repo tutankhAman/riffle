@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
 test("guest merge, offline replay, two browsers, deletion and sign-out", async ({
 	browser,
 	page,
@@ -56,7 +57,7 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 		viewport: { width: 390, height: 844 },
 	});
 	await login(second, false);
-	await second.locator(".login-wipe").waitFor({ state: "detached" });
+	await second.locator(".login-loader").waitFor({ state: "detached" });
 	await second.goto("/profile");
 	await expect(second.getByText("Synced", { exact: true })).toBeVisible();
 	await second.goto("/book/bell");

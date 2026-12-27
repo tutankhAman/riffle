@@ -459,10 +459,10 @@ main.welcome {
 	}
 }
 
-html:has(.welcome-quote[open], .login-wipe[open]) {
+html:has(.welcome-quote[open], .login-loader[open]) {
 	overflow: hidden;
 }
-.login-wipe[open],
+.login-loader[open],
 .welcome-quote[open] {
 	position: fixed;
 	inset: 0;
@@ -491,7 +491,7 @@ html:has(.welcome-quote[open], .login-wipe[open]) {
 	z-index: -1;
 	background: linear-gradient(transparent, #fff 13%, #fff 87%, transparent);
 }
-.login-wipe::backdrop,
+.login-loader::backdrop,
 .welcome-quote::backdrop {
 	background: transparent;
 }
