@@ -103,7 +103,9 @@ test("Pico stays inside the reader controls and streams incremental text without
 	await page.evaluate(() => document.fonts.ready);
 	const launch = await button(page, "Ask Pico").boundingBox();
 	const book = await page.locator(".volume-text").boundingBox();
-	expect(launch!.y).toBeGreaterThanOrEqual(book!.y + book!.height);
+	expect(
+		launch!.x >= book!.x + book!.width || launch!.y >= book!.y + book!.height,
+	).toBe(true);
 	const { width, height } = page.viewportSize()!;
 	await page.mouse.click(width / 2, height / 2);
 	await expect(page.locator(".pico-trigger")).toBeHidden();
@@ -229,12 +231,13 @@ test("voice keeps both speakers beyond a minute, ignores silent frames and relea
 	expect(renewals).toBe(1);
 	await expect(page.locator(".pico-turn")).toHaveCount(6);
 	await page.clock.runFor(50000);
+	say("bot", "Still there?");
 	ws!.send(
 		JSON.stringify({
 			type: "server.media.audio_chunk",
 			sample_rate: 8000,
 			status: "pending",
-			audio_base64: "AAAAAA==",
+			audio_base64: "/3//fw==",
 		}),
 	);
 	const renewed = page.waitForResponse("**/v1/pico/minute");
@@ -308,4 +311,73 @@ test("closing Pico cancels the live session and does not retain the conversation
 		.toBe("ended");
 	await button(page, "Ask Pico").click();
 	await expect(page.getByText("One private question")).toHaveCount(0);
+});
+
+test("Pico greets without calling Sarvam, fades, repeats and respects dismissal", async ({
+	page,
+}) => {
+	await page.clock.install();
+	let traffic = 0;
+	page.on("request", (req) => {
+		if (req.url().includes("/v1/pico")) traffic++;
+	});
+	await page.goto(path);
+	await expect(page.locator(".pico-trigger")).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const measure = () =>
+		page
+			.locator(".volume-text")
+			.evaluate((el) => [
+				el.clientWidth,
+				el.clientHeight,
+				el.scrollLeft,
+				el.scrollTop,
+			]);
+	const before = await measure();
+	await page.clock.fastForward(1200);
+	await expect(button(page, "Let’s talk!")).toBeVisible();
+	const dock = page.locator(".audio-dock");
+	if (await dock.isVisible()) {
+		const audio = await dock.boundingBox(),
+			prompt = await page.locator(".pico-invite").boundingBox();
+		expect(audio!.x + audio!.width).toBeLessThanOrEqual(prompt!.x);
+	}
+	await page.clock.fastForward(8000);
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	expect(await measure()).toEqual(before);
+	await page.clock.fastForward(171500);
+	await expect(button(page, "Curious?")).toBeVisible();
+	await button(page, "Dismiss Pico prompts").click();
+	await page.clock.fastForward(180100);
+	expect(traffic).toBe(0);
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	await expect(button(page, "Ask Pico")).toBeVisible();
+	expect(await measure()).toEqual(before);
+});
+test("a greeting can open chat and a selection suppresses it", async ({
+	page,
+}) => {
+	await page.goto(path);
+	await button(page, "Let’s talk!").click();
+	await expect(page.getByRole("dialog", { name: "Ask Pico" })).toBeVisible();
+	await button(page, "Close Pico").click();
+	await page.goto("/#/volume/meditations-v1-1/0");
+	await expect(button(page, "Let’s talk!")).toBeVisible();
+	await page.locator('[data-volume="0"]').evaluate((p) => {
+		const range = document.createRange();
+		range.selectNodeContents(p);
+		getSelection()!.removeAllRanges();
+		getSelection()!.addRange(range);
+	});
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	await expect(page.locator(".selection-actions")).toBeVisible();
+});
+
+test("Pico opens beside a chapter heading on short landscape screens", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 640, height: 320 });
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await expect(page.locator(".pico-panel")).toBeVisible();
 });

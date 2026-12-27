@@ -1,14 +1,133 @@
+/* Keep this strip stable even when controls, prompts and book windows change. */
+.volume .volume-paper {
+	padding-bottom: max(var(--vertical), 76px);
+}
+.pico-float {
+	position: absolute;
+	inset: auto clamp(14px, 2.3vw, 42px) 7px auto;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	z-index: 2;
+	transition:
+		opacity 0.18s ease,
+		visibility 0.18s;
+}
+.pico-float[inert],
+.volume:has(.audio-popover:not([hidden]), .note-saved) .pico-float {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
 .pico-trigger {
-	flex: 0 0 44px;
-	height: 44px;
+	height: 62px;
+	width: 62px;
+	flex: none;
 	border-radius: 50%;
-	color: var(--ink);
+	background: color-mix(in srgb, var(--paper) 85%, transparent);
+	box-shadow:
+		0 2px 10px #24150620,
+		0 0 0 1px var(--line),
+		inset 0 1px 1px #ffffff60;
 }
 .pico-trigger img {
-	width: 37px;
-	height: 37px;
+	width: 60px;
+	height: 60px;
 	object-fit: contain;
 	transition: transform 0.22s ease;
+}
+.pico-invite {
+	display: flex;
+	align-items: center;
+	position: relative;
+	color: var(--paper);
+	background: var(--ink);
+	box-shadow: 0 5px 16px #251f161f;
+	border-radius: 1.4rem 1.4rem 0.45rem 1.4rem;
+	padding-left: 15px;
+}
+.pico-invite button:first-child {
+	font: 600 0.9rem / 1.2 var(--serif);
+	letter-spacing: -0.015em;
+}
+.pico-invite button:last-child {
+	width: 39px;
+	opacity: 0.8;
+}
+.pico-invite button:last-child:hover {
+	opacity: 1;
+}
+.volume:has(
+		dialog[open],
+		.selection-actions,
+		.volume-return,
+		.audio-expand,
+		[aria-expanded="true"]
+	)
+	.pico-invite {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pico-invite {
+		animation: pico-greet 7.5s both;
+		transform-origin: bottom right;
+	}
+	@keyframes pico-greet {
+		0%,
+		100% {
+			opacity: 0;
+			transform: translateY(4px) scale(0.97);
+		}
+		4%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}
+@media (max-width: 700px) {
+	.pico-float {
+		right: 14px;
+		bottom: 10px;
+		gap: 8px;
+	}
+	.pico-trigger {
+		width: 54px;
+		height: 54px;
+	}
+	.pico-trigger img {
+		width: 52px;
+		height: 52px;
+	}
+	.pico-invite {
+		padding-left: 12px;
+	}
+	.pico-invite button:first-child {
+		font-size: 0.82rem;
+	}
+	.volume .audio-dock:not(:has(.audio-expand)) {
+		left: clamp(12px, var(--margin), 24px);
+		right: auto;
+		margin: 0;
+	}
+}
+@media (max-width: 385px) {
+	.volume .volume-audio .audio-dock .audio-trigger {
+		padding-inline: 9px;
+		font-size: 12px;
+		gap: 5px;
+	}
+	.volume .audio-dock:not(:has(.audio-expand)) {
+		left: 12px;
+	}
+}
+@media (max-width: 350px) {
+	.volume .audio-dock .audio-trigger span {
+		display: none;
+	}
+	.volume .volume-audio .audio-dock .audio-trigger {
+		min-width: 44px;
+	}
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.pico-trigger:hover img {
@@ -293,10 +412,6 @@ blockquote + .pico-welcome {
 	color: var(--muted);
 }
 @media (max-width: 700px) {
-	.pico-trigger img {
-		width: 32px;
-		height: 32px;
-	}
 	.pico-panel {
 		inset: auto 0 var(--pico-bottom, 0px);
 		width: 100%;
@@ -319,11 +434,6 @@ blockquote + .pico-welcome {
 	}
 	.pico-panel::backdrop {
 		background: #14100e40;
-	}
-}
-@media (max-width: 380px) {
-	.volume-footer:has(.pico-trigger) .chapter-time {
-		display: none;
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -375,5 +485,25 @@ blockquote + .pico-welcome {
 	}
 	.pico-panel footer {
 		padding-block: 8px;
+	}
+}
+
+.volume .volume-paper[data-pico-margin] {
+	padding-bottom: var(--vertical);
+}
+.volume-paper[data-pico-margin] .pico-float {
+	right: 14px;
+	bottom: 16px;
+}
+.volume-paper[data-pico-margin] .pico-invite {
+	max-width: 130px;
+}
+@media (max-height: 480px) {
+	.volume .volume-text h2 {
+		margin: 0 0 0.5em;
+		font-size: 1.2em;
+	}
+	.volume .volume-text h2:after {
+		display: none;
 	}
 }

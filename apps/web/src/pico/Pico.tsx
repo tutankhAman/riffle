@@ -26,7 +26,9 @@ import "./pico.css";
 type Props = {
 	story: ReadingBook;
 	article: RefObject<HTMLElement | null>;
-	data: WindowData;
+	data: WindowData | undefined;
+	quiet: boolean;
+	narrating: boolean;
 	pause: () => void;
 	jump: (n: number) => void;
 };
@@ -37,37 +39,133 @@ type Features = {
 	text: boolean;
 	voice: boolean;
 };
-export function Pico({ story, article, data, pause, jump }: Props) {
+const invitations = [
+	"Let’s talk!",
+	"Curious?",
+	"Ask me!",
+	"Chat a bit?",
+	"Paws here?",
+];
+
+function useInvitation(ready: boolean, paused: boolean) {
+	const [phrase, show] = useState("");
+	const [muted, mute] = useState(false);
+	const started = useRef(false);
+	const index = useRef(0);
+	useEffect(() => {
+		if (!ready || muted || paused) {
+			show("");
+			return;
+		}
+		let fade = 0;
+		function hide() {
+			show("");
+			window.clearTimeout(fade);
+		}
+		function invite() {
+			if (
+				document.hidden ||
+				document.querySelector(
+					"dialog[open],.volume [aria-expanded=true],.selection-actions,.volume-return",
+				) ||
+				window.getSelection()?.isCollapsed === false
+			)
+				return;
+			show(invitations[index.current++ % invitations.length]!);
+			fade = window.setTimeout(hide, 7500);
+		}
+		const first = started.current
+			? 0
+			: window.setTimeout(() => {
+					started.current = true;
+					invite();
+				}, 650);
+		const repeat = window.setInterval(invite, 180000);
+		function selection() {
+			if (window.getSelection()?.isCollapsed === false) hide();
+		}
+		document.addEventListener("selectionchange", selection);
+		document.addEventListener("visibilitychange", hide);
+		return () => {
+			window.clearInterval(repeat);
+			window.clearTimeout(first);
+			window.clearTimeout(fade);
+			document.removeEventListener("selectionchange", selection);
+			document.removeEventListener("visibilitychange", hide);
+		};
+	}, [ready, paused, muted]);
+	return { phrase, dismiss: () => mute(true) };
+}
+
+export function Pico({
+	story,
+	article,
+	data,
+	pause,
+	jump,
+	quiet,
+	narrating,
+}: Props) {
 	const [focus, set] = useState<Focus>();
 	const trigger = useRef<HTMLButtonElement>(null);
 	const saved = useRef<Focus | undefined>(undefined);
+	const { phrase, dismiss } = useInvitation(
+		!!data,
+		quiet || narrating || !!focus,
+	);
 	function capture() {
-		return article.current ? readingFocus(article.current, data) : undefined;
+		return article.current && data
+			? readingFocus(article.current, data)
+			: undefined;
 	}
+	function open(point = capture()) {
+		if (!point) return;
+		pause();
+		dismiss();
+		window.getSelection()?.removeAllRanges();
+		set(point);
+	}
+	if (!data) return null;
 	return (
 		<>
-			<button
-				className="pico-trigger"
-				type="button"
-				aria-label="Ask Pico"
-				aria-haspopup="dialog"
-				title="Ask Pico"
-				ref={trigger}
-				onPointerDown={() => {
-					saved.current = capture();
-				}}
-				onMouseDown={(e) => e.preventDefault()}
-				onClick={(e) => {
-					const point = (e.detail ? saved.current : undefined) ?? capture();
-					saved.current = undefined;
-					if (!point) return;
-					pause();
-					window.getSelection()?.removeAllRanges();
-					set(point);
-				}}
-			>
-				<img src={cat} alt="" width={38} height={38} />
-			</button>
+			<div className="pico-float" inert={quiet || !!focus}>
+				{phrase && !focus && (
+					<div className="pico-invite" key={phrase}>
+						<button type="button" onClick={() => open()}>
+							{phrase}
+						</button>
+						<button
+							type="button"
+							aria-label="Dismiss Pico prompts"
+							title="Hide prompts for this reading session"
+							onClick={() => {
+								dismiss();
+								trigger.current?.focus({ preventScroll: true });
+							}}
+						>
+							<X size={15} />
+						</button>
+					</div>
+				)}
+				<button
+					className="pico-trigger"
+					type="button"
+					aria-label="Ask Pico"
+					aria-haspopup="dialog"
+					title="Ask Pico"
+					ref={trigger}
+					onPointerDown={() => {
+						saved.current = capture();
+					}}
+					onMouseDown={(e) => e.preventDefault()}
+					onClick={(e) => {
+						open(e.detail ? saved.current : undefined);
+						saved.current = undefined;
+					}}
+				>
+					<img src={cat} alt="" width={60} height={60} />
+				</button>
+			</div>
 			{focus && (
 				<Chat
 					key={story.editionId}
@@ -75,7 +173,9 @@ export function Pico({ story, article, data, pause, jump }: Props) {
 					focus={focus}
 					close={() => {
 						set(undefined);
-						trigger.current?.focus({ preventScroll: true });
+						requestAnimationFrame(() =>
+							trigger.current?.focus({ preventScroll: true }),
+						);
 					}}
 					jump={jump}
 				/>

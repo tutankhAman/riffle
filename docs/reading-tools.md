@@ -88,7 +88,7 @@ For the existing services, see [narration](narration.md), [recall](recall.md), [
 
 ## Ask Pico
 
-Open a full book and tap the orange tabby at the bottom right. If the reading controls are hidden, tap the middle of the page first. Select a phrase in one paragraph before opening Pico to ask about those words. Otherwise the conversation starts at the first visible paragraph. Opening the pane pauses narration. Closing it discards the chat and stops the microphone.
+Open a full book and tap the orange tabby above the bottom-right page controls. A greeting appears on entry and every three minutes of uninterrupted reading. Tap the greeting to open chat or the × to hide reminders for this visit. It fades after 7.5 seconds. These prompts run on the device without microphone access or provider calls. If the reading controls are hidden, tap the middle of the page first. Select a phrase in one paragraph before opening Pico to ask about those words. Otherwise the conversation starts at the first visible paragraph. Opening the pane pauses narration. Closing it discards the chat and stops the microphone.
 
 [Reader](visuals/pico/reader.png) · [Phone](visuals/pico/chat.png) · [Desktop](visuals/pico/desktop.png) · [Live voice transcript](visuals/pico/transcript.png)
 
@@ -108,8 +108,7 @@ Use a separate [Sarvam web agent](https://indus.sarvam.ai/samvaad/build/my-agent
 
 3. Review recording and retention settings. Check [Max call length](https://docs.sarvam.ai/voice-agents/build/conversation-settings) separately from inactivity. A one-minute provider limit ends even active conversations. Adjust that limit to match the deployment budget. Turn off automatic nudges that could interrupt quiet reading.
 4. Publish the version and configure the API host with `RIFFLE_COMPANION_ORG`, `RIFFLE_COMPANION_WORKSPACE`, `RIFFLE_COMPANION_APP`, numeric `RIFFLE_COMPANION_VERSION` and `RIFFLE_COMPANION_KEY`. Text requires `SARVAM_API_KEY`. Restart the API. Check `/v1/pico/features` for available modes. Public books allow guests on a loopback server. Hosted sessions require sign-in.
-5. Both modes use the reading allowance. Text reserves an estimate based on prompt bytes and output length. Voice reserves ₹4.20 before signing and again shortly before each new minute. Reservations count even on interruptions. A foreground call ends after 60 seconds of silence, a failed renewal or a provider disconnect. The browser enforces renewals for direct WebSocket calls. Configure provider-side limits as well to bound actual billing independently of the client.
-
+5. Apply database migrations before starting the server. Voice renewals require a short-lived ticket that rotates every minute. Expired tickets are cleared as new calls start. Both modes use the reading allowance. Text reserves an estimate based on prompt bytes and output length. Voice reserves ₹4.20 before signing and again shortly before each new minute. Reservations count even on interruptions. A foreground call ends after 60 seconds of silence, a failed renewal or a provider disconnect. The browser enforces renewals for direct WebSocket calls. Configure provider-side limits as well to bound actual billing independently of the client.
 
 ## Turn on Voice Agents
 

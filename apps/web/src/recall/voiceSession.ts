@@ -117,7 +117,7 @@ export function startSession(options: Options) {
 		if (!options.pico) return;
 		let energy = 0;
 		for (const n of samples) energy += n * n;
-		// The agent sends silent PCM frames even between spoken turns.
+		// Only microphone activity extends a call. Provider audio may include background sound.
 		if (energy > samples.length * 420 * 420) activity();
 	}
 	function checkSilence() {
@@ -185,7 +185,7 @@ export function startSession(options: Options) {
 		const samples = new Int16Array(
 			Uint8Array.from(raw, (c) => c.charCodeAt(0)).buffer,
 		);
-		measure(samples);
+
 		const buffer = audio.createBuffer(1, samples.length, rate);
 		const data = buffer.getChannelData(0);
 		for (let i = 0; i < samples.length; i++) data[i] = samples[i]! / 32768;
@@ -236,8 +236,10 @@ export function startSession(options: Options) {
 					if (turn === lastTurn) return;
 					lastTurn = turn;
 					if (options.pico) {
-						activity();
-						if (data.role === "user") receivingAudio = false;
+						if (data.role === "user") {
+							activity();
+							receivingAudio = false;
+						}
 						if (data.role === "bot" || data.role === "user")
 							options.transcript(data.role, text);
 						return;

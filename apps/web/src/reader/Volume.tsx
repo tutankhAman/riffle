@@ -227,6 +227,11 @@ function Pages({
 	const measure = useEffectEvent(() => {
 		const el = text.current;
 		if (!el) return;
+		const paper = el.parentElement!;
+		paper.toggleAttribute(
+			"data-pico-margin",
+			paper.clientWidth - el.offsetWidth >= 440,
+		);
 		scrollIntent.current = false;
 		const anchor =
 			detached || (playing && !prefs.follow) ? place : point.current;
@@ -256,6 +261,7 @@ function Pages({
 			measure();
 		});
 		observer.observe(el);
+		observer.observe(el.parentElement!);
 		const fonts = () => measure();
 		document.fonts.addEventListener("loadingdone", fonts);
 		return () => {
@@ -763,6 +769,15 @@ function Pages({
 							Return to narration
 						</button>
 					)}
+					<Pico
+						story={story}
+						article={text}
+						data={data}
+						jump={jump}
+						pause={() => audioControl.current?.pause()}
+						quiet={quiet}
+						narrating={playing && !paused}
+					/>
 				</div>
 				<div className="volume-footer" inert={quiet}>
 					<button
@@ -812,15 +827,6 @@ function Pages({
 					>
 						<ChevronRight />
 					</button>
-					{data && (
-						<Pico
-							story={story}
-							data={data}
-							article={text}
-							jump={jump}
-							pause={() => audioControl.current?.pause()}
-						/>
-					)}
 				</div>
 			</div>
 		</FollowNarration>
