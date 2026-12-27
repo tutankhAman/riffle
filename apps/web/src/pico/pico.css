@@ -20,21 +20,76 @@
 	pointer-events: none;
 }
 .pico-trigger {
-	height: 62px;
 	width: 62px;
+	height: 62px;
 	flex: none;
+	display: grid;
+	place-items: center;
 	border-radius: 50%;
-	background: color-mix(in srgb, var(--paper) 85%, transparent);
-	box-shadow:
-		0 2px 10px #24150620,
-		0 0 0 1px var(--line),
-		inset 0 1px 1px #ffffff60;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
 }
-.pico-trigger img {
-	width: 60px;
-	height: 60px;
-	object-fit: contain;
-	transition: transform 0.22s ease;
+.pico-mark {
+	display: block;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	overflow: visible;
+	filter: drop-shadow(0 1px 0 #fff2d6) drop-shadow(0 3px 3px #40231030);
+}
+.pico-head,
+.pico-eye {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.pico-head {
+	transform-origin: 50% 80%;
+	transform: rotate(-6deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pico-trigger .pico-mark {
+		transition: transform 160ms ease-out;
+		transform-origin: 50% 90%;
+	}
+	.pico-trigger .pico-head {
+		transition: transform 240ms cubic-bezier(0.2, 0.9, 0.35, 1.5);
+	}
+	.pico-trigger:is(:focus-visible, :active) .pico-head {
+		transform: translateY(-4px) rotate(6deg);
+	}
+	.pico-trigger:active .pico-mark {
+		transition-duration: 75ms;
+		transform: scale(0.94, 0.88);
+	}
+	.pico-panel .pico-head {
+		animation: pico-nod 480ms ease-out;
+	}
+	.pico-panel .pico-eye {
+		animation: pico-blink 340ms ease-out;
+	}
+	@keyframes pico-nod {
+		0% {
+			transform: translateY(4px) rotate(5deg);
+		}
+		50% {
+			transform: translateY(-3px) rotate(-9deg);
+		}
+	}
+	@keyframes pico-blink {
+		0%,
+		40%,
+		100% {
+			transform: scaleY(1);
+		}
+		60% {
+			transform: scaleY(0.08);
+		}
+	}
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.pico-trigger:hover:not(:active) .pico-head {
+		transform: translateY(-3px) rotate(5deg);
+	}
 }
 .pico-invite {
 	display: flex;
@@ -95,10 +150,6 @@
 		width: 54px;
 		height: 54px;
 	}
-	.pico-trigger img {
-		width: 52px;
-		height: 52px;
-	}
 	.pico-invite {
 		padding-left: 12px;
 	}
@@ -127,11 +178,6 @@
 	}
 	.volume .volume-audio .audio-dock .audio-trigger {
 		min-width: 44px;
-	}
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-	.pico-trigger:hover img {
-		transform: translateY(-2px) rotate(-6deg) scale(1.08);
 	}
 }
 .pico-panel {
@@ -177,7 +223,7 @@
 	padding: 16px 12px 15px 20px;
 	border-bottom: 1px solid var(--line);
 }
-.pico-panel header img {
+.pico-panel header .pico-mark {
 	flex: none;
 	width: 46px;
 	height: 46px;

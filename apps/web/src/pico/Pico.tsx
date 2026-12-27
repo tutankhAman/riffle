@@ -20,7 +20,7 @@ import type { ReadingBook } from "../reader/bookmark";
 import type { WindowData } from "../reader/useBook";
 import { startSession } from "../recall/voiceSession";
 import { readReply, readingFocus, type Focus, type Reference } from "./context";
-import cat from "./pico.webp";
+import { PicoMark } from "./PicoMark";
 import "./pico.css";
 
 type Props = {
@@ -167,7 +167,7 @@ export function Pico({
 						saved.current = undefined;
 					}}
 				>
-					<img src={cat} alt="" width={60} height={60} />
+					<PicoMark />
 				</button>
 			</div>
 			{focus && (
@@ -409,7 +409,7 @@ function Chat({
 			}}
 		>
 			<header>
-				<img src={cat} alt="" width="46" height="46" />
+				<PicoMark />
 				<div>
 					<h2 tabIndex={-1}>Pico</h2>
 					<p>{story.title}</p>
