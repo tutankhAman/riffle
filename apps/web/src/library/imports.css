@@ -86,10 +86,6 @@
 	color: #696863;
 	margin: 6px 0 10px;
 }
-.imports > small:first-child {
-	float: right;
-	margin: 0;
-}
 .imports .primary {
 	width: 100%;
 	margin: 18px 0;
@@ -106,107 +102,6 @@
 .imports label {
 	font-weight: 620;
 	padding: 8px 0;
-}
-.imports input[type="file"],
-.setup-book input,
-.setup-book select {
-	display: block;
-	border: 1px solid #dedcd7;
-	background: #faf9f7;
-	font:
-		450 15px "DM Sans Variable",
-		sans-serif;
-	width: 100%;
-	padding: 12px;
-	border-radius: 12px;
-	margin-top: 6px;
-	color: #171615;
-}
-.upload-book input[type="file"] {
-	padding: 28px 16px;
-	border: 1px dashed #aca79d;
-}
-.upload-book input::file-selector-button {
-	color: #171615;
-}
-.setup-book .pair,
-.book-proof,
-.read-choice {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-	align-items: center;
-}
-.book-proof {
-	grid-template-columns: clamp(96px, 25%, 136px) 1fr;
-	padding-bottom: 22px;
-	border-bottom: 2px dotted #dfdcd4;
-	gap: 24px;
-	margin-bottom: 14px;
-}
-.book-proof .swap {
-	position: relative;
-	display: inline-block;
-	background: #f2f1ee;
-	padding: 10px 14px;
-	border-radius: 10px;
-	cursor: pointer;
-	overflow: hidden;
-}
-.swap:focus-within {
-	outline: 2px solid;
-}
-.imports .swap input {
-	opacity: 0;
-	position: absolute;
-	inset: 0;
-	margin: 0;
-	cursor: pointer;
-}
-.book-proof button {
-	display: block;
-	margin: 6px 0 10px;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-.read-choice {
-	grid-template-columns: 1fr auto;
-	gap: 4px;
-	text-align: left;
-	padding: 18px 20px;
-	border: 1px solid #dedcd7;
-	border-radius: 15px;
-	width: 100%;
-	margin-bottom: 12px;
-}
-.read-choice strong {
-	font-size: 19px;
-	letter-spacing: -0.04em;
-}
-.read-choice svg {
-	width: 18px;
-}
-.read-choice span {
-	color: #64615b;
-	grid-column: 1 / -1;
-	font-size: 14px;
-}
-.read-choice:hover {
-	border-color: #171615;
-}
-.setup-book > button {
-	margin: 12px 0;
-}
-@media (max-width: 600px) {
-	[data-page="imports"] main {
-		padding: 12px 9px 100px;
-	}
-	.book-proof {
-		gap: 16px;
-	}
-	.imports > small:first-child {
-		margin: 0;
-	}
 }
 .imports .primary {
 	background: #111;

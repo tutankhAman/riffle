@@ -30,6 +30,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await page.getByRole("checkbox").check();
 		await button("Import book").click();
 		await expect(page.locator(".book-proof .cloth-cover")).toBeVisible();
+		await button("Change cover").click();
 		let searches = 0;
 		await page.route("https://openlibrary.org/**", async (route) => {
 			searches++;
@@ -161,6 +162,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		}
 		await page.goto("/#/library");
 		await page.getByText("Edit details & cards").click();
+		await button("Change cover").click();
 		await button("Use default cover").click();
 		await button("Continue").click();
 		await page.getByRole("button", { name: /5 more cards/ }).click();

@@ -1,26 +1,31 @@
 import { narrationLanguages, narrationLocales } from "@riffle/core/languages";
 import { privateProgress } from "../reader/bookmark";
-import { useState } from "react";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { useId, useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { cardCount, genres, type Details } from "@riffle/core/imports";
 import { defaults, request, status, type Item } from "./private";
 import { PrivateCover } from "./PrivateCover";
 import { findCover, imageCover } from "./artwork";
+import "./bookSetup.css";
 
 export function BookSetup({
 	item,
 	initial,
 	owner,
 	canAnalyze,
+	onCards,
 	close,
 }: {
 	item: Item;
 	initial: Details;
 	owner: string;
 	canAnalyze: boolean;
+	onCards: () => void;
 	close: () => void;
 }) {
 	const [d, set] = useState(initial);
+	const coverTools = useId();
+	const [editingCover, editCover] = useState(false);
 	const [choose, next] = useState(false);
 	const [busy, wait] = useState(false);
 	const [message, say] = useState("");
@@ -66,9 +71,10 @@ export function BookSetup({
 					body: JSON.stringify(d),
 				},
 			);
-			if (item.stage === "review")
+			if (cards) onCards();
+			else if (item.stage === "review")
 				location.hash = "#/imports/" + item.id + "/review";
-			else if (!cards && !item.cardInfo) location.hash = "#/imports/" + item.id;
+			else if (!item.cardInfo) location.hash = "#/imports/" + item.id;
 			else location.hash = "#/library/" + item.id;
 		} catch {
 			fail("Couldn’t save this book. Check your connection and try again.");
@@ -76,41 +82,29 @@ export function BookSetup({
 			wait(false);
 		}
 	}
+
+	const offerCards = !done || (progress && item.cardInfo!.target < count + 10);
+	const pages = (
+		<>
+			About {item.pages} {item.pages === 1 ? "page" : "pages"}
+		</>
+	);
 	return (
 		<section className="setup-book">
-			<small>Step {choose ? 3 : 2} of 3</small>
-			<h1>{choose ? "How would you like to read?" : "Confirm the details"}</h1>
 			{choose ? (
-				<>
+				<div className="setup-choice">
 					<div className="book-proof">
 						<PrivateCover details={d} />
-						<div>
-							<h2>{d.title}</h2>
-							{d.author}
-							<p>
-								{item.format.toUpperCase()} · About {item.pages}{" "}
-								{item.pages === 1 ? "page" : "pages"}
-							</p>
-						</div>
+						<p>
+							{d.title}
+							{d.author && " · " + d.author}
+						</p>
 					</div>
-					<button
-						className="read-choice"
-						type="button"
-						disabled={busy}
-						onClick={() => void save(false)}
-					>
-						<strong>{item.cardInfo ? "Save details" : "Just read"}</strong>
-						<ArrowRight />
-						<span>
-							{item.cardInfo
-								? "Keep your existing cards."
-								: "Open the book without creating cards."}
-						</span>
-					</button>
-					{(!done || (progress && item.cardInfo!.target < count + 10)) && (
-						<>
+					<h1>How would you like to read?</h1>
+					<div className="setup-actions">
+						{offerCards && (
 							<button
-								className="read-choice"
+								className="read-choice with-cards"
 								type="button"
 								disabled={!canAnalyze || busy}
 								onClick={() => void save(true)}
@@ -122,25 +116,49 @@ export function BookSetup({
 											? "Retry cards"
 											: "Read with Riffle"}
 								</strong>
-								<ArrowRight />
+								<ArrowRight aria-hidden="true" size={19} />
 								<span>
 									{item.cardInfo
 										? status(item)
 										: count +
-											" private cards with English and Hindi hooks, passages and recall questions."}
+											" private cards with passages and questions to help you remember."}
 								</span>
 							</button>
-							<p>
-								{canAnalyze
-									? "Choosing this option sends the title, genre and selected passages to Sarvam 105B. You can read while your cards are created."
-									: "Card creation is offline. You can still read this book."}
-							</p>
-						</>
+						)}
+						<button
+							className="read-choice"
+							type="button"
+							disabled={busy}
+							onClick={() => void save(false)}
+						>
+							<strong>{item.cardInfo ? "Save details" : "Just read"}</strong>
+							<ArrowRight aria-hidden="true" size={19} />
+							<span>
+								{item.cardInfo
+									? "Keep your existing cards."
+									: "Open the book without creating cards."}
+							</span>
+						</button>
+					</div>
+					{offerCards && (
+						<p className="setup-note">
+							{canAnalyze
+								? "Creating cards sends the title, genre and selected passages to Sarvam 105B. You can read while your cards are created."
+								: "Card creation is offline. You can still read this book."}
+						</p>
 					)}
-					<button type="button" disabled={busy} onClick={() => next(false)}>
+					<button
+						className="setup-back"
+						type="button"
+						disabled={busy}
+						onClick={() => {
+							fail("");
+							next(false);
+						}}
+					>
 						Back to details
 					</button>
-				</>
+				</div>
 			) : (
 				<form
 					onSubmit={(e) => {
@@ -148,49 +166,63 @@ export function BookSetup({
 						if (ready) {
 							next(true);
 							say("");
+							editCover(false);
 						} else if (item.stage === "review") void save(false);
 					}}
 				>
+					<h1 className="setup-label">Confirm the details</h1>
 					<fieldset disabled={busy}>
 						<div className="book-proof">
 							<PrivateCover details={d} />
-							<div>
-								<label className="swap">
-									Change cover
-									<input
-										type="file"
-										accept="image/jpeg,image/png,image/webp"
-										onChange={(e) => {
-											const file = e.target.files?.[0];
-											if (file) void cover(file);
-											e.target.value = "";
-										}}
-									/>
-								</label>
-								{d.cover && (
-									<button
-										type="button"
-										onClick={() =>
-											set({ ...d, cover: "", color: defaults(d.title).color })
-										}
-									>
-										Use default cover
-									</button>
-								)}
+							<button
+								type="button"
+								className="setup-change"
+								aria-expanded={editingCover}
+								aria-controls={coverTools}
+								onClick={() => editCover(!editingCover)}
+							>
+								Change cover <ChevronDown size={15} aria-hidden="true" />
+							</button>
+						</div>
+						<div id={coverTools} className="setup-tools" hidden={!editingCover}>
+							<label className="swap">
+								Upload cover
+								<input
+									type="file"
+									accept="image/jpeg,image/png,image/webp"
+									onChange={(e) => {
+										const file = e.target.files?.[0];
+										if (file) void cover(file);
+										e.target.value = "";
+									}}
+								/>
+							</label>
+							{d.cover && (
 								<button
 									type="button"
-									disabled={!d.title.trim()}
-									onClick={() => void cover()}
+									onClick={() => {
+										say("");
+										set({ ...d, cover: "", color: defaults(d.title).color });
+									}}
 								>
-									Find on Open Library
+									Use default cover
 								</button>
-								<p>Shares only the ISBN, title and author when you search.</p>
-							</div>
+							)}
+							<button
+								type="button"
+								disabled={!d.title.trim()}
+								onClick={() => void cover()}
+							>
+								Find on Open Library
+							</button>
+							<p>Shares only the ISBN, title and author when you search.</p>
+
+							{message && <p role="status">{message}</p>}
 						</div>
-						{message && <p role="status">{message}</p>}
-						<label>
-							Title
+						<label className="setup-title">
+							<span className="setup-label">Title</span>
 							<input
+								placeholder="Book title"
 								required
 								pattern=".*\S.*"
 								maxLength={160}
@@ -198,18 +230,18 @@ export function BookSetup({
 								onChange={(e) => set({ ...d, title: e.target.value })}
 							/>
 						</label>
-						<label>
-							Author
+						<label className="setup-author">
+							<span className="setup-label">Author</span>
 							<input
 								maxLength={160}
-								placeholder="Optional"
+								placeholder="Add author"
 								value={d.author}
 								onChange={(e) => set({ ...d, author: e.target.value })}
 							/>
 						</label>
 						<div className="pair">
 							<label>
-								Genre
+								<span className="setup-label">Genre</span>
 								<select
 									value={d.genre}
 									onChange={(e) =>
@@ -222,9 +254,10 @@ export function BookSetup({
 										</option>
 									))}
 								</select>
+								<ChevronDown aria-hidden="true" size={14} />
 							</label>
 							<label>
-								Language
+								<span className="setup-label">Language</span>
 								<select
 									value={d.language}
 									onChange={(e) =>
@@ -241,34 +274,33 @@ export function BookSetup({
 									))}
 									<option value="other">Other</option>
 								</select>
+								<ChevronDown aria-hidden="true" size={14} />
 							</label>
 						</div>
+
+						<p className="setup-size">
+							{item.format.toUpperCase()} · {pages}
+						</p>
 						<button
 							type="submit"
 							className="primary"
 							disabled={item.stage === "processing"}
 						>
-							{item.stage === "processing" ? (
-								<>
-									<LoaderCircle />
-									Extracting text…
-								</>
-							) : item.stage === "review" ? (
-								"Review scanned pages"
-							) : (
-								"Continue"
-							)}
-							<ArrowRight />
+							{item.stage === "review" ? "Review scanned pages" : "Continue"}
+							<ArrowRight aria-hidden="true" size={18} />
 						</button>
 					</fieldset>
+					<button
+						className="setup-back"
+						type="button"
+						disabled={busy}
+						onClick={close}
+					>
+						Back to imports
+					</button>
 				</form>
 			)}
 			{error && <p role="alert">{error}</p>}
-			{!choose && (
-				<button type="button" disabled={busy} onClick={close}>
-					Back to imports
-				</button>
-			)}
 		</section>
 	);
 }

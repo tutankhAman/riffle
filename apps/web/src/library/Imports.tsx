@@ -175,6 +175,9 @@ function Collection({
 				}
 				owner={owner}
 				canAnalyze={!!shelf?.canAnalyze}
+				onCards={() => {
+					location.hash = "#/library/" + item.id;
+				}}
 				close={() => {
 					editBook(undefined);
 					if (edit) location.hash = "#/imports";
