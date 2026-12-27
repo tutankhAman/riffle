@@ -15,11 +15,11 @@ import {
 	request,
 	usePrivateShelf,
 	mark,
+	marks,
 	status,
 } from "./private";
 import type { Details, CardSet } from "@riffle/core/imports";
 import { inspect } from "./artwork";
-import { SavedIdea } from "../feed/PrivateCard";
 import { CardProgress } from "./CardProgress";
 import { BookSetup } from "./BookSetup";
 type Book = Item & {
@@ -51,14 +51,6 @@ export default function Imports({
 					Log in or sign up
 				</a>
 			</ImportFlow>
-		);
-	if (id && action?.startsWith("idea-"))
-		return (
-			<SavedIdea
-				owner={account.owner}
-				id={id}
-				index={Number(action.slice(5))}
-			/>
 		);
 	if (id && action === "cards")
 		return (
@@ -519,9 +511,16 @@ function PrivateVolume({
 			app.inert = false;
 		};
 	}, []);
-	const idea = action?.startsWith("source-")
-		? book.cards?.ideas[Number(action.slice(7))]
-		: undefined;
+	// Older saved links use idea-N. Both routes open the same source in the reader.
+	const index = action?.match(/^(?:source|idea)-(\d+)$/)?.[1];
+	const idea =
+		index === undefined ? undefined : book.cards?.ideas[Number(index)];
+	useEffect(() => {
+		if (!idea) return;
+		const seen = marks(owner, id).seen;
+		if (!seen.includes(Number(index)))
+			mark(owner, id, { seen: [...seen, Number(index)] });
+	}, [owner, id, idea, index]);
 	const block = idea?.block ?? 0;
 	const offset = idea
 		? (book.blocks[block]?.text.indexOf(idea.quote) ?? -1)

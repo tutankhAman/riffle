@@ -121,14 +121,9 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await card.getByLabel("Card language").selectOption("en");
 		await card.getByRole("button", { name: "Like book" }).click();
 		await card.getByRole("button", { name: "Save idea" }).click();
-		await card.getByText("Reveal idea").click();
-		await expect(card.locator("blockquote")).toContainText(
-			"A small bird stopped at the gate.",
-		);
-		await card.getByText("Test your recall").click();
-		await card.getByText("Show answer").click();
-		await expect(card.getByText("At the gate.", { exact: true })).toBeVisible();
-		await card.getByText("Read in context").click();
+		const readPassage = card.getByRole("link", { name: "Read passage" });
+		await readPassage.click();
+		await expect(page).toHaveURL(/\/source-0$/);
 		await expect(page.locator(".volume-text mark.card-excerpt")).toHaveText(
 			"A small bird stopped at the gate.",
 		);
@@ -141,6 +136,30 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 				),
 			)
 			.toBe(true);
+		await page
+			.locator(".private-volume")
+			.getByRole("button", { name: "Back", exact: true })
+			.click();
+		await expect(button("My books")).toHaveAttribute("aria-pressed", "true");
+		await nextStory(page);
+		await expect(readPassage).toHaveAttribute("href", /\/source-1$/);
+		const position = () =>
+			page.evaluate(
+				() =>
+					Object.entries(localStorage).find(([key]) =>
+						key.startsWith("riffle:private-position:"),
+					)?.[1],
+			);
+		const saved = await position();
+		expect(saved).toBeTruthy();
+		await readPassage.click();
+		await expect(
+			page.locator(".volume-text mark.card-excerpt").first(),
+		).toBeVisible();
+		await page.goBack();
+		await expect(button("My books")).toHaveAttribute("aria-pressed", "true");
+		await expect(readPassage).toHaveAttribute("href", /\/source-1$/);
+		expect(await position()).toBe(saved);
 		await page.goto("/#/library");
 		await button("Liked").click();
 		await expect(page.locator(".cover-grid button")).toHaveCount(1);
@@ -148,7 +167,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await expect(page.locator(".cover-grid button")).toHaveCount(1);
 		await page.locator(".book-record summary").click();
 		await page.getByText("Saved idea 1").click();
-		await expect(page.locator("blockquote")).toContainText(
+		await expect(page.locator(".volume-text mark.card-excerpt")).toContainText(
 			"A small bird stopped at the gate.",
 		);
 		await page.goto("/#/discover");
@@ -162,6 +181,16 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 				.getByRole("button", { name: /Jump to The Quiet Garden/ })
 				.click();
 			await expect(card).toBeVisible();
+			await readPassage.click();
+			await expect(
+				page.locator(".volume-text mark.card-excerpt"),
+			).toBeVisible();
+			await page
+				.locator(".private-volume")
+				.getByRole("button", { name: "Back", exact: true })
+				.click();
+			await expect(button("For you")).toHaveAttribute("aria-pressed", "true");
+			await expect(readPassage).toHaveAttribute("href", /\/source-0$/);
 			await expect(active.locator(".aside-heading")).toHaveText("Up next");
 			await expect(active.locator(".upcoming-books .personal")).toHaveCount(0);
 			await active.locator(".upcoming-books button").first().click();

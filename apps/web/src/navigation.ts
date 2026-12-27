@@ -186,7 +186,10 @@ function subscribe(update: () => void) {
 export function useHash() {
 	return useSyncExternalStore(subscribe, () => rendered ?? location.hash);
 }
-export function openLink(event: MouseEvent<HTMLAnchorElement>) {
+export function openLink(
+	event: MouseEvent<HTMLAnchorElement>,
+	returnTo?: { privateSlot: string; myBooks: boolean },
+) {
 	if (
 		event.defaultPrevented ||
 		event.ctrlKey ||
@@ -200,7 +203,7 @@ export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 	event.preventDefault();
 	if (location.hash === link.hash) return;
 	history.replaceState(
-		{ ...history.state, focus: link.hash, scroll: window.scrollY },
+		{ ...history.state, ...returnTo, focus: link.hash, scroll: window.scrollY },
 		"",
 	);
 	history.pushState(
@@ -211,7 +214,11 @@ export function openLink(event: MouseEvent<HTMLAnchorElement>) {
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 export function exploreImport(id: string) {
-	history.pushState({ riffle: true, privateBook: id }, "", "#/discover");
+	history.pushState(
+		{ riffle: true, privateSlot: id + ":0", myBooks: true },
+		"",
+		"#/discover",
+	);
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 export function changeCard(story: Story | undefined) {

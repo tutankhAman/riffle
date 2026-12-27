@@ -8,6 +8,7 @@ import {
 	type PointerEvent,
 } from "react";
 import { isPrepared, type Story } from "@riffle/core/catalog";
+import { account } from "../account/port";
 import { changeCard } from "../navigation";
 import { useActivity } from "../library/useActivity";
 import { Recall } from "../recall/Recall";
@@ -53,22 +54,23 @@ export function Feed({
 		excerpt: boolean;
 	} | null>(null);
 	const anchor = stories[anchorIndex];
-	const { slots, available, failed } = useCards(discovery);
-	const startBook = discovery && history.state?.privateBook;
-	const [filter, select] = useState(startBook ? "My books" : "For you");
-	const [personal, pick] = useState(startBook ? startBook + ":0" : "");
+	const { slots, available, failed, loaded } = useCards(discovery);
+	const returnTo = discovery && account?.owner ? history.state : null;
+	const [filter, select] = useState(returnTo?.myBooks ? "My books" : "For you");
+	const [personal, pick] = useState<string>(returnTo?.privateSlot ?? "");
+	const restoring = !!personal && !loaded && !failed;
 	const chosen =
 		filter === "Classics"
 			? undefined
 			: (slots.find((s) => s.id === personal) ??
 				(filter === "My books" || !anchor ? slots[0] : undefined));
 	const review = useRecallSlot(
-		discovery && !chosen ? anchor : undefined,
+		discovery && !chosen && !restoring ? anchor : undefined,
 		coasting !== undefined,
 	);
 	useActivity(
 		discovery ? "discover" : "mode",
-		review.active || chosen ? undefined : anchor,
+		review.active || chosen || restoring ? undefined : anchor,
 	);
 	// Only warm the shared reader code after a pause. Passage authorization
 	// and text requests stay in the reader, never in the scrolling feed.
@@ -325,7 +327,7 @@ export function Feed({
 					start.current = null;
 				}}
 			>
-				{!feed.length && filter === "My books" && (
+				{!restoring && !feed.length && filter === "My books" && (
 					<div className="private-empty">
 						{failed
 							? "Couldn’t load your cards."
@@ -343,7 +345,7 @@ export function Feed({
 						return (
 							<div className="snap-space" key={story.id} aria-hidden="true" />
 						);
-					const active = i === index;
+					const active = !restoring && i === index;
 					return (
 						<div
 							className="slide"
@@ -354,7 +356,11 @@ export function Feed({
 							data-active={active}
 						>
 							{"idea" in story ? (
-								<PrivateCard slot={story} active={active} />
+								<PrivateCard
+									slot={story}
+									active={active}
+									myBooks={filter === "My books"}
+								/>
 							) : "recallStory" in story ? (
 								<Recall story={story.recallStory} active={active} />
 							) : (

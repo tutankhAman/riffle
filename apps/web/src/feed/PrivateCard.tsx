@@ -64,41 +64,17 @@ export function useCards(enabled: boolean) {
 	};
 }
 
-export function SavedIdea({
-	owner,
-	id,
-	index,
-}: {
-	owner: string;
-	id: string;
-	index: number;
-}) {
-	const { slots, failed, loaded } = useCards(true);
-	const slot = slots.find(
-		(s) => s.item.id === id && s.owner === owner && s.number === index,
-	);
-	return slot ? (
-		<PrivateCard slot={slot} expanded />
-	) : (
-		<p role="status">
-			{failed || loaded ? "Couldn’t load this idea." : "Opening idea…"}
-		</p>
-	);
-}
 export function PrivateCard({
 	slot,
-	active = true,
-	expanded = false,
+	active,
+	myBooks,
 }: {
 	slot: Slot;
-	active?: boolean;
-	expanded?: boolean;
+	active: boolean;
+	myBooks: boolean;
 }) {
 	const { owner, item, idea, number } = slot;
 	const [state, set] = useState(() => marks(owner, item.id));
-	const [show, reveal] = useState(expanded);
-	const [recall, ask] = useState(false);
-	const [answer, check] = useState(false);
 	const { locale, copy, notice, waiting } = useCardLanguage(active, item.id, {
 		owner,
 		number,
@@ -177,77 +153,18 @@ export function PrivateCard({
 					<strong>{item.title}</strong>
 					{d.author && <span>{d.author}</span>}
 				</div>
-				{show ? (
-					<div className="private-passage">
-						<p lang={copy ? lang : "en"}>{copy?.reveal ?? idea.reveal}</p>
-						<blockquote>
-							“{idea.quote}”
-							<cite>
-								{idea.chapter || item.title} · ¶ {idea.block + 1}
-							</cite>
-						</blockquote>
-						<div className="continue">
-							<a
-								className="primary"
-								onClick={openLink}
-								href={"#/imports/" + item.id + "/source-" + number}
-							>
-								Read in context <ArrowRight />
-							</a>
-							{actions}
-						</div>
-						{recall ? (
-							<>
-								<p lang={copy ? lang : "en"}>{copy?.prompt ?? idea.prompt}</p>
-								{answer ? (
-									<p lang={copy ? lang : "en"}>{copy?.answer ?? idea.answer}</p>
-								) : (
-									<button
-										type="button"
-										onClick={() => {
-											check(true);
-											update({
-												recalled: [
-													...new Set([
-														...marks(owner, item.id).recalled,
-														number,
-													]),
-												],
-											});
-										}}
-									>
-										Show answer
-									</button>
-								)}
-							</>
-						) : (
-							<button type="button" onClick={() => ask(true)}>
-								Test your recall
-							</button>
-						)}
-						{!expanded && (
-							<button type="button" onClick={() => reveal(false)}>
-								Close passage
-							</button>
-						)}
-					</div>
-				) : (
-					<div className="continue">
-						<button
-							type="button"
-							className="primary"
-							onClick={() => {
-								reveal(true);
-								update({
-									seen: [...new Set([...marks(owner, item.id).seen, number])],
-								});
-							}}
-						>
-							Reveal idea <ArrowRight />
-						</button>
-						{actions}
-					</div>
-				)}
+				<div className="continue">
+					<a
+						className="primary"
+						href={"#/imports/" + item.id + "/source-" + number}
+						onClick={(event) => {
+							openLink(event, { privateSlot: slot.id, myBooks });
+						}}
+					>
+						Read passage <ArrowRight aria-hidden="true" />
+					</a>
+					{actions}
+				</div>
 			</div>
 		</article>
 	);

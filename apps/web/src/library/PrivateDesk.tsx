@@ -104,7 +104,7 @@ export function PrivateDesk({
 						</summary>
 						{state.saved.map((index) => (
 							<div key={index}>
-								<a href={base + "/idea-" + index} onClick={openLink}>
+								<a href={base + "/source-" + index} onClick={openLink}>
 									Saved idea {index + 1}
 								</a>
 								<button
