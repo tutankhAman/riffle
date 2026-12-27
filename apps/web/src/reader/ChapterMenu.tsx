@@ -101,22 +101,44 @@ function ReaderMenu({
 	children: (close: () => void) => ReactNode;
 }) {
 	const dialog = useRef<HTMLDialogElement>(null);
+	const button = useRef<HTMLButtonElement>(null);
 	const id = useId();
 	const [open, setOpen] = useState(false);
 	useLayoutEffect(() => {
 		const panel = dialog.current;
 		if (!open || !panel) return;
 		panel.showModal();
+		const anchor = button.current;
+		const toolbar = anchor?.closest(".volume-bar");
+		const anchored =
+			anchor && toolbar && panel.matches(".volume-bar > .language-menu");
+		const position = () => {
+			if (!anchored) return;
+			const box = anchor.getBoundingClientRect();
+			panel.style.setProperty("--language-top", box.bottom + 6 + "px");
+			panel.style.setProperty("--language-left", box.left + "px");
+		};
+		position();
 		const item = panel.querySelector<HTMLButtonElement>(
 			'[aria-current="location"]',
 		);
 		item?.focus({ preventScroll: true });
 		item?.scrollIntoView({ block: "center" });
+		if (!anchored) return;
+		const observer = new ResizeObserver(position);
+		observer.observe(toolbar);
+		observer.observe(anchor);
+		window.addEventListener("resize", position);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("resize", position);
+		};
 	}, [open]);
 	return (
 		<>
 			<button
 				type="button"
+				ref={button}
 				className={style}
 				aria-label={label}
 				aria-haspopup="dialog"

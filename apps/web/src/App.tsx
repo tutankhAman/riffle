@@ -33,6 +33,7 @@ import { LibraryView } from "./library/Library";
 import { ReadingStats } from "./profile/ReadingStats";
 import {
 	discoverLanguage,
+	languagePreference,
 	narrationLanguages,
 	narrationLocales,
 } from "@riffle/core/languages";
@@ -431,47 +432,26 @@ function Shell({ selection }: { selection?: Selection }) {
 						<Type aria-hidden="true" /> Large text
 					</button>
 					{prepared ? (
-						(["discoverLocale", "narrationLocale"] as const).map((field) => {
-							const discover = field === "discoverLocale";
-							return (
-								<label key={field} className="setting">
-									{discover ? (
-										<Languages aria-hidden="true" />
-									) : (
-										<AudioLines aria-hidden="true" />
-									)}
-									{discover ? "Discover language" : "Narration language"}
-									<select
-										value={
-											discover
-												? discoverLanguage(taste)
-												: (taste.narrationLocale ?? "en")
-										}
-										onChange={(event) => {
-											const locale = narrationLocales.find(
-												(code) => code === event.currentTarget.value,
-											);
-											if (locale)
-												setTaste(
-													discover
-														? {
-																...taste,
-																discoverLocale: locale,
-																hindi: locale === "hi",
-															}
-														: { ...taste, narrationLocale: locale },
-												);
-										}}
-									>
-										{narrationLocales.map((code) => (
-											<option key={code} value={code}>
-												{narrationLanguages[code]}
-											</option>
-										))}
-									</select>
-								</label>
-							);
-						})
+						<label className="setting">
+							<Languages aria-hidden="true" />
+							Reading and Discover language
+							<select
+								value={discoverLanguage(taste)}
+								onChange={(event) => {
+									const locale = narrationLocales.find(
+										(code) => code === event.currentTarget.value,
+									);
+									if (locale)
+										setTaste({ ...taste, ...languagePreference(locale) });
+								}}
+							>
+								{narrationLocales.map((code) => (
+									<option key={code} value={code}>
+										{narrationLanguages[code]}
+									</option>
+								))}
+							</select>
+						</label>
 					) : (
 						<>
 							<button

@@ -4,6 +4,7 @@ import {
 	narrationLanguages,
 	narrationLocales,
 	discoverLanguage,
+	languagePreference,
 	type NarrationLocale,
 } from "@riffle/core/languages";
 import { update, useSession } from "../library/session";
@@ -20,9 +21,7 @@ export function CardLanguage({ locale }: { locale: NarrationLocale }) {
 					...data,
 					taste: {
 						...data.taste,
-						discoverLocale: code,
-						hindi: code === "hi",
-						narrateHindi: code === "hi",
+						...languagePreference(code),
 					},
 				}));
 			}}

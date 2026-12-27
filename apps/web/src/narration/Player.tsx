@@ -1,3 +1,4 @@
+import { discoverLanguage } from "@riffle/core/languages";
 import { BookPlayer } from "./BookPlayer";
 import { account } from "../account/port";
 import { useListen, usePlayback } from "./usePlayback";
@@ -24,7 +25,7 @@ export function switchText() {
 }
 type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
-	const locale = currentData().taste.narrationLocale ?? "en";
+	const locale = discoverLanguage(currentData().taste);
 	if (isPrepared(story))
 		return import.meta.env?.VITE_RIFFLE_READER_ONLY === "true" ||
 			layer === "hook" ? null : (

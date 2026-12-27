@@ -1,5 +1,6 @@
 import {
 	discoverLanguage,
+	languagePreference,
 	narrationLocales,
 	narrationLanguages,
 } from "@riffle/core/languages";
@@ -118,15 +119,15 @@ export function Tastes({
 				change={(genres) => edit({ ...draft, genres })}
 			/>
 			<section className="setup-options">
-				<div>
-					<h2>Discover language</h2>
-					<div
-						className="setup-switch"
-						role="group"
-						aria-label="Discover language"
-					>
-						{(prepared ? narrationLocales : narrationLocales.slice(0, 2)).map(
-							(code) => (
+				{!prepared && (
+					<div>
+						<h2>Discover language</h2>
+						<div
+							className="setup-switch"
+							role="group"
+							aria-label="Discover language"
+						>
+							{narrationLocales.slice(0, 2).map((code) => (
 								<button
 									type="button"
 									key={code}
@@ -142,10 +143,10 @@ export function Tastes({
 								>
 									{narrationLanguages[code]}
 								</button>
-							),
-						)}
+							))}
+						</div>
 					</div>
-				</div>
+				)}
 				<div>
 					<h2>Discover text size</h2>
 					<div
@@ -167,10 +168,12 @@ export function Tastes({
 				</div>
 			</section>
 			<section className="setup-language">
-				<h2>Narration language</h2>
+				<h2>{prepared ? "Reading language" : "Narration language"}</h2>
 				<p>
-					Choose a listening language for all books. Sarvam translates passages
-					as you listen. Translation and audio use your server’s budget.
+					{prepared
+						? "Choose the language for cards, books, narration and Pico."
+						: "Choose a listening language for all books."}{" "}
+					Translation and audio use your server’s budget.
 				</p>
 				<div role="group" aria-label="Narration language">
 					{narrationLocales.map((code) => (
@@ -178,8 +181,19 @@ export function Tastes({
 							type="button"
 							key={code}
 							aria-label={narrationLanguages[code] + " narration"}
-							aria-pressed={(draft.narrationLocale ?? "en") === code}
-							onClick={() => edit({ ...draft, narrationLocale: code })}
+							aria-pressed={
+								(prepared
+									? discoverLanguage(draft)
+									: (draft.narrationLocale ?? "en")) === code
+							}
+							onClick={() =>
+								edit({
+									...draft,
+									...(prepared
+										? languagePreference(code)
+										: { narrationLocale: code }),
+								})
+							}
 						>
 							{narrationLanguages[code]}
 						</button>

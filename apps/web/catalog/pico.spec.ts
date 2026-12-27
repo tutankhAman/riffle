@@ -1,0 +1,391 @@
+import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { withReader, syntheticMic } from "./reader-session";
+
+const path = "/#/volume/pride-and-prejudice-v1-1/0";
+const button = (p: Page, name: string) =>
+	p.getByRole("button", { name, exact: true });
+const response =
+	JSON.stringify({
+		answer: "The neighbours are interested in his wealth.",
+		sources: [{ ordinal: 0, chapter: "Chapter 1" }],
+	}) + "\n";
+test.beforeEach(async ({ page }) => {
+	await page.route("**/v1/pico/features", (r) =>
+		r.fulfill({ json: { guest: true, text: true, voice: true } }),
+	);
+});
+test("Pico preserves book geometry, quotes a selection and follows a source", async ({
+	page,
+}) => {
+	let requests = 0;
+	await page.route("**/v1/pico", (r) => {
+		const body = r.request().postDataJSON();
+		expect(body.selection).toBe("good fortune");
+		expect(body.end).toBe(89);
+		expect(body.privateBook).toBe(false);
+		expect(body.voice).toBe(false);
+		expect(body.history).toHaveLength(requests++);
+		return r.fulfill({ body: response });
+	});
+	await page.goto(path);
+	const p = page.locator('[data-volume="0"]');
+	await expect(p).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const geometry = () =>
+		page
+			.locator(".volume-text")
+			.evaluate((el) => [
+				el.scrollTop,
+				el.scrollLeft,
+				el.clientWidth,
+				el.clientHeight,
+			]);
+	const initial = await geometry();
+	await p.evaluate((el) => {
+		const node = el.firstChild!;
+		const range = new Range();
+		const at = node.textContent!.indexOf("good fortune");
+		range.setStart(node, at);
+		range.setEnd(node, at + 12);
+		getSelection()!.removeAllRanges();
+		getSelection()!.addRange(range);
+	});
+	await expect(page.locator(".selection-actions")).toBeVisible();
+	await button(page, "Ask Pico").click();
+	await expect(page.locator(".pico-panel blockquote")).toHaveText(
+		"good fortune",
+	);
+	expect(await geometry()).toEqual(initial);
+	await button(page, "Explain this passage").click();
+	await expect(page.locator(".pico-source")).toBeVisible();
+	await page.getByLabel("Message Pico").fill("What tells us that?");
+	await button(page, "Send message").click();
+	await expect(page.locator(".pico-source")).toHaveCount(2);
+	await page.keyboard.press("Escape");
+	await expect(page.locator(".pico-panel")).toHaveCount(0);
+	expect(await geometry()).toEqual(initial);
+	expect(requests).toBe(2);
+});
+test("Pico stays inside the reader controls and streams incremental text without reflow", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const send = window.fetch;
+		window.fetch = Object.assign(
+			async (input: RequestInfo | URL, init?: RequestInit) => {
+				if (input !== "/v1/pico") return send(input, init);
+				return new Response(
+					new ReadableStream({
+						start(c) {
+							const write = (obj: object) =>
+								c.enqueue(new TextEncoder().encode(JSON.stringify(obj) + "\n"));
+							write({ partial: "The first words" });
+							document.addEventListener(
+								"finish-pico",
+								() => {
+									write({
+										answer: "The first words of the book.",
+										sources: [{ ordinal: 0, chapter: "Chapter 1" }],
+									});
+									c.close();
+								},
+								{ once: true },
+							);
+						},
+					}),
+				);
+			},
+			send,
+		);
+	});
+	await page.goto(path);
+	await expect(button(page, "Ask Pico")).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const launch = await button(page, "Ask Pico").boundingBox();
+	const book = await page.locator(".volume-text").boundingBox();
+	expect(
+		launch!.x >= book!.x + book!.width || launch!.y >= book!.y + book!.height,
+	).toBe(true);
+	const { width, height } = page.viewportSize()!;
+	await page.mouse.click(width / 2, height / 2);
+	await expect(page.locator(".pico-trigger")).toBeHidden();
+	await page.mouse.click(width / 2, height / 2);
+	await button(page, "Ask Pico").click();
+	await button(page, "Explain this passage").click();
+	await expect(page.locator(".pico-turn.bot p")).toHaveText("The first words");
+	const rect = await page.locator(".pico-panel form").boundingBox();
+	await page.evaluate(() => document.dispatchEvent(new Event("finish-pico")));
+	await expect(page.locator(".pico-turn.bot p")).toHaveText(
+		"The first words of the book.",
+	);
+	expect(await page.locator(".pico-panel form").boundingBox()).toEqual(rect);
+	await page.locator(".pico-source").click();
+	await expect(page.locator(".pico-panel")).toHaveCount(0);
+	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+});
+test("Pico private books ask permission before sending any excerpts", async ({
+	page,
+	baseURL,
+}) => {
+	page.setDefaultTimeout(6500);
+	await withReader(page, baseURL, async (owner) => {
+		const id = crypto.randomUUID();
+		await page.route("**/v1/me/imports/" + id, (r) =>
+			r.fulfill({
+				json: {
+					id,
+					title: "Notebook",
+					stage: "ready",
+					format: "epub",
+					blocks: [{ text: "A quiet morning here.", chapter: "Morning" }],
+				},
+			}),
+		);
+		let calls = 0;
+		await page.route("**/v1/pico", (r) => {
+			calls++;
+			expect(r.request().headers()["x-reader"]).toBe(owner);
+			expect(r.request().headers()["x-pico-consent"]).toBe("sarvam");
+			expect(r.request().postDataJSON()).toMatchObject({
+				privateBook: true,
+				edition: id,
+				language: "hi",
+			});
+			return r.fulfill({ body: response });
+		});
+		await page.goto("/#/imports/" + id);
+		await button(page, "Ask Pico").click();
+		await expect(button(page, "Explain this passage")).toBeDisabled();
+		await expect(button(page, "Talk to Pico")).toBeDisabled();
+		expect(calls).toBe(0);
+		await page.locator(".pico-consent input").click();
+		await page.getByLabel("Pico language").selectOption("hi");
+		await button(page, "इस अंश को समझाओ।").click();
+		await expect(page.locator(".pico-source")).toBeVisible();
+		expect(calls).toBe(1);
+		await button(page, "Close Pico").click();
+		await button(page, "Ask Pico").click();
+		await expect(page.locator(".pico-consent input")).not.toBeChecked();
+	});
+});
+test("voice keeps both speakers beyond a minute, ignores silent frames and releases the mic", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	await page.clock.install();
+	await page.addInitScript(() => {
+		const create = AudioContext.prototype.createOscillator;
+		AudioContext.prototype.createOscillator = function () {
+			const osc = create.call(this);
+			osc.frequency.value = 0;
+			return osc;
+		};
+	});
+	let ws: WebSocketRoute | undefined;
+	let renewals = 0;
+	let ticket = crypto.randomUUID();
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
+		ws = s;
+		s.onMessage(() => {});
+	});
+	await page.route("**/v1/pico/minute", (r) => {
+		expect(r.request().headers()["x-pico-minute"]).toBe(ticket);
+		renewals++;
+		ticket = crypto.randomUUID();
+		return r.fulfill({ status: 204, headers: { "x-pico-minute": ticket } });
+	});
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: ticket,
+				question: "What’s on your mind?",
+				variables: { book_title: "Pride and Prejudice" },
+				language: "en",
+			},
+		}),
+	);
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await button(page, "Talk to Pico").click();
+	expect(
+		await page.evaluate(() => sessionStorage.getItem("started")),
+	).toBeNull();
+	await button(page, "Start voice call").click();
+	await expect(page.getByText("Listening…")).toBeVisible();
+	const say = (role: string, content: string) =>
+		ws!.send(
+			JSON.stringify({ type: "server.event.transcription", role, content }),
+		);
+	for (let i = 1; i <= 3; i++) {
+		if (i === 3) {
+			const renewed = page.waitForResponse("**/v1/pico/minute");
+			await page.clock.runFor(15500);
+			await renewed;
+			await page.clock.runFor(5500);
+		} else await page.clock.runFor(21000);
+		say("user", "Question " + i);
+		say("bot", "Reply " + i);
+		await expect(page.getByText("Reply " + i)).toBeVisible();
+	}
+	expect(renewals).toBe(1);
+	await expect(page.locator(".pico-turn")).toHaveCount(6);
+	await page.clock.runFor(50000);
+	say("bot", "Still there?");
+	ws!.send(
+		JSON.stringify({
+			type: "server.media.audio_chunk",
+			sample_rate: 8000,
+			status: "pending",
+			audio_base64: "/3//fw==",
+		}),
+	);
+	const renewed = page.waitForResponse("**/v1/pico/minute");
+	await page.clock.runFor(4500);
+	await renewed;
+	await page.clock.runFor(6500);
+	await expect(
+		page.getByText("Call ended after a minute of silence."),
+	).toBeVisible();
+	expect(await page.evaluate(() => sessionStorage.getItem("released"))).toBe(
+		"ended",
+	);
+});
+
+test("an interrupted stream restores the draft and long words stay inside the pane", async ({
+	page,
+}) => {
+	let first = true;
+	await page.route("**/v1/pico", (route) => {
+		if (first) {
+			first = false;
+			return route.fulfill({ body: response });
+		}
+		return route.fulfill({ body: '{"partial":"Reading"}\n{"error":true}\n' });
+	});
+	await page.goto("/#/volume/meditations-v1-1/0");
+	await button(page, "Ask Pico").click();
+	await button(page, "Explain this passage").click();
+	await expect(page.locator(".pico-turn.bot")).toContainText("wealth");
+	const draft = page.getByLabel("Message Pico");
+	const question = "Which idea is this? " + "अ".repeat(500);
+	await draft.fill(question);
+	await button(page, "Send message").click();
+	await expect(page.locator(".pico-notice")).toContainText("retry");
+	await expect(draft).toHaveValue(question);
+	await expect(page.locator(".pico-turn")).toHaveCount(2);
+	await expect(page.locator(".pico-turn.bot")).toContainText("wealth");
+	expect(
+		await page
+			.locator(".pico-panel")
+			.evaluate((el) => el.scrollWidth - el.clientWidth),
+	).toBe(0);
+});
+test("closing Pico cancels the live session and does not retain the conversation", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (socket) =>
+		socket.onMessage((raw) => {
+			if (JSON.parse(raw.toString()).type === "client.action.interaction_start")
+				socket.send(
+					JSON.stringify({
+						type: "server.event.transcription",
+						role: "user",
+						content: "One private question",
+					}),
+				);
+		}),
+	);
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
+				question: "What’s on your mind?",
+				variables: { book_title: "Meditations" },
+				language: "en",
+			},
+		}),
+	);
+	await page.goto("/#/volume/meditations-v1-1/0");
+	await button(page, "Ask Pico").click();
+	await button(page, "Talk to Pico").click();
+	await button(page, "Start voice call").click();
+	await expect(page.getByText("One private question")).toBeVisible();
+	await button(page, "Close Pico").click();
+	await expect
+		.poll(() => page.evaluate(() => sessionStorage.getItem("released")))
+		.toBe("ended");
+	await button(page, "Ask Pico").click();
+	await expect(page.getByText("One private question")).toHaveCount(0);
+});
+
+test("Pico greets without calling Sarvam, fades, repeats and respects dismissal", async ({
+	page,
+}) => {
+	await page.clock.install();
+	let traffic = 0;
+	page.on("request", (req) => {
+		if (req.url().includes("/v1/pico")) traffic++;
+	});
+	await page.goto(path);
+	await expect(page.locator(".pico-trigger")).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const measure = () =>
+		page
+			.locator(".volume-text")
+			.evaluate((el) => [
+				el.clientWidth,
+				el.clientHeight,
+				el.scrollLeft,
+				el.scrollTop,
+			]);
+	const before = await measure();
+	await page.clock.fastForward(1200);
+	await expect(button(page, "Let’s talk!")).toBeVisible();
+	const dock = page.locator(".audio-dock");
+	if (await dock.isVisible()) {
+		const audio = await dock.boundingBox(),
+			prompt = await page.locator(".pico-invite").boundingBox();
+		expect(audio!.x + audio!.width).toBeLessThanOrEqual(prompt!.x);
+	}
+	await page.clock.fastForward(8000);
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	expect(await measure()).toEqual(before);
+	await page.clock.fastForward(171500);
+	await expect(button(page, "Curious?")).toBeVisible();
+	await button(page, "Dismiss Pico prompts").click();
+	await page.clock.fastForward(180100);
+	expect(traffic).toBe(0);
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	await expect(button(page, "Ask Pico")).toBeVisible();
+	expect(await measure()).toEqual(before);
+});
+test("a greeting can open chat and a selection suppresses it", async ({
+	page,
+}) => {
+	await page.goto(path);
+	await button(page, "Let’s talk!").click();
+	await expect(page.getByRole("dialog", { name: "Ask Pico" })).toBeVisible();
+	await button(page, "Close Pico").click();
+	await page.goto("/#/volume/meditations-v1-1/0");
+	await expect(button(page, "Let’s talk!")).toBeVisible();
+	await page.locator('[data-volume="0"]').evaluate((p) => {
+		const range = document.createRange();
+		range.selectNodeContents(p);
+		getSelection()!.removeAllRanges();
+		getSelection()!.addRange(range);
+	});
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	await expect(page.locator(".selection-actions")).toBeVisible();
+});
+
+test("Pico opens beside a chapter heading on short landscape screens", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 640, height: 320 });
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await expect(page.locator(".pico-panel")).toBeVisible();
+});

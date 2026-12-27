@@ -1,3 +1,4 @@
+import { queueReaderTour } from "../reader/tourState";
 import { flushSync } from "react-dom";
 import { useAccountAction } from "./useAccountAction";
 import { expandCard } from "./expandCard";
@@ -230,7 +231,10 @@ export default function Login() {
 									);
 									return;
 								}
-								if (signup) preloadGenreCovers();
+								if (signup) {
+									queueReaderTour(result.data.user.id);
+									preloadGenreCovers();
+								}
 								const next = await identify();
 								if (!next) throw new Error("Missing account");
 								const previous = await readGuest();

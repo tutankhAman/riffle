@@ -55,7 +55,9 @@ export function site(root: string) {
 	})) {
 		if (
 			entry.isFile() &&
-			/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|webp|mp3|woff2?)$/.test(entry.name)
+			/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|png|svg|webp|mp3|woff2?)$/.test(
+				entry.name,
+			)
 		)
 			add("/assets/" + entry.name, "assets/" + entry.name);
 	}

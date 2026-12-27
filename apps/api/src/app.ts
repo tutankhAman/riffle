@@ -1,3 +1,4 @@
+import { picoRoutes } from "./pico";
 import { voiceConfig } from "./conversation";
 import { coworkRoutes } from "./weekly";
 import { readingKey } from "./readingBudget";
@@ -171,6 +172,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 			conversation: Boolean(voiceConfig()),
 		}))
 		.use(coworkRoutes(db))
+		.use(picoRoutes(db, auth, origin))
 		.use(comparisonRoutes(db, auth, origin))
 		.use(directoryRoutes(db))
 		.use(feedRoutes(db, auth))

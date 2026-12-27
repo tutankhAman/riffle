@@ -1,3 +1,4 @@
+import type { NarrationLocale } from "@riffle/core/languages";
 import {
 	conversationQuestion,
 	followUp,
@@ -16,12 +17,14 @@ type VoiceConfig = {
 	version: number;
 	key: string;
 };
-export function voiceConfig(): VoiceConfig | undefined {
-	const org = process.env.RIFFLE_VOICE_ORG;
-	const workspace = process.env.RIFFLE_VOICE_WORKSPACE;
-	const app = process.env.RIFFLE_VOICE_APP;
-	const version = Number(process.env.RIFFLE_VOICE_VERSION);
-	const key = process.env.RIFFLE_VOICE_KEY;
+export function voiceConfig(companion = false): VoiceConfig | undefined {
+	const env = process.env;
+	const prefix = companion ? "RIFFLE_COMPANION_" : "RIFFLE_VOICE_";
+	const org = env[prefix + "ORG"];
+	const workspace = env[prefix + "WORKSPACE"];
+	const app = env[prefix + "APP"];
+	const version = Number(env[prefix + "VERSION"]);
+	const key = env[prefix + "KEY"];
 	const valid = (id: string) => /^[a-zA-Z0-9_-]{1,128}$/.test(id);
 	if (
 		!process.env.CI &&
@@ -44,7 +47,7 @@ export function voiceConfig(): VoiceConfig | undefined {
 export async function signConversation(
 	config: VoiceConfig,
 	question: string,
-	language: ConversationLanguage,
+	language: NarrationLocale,
 	signal: AbortSignal,
 	send: (req: Request) => Promise<Response> = (req) => fetch(req),
 ) {
@@ -89,7 +92,8 @@ export async function signConversation(
 	return {
 		url: session.url + (session.url.includes("?") ? "&" : "?") + params,
 		question,
-		followUp: followUp[language],
+		followUp:
+			language === "en" || language === "hi" ? followUp[language] : undefined,
 		language,
 	};
 }

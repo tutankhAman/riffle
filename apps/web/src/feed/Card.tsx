@@ -7,7 +7,6 @@ import { cardTheme } from "./cardTheme";
 import { coverUrl } from "./covers";
 import { illustration } from "./illustrations";
 import { useState } from "react";
-import { useSession } from "../library/session";
 import { useMedia } from "../useMedia";
 import { usePreview } from "../library/usePreview";
 
@@ -93,10 +92,10 @@ export function Card({
 	onSave: () => void;
 }) {
 	const [speaker, setSpeaker] = useState<HTMLDivElement | null>(null);
-	const { hindi } = useSession().data.taste;
 	const localized = useCardLanguage(active && isPrepared(story), story.id);
 	const translation = translations[story.id];
-	const copy = hindi && translation?.hook ? translation : story;
+	const copy =
+		localized.locale === "hi" && translation?.hook ? translation : story;
 	const translated = copy !== story;
 	// A Hindi card may be a single sentence. Split only at an existing sentence boundary.
 	const split =

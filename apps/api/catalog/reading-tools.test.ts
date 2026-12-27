@@ -1,3 +1,5 @@
+import { picoSource } from "../src/pico";
+import { directory } from "../src/directory";
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { connect, tables } from "@riffle/db";
 import { empty, dayKey } from "@riffle/core/library";
@@ -135,6 +137,16 @@ test("a private passage requires its owner, fresh consent and a ready import", a
 		stage: "ready",
 		blocks: [{ text }],
 	});
+	const query = {
+		edition,
+		idea: edition,
+		block: 0,
+		question: "Explain",
+		selection: "",
+		privateBook: true,
+	};
+	expect(await picoSource(db, query, b.userId)).toBeUndefined();
+	expect((await picoSource(db, query, a.userId))?.rows[0]?.text).toBe(text);
 	for (const [headers, status] of [
 		[{}, 404],
 		[a.headers, 403],
@@ -318,4 +330,105 @@ test("expired jobs and suggestions for a cleared history cannot change Stats", a
 	expect(
 		(await (await call(week, undefined, b.headers)).json()).choice,
 	).toBeNull();
+});
+
+test("Pico requires private consent and matching reader before any provider request", async () => {
+	const a = await reader();
+	const body = {
+		edition: crypto.randomUUID(),
+		idea,
+		privateBook: true,
+		block: 0,
+		end: 12,
+		selection: "",
+		question: "Who is Mira?",
+		history: [],
+		language: "en",
+		voice: false,
+	};
+	const path = "/v1/pico";
+	expect((await call(path, body)).status).toBe(401);
+	expect((await call(path, body, a.headers)).status).toBe(403);
+	const headers = { ...a.headers, "x-pico-consent": "sarvam" };
+	for (const voice of [false, true]) {
+		expect(
+			(
+				await call(
+					path,
+					{ ...body, voice },
+					{ ...headers, origin: "https://other.invalid" },
+				)
+			).status,
+		).toBe(403);
+		expect(
+			(
+				await call(
+					path,
+					{ ...body, voice },
+					{ ...headers, "x-reader": "other" },
+				)
+			).status,
+		).toBe(403);
+		expect((await call(path, { ...body, voice }, headers)).status).toBe(503);
+	}
+	expect(
+		(await call(path, { ...body, selection: "x".repeat(1401) }, headers))
+			.status,
+	).toBe(400);
+});
+
+test("Pico resolves every complete catalog book and rejects mismatched anchors", async () => {
+	const entries = new Map(
+		(await directory(db))
+			.filter((item) => item.access === "complete")
+			.map((item) => [item.editionId, item]),
+	);
+	expect(entries.size).toBeGreaterThan(1);
+	for (const [edition, item] of entries) {
+		const body = {
+			edition,
+			idea: item.id,
+			privateBook: false,
+			block: 0,
+			question: "What happens?",
+			selection: "",
+		};
+		const source = await picoSource(db, body);
+		expect(source?.title).toBe(item.title);
+		expect(source?.rows.map((r) => r.ordinal)).toEqual([0]);
+	}
+	const [a, b] = [...entries.values()];
+	expect(
+		await picoSource(db, {
+			edition: a!.editionId,
+			idea: b!.id,
+			block: 0,
+			privateBook: false,
+			question: "",
+			selection: "",
+		}),
+	).toBeUndefined();
+});
+
+test("voice renewals are scoped, time bounded and consumed once across concurrent requests", async () => {
+	const { issueMinute, claimMinute } = await import("../src/picoMinutes");
+	const { sql } = await import("drizzle-orm");
+	const a = await reader(),
+		b = await reader();
+	const token = await issueMinute(db, a.userId);
+	expect(await claimMinute(db, a.userId, token)).toBeUndefined();
+	await db.execute(sql`update pico_minutes set due=now() where token=${token}`);
+	expect(await claimMinute(db, b.userId, token)).toBeUndefined();
+	expect(await claimMinute(db, undefined, token)).toBeUndefined();
+	const claimed = await Promise.all(
+		Array.from({ length: 6 }, () => claimMinute(db, a.userId, token)),
+	);
+	const next = claimed.filter(Boolean);
+	expect(next).toHaveLength(1);
+	expect(await claimMinute(db, a.userId, token)).toBeUndefined();
+	await db.execute(
+		sql`update pico_minutes set due=now()-interval '40 seconds' where token=${next[0]}`,
+	);
+	expect(await claimMinute(db, a.userId, next[0]!)).toBeUndefined();
+	expect((await call("/v1/pico/minute", {}, a.headers)).status).toBe(400);
 });

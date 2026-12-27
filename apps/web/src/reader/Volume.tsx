@@ -1,7 +1,15 @@
+import { account } from "../account/port";
+import { pendingTour, finishTour } from "./tourState";
+import { ReaderTour } from "./ReaderTour";
+import { Pico } from "../pico/Pico";
 import { PassageTools } from "../notes/PassageTools";
 import { useNotes } from "../notes/store";
 import { currentData } from "../library/session";
-import { languageTag, narrationLanguages } from "@riffle/core/languages";
+import {
+	discoverLanguage,
+	languageTag,
+	narrationLanguages,
+} from "@riffle/core/languages";
 import { ReaderLoader } from "./ReaderLoader";
 import { phoneQuery, useMedia } from "../useMedia";
 import {
@@ -100,6 +108,13 @@ function Pages({
 	intent,
 }: Props) {
 	const phone = useMedia(phoneQuery);
+	const [tour, setTour] = useState(() =>
+		intent === "listen" ? "" : pendingTour(account?.owner),
+	);
+	const closeTour = useCallback(() => {
+		finishTour(tour);
+		setTour("");
+	}, [tour]);
 
 	const [opening] = useState(() => {
 		if ("owner" in story)
@@ -138,6 +153,11 @@ function Pages({
 		story,
 		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
+	const taste = currentData().taste;
+	const preferred =
+		taste.narrationLocale ??
+		taste.discoverLocale ??
+		(taste.hindi ? "hi" : undefined);
 	const translation = useTranslation(
 		story,
 		data,
@@ -145,7 +165,7 @@ function Pages({
 		"owner" in story && story.language === "other"
 			? undefined
 			: (bookLocale ?? "en"),
-		noteId ? undefined : currentData().taste.narrationLocale,
+		noteId ? undefined : preferred,
 		() => {
 			setResumeAudio(playing && !paused);
 			audioPoint.current = null;
@@ -226,6 +246,11 @@ function Pages({
 	const measure = useEffectEvent(() => {
 		const el = text.current;
 		if (!el) return;
+		const paper = el.parentElement!;
+		paper.toggleAttribute(
+			"data-pico-margin",
+			paper.clientWidth - el.offsetWidth >= 440,
+		);
 		scrollIntent.current = false;
 		const anchor =
 			detached || (playing && !prefs.follow) ? place : point.current;
@@ -255,6 +280,7 @@ function Pages({
 			measure();
 		});
 		observer.observe(el);
+		observer.observe(el.parentElement!);
 		const fonts = () => measure();
 		document.fonts.addEventListener("loadingdone", fonts);
 		return () => {
@@ -762,6 +788,17 @@ function Pages({
 							Return to narration
 						</button>
 					)}
+					<Pico
+						language={locale ?? discoverLanguage(taste)}
+						story={story}
+						article={text}
+						data={data}
+						jump={jump}
+						pause={() => audioControl.current?.pause()}
+						quiet={quiet}
+						narrating={playing && !paused}
+						touring={!!tour}
+					/>
 				</div>
 				<div className="volume-footer" inert={quiet}>
 					<button
@@ -779,11 +816,7 @@ function Pages({
 							article={text}
 							data={data}
 							story={story}
-							preferred={
-								translation.locale ??
-								currentData().taste.narrationLocale ??
-								currentData().taste.discoverLocale
-							}
+							preferred={translation.locale ?? preferred}
 							pause={() => audioControl.current?.pause()}
 							showBars={() => hide(false)}
 						/>
@@ -812,6 +845,14 @@ function Pages({
 						<ChevronRight />
 					</button>
 				</div>
+				{data && tour && (
+					<ReaderTour
+						key={phone ? "phone" : "desktop"}
+						phone={phone}
+						paged={paged}
+						close={closeTour}
+					/>
+				)}
 			</div>
 		</FollowNarration>
 	);

@@ -80,6 +80,21 @@ export function useTranslation(
 	const [consent, allow] = useState(false);
 	const [requested, request] = useState<NarrationLocale>();
 	const permission = useRef<HTMLDialogElement>(null);
+	// A saved preference is not permission to send an imported book.
+	const offered = useRef(false);
+	useEffect(() => {
+		if (
+			!data ||
+			!("owner" in story) ||
+			offered.current ||
+			!preferred ||
+			preferred === source
+		)
+			return;
+		offered.current = true;
+		request(preferred);
+		permission.current?.showModal();
+	}, [data, story, preferred, source]);
 	const [lines, setLines] = useState(
 		new Map<number | string, Awaited<ReturnType<typeof translateParagraph>>>(),
 	);
