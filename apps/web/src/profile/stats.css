@@ -1,0 +1,388 @@
+[data-page="stats"] .folio {
+	background: #fffefa;
+}
+.stats-page {
+	container-type: inline-size;
+	font:
+		400 15px / 1.45 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.015em;
+	font-variant-numeric: tabular-nums;
+}
+.stats-page :is(header, .activity-heading, .date-nav, .return-books > div) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.stats-page :is(h1, h2, h3, p) {
+	margin: 0;
+	font-family: inherit;
+}
+.stats-page h1 {
+	font-size: clamp(29px, 4.5cqw, 38px);
+	font-weight: 780;
+	letter-spacing: -0.06em;
+}
+.stats-page h2 {
+	font-size: 22px;
+	font-weight: 720;
+	letter-spacing: -0.045em;
+}
+.stats-page h3 {
+	font-size: 17px;
+	font-weight: 680;
+	letter-spacing: -0.025em;
+}
+.stats-page p {
+	font: inherit;
+	color: var(--muted);
+	font-size: 14px;
+	margin-top: 6px;
+}
+.stats-page a {
+	font-size: 14px;
+}
+.stats-page header a {
+	gap: 3px;
+	color: #335847;
+}
+.stats-page a:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.totals {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px;
+	margin: 22px 0 30px;
+}
+.totals div {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: #e6dff8;
+	color: #42355d;
+	border-radius: 18px;
+	padding: clamp(16px, 2cqw, 28px);
+}
+.totals div:nth-child(2) {
+	background: #dceae1;
+	color: #264d40;
+}
+.totals div:nth-child(3) {
+	background: #fbe7bd;
+	color: #6c421e;
+}
+.totals div:nth-child(4) {
+	background: #f8dfdc;
+	color: #733d44;
+}
+.totals dt {
+	font-size: 14px;
+	font-weight: 600;
+}
+.totals dd {
+	font-size: clamp(27px, 3.2cqw, 44px);
+	font-weight: 680;
+	letter-spacing: -0.055em;
+	line-height: 1.12;
+	margin-top: 12px;
+}
+.totals svg {
+	position: absolute;
+	width: 26%;
+	height: auto;
+	right: 6%;
+	bottom: 13%;
+	opacity: 0.62;
+	transform: rotate(9deg);
+	z-index: -1;
+}
+.totals div:nth-child(2) svg {
+	transform: rotate(-6deg);
+}
+.periods {
+	display: flex;
+	padding: 3px;
+	background: #efeee8;
+	border-radius: 30px;
+}
+.periods button,
+.date-nav button {
+	font-size: 13px;
+	min-height: 36px;
+	border-radius: 24px;
+	padding: 0 17px;
+}
+.periods button[aria-pressed="true"] {
+	background: #254639;
+	color: white;
+}
+.periods button[aria-pressed="false"]:hover,
+.date-nav button:enabled:hover {
+	background: #e4e5da;
+}
+.journal {
+	display: grid;
+	grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+	gap: 18px;
+	margin-top: 16px;
+}
+.journal section {
+	border: 1px solid var(--line);
+	border-radius: 20px;
+	padding: clamp(16px, 2.15cqw, 30px);
+	background: white;
+}
+.journal aside {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+.journal aside h2 {
+	margin-bottom: 14px;
+}
+.journal aside section:first-child {
+	background: #f2f5ed;
+	border-color: #e4ebde;
+}
+.journal aside section + section {
+	background: #f7f4ed;
+}
+.journal .dna {
+	font-size: 14px;
+	grid-template-columns: 1.4fr 1fr 40px;
+	gap: 8px;
+	margin-block: 15px;
+}
+.journal .dna progress {
+	--rust: #58826e;
+}
+.date-nav h3 {
+	margin-right: auto;
+}
+.date-nav button {
+	min-width: 36px;
+	padding: 0 4px;
+}
+.date-nav svg {
+	width: 17px;
+}
+.day-grid,
+.year-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 6px;
+	margin-top: 20px;
+}
+.day-grid > span {
+	text-align: center;
+	font-size: 12px;
+	color: var(--muted);
+	padding-bottom: 5px;
+}
+.year-grid {
+	grid-template-columns: repeat(4, 1fr);
+}
+.day-grid button,
+.year-grid button {
+	flex-direction: column;
+	gap: 0;
+	background: #f6f5f1;
+	border-radius: 10px;
+	min-height: 50px;
+	font-size: 14px;
+	font-weight: 550;
+}
+.year-grid button {
+	min-height: 80px;
+}
+.day-grid small,
+.year-grid small {
+	color: inherit;
+	font-size: 11px;
+}
+.day-grid button[aria-current="date"] {
+	outline: 1px solid #335847;
+	outline-offset: -1px;
+}
+.day-grid button[data-level="1"],
+.year-grid button[data-read="true"] {
+	background: #dfeee4;
+}
+.day-grid button[data-level="2"] {
+	background: #b4d7c4;
+}
+.day-grid button[data-level="3"] {
+	background: #85b69f;
+}
+.day-grid button[aria-pressed="true"] {
+	background: #254639;
+	color: white;
+}
+.stats-page
+	:is(.day-grid, .year-grid)
+	button:is(:enabled:hover, :focus-visible) {
+	outline: 2px solid #518573;
+	outline-offset: 1px;
+}
+.day-detail,
+.return-books > div {
+	padding-top: 16px;
+	margin-top: 18px;
+	border-top: 1px solid var(--line);
+}
+.day-detail p {
+	margin: 0;
+}
+.day-detail a,
+.return-books a:first-child {
+	justify-content: flex-start;
+	gap: 14px;
+	text-align: left;
+}
+.day-detail a {
+	display: flex;
+	margin-top: 12px;
+}
+.day-detail a span:last-child {
+	margin-left: auto;
+	white-space: nowrap;
+}
+.stats-page .jacket {
+	width: 32px;
+	flex: none;
+}
+.return-books {
+	margin-top: 30px;
+}
+.return-books .pill {
+	flex: none;
+}
+@container (max-width: 860px) {
+	.totals {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.totals svg {
+		width: 56px;
+	}
+	.journal {
+		grid-template-columns: 1fr;
+	}
+	.journal aside {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+}
+@container (max-width: 540px) {
+	.stats-page header a {
+		font-size: 12px;
+	}
+	.stats-page header svg {
+		width: 15px;
+	}
+	.stats-page h2 {
+		font-size: 20px;
+	}
+	.totals {
+		gap: 9px;
+		margin: 14px 0 24px;
+	}
+	.totals div {
+		padding: 15px 12px;
+		border-radius: 14px;
+	}
+	.totals dt {
+		font-size: 13px;
+	}
+	.totals dd {
+		font-size: 24px;
+	}
+	.totals svg {
+		width: 34px;
+		right: 6px;
+		top: 41px;
+	}
+	.stats-page .activity-heading {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.periods {
+		width: 100%;
+	}
+	.periods button {
+		flex: 1;
+		padding: 0;
+		min-height: 38px;
+	}
+	.journal,
+	.journal aside {
+		display: grid;
+		grid-template-columns: 100%;
+		gap: 12px;
+	}
+	.journal .calendar {
+		padding: 12px 8px;
+	}
+	.day-grid {
+		gap: 3px;
+	}
+	.day-grid button {
+		min-height: 41px;
+		border-radius: 7px;
+		font-size: 13px;
+	}
+	.day-grid small {
+		font-size: 9px;
+	}
+	.date-nav h3 {
+		font-size: 15px;
+	}
+	.date-nav button {
+		min-width: 32px;
+	}
+	.stats-page .date-nav {
+		gap: 2px;
+	}
+	.calendar p,
+	.day-detail {
+		font-size: 13px;
+	}
+	.return-books > div {
+		flex-wrap: wrap;
+	}
+}
+@container (max-width: 310px) {
+	.totals svg {
+		display: none;
+	}
+	.stats-page header a {
+		display: none;
+	}
+	.day-grid small {
+		display: none;
+	}
+}
+.journal .habits {
+	background: #f1eff9;
+}
+.habits strong {
+	display: block;
+	font-size: 16px;
+	font-weight: 650;
+	margin: 3px 0 10px;
+}
+.habits strong:last-child {
+	margin-bottom: 0;
+}
+.stats-page .journal {
+	align-items: start;
+}
+@container (max-width: 540px) {
+	.stats-page .activity-heading {
+		align-items: flex-start;
+	}
+}

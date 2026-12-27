@@ -12,8 +12,8 @@ test("onboarding tunes discovery without liking samples", async ({
 	await page.getByText("Money and business").click();
 	await page.getByRole("button", { name: "Hindi", exact: true }).click();
 	await page.getByText("Show samples").click();
-	await page.getByText("Pass").click();
-	await page.getByText("Pass").click();
+	await page.getByRole("button", { name: "Pass", exact: true }).click();
+	await page.getByRole("button", { name: "Pass", exact: true }).click();
 	await page.getByText("More like this").click();
 	await page.screenshot({
 		path: info.outputPath("interests.png"),
