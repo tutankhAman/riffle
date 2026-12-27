@@ -9,6 +9,7 @@ import { picoCopy } from "./copy";
 import {
 	useEffect,
 	useLayoutEffect,
+	useEffectEvent,
 	useRef,
 	useState,
 	type RefObject,
@@ -29,7 +30,8 @@ import type { ReadingBook } from "../reader/bookmark";
 import type { WindowData } from "../reader/useBook";
 import { startSession } from "../recall/voiceSession";
 import { readReply, readingFocus, type Focus, type Reference } from "./context";
-import { PicoMark } from "./PicoMark";
+import { PicoMark, useReaderPose, type Pose } from "./PicoMark";
+import { usePanelMotion, usePillMotion } from "./motion";
 import "./pico.css";
 
 type Props = {
@@ -50,13 +52,7 @@ type Features = {
 	text: boolean;
 	voice: boolean;
 };
-const invitations = [
-	"Let’s talk!",
-	"Curious?",
-	"Ask me!",
-	"Chat a bit?",
-	"Paws here?",
-];
+const invitations = ["Recap so far?", "Any questions?", "Talk to Pico"];
 
 function useInvitation(ready: boolean, paused: boolean, touring: boolean) {
 	const [phrase, show] = useState("");
@@ -121,12 +117,20 @@ export function Pico({
 	touring,
 }: Props) {
 	const [focus, set] = useState<Focus>();
+	const [leaving, leave] = useState(false);
+	const motion = usePanelMotion();
+	const surface = usePillMotion();
+	const [revision, renew] = useState(0);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const saved = useRef<Focus | undefined>(undefined);
 	const { phrase, dismiss } = useInvitation(
 		!!data,
 		quiet || narrating || touring || !!focus,
 		touring,
+	);
+	const pose = useReaderPose(
+		article,
+		!!focus || !!phrase || narrating || touring,
 	);
 	function capture() {
 		return article.current && data
@@ -135,6 +139,9 @@ export function Pico({
 	}
 	function open(point = capture()) {
 		if (!point) return;
+		motion.prepare();
+		renew((n) => n + 1);
+		leave(false);
 		pause();
 		dismiss();
 		window.getSelection()?.removeAllRanges();
@@ -143,7 +150,8 @@ export function Pico({
 	if (!data) return null;
 	return (
 		<>
-			<div className="pico-float" inert={quiet || !!focus}>
+			<div className="pico-float" inert={quiet || (!!focus && !leaving)}>
+				<span className="pico-glass" ref={surface} aria-hidden="true" />
 				{phrase && !focus && (
 					<div className="pico-invite" key={phrase}>
 						<button type="button" onClick={() => open()}>
@@ -178,17 +186,20 @@ export function Pico({
 						saved.current = undefined;
 					}}
 				>
-					<PicoMark />
+					<PicoMark pose={pose === "listening" ? "scholar" : pose} />
+					<span className="pico-name">Ask Pico</span>
 				</button>
 			</div>
 			{focus && (
 				<Chat
 					language={language}
-					key={story.editionId}
+					key={story.editionId + revision}
+					enter={motion.enter}
 					story={story}
 					focus={focus}
-					close={() => {
-						set(undefined);
+					close={(panel) => {
+						leave(true);
+						motion.exit(panel, () => set(undefined));
 						requestAnimationFrame(() =>
 							trigger.current?.focus({ preventScroll: true }),
 						);
@@ -204,12 +215,14 @@ function Chat({
 	language: readerLanguage,
 	story,
 	focus,
-	close,
+	enter,
+	close: dismiss,
 	jump,
 }: {
 	story: ReadingBook;
 	focus: Focus;
-	close: () => void;
+	enter: (panel: HTMLDialogElement) => Animation;
+	close: (panel: HTMLDialogElement) => void;
 	jump: Props["jump"];
 	language: NarrationLocale;
 }) {
@@ -251,6 +264,14 @@ function Chat({
 		}
 		return turns;
 	}
+	function close() {
+		const dialog = panel.current;
+		if (!dialog?.open) return;
+		request.current?.abort();
+		session.current?.cancel();
+		dismiss(dialog);
+	}
+	const animateEntry = useEffectEvent(enter);
 	const copy = picoCopy[language];
 	useLayoutEffect(() => {
 		const dialog = panel.current!;
@@ -282,12 +303,13 @@ function Chat({
 			}
 		}
 		resize();
-		dialog.addEventListener("animationend", resize);
+		const entrance = animateEntry(dialog);
+		entrance.onfinish = resize;
 		window.addEventListener("resize", resize);
 		viewport?.addEventListener("resize", resize);
 		viewport?.addEventListener("scroll", resize);
 		return () => {
-			dialog.removeEventListener("animationend", resize);
+			entrance.onfinish = null;
 			window.removeEventListener("resize", resize);
 			viewport?.removeEventListener("resize", resize);
 			viewport?.removeEventListener("scroll", resize);
@@ -425,6 +447,24 @@ function Chat({
 			},
 		});
 	}
+	function chatPose(): Pose {
+		if (voice === "connecting") return "thinking";
+		if (live) return speaking ? "speaking" : "listening";
+		const last = messages.at(-1);
+		if (sending) return last?.text ? "speaking" : "thinking";
+		if (draft || notice) return "listening";
+		if (last?.role === "bot") {
+			// Pico cites only passages up to the current reading position.
+			if (
+				/\b(spoilers?|what happens next|how does .+ end|who dies)\b/i.test(
+					messages.at(-2)?.text ?? "",
+				)
+			)
+				return "shhh";
+			return last.refs?.length ? "eureka" : "speaking";
+		}
+		return focus.selection ? "scholar" : "listening";
+	}
 	const status =
 		voice === "connecting"
 			? "Connecting…"
@@ -502,7 +542,7 @@ function Chat({
 					}}
 				/>
 				<header>
-					<PicoMark />
+					<PicoMark pose={chatPose()} />
 					<h2 tabIndex={-1}>Pico</h2>
 					<div
 						className="pico-modes"

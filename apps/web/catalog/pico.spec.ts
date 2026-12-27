@@ -52,6 +52,10 @@ test("Pico preserves book geometry, quotes a selection and follows a source", as
 	});
 	await expect(page.locator(".selection-actions")).toBeVisible();
 	await button(page, "Ask Pico").click();
+	await expect(page.locator(".pico-panel .pico-mark")).toHaveAttribute(
+		"data-pose",
+		"scholar",
+	);
 	await expect(page.locator(".pico-panel blockquote")).toHaveText(
 		"good fortune",
 	);
@@ -114,11 +118,14 @@ test("Pico stays inside the reader controls and streams incremental text without
 	await button(page, "Text").click();
 	await button(page, "Explain this passage").click();
 	await expect(page.locator(".pico-turn.bot p")).toHaveText("The first words");
+	const mark = page.locator(".pico-panel .pico-mark");
+	await expect(mark).toHaveAttribute("data-pose", "speaking");
 	const rect = await page.locator(".pico-panel form").boundingBox();
 	await page.evaluate(() => document.dispatchEvent(new Event("finish-pico")));
 	await expect(page.locator(".pico-turn.bot p")).toHaveText(
 		"The first words of the book.",
 	);
+	await expect(mark).toHaveAttribute("data-pose", "eureka");
 	expect(await page.locator(".pico-panel form").boundingBox()).toEqual(rect);
 	await page.locator(".pico-source").click();
 	await expect(page.locator(".pico-panel")).toHaveCount(0);
@@ -347,7 +354,7 @@ test("Pico greets without calling Sarvam, fades, repeats and respects dismissal"
 			]);
 	const before = await measure();
 	await page.clock.fastForward(1200);
-	await expect(button(page, "Let’s talk!")).toBeVisible();
+	await expect(button(page, "Recap so far?")).toBeVisible();
 	const dock = page.locator(".audio-dock");
 	if (await dock.isVisible()) {
 		const audio = await dock.boundingBox(),
@@ -358,7 +365,7 @@ test("Pico greets without calling Sarvam, fades, repeats and respects dismissal"
 	await expect(page.locator(".pico-invite")).toHaveCount(0);
 	expect(await measure()).toEqual(before);
 	await page.clock.fastForward(171500);
-	await expect(button(page, "Curious?")).toBeVisible();
+	await expect(button(page, "Any questions?")).toBeVisible();
 	await button(page, "Dismiss Pico prompts").click();
 	await page.clock.fastForward(180100);
 	expect(traffic).toBe(0);
@@ -370,11 +377,11 @@ test("a greeting can open chat and a selection suppresses it", async ({
 	page,
 }) => {
 	await page.goto(path);
-	await button(page, "Let’s talk!").click();
+	await button(page, "Recap so far?").click();
 	await expect(page.getByRole("dialog", { name: "Ask Pico" })).toBeVisible();
 	await button(page, "Close Pico").click();
 	await page.goto("/#/volume/meditations-v1-1/0");
-	await expect(button(page, "Let’s talk!")).toBeVisible();
+	await expect(button(page, "Recap so far?")).toBeVisible();
 	await page.locator('[data-volume="0"]').evaluate((p) => {
 		const range = document.createRange();
 		range.selectNodeContents(p);
@@ -392,6 +399,43 @@ test("Pico opens beside a chapter heading on short landscape screens", async ({
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
 	await expect(page.locator(".pico-panel")).toBeVisible();
+});
+
+test("Pico dozes, wakes and keeps spoilers quiet", async ({ page }) => {
+	await page.clock.install();
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route("**/v1/pico", async (route) => {
+		await gate;
+		await route.fulfill({
+			body:
+				JSON.stringify({
+					answer: "Let’s leave that for the next chapter.",
+					sources: [],
+				}) + "\n",
+		});
+	});
+	await page.goto(path);
+	const mark = page.locator(".pico-trigger .pico-mark");
+	await expect(mark).toBeVisible();
+	await expect(mark).toHaveAttribute("data-pose", "scholar");
+	await page.clock.fastForward(1200);
+	await button(page, "Dismiss Pico prompts").click();
+	await expect(page.locator(".pico-invite")).toHaveCount(0);
+	await page.clock.runFor(250);
+	await page.clock.fastForward(61000);
+	await expect(mark).toHaveAttribute("data-pose", "sleepy");
+	await button(page, "Ask Pico").click();
+	const chat = page.locator(".pico-panel .pico-mark");
+	await expect(chat).toHaveAttribute("data-pose", "listening");
+	await button(page, "Text").click();
+	await page.getByLabel("Message Pico").fill("What happens next?");
+	await button(page, "Send message").click();
+	await expect(chat).toHaveAttribute("data-pose", "thinking");
+	release();
+	await expect(chat).toHaveAttribute("data-pose", "shhh");
 });
 
 test("live captions reconcile both speakers in place and keep the sheet stable", async ({
@@ -635,4 +679,47 @@ test("Pico holds the speaking label across audio gaps and releases it on interru
 	await expect(label).toHaveText("Listening…", { timeout: 400 });
 	await button(page, "End conversation").click();
 	await expect(page.locator(".pico-notice")).toHaveText("Call ended.");
+});
+
+test("the Scholar pill reopens from an interrupted exit and releases modal focus immediately", async ({
+	page,
+}) => {
+	await page.goto(path);
+	const trigger = button(page, "Ask Pico");
+	await expect(trigger).toBeVisible();
+	await expect(trigger.locator(".pico-mark")).toHaveAttribute(
+		"data-pose",
+		"scholar",
+	);
+	const dialog = page.locator("dialog.pico-panel");
+	for (const fraction of [0.3, 0.7]) {
+		await trigger.evaluate((el) => (el as HTMLButtonElement).click());
+		const sample = async (position: number) =>
+			dialog.evaluate((el, t) => {
+				const animation = el.getAnimations()[0]!;
+				animation.pause();
+				animation.currentTime =
+					Number(animation.effect!.getTiming().duration) * t;
+				return Number(getComputedStyle(el).opacity);
+			}, position);
+		const opened = await sample(fraction);
+		await dialog
+			.locator(".volume-icon")
+			.evaluate((el) => (el as HTMLButtonElement).click());
+		const exitStart = await sample(0);
+		expect(exitStart).toBeCloseTo(opened, 2);
+		expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(false);
+		const closing = await sample(fraction);
+		await trigger.evaluate((el) => (el as HTMLButtonElement).click());
+		const reopened = await sample(0);
+		expect(reopened).toBeCloseTo(closing, 2);
+		await page.keyboard.press("Escape");
+		await expect(dialog).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	}
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await trigger.click();
+	await expect(dialog).toHaveCSS("transform", "none");
+	await page.keyboard.press("Escape");
+	await expect(dialog).toHaveCount(0);
 });
