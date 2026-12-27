@@ -16,12 +16,14 @@ type VoiceConfig = {
 	version: number;
 	key: string;
 };
-export function voiceConfig(): VoiceConfig | undefined {
-	const org = process.env.RIFFLE_VOICE_ORG;
-	const workspace = process.env.RIFFLE_VOICE_WORKSPACE;
-	const app = process.env.RIFFLE_VOICE_APP;
-	const version = Number(process.env.RIFFLE_VOICE_VERSION);
-	const key = process.env.RIFFLE_VOICE_KEY;
+export function voiceConfig(companion = false): VoiceConfig | undefined {
+	const env = process.env;
+	const prefix = companion ? "RIFFLE_COMPANION_" : "RIFFLE_VOICE_";
+	const org = env[prefix + "ORG"];
+	const workspace = env[prefix + "WORKSPACE"];
+	const app = env[prefix + "APP"];
+	const version = Number(env[prefix + "VERSION"]);
+	const key = env[prefix + "KEY"];
 	const valid = (id: string) => /^[a-zA-Z0-9_-]{1,128}$/.test(id);
 	if (
 		!process.env.CI &&

@@ -319,3 +319,48 @@ test("expired jobs and suggestions for a cleared history cannot change Stats", a
 		(await (await call(week, undefined, b.headers)).json()).choice,
 	).toBeNull();
 });
+
+test("Pico requires private consent and matching reader before any provider request", async () => {
+	const a = await reader();
+	const body = {
+		edition: crypto.randomUUID(),
+		idea,
+		privateBook: true,
+		block: 0,
+		end: 12,
+		selection: "",
+		question: "Who is Mira?",
+		history: [],
+		language: "en",
+		voice: false,
+	};
+	const path = "/v1/pico";
+	expect((await call(path, body)).status).toBe(401);
+	expect((await call(path, body, a.headers)).status).toBe(403);
+	const headers = { ...a.headers, "x-pico-consent": "sarvam" };
+	for (const voice of [false, true]) {
+		expect(
+			(
+				await call(
+					path,
+					{ ...body, voice },
+					{ ...headers, origin: "https://other.invalid" },
+				)
+			).status,
+		).toBe(403);
+		expect(
+			(
+				await call(
+					path,
+					{ ...body, voice },
+					{ ...headers, "x-reader": "other" },
+				)
+			).status,
+		).toBe(403);
+		expect((await call(path, { ...body, voice }, headers)).status).toBe(503);
+	}
+	expect(
+		(await call(path, { ...body, selection: "x".repeat(1401) }, headers))
+			.status,
+	).toBe(400);
+});

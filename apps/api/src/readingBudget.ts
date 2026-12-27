@@ -20,7 +20,7 @@ export function readingKey() {
 // One atomic daily reservation across hosted instances. Timeouts still count.
 export async function meterReading(
 	db: Database,
-	service: "translate" | "dictate" | "saaras" | "voice",
+	service: "translate" | "dictate" | "saaras" | "voice" | "105b",
 	units: number,
 	amount: number,
 ) {

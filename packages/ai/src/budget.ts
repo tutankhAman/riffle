@@ -122,7 +122,8 @@ export function reserveReading(
 		| "saaras"
 		| "embeddings"
 		| "dubbing"
-		| "voice",
+		| "voice"
+		| "105b",
 	amount: number,
 	path = ".riffle/reading.sqlite",
 	limit = process.env.RIFFLE_READING_LIMIT_INR,
