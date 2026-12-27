@@ -1,0 +1,18 @@
+{
+	"edition": "pride-and-prejudice-v1",
+	"revision": "41210dc5a0d4",
+	"provider": "Sarvam Content Studio",
+	"jobFingerprint": "93f9e9b83fff0f8a",
+	"tracks": [
+		{
+			"locale": "en",
+			"duration": 14,
+			"transcript": "A wealthy stranger rents the house next door. Before anyone has met him, the neighbours have already decided what he needs. A wife. Listen closely to Jane Austen’s opening lines. Whose wishes are we really hearing?"
+		},
+		{
+			"locale": "hi",
+			"duration": 14,
+			"transcript": "बगल का घर एक अमीर अजनबी किराए पर लेता है। बिना मिले ही पड़ोसी तय कर चुके हैं कि उसे क्या चाहिए। एक बीवी। जेन ऑस्टिन की शुरुआती पंक्तियाँ ध्यान से सुनिए। हम असल में किसकी ख़्वाहिश सुन रहे हैं?"
+		}
+	]
+}

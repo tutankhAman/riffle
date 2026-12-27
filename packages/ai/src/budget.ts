@@ -112,3 +112,54 @@ export function reserveSpeech(
 		db.close();
 	}
 }
+
+// Local publication and reader tools share one cumulative ceiling, nested
+// inside the existing cross-service cap. No text or reader IDs enter the ledger.
+export function reserveReading(
+	service:
+		| "translate"
+		| "dictate"
+		| "saaras"
+		| "embeddings"
+		| "dubbing"
+		| "voice",
+	amount: number,
+	path = ".riffle/reading.sqlite",
+	limit = process.env.RIFFLE_READING_LIMIT_INR,
+) {
+	const ceiling = Math.floor(Number(limit) * 1e6);
+	if (
+		!Number.isSafeInteger(ceiling) ||
+		!Number.isSafeInteger(amount) ||
+		amount <= 0 ||
+		ceiling < amount
+	)
+		throw new Error("Reader service budget unavailable");
+	const db = openLedger(
+		path,
+		`pragma busy_timeout=5000;
+	create table if not exists reading_calls(
+	service text not null, amount integer not null, requested_at text default current_timestamp)`,
+	);
+	try {
+		withLocalBudget(path, amount, () =>
+			db
+				.transaction(() => {
+					const row = db
+						.query<{ spent: number }, []>(
+							"select coalesce(sum(amount),0) spent from reading_calls",
+						)
+						.get();
+					if (!row || row.spent + amount > ceiling)
+						throw new Error("Reader service budget exhausted");
+					db.run("insert into reading_calls(service,amount) values(?,?)", [
+						service,
+						amount,
+					]);
+				})
+				.immediate(),
+		);
+	} finally {
+		db.close();
+	}
+}

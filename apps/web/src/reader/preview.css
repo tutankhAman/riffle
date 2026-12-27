@@ -1,0 +1,45 @@
+.book-preview {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	color: var(--ink);
+	margin-top: 0.8rem;
+	gap: 0.2rem 0.85rem;
+	font-size: 0.87rem;
+}
+.book-preview button {
+	border-radius: 2rem;
+	background: var(--wash);
+	padding-inline: 1rem;
+}
+.book-preview button:hover {
+	background: #e2e7dc;
+}
+.book-preview svg {
+	width: 1rem;
+}
+.book-preview label,
+.book-preview summary {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	cursor: pointer;
+}
+.book-preview select,
+.book-preview summary {
+	min-height: 44px;
+}
+.book-preview summary {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	color: var(--muted);
+}
+.book-preview details[open] {
+	flex-basis: 100%;
+}
+.book-preview details p {
+	margin: 0 0 0.75rem;
+	border-left: 2px solid var(--line);
+	padding-left: 1rem;
+	font: 1.15rem / 1.5 var(--serif);
+}

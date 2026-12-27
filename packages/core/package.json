@@ -12,6 +12,8 @@
 		"./hindi": "./src/fixtures/hindi.ts",
 		"./languages": "./src/languages.ts",
 		"./library": "./src/library.ts",
+		"./conversation": "./src/conversation.ts",
+		"./weekly": "./src/weekly.ts",
 		"./sync": "./src/sync.ts"
 	},
 	"scripts": {
