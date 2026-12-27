@@ -483,3 +483,104 @@ test("live captions reconcile both speakers in place and keep the sheet stable",
 	await expect(sheet.locator(".pico-turn")).toHaveCount(2);
 	await expect(page.getByLabel("Message Pico")).toBeVisible();
 });
+
+test("Pico follows the latest reply until the reader scrolls back", async ({
+	page,
+}, info) => {
+	await syntheticMic(page);
+	let ws: WebSocketRoute | undefined;
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
+		ws = s;
+		s.onMessage(() => {});
+	});
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
+				question: "Ready?",
+				variables: { book_title: "Pride and Prejudice" },
+				language: "en",
+			},
+		}),
+	);
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	const sheet = page.locator(".pico-panel"),
+		log = sheet.locator(".pico-log");
+	await expect(sheet).toHaveCSS("transform", "none");
+	const before = await sheet.boundingBox();
+	const shot = async (name: string) => {
+		await page.screenshot({ path: info.outputPath(name + ".png") });
+		expect(await sheet.boundingBox()).toEqual(before);
+	};
+	await shot("ready");
+	await button(page, "Start talking").click();
+	await expect(sheet.locator("h3")).toHaveText("Listening…");
+	await shot("listening");
+	const say = (role: string, content: string, is_final = true) =>
+		ws!.send(
+			JSON.stringify({
+				type: "server.event.transcription",
+				role,
+				content,
+				is_final,
+			}),
+		);
+	const q = "Why does Mrs Bennet care about the new neighbour?";
+	say("user", q, false);
+	await expect(log.locator(".user p")).toHaveText(q);
+	await shot("question");
+	say("user", q);
+	const answer =
+		"She hopes one of her daughters will marry him. His fortune makes him an attractive match.";
+	say("bot", answer);
+	await expect(log.locator(".bot p")).toHaveText("She hopes one");
+	await expect(sheet.locator(".pico-state")).toHaveText("Pico is replying…");
+	await shot("responding");
+	await expect(log.locator(".bot p")).toHaveText(answer);
+	await expect(sheet.locator(".pico-state")).toHaveText("Listening…");
+	await shot("answered");
+	for (let i = 0; i < 8; i++) {
+		say("user", "What about paragraph " + (i + 1) + "?");
+		ws!.send(
+			JSON.stringify({
+				type: "server.media.text_chunk",
+				text: "In this passage, ",
+				status: "pending",
+			}),
+		);
+		ws!.send(
+			JSON.stringify({
+				type: "server.media.text_chunk",
+				text: "Mr Bennet is teasing his wife.",
+				status: "completed",
+			}),
+		);
+	}
+	await expect(log.locator(".pico-turn")).toHaveCount(18);
+	const gap = () =>
+		log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+	await expect.poll(gap).toBeLessThan(2);
+	await shot("history");
+	await log.evaluate((el) => {
+		el.scrollTop = 0;
+	});
+	await expect(log).not.toHaveAttribute("data-scrolled", "");
+	say("user", "Is this ironic?");
+	await expect(log.locator(".pico-turn")).toHaveCount(19);
+	expect(await log.evaluate((el) => el.scrollTop)).toBe(0);
+	await log.evaluate((el) => {
+		el.scrollTop = el.scrollHeight;
+	});
+	await expect(log).toHaveAttribute("data-scrolled", "");
+	say("bot", "Yes, it is.");
+	await expect(log.locator(".pico-turn")).toHaveCount(20);
+	await expect.poll(gap).toBeLessThan(2);
+	await button(page, "End conversation").click();
+	await button(page, "Text").click();
+	await expect(log.locator(".pico-turn")).toHaveCount(20);
+	await shot("text");
+	await button(page, "Close Pico").click();
+	await expect(sheet).toHaveCount(0);
+});

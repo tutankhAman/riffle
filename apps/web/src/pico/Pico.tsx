@@ -231,6 +231,7 @@ function Chat({
 		focus.selection || "owner" in story ? "idle" : "ready",
 	);
 	const [speaking, speak] = useState(false);
+	const [replying, reply] = useState(false);
 	const imported = "owner" in story;
 	const [consent, allow] = useState(false);
 	const drag = useRef<number | null>(null);
@@ -407,6 +408,7 @@ function Chat({
 			request: (signal) => post("", true, signal),
 			listening: () => stage("live"),
 			speaking: speak,
+			replying: reply,
 			preview: showPreview,
 			transcript: (role, text, replace) =>
 				set((old) => [
@@ -418,10 +420,20 @@ function Chat({
 				showPreview("");
 				stage("ready");
 				speak(false);
+				reply(false);
 				notify(reason || "Call ended.");
 			},
 		});
 	}
+	const status =
+		voice === "connecting"
+			? "Connecting…"
+			: speaking
+				? "Pico is speaking…"
+				: replying
+					? "Pico is replying…"
+					: "Listening…";
+	const firstSound = live && !messages.length && !preview;
 	const unavailable =
 		features &&
 		(!features.guest && !account?.owner
@@ -531,6 +543,7 @@ function Chat({
 					aria-busy={sending}
 					onScroll={(e) => {
 						const el = e.currentTarget;
+						el.toggleAttribute("data-scrolled", el.scrollTop > 2);
 						pinned.current =
 							el.scrollHeight - el.scrollTop - el.clientHeight < 48;
 					}}
@@ -540,6 +553,14 @@ function Chat({
 							<Quote size={15} />
 							<span>{focus.selection}</span>
 						</blockquote>
+					)}
+					{firstSound && (
+						<div className="pico-welcome" role="status">
+							<h3>{status}</h3>
+							<p className="pico-listening-hint" lang={languageTag(language)}>
+								{copy.hint}
+							</p>
+						</div>
 					)}
 					{!messages.length && !live && (
 						<div className="pico-welcome" lang={languageTag(language)}>
@@ -597,14 +618,10 @@ function Chat({
 					)}
 				</div>
 				<footer>
-					{live && (
+					{live && !firstSound && (
 						<div className="pico-state" role="status">
 							<AudioLines size={18} />
-							{voice === "connecting"
-								? "Connecting…"
-								: speaking
-									? "Pico is speaking…"
-									: "Listening…"}
+							{status}
 						</div>
 					)}
 					<div className="pico-context">

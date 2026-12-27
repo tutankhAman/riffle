@@ -306,6 +306,9 @@
 	overflow-wrap: anywhere;
 	padding: 16px var(--pad);
 }
+.pico-log[data-scrolled] {
+	mask-image: linear-gradient(transparent, black 13px);
+}
 .pico-anchor,
 .pico-panel blockquote {
 	display: flex;
@@ -548,7 +551,7 @@
 	}
 }
 @media (max-width: 700px) {
-	.pico-welcome p {
+	.pico-welcome p:not(.pico-listening-hint) {
 		display: none;
 	}
 	.pico-welcome button {

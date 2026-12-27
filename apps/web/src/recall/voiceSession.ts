@@ -23,6 +23,7 @@ type Options = {
 	| {
 			pico: true;
 			speaking?: (active: boolean) => void;
+			replying: (active: boolean) => void;
 			language: NarrationLocale;
 			request: (signal: AbortSignal) => Promise<Response>;
 			preview: (text: string) => void;
@@ -74,6 +75,7 @@ export function startSession(options: Options) {
 		finishLine = () => {
 			window.clearInterval(interval);
 			finishLine = undefined;
+			if (!signal.aborted && options.pico) options.replying(false);
 			if (!signal.aborted) write(text, true);
 		};
 	}
@@ -93,6 +95,7 @@ export function startSession(options: Options) {
 				options.transcript("bot", line, replace),
 			);
 		else options.transcript(role, text, pending === role);
+		options.replying(role === "bot" && (partial || !!finishLine));
 		pending = partial ? role : undefined;
 		lastTurn = turn;
 		if (!partial || role === "user") chunks = "";
@@ -294,6 +297,7 @@ export function startSession(options: Options) {
 				case "server.event.user_interrupt":
 					chunks = "";
 					if (pending === "bot") pending = undefined;
+					if (options.pico) options.replying(false);
 					receivingAudio = false;
 					return interrupt();
 				case "server.action.interaction_end":
