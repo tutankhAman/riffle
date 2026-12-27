@@ -93,7 +93,14 @@ export function passages(
 	}));
 }
 
-async function source(db: Database, req: Input, user?: string) {
+export async function picoSource(
+	db: Database,
+	req: Pick<
+		Input,
+		"edition" | "idea" | "block" | "question" | "selection" | "privateBook"
+	>,
+	user?: string,
+) {
 	if (req.privateBook) {
 		if (!user) return;
 		const [item] = await db
@@ -116,7 +123,7 @@ async function source(db: Database, req: Input, user?: string) {
 			author: item.details?.author ?? "",
 			rows: item.blocks.slice(0, req.block + 1).map((b, ordinal) => ({
 				text: b.text as string,
-				chapter: b.chapter as string,
+				chapter: typeof b.chapter === "string" ? b.chapter : "",
 				ordinal,
 			})),
 		};
@@ -315,7 +322,7 @@ export function picoRoutes(
 					if (until <= Date.now()) recent.delete(k);
 				if (recent.has(id) || recent.size >= 4096) return fail(429);
 				recent.set(id, Date.now() + (body.voice ? 60000 : 1200));
-				const book = await source(db, body, user);
+				const book = await picoSource(db, body, user);
 				const blocks = book && passages(book.rows, body);
 				const current = blocks?.at(-1);
 				if (!book || !blocks || !current) return fail(404);

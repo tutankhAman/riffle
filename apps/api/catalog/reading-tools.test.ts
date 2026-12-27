@@ -1,3 +1,5 @@
+import { picoSource } from "../src/pico";
+import { directory } from "../src/directory";
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { connect, tables } from "@riffle/db";
 import { empty, dayKey } from "@riffle/core/library";
@@ -135,6 +137,16 @@ test("a private passage requires its owner, fresh consent and a ready import", a
 		stage: "ready",
 		blocks: [{ text }],
 	});
+	const query = {
+		edition,
+		idea: edition,
+		block: 0,
+		question: "Explain",
+		selection: "",
+		privateBook: true,
+	};
+	expect(await picoSource(db, query, b.userId)).toBeUndefined();
+	expect((await picoSource(db, query, a.userId))?.rows[0]?.text).toBe(text);
 	for (const [headers, status] of [
 		[{}, 404],
 		[a.headers, 403],
@@ -363,4 +375,37 @@ test("Pico requires private consent and matching reader before any provider requ
 		(await call(path, { ...body, selection: "x".repeat(1401) }, headers))
 			.status,
 	).toBe(400);
+});
+
+test("Pico resolves every complete catalog book and rejects mismatched anchors", async () => {
+	const entries = new Map(
+		(await directory(db))
+			.filter((item) => item.access === "complete")
+			.map((item) => [item.editionId, item]),
+	);
+	expect(entries.size).toBeGreaterThan(1);
+	for (const [edition, item] of entries) {
+		const body = {
+			edition,
+			idea: item.id,
+			privateBook: false,
+			block: 0,
+			question: "What happens?",
+			selection: "",
+		};
+		const source = await picoSource(db, body);
+		expect(source?.title).toBe(item.title);
+		expect(source?.rows.map((r) => r.ordinal)).toEqual([0]);
+	}
+	const [a, b] = [...entries.values()];
+	expect(
+		await picoSource(db, {
+			edition: a!.editionId,
+			idea: b!.id,
+			block: 0,
+			privateBook: false,
+			question: "",
+			selection: "",
+		}),
+	).toBeUndefined();
 });
