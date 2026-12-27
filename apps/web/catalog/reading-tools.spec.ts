@@ -90,6 +90,9 @@ test("single-block selection preserves native copy and every comparison keeps th
 	const copy = page.locator(".compare-copy");
 	await expect(copy).toContainText("दौलतमंद");
 	await capture(page, info, "compare");
+	const audio = page.locator(".compare-audio audio");
+	const time = () => audio.evaluate((a: HTMLAudioElement) => a.currentTime);
+	let previous: Awaited<ReturnType<typeof audio.elementHandle>> | undefined;
 	for (const [locale, expected] of Object.entries({
 		hi: /\p{Script=Devanagari}/u,
 		bn: /\p{Script=Bengali}/u,
@@ -106,11 +109,44 @@ test("single-block selection preserves native copy and every comparison keeps th
 			await page.getByLabel("Translate into").selectOption(locale);
 		await expect(copy).toHaveAttribute("lang", locale === "od" ? "or" : locale);
 		await expect(copy).toHaveText(expected);
+		if (previous)
+			expect(await previous.evaluate((a: HTMLAudioElement) => a.paused)).toBe(
+				true,
+			);
+		await expect(audio).toHaveAttribute("src", new RegExp("/" + locale + "-"));
+		await expect(audio).toHaveJSProperty("paused", true);
+		await page.getByRole("button", { name: /^Listen in / }).click();
+		await expect.poll(time).toBeGreaterThan(0);
+		await page.getByRole("button", { name: /^Pause in / }).click();
+		await expect(audio).toHaveJSProperty("paused", true);
+		const stopped = await time();
+		await page.getByRole("button", { name: /^Resume in / }).click();
+		await expect.poll(time).toBeGreaterThan(stopped);
+		previous = await audio.elementHandle();
 	}
 	await page.keyboard.press("Escape");
 	await expect(page.locator(".passage-panel")).toHaveCount(0);
+	expect(await previous?.evaluate((a: HTMLAudioElement) => a.paused)).toBe(
+		true,
+	);
 	expect(await position()).toEqual(before);
 	await expect(page.locator('[data-volume="0"]')).toHaveText(paragraph);
+});
+
+test("a missing comparison recording leaves the translated passage readable", async ({
+	page,
+}) => {
+	await page.route("**/assets/hi-*.mp3", (route) =>
+		route.fulfill({ status: 404 }),
+	);
+	await page.goto("/" + start);
+	await select(page, 0, paragraph);
+	await button(page, "Translate").click();
+	await button(page, "Listen in Hindi").click();
+	await expect(page.getByText("Recording unavailable.")).toBeVisible();
+	await expect(page.locator(".compare-copy")).toContainText("दौलतमंद");
+	await page.getByLabel("Translate into").selectOption("bn");
+	await expect(button(page, "Listen in Bengali")).toBeVisible();
 });
 
 test("a note survives reload and resize, reopens the exact source, and can be edited and deleted", async ({

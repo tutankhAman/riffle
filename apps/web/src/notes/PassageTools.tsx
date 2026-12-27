@@ -18,6 +18,7 @@ import { useDictation } from "../recall/useDictation";
 import { visibleParagraphs } from "../reader/pages";
 import type { WindowData } from "../reader/useBook";
 import type { ReadingBook } from "../reader/bookmark";
+import { ComparisonAudio } from "./ComparisonAudio";
 import { saveNote, useNoteOwner, type Anchor } from "./store";
 import "./passage.css";
 
@@ -63,11 +64,13 @@ function Comparison({
 	selection,
 	source,
 	preferred,
+	pause,
 }: {
 	story: ReadingBook;
 	selection: Passage;
 	source: NarrationLocale;
 	preferred: NarrationLocale | undefined;
+	pause: () => void;
 }) {
 	const [target, setTarget] = useState(
 		preferred && preferred !== source
@@ -79,7 +82,7 @@ function Comparison({
 	const [consent, allow] = useState(!("owner" in story));
 	const [attempt, retry] = useState(0);
 	const [result, set] = useState<
-		{ text: string; reviewed: boolean } | { error: string }
+		{ text: string; reviewed: boolean; recording?: string } | { error: string }
 	>();
 	const { block, start, end } = selection;
 	const long = end - start > 2000;
@@ -124,9 +127,16 @@ function Comparison({
 						});
 					return;
 				}
-				const { text, reviewed } = await response.json();
+				const { text, reviewed, recording } = await response.json();
 				if (typeof text !== "string" || !text.trim()) throw Error();
-				if (!controller.signal.aborted) set({ text, reviewed: !!reviewed });
+				if (!controller.signal.aborted)
+					set({
+						text,
+						reviewed: !!reviewed,
+						...(reviewed && typeof recording === "string" && !("owner" in story)
+							? { recording }
+							: {}),
+					});
 			} catch {
 				if (!controller.signal.aborted)
 					set({ error: "Couldn’t reach the translator." });
@@ -191,11 +201,21 @@ function Comparison({
 							<p className="compare-copy" lang={languageTag(target)}>
 								{result.text}
 							</p>
-							<small>
-								{result.reviewed
-									? "Edited translation"
-									: "AI translation · Sarvam Translate"}
-							</small>
+							<div className="passage-actions">
+								<small>
+									{result.reviewed
+										? "Edited translation"
+										: "AI translation · Sarvam Translate"}
+								</small>
+								{result.recording && (
+									<ComparisonAudio
+										key={result.recording}
+										file={result.recording}
+										locale={target}
+										pause={pause}
+									/>
+								)}
+							</div>
 						</>
 					)}
 				</div>
@@ -545,6 +565,7 @@ export function PassageTools({
 							selection={panel.item}
 							source={source}
 							preferred={preferred}
+							pause={pause}
 						/>
 					) : (
 						<NoteDraft
