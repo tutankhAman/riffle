@@ -47,11 +47,12 @@ test("sends a bounded JSON proposal request and preserves total billed usage", a
 			expect(body).toMatchObject({
 				model: "sarvam-105b",
 				max_tokens: 5000,
-				reasoning_effort: null,
+				reasoning_effort: "none",
+				temperature: 0,
 				response_format: { type: "json_object" },
 			});
 			expect(body.messages[0].content).not.toContain(request.title);
-			expect(body.messages[1].content).toContain(request.blocks[0]!);
+			expect(body.messages[1].content).toContain("[0] " + request.blocks[0]!);
 			return Response.json(reply());
 		},
 	});
