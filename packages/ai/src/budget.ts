@@ -1,5 +1,5 @@
 export { localSpend, localCeiling } from "./localBudget";
-import { withLocalBudget, openLedger } from "./localBudget";
+import { localCeiling, withLocalBudget, openLedger } from "./localBudget";
 import { Database } from "bun:sqlite";
 
 // Micro-rupees. Count cached input at full price and allow another 20% for tax.
@@ -127,7 +127,7 @@ export function reserveReading(
 	path = ".riffle/reading.sqlite",
 	limit = process.env.RIFFLE_READING_LIMIT_INR,
 ) {
-	const ceiling = Math.floor(Number(limit) * 1e6);
+	const ceiling = localCeiling(limit ?? "0");
 	if (
 		!Number.isSafeInteger(ceiling) ||
 		!Number.isSafeInteger(amount) ||

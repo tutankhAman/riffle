@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Ledger, reserveSpeech } from "./budget";
+import { Ledger, reserveReading, reserveSpeech } from "./budget";
 test("simultaneous jobs and lost replies reserve the maximum until settlement", () => {
 	const ledger = new Ledger(":memory:", 2.2);
 	const one = ledger.reserve("book", "analysis", 8192);
@@ -36,6 +36,34 @@ import { Database } from "bun:sqlite";
 import { localSpend, withLocalBudget, BudgetExhausted } from "./localBudget";
 import { reserveBulbul } from "./speech";
 import { speechLimit } from "./budget";
+
+test("publication and reading share a strict decimal allowance within the local cap", () => {
+	const dir = mkdtempSync(join(tmpdir(), "riffle-reading-"));
+	const path = join(dir, "reading.sqlite");
+	const old = process.env.RIFFLE_LOCAL_LIMIT_INR;
+	try {
+		process.env.RIFFLE_LOCAL_LIMIT_INR = "1";
+		for (const limit of ["", "0", "1e2", "0x10", "1.0000001", "-1", " 1"])
+			expect(() => reserveReading("voice", 1, path, limit)).toThrow();
+		for (const amount of [0, -1, 0.1, NaN])
+			expect(() => reserveReading("dictate", amount, path, "1")).toThrow();
+		expect(localSpend(dir)).toBe(0);
+		reserveReading("embeddings", 100000, path, "0.100001");
+		reserveReading("translate", 1, path, "0.100001");
+		expect(() => reserveReading("dictate", 1, path, "0.100001")).toThrow(
+			"exhausted",
+		);
+		reserveReading("saaras", 899999, path, "2");
+		expect(() => reserveReading("dubbing", 1, path, "2")).toThrow(
+			BudgetExhausted,
+		);
+		expect(localSpend(dir)).toBe(1000000);
+	} finally {
+		if (old === undefined) delete process.env.RIFFLE_LOCAL_LIMIT_INR;
+		else process.env.RIFFLE_LOCAL_LIMIT_INR = old;
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
 
 test("one local cap includes historical service costs, settlements and failed attempts", () => {
 	const dir = mkdtempSync(join(tmpdir(), "riffle-limit-"));

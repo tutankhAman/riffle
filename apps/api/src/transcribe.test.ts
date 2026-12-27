@@ -46,6 +46,39 @@ test("Saaras receives only the recorded clip, model and mode and returns private
 	expect(metered).toEqual([4, 4, 4]);
 });
 
+test("Dictate sends only the clip and optional public vocabulary, and drops provider metadata", async () => {
+	const sent: Request[] = [];
+	const transcribe = transcription(
+		"server-key",
+		async () => {},
+		async (request) => {
+			sent.push(request);
+			return Response.json({ text: "  एक विचार।  ", request_id: "private" });
+		},
+	);
+	for (const vocabulary of [[], ["Bennet", "Netherfield"]]) {
+		const res = await transcribe("reader-id", clip("audio/mp4"), {
+			vocabulary,
+		});
+		expect(res.headers.get("cache-control")).toBe("no-store");
+		expect(await res.json()).toEqual({ transcript: "एक विचार।" });
+		const request = sent.pop()!;
+		expect(request.url).toBe("https://api.sarvam.ai/v2/dictate");
+		expect(request.redirect).toBe("error");
+		const form = await request.formData();
+		expect([...form.keys()].sort()).toEqual(
+			vocabulary.length ? ["file", "vocabulary"] : ["file"],
+		);
+		const file = form.get("file") as File;
+		expect(file.name).toBe("note.mp4");
+		expect([...(await file.bytes())]).toEqual([1, 2, 3, 4]);
+		if (vocabulary.length)
+			expect(JSON.parse(String(form.get("vocabulary")))).toEqual(
+				vocabulary.map((word) => ({ word })),
+			);
+	}
+});
+
 test("disabled, invalid and cancelled requests never invoke the provider", async () => {
 	let calls = 0;
 	const meter = async () => {
