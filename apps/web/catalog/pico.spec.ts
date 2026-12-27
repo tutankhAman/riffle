@@ -111,6 +111,7 @@ test("Pico stays inside the reader controls and streams incremental text without
 	await expect(page.locator(".pico-trigger")).toBeHidden();
 	await page.mouse.click(width / 2, height / 2);
 	await button(page, "Ask Pico").click();
+	await button(page, "Text").click();
 	await button(page, "Explain this passage").click();
 	await expect(page.locator(".pico-turn.bot p")).toHaveText("The first words");
 	const rect = await page.locator(".pico-panel form").boundingBox();
@@ -156,7 +157,9 @@ test("Pico private books ask permission before sending any excerpts", async ({
 		await page.goto("/#/imports/" + id);
 		await button(page, "Ask Pico").click();
 		await expect(button(page, "Explain this passage")).toBeDisabled();
-		await expect(button(page, "Talk to Pico")).toBeDisabled();
+		await button(page, "Voice").click();
+		await expect(button(page, "Start talking")).toBeDisabled();
+		await button(page, "Text").click();
 		expect(calls).toBe(0);
 		await page.locator(".pico-consent input").click();
 		await page.getByLabel("Pico language").selectOption("hi");
@@ -207,11 +210,11 @@ test("voice keeps both speakers beyond a minute, ignores silent frames and relea
 	);
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
-	await button(page, "Talk to Pico").click();
+	await expect(button(page, "Voice")).toHaveAttribute("aria-pressed", "true");
 	expect(
 		await page.evaluate(() => sessionStorage.getItem("started")),
 	).toBeNull();
-	await button(page, "Start voice call").click();
+	await button(page, "Start talking").click();
 	await expect(page.getByText("Listening…")).toBeVisible();
 	const say = (role: string, content: string) =>
 		ws!.send(
@@ -265,6 +268,7 @@ test("an interrupted stream restores the draft and long words stay inside the pa
 	});
 	await page.goto("/#/volume/meditations-v1-1/0");
 	await button(page, "Ask Pico").click();
+	await button(page, "Text").click();
 	await button(page, "Explain this passage").click();
 	await expect(page.locator(".pico-turn.bot")).toContainText("wealth");
 	const draft = page.getByLabel("Message Pico");
@@ -310,8 +314,8 @@ test("closing Pico cancels the live session and does not retain the conversation
 	);
 	await page.goto("/#/volume/meditations-v1-1/0");
 	await button(page, "Ask Pico").click();
-	await button(page, "Talk to Pico").click();
-	await button(page, "Start voice call").click();
+	await expect(button(page, "Voice")).toHaveAttribute("aria-pressed", "true");
+	await button(page, "Start talking").click();
 	await expect(page.getByText("One private question")).toBeVisible();
 	await button(page, "Close Pico").click();
 	await expect
@@ -388,4 +392,94 @@ test("Pico opens beside a chapter heading on short landscape screens", async ({
 	await page.goto(path);
 	await button(page, "Ask Pico").click();
 	await expect(page.locator(".pico-panel")).toBeVisible();
+});
+
+test("live captions reconcile both speakers in place and keep the sheet stable", async ({
+	page,
+}) => {
+	await syntheticMic(page);
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "userAgent", {
+			value: "Test browser with installed speech pack",
+		});
+		class LocalSpeech {
+			processLocally = false;
+			static async available() {
+				return "available";
+			}
+			onresult?: (event: object) => void;
+			start(track: MediaStreamTrack) {
+				if (this.processLocally && track.readyState === "live")
+					this.onresult?.({
+						resultIndex: 0,
+						results: [[{ transcript: "Who" }]],
+					});
+			}
+			abort() {
+				sessionStorage.setItem("captions", "closed");
+			}
+		}
+		Object.defineProperty(window, "SpeechRecognition", { value: LocalSpeech });
+	});
+	let ws: WebSocketRoute | undefined;
+	await page.routeWebSocket("wss://call.sarvam.ai/pico", (s) => {
+		ws = s;
+		s.onMessage(() => {});
+	});
+	await page.route("**/v1/pico", (r) =>
+		r.fulfill({
+			json: {
+				url: "wss://call.sarvam.ai/pico",
+				minute: crypto.randomUUID(),
+				question: "Ready?",
+				variables: { book_title: "Pride and Prejudice" },
+				language: "en",
+			},
+		}),
+	);
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await button(page, "Start talking").click();
+	await expect(page.getByText("Listening…")).toBeVisible();
+	const sheet = page.locator(".pico-panel");
+	await expect(sheet).toHaveCSS("transform", "none");
+	const rect = await sheet.boundingBox();
+	const view = page.viewportSize()!;
+	if (view.width === 390) expect(rect!.height).toBe(view.height / 2);
+	const event = (data: object) => ws!.send(JSON.stringify(data));
+	const user = (content: string, is_final: boolean) =>
+		event({
+			type: "server.event.transcription",
+			role: "user",
+			content,
+			is_final,
+		});
+	await expect(sheet.locator(".user")).toHaveText("Who");
+	user("Who is", false);
+	await expect(sheet.locator(".user p")).toHaveText("Who is");
+	user("Who is Mr Ben", false);
+	await expect(sheet.locator(".user p")).toHaveText("Who is Mr Ben");
+	user("Who is Mr Bennet?", true);
+	const chunk = (text: string, status = "pending") =>
+		event({ type: "server.media.text_chunk", text, status });
+	chunk("He is");
+	await expect(sheet.locator(".bot p")).toHaveText("He is");
+	chunk(" Elizabeth’s");
+	await expect(sheet.locator(".bot p")).toHaveText("He is Elizabeth’s");
+	chunk(" father.", "completed");
+	event({
+		type: "server.event.transcription",
+		role: "bot",
+		content: "He is Elizabeth’s father.",
+	});
+	await expect(sheet.locator(".bot p")).toHaveText("He is Elizabeth’s father.");
+	await expect(sheet.locator(".user p")).toHaveText("Who is Mr Bennet?");
+	expect(await sheet.boundingBox()).toEqual(rect);
+	await button(page, "End conversation").click();
+	expect(await page.evaluate(() => sessionStorage.getItem("captions"))).toBe(
+		"closed",
+	);
+	await button(page, "Text").click();
+	await expect(sheet.locator(".pico-turn")).toHaveCount(2);
+	await expect(page.getByLabel("Message Pico")).toBeVisible();
 });

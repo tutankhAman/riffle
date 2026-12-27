@@ -136,6 +136,7 @@ test("account language follows the reader into cards, audio and Pico", async ({
 		await expect(lang).toHaveValue("ta");
 		await expect(lang.locator("option")).toHaveCount(11);
 		const request = page.waitForRequest("**/v1/pico");
+		await page.locator(".pico-modes").getByText("Text").click();
 		await page.locator(".pico-welcome button").first().click();
 		expect((await request).postDataJSON().language).toBe("ta");
 		await expect(page.locator(".pico-turn.bot")).toContainText("இந்தக் கதை");

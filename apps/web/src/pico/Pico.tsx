@@ -19,7 +19,7 @@ import {
 	ChevronRight,
 	ChevronDown,
 	AudioLines,
-	PhoneOff,
+	Mic,
 	Square,
 	X,
 	Quote,
@@ -214,6 +214,7 @@ function Chat({
 	language: NarrationLocale;
 }) {
 	const panel = useRef<HTMLDialogElement>(null);
+	const mask = useRef<SVGFEFloodElement>(null);
 	const log = useRef<HTMLDivElement>(null);
 
 	const pinned = useRef(true);
@@ -222,14 +223,17 @@ function Chat({
 	const [language, choose] = useState(readerLanguage);
 	const [features, configure] = useState<Features>();
 	const [messages, set] = useState<Message[]>([]);
+	const [preview, showPreview] = useState("");
 	const [draft, edit] = useState("");
 	const [notice, notify] = useState("");
 	const [sending, busy] = useState(false);
 	const [voice, stage] = useState<"idle" | "ready" | "connecting" | "live">(
-		"idle",
+		focus.selection || "owner" in story ? "idle" : "ready",
 	);
+	const [speaking, speak] = useState(false);
 	const imported = "owner" in story;
 	const [consent, allow] = useState(false);
+	const drag = useRef<number | null>(null);
 	const live = voice === "live" || voice === "connecting";
 	const allowed =
 		(!imported || consent) && !!(account?.owner || features?.guest);
@@ -263,11 +267,27 @@ function Chat({
 					) + "px",
 				);
 			}
+			// Safari can omit backdrop-filter on top-layer dialogs. Limit its
+			// fallback to the sheet, leaving the rest of the book sharp.
+			if (
+				mask.current &&
+				CSS.supports("-webkit-backdrop-filter", "blur(1px)")
+			) {
+				const bounds = dialog.getBoundingClientRect();
+				mask.current.setAttribute("x", String(bounds.left));
+				mask.current.setAttribute("y", String(bounds.top));
+				mask.current.setAttribute("width", String(bounds.width));
+				mask.current.setAttribute("height", String(bounds.height));
+			}
 		}
 		resize();
+		dialog.addEventListener("animationend", resize);
+		window.addEventListener("resize", resize);
 		viewport?.addEventListener("resize", resize);
 		viewport?.addEventListener("scroll", resize);
 		return () => {
+			dialog.removeEventListener("animationend", resize);
+			window.removeEventListener("resize", resize);
 			viewport?.removeEventListener("resize", resize);
 			viewport?.removeEventListener("scroll", resize);
 			request.current?.abort();
@@ -282,7 +302,11 @@ function Chat({
 			cache: "no-store",
 		})
 			.then((r) => r.json())
-			.then(configure)
+			.then((data: Features) => {
+				if (controller.signal.aborted) return;
+				configure(data);
+				if (!data.voice) stage("idle");
+			})
 			.catch(() => {
 				if (!controller.signal.aborted)
 					notify("Pico is offline. Reopen to try again.");
@@ -290,9 +314,9 @@ function Chat({
 		return () => controller.abort();
 	}, []);
 	useLayoutEffect(() => {
-		if (messages.length && pinned.current && log.current)
+		if ((messages.length || preview) && pinned.current && log.current)
 			log.current.scrollTop = log.current.scrollHeight;
-	}, [messages, voice, notice]);
+	}, [messages, voice, notice, preview]);
 	function post(question: string, call: boolean, signal: AbortSignal) {
 		const owner = account?.owner;
 		if (imported && (!consent || story.owner !== owner)) throw Error();
@@ -382,10 +406,18 @@ function Chat({
 			language,
 			request: (signal) => post("", true, signal),
 			listening: () => stage("live"),
-			transcript: (role, text) => set((old) => [...old, { role, text }]),
+			speaking: speak,
+			preview: showPreview,
+			transcript: (role, text, replace) =>
+				set((old) => [
+					...(replace && old.at(-1)?.role === role ? old.slice(0, -1) : old),
+					{ role, text },
+				]),
 			done: (reason) => {
 				session.current = null;
-				stage("idle");
+				showPreview("");
+				stage("ready");
+				speak(false);
 				notify(reason || "Call ended.");
 			},
 		});
@@ -398,238 +430,310 @@ function Chat({
 				? "Pico is unavailable on this server."
 				: "");
 	return (
-		<dialog
-			ref={panel}
-			className="pico-panel"
-			aria-label="Ask Pico"
-			onCancel={(e) => {
-				e.preventDefault();
-				close();
-			}}
-			onKeyDown={(e) => e.stopPropagation()}
-			onClick={(e) => {
-				if (e.target !== panel.current) return;
-				const r = panel.current.getBoundingClientRect();
-				if (
-					e.clientX < r.left ||
-					e.clientX > r.right ||
-					e.clientY < r.top ||
-					e.clientY > r.bottom
-				)
+		<>
+			<svg
+				width="0"
+				height="0"
+				style={{ position: "absolute" }}
+				aria-hidden="true"
+			>
+				<filter id="pico-frost" colorInterpolationFilters="sRGB">
+					<feFlood ref={mask} result="sheet" />
+					<feComposite
+						in="SourceGraphic"
+						in2="sheet"
+						operator="out"
+						result="page"
+					/>
+					<feGaussianBlur in="SourceGraphic" stdDeviation="13" result="blur" />
+					<feComposite in="blur" in2="sheet" operator="in" result="glass" />
+					<feMerge>
+						<feMergeNode in="page" />
+						<feMergeNode in="glass" />
+					</feMerge>
+				</filter>
+			</svg>
+			<dialog
+				ref={panel}
+				className="pico-panel"
+				aria-label="Ask Pico"
+				onCancel={(e) => {
+					e.preventDefault();
 					close();
-			}}
-		>
-			<header>
-				<PicoMark />
-				<div>
-					<h2 tabIndex={-1}>Pico</h2>
-					<p>{story.title}</p>
-				</div>
-				<label className="pico-lang">
-					<select
-						aria-label="Pico language"
-						value={language}
-						disabled={live || sending}
-						onChange={(e) => {
-							const code = e.currentTarget.value;
-							if (isNarrationLocale(code)) choose(code);
-						}}
-					>
-						{narrationLocales.map((code) => (
-							<option value={code} key={code}>
-								{narrationLanguages[code]}
-							</option>
-						))}
-					</select>
-					<ChevronDown size={14} aria-hidden="true" />
-				</label>
-				<button
-					type="button"
-					className="volume-icon"
-					aria-label="Close Pico"
-					onClick={close}
-				>
-					<X size={20} />
-				</button>
-			</header>
-			<div
-				ref={log}
-				className="pico-log"
-				role="log"
-				aria-live="polite"
-				aria-busy={sending}
-				onScroll={(e) => {
-					const el = e.currentTarget;
-					pinned.current =
-						el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+				}}
+				onKeyDown={(e) => e.stopPropagation()}
+				onClick={(e) => {
+					if (e.target !== panel.current) return;
+					const r = panel.current.getBoundingClientRect();
+					if (
+						e.clientX < r.left ||
+						e.clientX > r.right ||
+						e.clientY < r.top ||
+						e.clientY > r.bottom
+					)
+						close();
 				}}
 			>
-				<div className="pico-anchor">
-					<BookOpen size={15} />
-					<span>{focus.chapter || "Current passage"}</span> · ¶{" "}
-					{focus.block + 1}
-				</div>
-				{focus.selection && (
-					<blockquote>
-						<Quote size={15} />
-						<span>{focus.selection}</span>
-					</blockquote>
-				)}
-				{!messages.length && voice === "idle" && (
-					<div className="pico-welcome" lang={languageTag(language)}>
-						<h3>
-							{language === "en" && focus.selection
-								? "Let’s unpack this line."
-								: copy.title}
-						</h3>
-						<p>{copy.hint}</p>
-						{copy.prompts.map((q) => (
-							<button
-								type="button"
-								key={q}
-								disabled={!allowed || !features?.text}
-								onClick={() => void send(q)}
-							>
-								{q}
-								<ChevronRight size={16} />
-							</button>
-						))}
-					</div>
-				)}
-				{messages.map((m, i) => (
-					<div className={"pico-turn " + m.role} key={i}>
-						{m.role === "bot" && <strong>Pico</strong>}
-						<p dir="auto">
-							{m.text || <span className="pico-wait">Reading…</span>}
-						</p>
-						{m.refs?.map((ref) => (
-							<button
-								key={ref.ordinal}
-								type="button"
-								className="pico-source"
-								onClick={() => {
-									close();
-									jump(ref.ordinal);
-								}}
-							>
-								<BookOpen size={14} />
-								{ref.chapter} · ¶ {ref.ordinal + 1}
-							</button>
-						))}
-					</div>
-				))}
-			</div>
-			<footer>
-				{imported && !consent && (
-					<label className="pico-consent">
-						<input type="checkbox" onChange={(e) => allow(e.target.checked)} />
-						Share this book’s title, author and relevant excerpts with Sarvam
-						for this chat.
-					</label>
-				)}
-				<div role="status" className="pico-notice">
-					{unavailable || notice}
-				</div>
-				{voice === "idle" ? (
-					<>
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								void send(draft);
-							}}
+				<div
+					className="pico-grip"
+					aria-hidden="true"
+					onPointerDown={(e) => {
+						drag.current = e.clientY;
+						e.currentTarget.setPointerCapture(e.pointerId);
+					}}
+					onPointerCancel={() => {
+						drag.current = null;
+					}}
+					onPointerUp={(e) => {
+						if (drag.current !== null && e.clientY - drag.current > 56) close();
+						drag.current = null;
+					}}
+				/>
+				<header>
+					<PicoMark />
+					<h2 tabIndex={-1}>Pico</h2>
+					<div
+						className="pico-modes"
+						role="group"
+						aria-label="Conversation mode"
+					>
+						<button
+							type="button"
+							aria-pressed={voice !== "idle"}
+							disabled={live || sending || !features?.voice}
+							onClick={() => stage("ready")}
 						>
-							<textarea
-								aria-label="Message Pico"
-								rows={1}
-								placeholder={copy.placeholder}
-								lang={languageTag(language)}
-								maxLength={600}
-								value={draft}
-								readOnly={sending}
-								onChange={(e) => edit(e.target.value)}
-								onKeyDown={(e) => {
-									if (
-										e.key === "Enter" &&
-										!e.shiftKey &&
-										!e.nativeEvent.isComposing
-									) {
-										e.preventDefault();
-										void send(draft);
-									}
-								}}
-							/>
-							{sending ? (
-								<button
-									type="button"
-									aria-label="Stop response"
-									onClick={() => {
-										request.current?.abort();
-										request.current = null;
-										busy(false);
-										set((old) => (old.at(-1)?.text ? old : old.slice(0, -1)));
-										notify("Response stopped.");
-									}}
-								>
-									<Square size={16} fill="currentColor" />
-								</button>
-							) : draft.trim() ? (
-								<button
-									type="submit"
-									aria-label="Send message"
-									disabled={!allowed || !features?.text}
-								>
-									<ArrowUp size={20} />
-								</button>
-							) : (
-								<button
-									type="button"
-									aria-label="Talk to Pico"
-									title="Talk to Pico"
-									disabled={!allowed || !features?.voice}
-									onClick={() => {
-										notify("");
-										stage("ready");
-									}}
-								>
-									<AudioLines size={21} />
-								</button>
+							Voice
+						</button>
+						<button
+							type="button"
+							aria-pressed={voice === "idle"}
+							disabled={live || !features?.text}
+							onClick={() => stage("idle")}
+						>
+							Text
+						</button>
+					</div>
+					<button
+						type="button"
+						className="volume-icon"
+						aria-label="Close Pico"
+						onClick={close}
+					>
+						<X size={20} />
+					</button>
+				</header>
+				<div
+					ref={log}
+					className="pico-log"
+					role="log"
+					aria-live="polite"
+					aria-busy={sending}
+					onScroll={(e) => {
+						const el = e.currentTarget;
+						pinned.current =
+							el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+					}}
+				>
+					{focus.selection && (
+						<blockquote>
+							<Quote size={15} />
+							<span>{focus.selection}</span>
+						</blockquote>
+					)}
+					{!messages.length && !live && (
+						<div className="pico-welcome" lang={languageTag(language)}>
+							<h3>
+								{language === "en" && focus.selection
+									? "Let’s unpack this line."
+									: copy.title}
+							</h3>
+							{voice === "idle" && (
+								<>
+									<p>{copy.hint}</p>
+									{copy.prompts.map((q) => (
+										<button
+											type="button"
+											key={q}
+											disabled={!allowed || !features?.text}
+											onClick={() => void send(q)}
+										>
+											{q}
+											<ChevronRight size={16} />
+										</button>
+									))}
+								</>
 							)}
-						</form>
-						<small>
-							{features?.voiceBudget
-								? "Voice allowance reached · You can still type"
-								: features && !features.voice
-									? "Voice unavailable · Text with Pico"
-									: "Pico uses Sarvam · Check answers against the book"}
-						</small>
-					</>
-				) : voice === "ready" ? (
-					<div className="pico-call">
-						<p>
-							Sarvam receives your microphone audio and excerpts. It may retain
-							audio and transcripts. Calls end after a minute of silence.
-						</p>
-						<button type="button" onClick={() => stage("idle")}>
-							Cancel
-						</button>
-						<button type="button" onClick={call}>
+						</div>
+					)}
+					{messages.map((m, i) => (
+						<div className={"pico-turn " + m.role} key={i}>
+							<span className="pico-speaker">
+								{m.role === "bot" ? "Pico" : "You"}
+							</span>
+							<p dir="auto">
+								{m.text || <span className="pico-wait">Reading…</span>}
+							</p>
+							{m.refs?.map((ref) => (
+								<button
+									key={ref.ordinal}
+									type="button"
+									className="pico-source"
+									onClick={() => {
+										close();
+										jump(ref.ordinal);
+									}}
+								>
+									<BookOpen size={14} />
+									{ref.chapter} · ¶ {ref.ordinal + 1}
+								</button>
+							))}
+						</div>
+					))}
+					{preview && (
+						<div className="pico-turn user" dir="auto">
+							{preview}
+						</div>
+					)}
+				</div>
+				<footer>
+					{live && (
+						<div className="pico-state" role="status">
 							<AudioLines size={18} />
-							Start voice call
-						</button>
+							{voice === "connecting"
+								? "Connecting…"
+								: speaking
+									? "Pico is speaking…"
+									: "Listening…"}
+						</div>
+					)}
+					<div className="pico-context">
+						<div
+							className="pico-anchor"
+							title={story.title + " · ¶ " + (focus.block + 1)}
+						>
+							<BookOpen size={16} />
+							<span>{focus.chapter || "Current passage"}</span>
+						</div>
+						<label className="pico-lang">
+							<select
+								aria-label="Pico language"
+								value={language}
+								disabled={live || sending}
+								onChange={(e) => {
+									const code = e.currentTarget.value;
+									if (isNarrationLocale(code)) choose(code);
+								}}
+							>
+								{narrationLocales.map((code) => (
+									<option value={code} key={code}>
+										{narrationLanguages[code]}
+									</option>
+								))}
+							</select>
+							<ChevronDown size={14} aria-hidden="true" />
+						</label>
 					</div>
-				) : (
-					<div className="pico-call">
-						<span role="status">
-							<AudioLines size={20} />
-							{voice === "live" ? "Listening…" : "Connecting…"}
-						</span>
-						<button type="button" onClick={() => session.current?.end()}>
-							<PhoneOff size={17} />
-							End call
-						</button>
+					{imported && !consent && (
+						<label className="pico-consent">
+							<input
+								type="checkbox"
+								onChange={(e) => allow(e.target.checked)}
+							/>
+							Share this book’s title, author and relevant excerpts with Sarvam
+							for this chat.
+						</label>
+					)}
+					<div role="status" className="pico-notice">
+						{unavailable || notice}
 					</div>
-				)}
-			</footer>
-		</dialog>
+					{voice === "idle" ? (
+						<>
+							<form
+								onSubmit={(e) => {
+									e.preventDefault();
+									void send(draft);
+								}}
+							>
+								<textarea
+									aria-label="Message Pico"
+									rows={1}
+									placeholder={copy.placeholder}
+									lang={languageTag(language)}
+									maxLength={600}
+									value={draft}
+									readOnly={sending}
+									onChange={(e) => edit(e.target.value)}
+									onKeyDown={(e) => {
+										if (
+											e.key === "Enter" &&
+											!e.shiftKey &&
+											!e.nativeEvent.isComposing
+										) {
+											e.preventDefault();
+											void send(draft);
+										}
+									}}
+								/>
+								{sending ? (
+									<button
+										type="button"
+										aria-label="Stop response"
+										onClick={() => {
+											request.current?.abort();
+											request.current = null;
+											busy(false);
+											set((old) => (old.at(-1)?.text ? old : old.slice(0, -1)));
+											notify("Response stopped.");
+										}}
+									>
+										<Square size={16} fill="currentColor" />
+									</button>
+								) : (
+									<button
+										type="submit"
+										aria-label="Send message"
+										disabled={!draft.trim() || !allowed || !features?.text}
+									>
+										<ArrowUp size={20} />
+									</button>
+								)}
+							</form>
+							{features && !features.voice && (
+								<small>
+									{features.voiceBudget
+										? "Voice allowance reached · You can still type"
+										: "Voice unavailable · Text with Pico"}
+								</small>
+							)}
+						</>
+					) : voice === "ready" ? (
+						<>
+							<button
+								className="pico-action"
+								type="button"
+								disabled={!allowed || !features?.voice}
+								onClick={call}
+								aria-describedby="pico-disclosure"
+							>
+								<Mic size={19} /> Start talking
+							</button>
+							<small id="pico-disclosure">
+								Sarvam receives book excerpts and may retain call audio and
+								transcripts. Calls end after a minute of silence.
+							</small>
+						</>
+					) : (
+						<button
+							type="button"
+							className="pico-action"
+							onClick={() => session.current?.end()}
+						>
+							<Square size={14} fill="currentColor" /> End conversation
+						</button>
+					)}
+				</footer>
+			</dialog>
+		</>
 	);
 }

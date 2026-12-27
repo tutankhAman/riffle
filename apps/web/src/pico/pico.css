@@ -180,97 +180,170 @@
 		min-width: 44px;
 	}
 }
-.pico-panel {
+.volume dialog.pico-panel {
 	position: fixed;
-	inset: auto max(1.35rem, env(safe-area-inset-right))
-		calc(var(--pico-bottom, 0px) + 1.25rem) auto;
-	width: min(25.5rem, 100vw - 2rem);
-	height: min(42rem, var(--pico-height, 100dvh) - 2.5rem);
+	inset: auto max(24px, env(safe-area-inset-right))
+		calc(var(--pico-bottom, 0px) + min(70px, 8dvh)) auto;
+	width: min(385px, 100vw - 48px);
+	height: min(470px, var(--pico-height, 100dvh) - 10dvh);
 	max-width: none;
 	max-height: none;
 	margin: 0;
 	padding: 0;
-	border: 1px solid var(--line);
-	border-radius: 1.65rem;
+	border-radius: 22px;
 	font:
-		400 0.95rem / 1.48 "Inter Variable",
+		500 16px / 1.43 "DM Sans Variable",
 		system-ui,
 		sans-serif;
-	color: var(--ink);
-	background: var(--paper);
+	letter-spacing: -0.025em;
 	text-align: left;
 	overflow: hidden;
 	overscroll-behavior: contain;
-	--soft: color-mix(in srgb, var(--ink) 6%, transparent);
-	--solid: color-mix(in srgb, var(--paper) 85%, transparent);
+	--pad: 23px;
+	--soft: color-mix(in srgb, var(--ink) 7%, transparent);
+	--solid: color-mix(in srgb, var(--paper) 72%, transparent);
+	--muted: color-mix(in srgb, var(--ink) 78%, var(--paper));
 }
 .pico-panel[open] {
 	display: flex;
 	flex-direction: column;
 }
 .pico-panel::backdrop {
-	background: #19141220;
+	background: transparent;
 }
 .pico-panel header,
-.pico-panel footer {
-	flex: none;
-	background: color-mix(in srgb, var(--paper) 42%, transparent);
-}
-.pico-panel header {
+.pico-modes,
+.pico-context,
+.pico-state {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	padding: 16px 12px 15px 20px;
-	border-bottom: 1px solid var(--line);
+}
+.pico-panel header {
+	flex: none;
+	gap: 8px;
+	padding: 20px calc(var(--pad) - 10px) 0 var(--pad);
 }
 .pico-panel header .pico-mark {
 	flex: none;
-	width: 46px;
-	height: 46px;
-	object-fit: contain;
-}
-.pico-panel header > div:first-of-type {
-	flex: 1;
-	min-width: 0;
+	width: 39px;
+	height: 39px;
+	filter: none;
 }
 .pico-panel h2 {
-	font: 600 1.29rem / 1.4 var(--serif);
-	letter-spacing: -0.035em;
+	font:
+		820 24px / 1 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.065em;
 }
-.pico-panel header p {
-	font-size: 0.8rem;
+.pico-panel h2:focus {
+	outline: none;
+}
+.pico-modes {
+	margin-left: auto;
+	background: var(--soft);
+	border-radius: 24px;
+	padding: 3px;
+}
+.pico-modes button {
+	font:
+		700 13px / 1.2 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	border-radius: 22px;
+	padding: 0 16px;
+	min-height: 35px;
+}
+.pico-modes [aria-pressed="true"] {
+	background: var(--paper);
+	box-shadow: 0 1px 4px #211a1421;
+}
+.pico-panel button:disabled:not([aria-pressed="true"]) {
+	opacity: 0.5;
+	cursor: default;
+}
+.pico-context {
+	justify-content: space-between;
+	border-top: 1px solid var(--line);
+	padding: 5px 0;
+	gap: 12px;
+	font-size: 14px;
+	font-weight: 620;
 	color: var(--muted);
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	overflow: hidden;
 }
 .pico-lang {
-	display: flex;
 	position: relative;
+	display: flex;
 	align-items: center;
 	flex: none;
 }
 .pico-lang select {
 	appearance: none;
-	border-radius: 2rem;
-	min-height: 38px;
-	background: var(--soft);
-	color: var(--ink);
-	padding: 0 27px 0 12px;
-	border: 1px solid var(--line);
-	font:
-		500 0.79rem / 1.4 system-ui,
-		sans-serif;
+	background: transparent;
+	padding: 0 22px 0 5px;
+	min-height: 40px;
 	cursor: pointer;
+	color: inherit;
+	font: inherit;
+	border: none;
+	text-align: right;
+}
+.pico-lang svg {
+	position: absolute;
+	right: 0;
+	pointer-events: none;
 }
 .pico-lang option {
 	background: var(--paper);
 	color: var(--ink);
 }
-.pico-lang svg {
-	position: absolute;
-	right: 9px;
-	pointer-events: none;
+.pico-log {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	overflow-wrap: anywhere;
+	padding: 16px var(--pad);
+}
+.pico-anchor,
+.pico-panel blockquote {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+}
+.pico-anchor span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pico-anchor svg,
+.pico-panel blockquote svg {
+	flex: none;
+}
+.pico-welcome:only-child {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 100%;
+}
+.pico-welcome h3 {
+	font:
+		790 38px / 1 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.073em;
+	text-wrap: balance;
+}
+.pico-welcome:has(button) h3 {
+	font-size: 25px;
+	letter-spacing: -0.05em;
+}
+.pico-welcome p {
+	font-size: 14px;
+	color: var(--muted);
+	margin: 6px 0;
 }
 .pico-welcome:not(:lang(en)) h3 {
 	letter-spacing: normal;
@@ -284,37 +357,6 @@
 .pico-invite button:last-child {
 	flex: none;
 }
-.pico-log {
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: thin;
-	scrollbar-gutter: stable;
-	min-height: 0;
-	flex: 1;
-	padding: 20px 22px;
-	overflow-wrap: anywhere;
-}
-.pico-anchor,
-.pico-panel blockquote,
-.pico-call span {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-.pico-anchor {
-	font-size: 0.78rem;
-	color: var(--muted);
-	white-space: nowrap;
-}
-.pico-anchor span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.pico-anchor svg,
-.pico-panel blockquote svg {
-	flex: none;
-	color: var(--accent);
-}
 .pico-panel blockquote {
 	align-items: flex-start;
 	font: italic 1rem / 1.55 var(--serif);
@@ -326,22 +368,6 @@
 .pico-panel blockquote span {
 	max-height: 6.2em;
 	overflow: auto;
-}
-.pico-welcome {
-	margin: clamp(20px, 6vh, 65px) 0 0;
-}
-blockquote + .pico-welcome {
-	margin-top: 22px;
-}
-.pico-welcome h3 {
-	font: 500 1.6rem / 1.28 var(--serif);
-	letter-spacing: -0.04em;
-	text-wrap: balance;
-}
-.pico-welcome p {
-	margin: 12px 0 26px;
-	color: var(--muted);
-	line-height: 1.55;
 }
 .pico-welcome button {
 	display: flex;
@@ -365,18 +391,24 @@ blockquote + .pico-welcome {
 	background: var(--soft);
 }
 .pico-panel footer {
-	border-top: 1px solid var(--line);
-	padding: 14px 18px 12px;
-	max-height: 55%;
+	padding: 0 var(--pad) max(18px, env(safe-area-inset-bottom));
+	max-height: 54%;
 	overflow: auto;
+	flex: none;
+}
+.pico-state {
+	gap: 7px;
+	font-size: 14px;
+	font-weight: 650;
+	padding: 6px 0 10px;
 }
 .pico-panel form {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: 6px;
 	border: 1px solid var(--line);
-	border-radius: 1.75rem;
-	padding: 5px 6px 5px 17px;
+	border-radius: 12px;
+	padding: 6px 7px 6px 15px;
 	background: var(--solid);
 }
 .pico-panel form:focus-within {
@@ -403,26 +435,36 @@ blockquote + .pico-welcome {
 	color: var(--muted);
 }
 .pico-panel form button,
-.pico-call button:last-child {
+.pico-panel .pico-action {
 	background: var(--ink);
 	color: var(--paper);
-	border-radius: 2rem;
-	min-height: 42px;
-	min-width: 42px;
+	border-radius: 9px;
+	min-height: 38px;
+	min-width: 38px;
+}
+.pico-panel .pico-action {
+	width: 100%;
+	min-height: 52px;
+	gap: 9px;
+	border-radius: 12px;
+	font:
+		710 17px / 1.3 "DM Sans Variable",
+		system-ui,
+		sans-serif;
 }
 .pico-panel small {
 	display: block;
+	font-size: 11.5px;
 	color: var(--muted);
 	text-align: center;
-	font-size: 0.69rem;
-	margin-top: 9px;
+	line-height: 1.35;
+	margin-top: 8px;
 }
 .pico-notice:not(:empty),
-.pico-consent,
-.pico-call p {
-	font-size: 0.82rem;
+.pico-consent {
+	font-size: 13px;
 	color: var(--muted);
-	margin-bottom: 12px;
+	margin-bottom: 8px;
 }
 .pico-consent {
 	display: flex;
@@ -435,37 +477,27 @@ blockquote + .pico-welcome {
 	flex: none;
 	accent-color: var(--accent);
 }
-.pico-call {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	font-size: 0.9rem;
-}
-.pico-call button {
-	padding: 0 16px;
-}
-.pico-call span + button:last-child {
-	background: #983f2d;
-	color: white;
-}
 .pico-turn {
-	margin-top: 19px;
-	line-height: 1.58;
 	white-space: pre-wrap;
+	line-height: 1.48;
+}
+.pico-turn + .pico-turn {
+	margin-top: 16px;
 }
 .pico-turn.user {
 	width: fit-content;
 	max-width: 90%;
 	margin-left: auto;
-	padding: 10px 16px;
-	background: var(--ink);
-	color: var(--paper);
-	border-radius: 18px 18px 4px 18px;
+	padding: 10px 14px;
+	background: var(--soft);
+	border-radius: 15px 15px 3px 15px;
 }
-.pico-turn strong {
-	font: 600 0.88rem / 1.8 var(--serif);
-	color: var(--accent);
+.pico-speaker {
+	position: absolute;
+	clip-path: inset(50%);
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
 }
 .pico-source {
 	min-height: 36px;
@@ -479,31 +511,6 @@ blockquote + .pico-welcome {
 }
 .pico-wait {
 	color: var(--muted);
-}
-@media (max-width: 700px) {
-	.pico-panel {
-		inset: auto 0 var(--pico-bottom, 0px);
-		width: 100%;
-		height: min(81dvh, var(--pico-height, 100dvh) - 8px);
-		border-radius: 1.55rem 1.55rem 0 0;
-		padding-bottom: env(safe-area-inset-bottom);
-	}
-	.pico-panel header {
-		padding: 10px 6px 10px 14px;
-		gap: 6px;
-	}
-	.pico-log {
-		padding: 16px 18px;
-	}
-	.pico-welcome {
-		margin-top: 24px;
-	}
-	.pico-panel footer {
-		padding: 12px;
-	}
-	.pico-panel::backdrop {
-		background: #14100e40;
-	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.pico-panel[open] {
@@ -520,81 +527,87 @@ blockquote + .pico-welcome {
 	.volume dialog.pico-panel {
 		--glass: color-mix(
 			in srgb,
-			var(--paper) calc(var(--glass-strength) + 24%),
+			var(--paper) calc(var(--glass-strength) + 22%),
 			transparent
 		);
-		--frost: blur(19px) saturate(160%);
-		--solid: color-mix(in srgb, var(--paper) 61%, transparent);
-	}
-	.pico-panel header,
-	.pico-panel footer {
-		background:
-			linear-gradient(120deg, var(--glass-glint), transparent),
-			color-mix(in srgb, var(--paper) 23%, transparent);
-	}
-	.pico-welcome button,
-	.pico-lang select,
-	.pico-panel form {
-		box-shadow:
-			inset 0 1px 0 var(--glass-rim),
-			0 2px 6px #24150608;
+		--frost: blur(14px) saturate(150%);
 	}
 }
 @supports (-webkit-backdrop-filter: blur(1px)) {
-	.volume dialog.pico-panel {
-		--glass: color-mix(in srgb, var(--paper) 92%, transparent);
-	}
-	/* WebKit can omit the backdrop blur on modal sheets. */
-	@media (max-width: 700px) {
-		.volume:has(.pico-panel[open]) .volume-text {
-			filter: blur(6px);
-		}
-		.volume dialog.pico-panel {
-			--glass: color-mix(in srgb, var(--paper) 59%, transparent);
-		}
+	.volume:has(dialog.pico-panel[open]) {
+		filter: url("#pico-frost");
 	}
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	.volume dialog.pico-panel {
 		--glass: var(--paper);
-		--solid: var(--paper);
+		--frost: none;
 	}
-	.volume:has(.pico-panel[open]) .volume-text {
+	.volume:has(dialog.pico-panel[open]) {
 		filter: none;
 	}
 }
-.pico-panel h2:focus {
-	outline: none;
-}
 @media (max-width: 700px) {
-	.volume dialog.pico-panel {
-		border-radius: 1.6rem 1.6rem 0 0;
-	}
-}
-@media (max-height: 630px) {
-	.pico-welcome h3 {
-		font-size: 1.24rem;
-	}
-	.pico-welcome p,
-	.pico-panel small {
+	.pico-welcome p {
 		display: none;
-	}
-	.pico-welcome,
-	blockquote + .pico-welcome {
-		margin-top: 12px;
 	}
 	.pico-welcome button {
 		min-height: 44px;
 		margin-top: 6px;
 	}
-	.pico-panel header {
-		padding-block: 6px;
+	.volume dialog.pico-panel {
+		inset: auto 0 var(--pico-bottom, 0px);
+		width: 100%;
+		height: min(var(--pico-height, 100dvh), max(50dvh, 330px));
+		border-radius: 24px 24px 0 0;
+		border-bottom: 0;
+		--pad: clamp(14px, 6vw, 24px);
 	}
-	.pico-panel footer {
-		padding-block: 8px;
+	.pico-grip {
+		display: grid;
+		place-items: center;
+		height: 24px;
+		flex: none;
+		touch-action: none;
+		cursor: grab;
+	}
+	.pico-grip:after {
+		content: "";
+		height: 4px;
+		width: 34px;
+		background: currentColor;
+		opacity: 0.2;
+		border-radius: 4px;
+	}
+	.pico-panel header {
+		padding-top: 0;
 	}
 }
-
+@media (max-width: 360px) {
+	.pico-modes button {
+		padding: 0 10px;
+	}
+	.pico-panel header {
+		gap: 5px;
+	}
+}
+@media (max-height: 680px) {
+	.pico-panel footer {
+		padding-bottom: 8px;
+	}
+	.pico-context {
+		padding: 0;
+	}
+	.pico-panel .pico-action {
+		min-height: 42px;
+	}
+	.pico-log {
+		padding-block: 10px;
+	}
+	.pico-welcome h3 {
+		font-size: 29px;
+	}
+}
 .volume .volume-paper[data-pico-margin] {
 	padding-bottom: var(--vertical);
 }
