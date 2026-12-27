@@ -41,11 +41,14 @@ test("import private books, review scans, recover and delete", async ({
 			await button("Delete").click();
 			await button("Confirm deletion").click();
 			await expect(
-				page.getByText("Your first import will appear here."),
+				page.getByText("Only you can see your books and cards."),
 			).toBeVisible();
 		}
 		await expect(file).toBeVisible();
-		await page.screenshot({ path: info.outputPath("private-shelf.png") });
+		await page.screenshot({
+			animations: "disabled",
+			path: info.outputPath("private-shelf.png"),
+		});
 		for (const name of [
 			"The Quiet Garden.txt",
 			"orchard.epub",
@@ -57,7 +60,10 @@ test("import private books, review scans, recover and delete", async ({
 				await button("Review scanned pages").click();
 				await expect(page.getByLabel("Page 1")).toHaveValue(/small bird/);
 				await page.getByLabel("Page 1").fill("I checked this page.");
-				await page.screenshot({ path: info.outputPath("review.png") });
+				await page.screenshot({
+					animations: "disabled",
+					path: info.outputPath("review.png"),
+				});
 				await button("Approve reviewed text").click();
 				await button("Continue").click();
 				await page.getByRole("button", { name: /Just read/ }).click();
@@ -67,12 +73,18 @@ test("import private books, review scans, recover and delete", async ({
 				if (name.endsWith(".txt")) {
 					await expect(page.locator(".cloth-cover")).toBeVisible();
 					await page.getByLabel("Author", { exact: true }).fill("Mira Patel");
-					await page.screenshot({ path: info.outputPath("details.png") });
+					await page.screenshot({
+						animations: "disabled",
+						path: info.outputPath("details.png"),
+					});
 				}
 				if (name === "digital.pdf")
 					await expect(page.locator(".book-proof img")).toBeVisible();
 				await button("Continue").click();
-				await page.screenshot({ path: info.outputPath("choice.png") });
+				await page.screenshot({
+					animations: "disabled",
+					path: info.outputPath("choice.png"),
+				});
 				await page.getByRole("button", { name: /Just read/ }).click();
 				await expect(
 					page.getByText("A small bird stopped at the gate."),
@@ -88,7 +100,10 @@ test("import private books, review scans, recover and delete", async ({
 				await expect(listen).toHaveCount(0);
 				await page.getByRole("checkbox").check();
 				await expect(listen).toBeVisible();
-				await page.screenshot({ path: info.outputPath("private-reader.png") });
+				await page.screenshot({
+					animations: "disabled",
+					path: info.outputPath("private-reader.png"),
+				});
 			}
 			await page.goto("/#/library");
 			await expect(page.locator(".volumes button")).toHaveCount(1);

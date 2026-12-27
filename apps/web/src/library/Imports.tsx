@@ -313,7 +313,12 @@ function Collection({
 					</button>
 				</div>
 			)}
-			{shelf?.items.length === 0 && <p>Your first import will appear here.</p>}
+			{shelf?.items.length === 0 && (
+				<p className="privacy-note">
+					<LockKeyhole size={14} />
+					Only you can see your books and cards.
+				</p>
+			)}
 			{!!shelf?.items.length && (
 				<button
 					className="manage"
