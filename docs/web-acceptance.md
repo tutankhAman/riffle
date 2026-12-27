@@ -30,6 +30,6 @@ Each cell covers a route sweep, an end-to-end journey and keyboard navigation in
 
 Changing languages now keeps the source paragraph and selected narration independent. Changing cards pauses detached media. The seek control updates immediately on input. The source menu stays mounted when the active paragraph moves and scrolls internally in landscape. The reader owns scroll restoration so browser Back and the initial resize notification cannot overwrite the reader's anchor. Book details show current coverage and the shared book like.
 
-[Before and after references](visuals/language) include phone and desktop screens. [Watch the local fixture walkthrough](visuals/language/walkthrough.webm). The video is silent and slowed for inspection. The browser tests check playback state separately.
+[Before and after references](visuals/language) include phone and desktop screens. The browser tests check playback state separately.
 
 This is a local fixture preview. Feedback uses keyword examples and can misread meaning. No live evaluation, account synchronization, deployed service or performance guarantee is claimed.

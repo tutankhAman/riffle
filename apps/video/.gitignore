@@ -6,3 +6,13 @@ studio/dist/
 audio/*.wav
 
 audio/__pycache__/
+
+# Local production assets
+direction/
+pico/
+frames/
+review.png
+assets/*.png
+assets/*.svg
+assets/preview/*.jpg
+audio/*.mp3

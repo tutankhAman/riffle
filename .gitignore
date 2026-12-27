@@ -10,3 +10,11 @@ playwright-report/
 
 /.riffle/
 /.vercel/
+
+# Local video exports and captions
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.vtt
+*.srt

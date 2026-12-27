@@ -1,6 +1,6 @@
 # Riffle local acceptance report
 
-[Open the running reader](http://127.0.0.1:4176) · [Phone walkthrough](visuals/release/riffle-phone-demo.webm) · [Setup](../README.md) · [Source and coverage report](catalog.md)
+[Open the running reader](http://127.0.0.1:4176) · [Setup](../README.md) · [Source and coverage report](catalog.md)
 
 The acceptance target is a single local host. The integrated build serves the prepared catalog, API and accounts on one loopback origin. There is no public deployment. Live Bulbul streaming has a separate [local trial](narration.md). Physical devices and field performance remain unverified. Do not promote this build as a public release.
 

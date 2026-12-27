@@ -1,5 +1,7 @@
 # Riffle motion demo
 
+The studio requires local artwork in `../assets/` and voice recordings in `../audio/`. These files are excluded from Git.
+
 Run from apps/video/studio with Node 22.13+, npm ci, FFmpeg and the product dependencies installed at the repository root. Use a Python environment with NumPy and SciPy at ../dist/venv.
 
 1. Run node prepare.mjs to collect the seven current catalog cards, published covers, editorial art, supplied banner and local fonts. Riffle’s current palette module controls the color of each card.
