@@ -27,6 +27,17 @@ test("the toolbar and Aa switch the page and audiobook together", async ({
 	}
 	await expect(first).toHaveAttribute("lang", "hi");
 	await expect(first).toContainText("हिन्दी");
+	const audioRequests: string[] = [];
+	await page.route("**/v1/audio/**?part=book**", (route) => {
+		audioRequests.push(new URL(route.request().url()).pathname);
+		return route.abort();
+	});
+	await page
+		.getByRole("button", { name: /Listen from here|Start listening/ })
+		.click();
+	await expect
+		.poll(() => audioRequests[0])
+		.toBe("/v1/audio/meditations-v1-1/hi");
 	await page.locator(".aa-trigger").click();
 	const panel = page.getByRole("dialog", { name: "Reading preferences" });
 	const language = panel.getByRole("combobox", { name: "Read and listen in" });
