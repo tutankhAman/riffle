@@ -31,6 +31,8 @@ For EPUB, PDF and TXT uploads, see [Private books](docs/private-books.md). You c
 3. Read the highlighted passage with the tab in focus. Once it counts as read, wait 30 seconds. Open **Reading stats → This week** or move to the next Discover card. Type, use **Dictate**, or choose **Talk it through** for an English or Hindi question. Review your draft before submitting. Compare the answer to the source, revisit your note and continue reading.
 4. Return to **Reading stats** for active days, reading time and one next step. Signed-in readers can opt into weekly Cowork suggestions on configured installations.
 
+Tap the tabby at the bottom right of a full book to [ask Pico](docs/reading-tools.md#ask-pico) about the passage or a character. Select a phrase first to include it in the chat.
+
 The [reading tools guide](docs/reading-tools.md) covers live services, budgets, publishing, privacy, tests and setup for Voice Agents and Cowork. The [release plan](docs/sarvam-release-plan.md) maps the features to the judging criteria.
 
 ## Offline fixture development
