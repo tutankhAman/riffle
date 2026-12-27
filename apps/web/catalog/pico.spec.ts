@@ -255,18 +255,26 @@ test("voice keeps both speakers beyond a minute, ignores silent frames and relea
 test("an interrupted stream restores the draft and long words stay inside the pane", async ({
 	page,
 }) => {
-	await page.route("**/v1/pico", (route) =>
-		route.fulfill({ body: '{"partial":"Reading"}\n{"error":true}\n' }),
-	);
+	let first = true;
+	await page.route("**/v1/pico", (route) => {
+		if (first) {
+			first = false;
+			return route.fulfill({ body: response });
+		}
+		return route.fulfill({ body: '{"partial":"Reading"}\n{"error":true}\n' });
+	});
 	await page.goto("/#/volume/meditations-v1-1/0");
 	await button(page, "Ask Pico").click();
+	await button(page, "Explain this passage").click();
+	await expect(page.locator(".pico-turn.bot")).toContainText("wealth");
 	const draft = page.getByLabel("Message Pico");
 	const question = "Which idea is this? " + "अ".repeat(500);
 	await draft.fill(question);
 	await button(page, "Send message").click();
 	await expect(page.locator(".pico-notice")).toContainText("retry");
 	await expect(draft).toHaveValue(question);
-	await expect(page.locator(".pico-turn")).toHaveCount(0);
+	await expect(page.locator(".pico-turn")).toHaveCount(2);
+	await expect(page.locator(".pico-turn.bot")).toContainText("wealth");
 	expect(
 		await page
 			.locator(".pico-panel")

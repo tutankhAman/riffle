@@ -338,7 +338,8 @@ function Chat({
 		edit("");
 		busy(true);
 		notify("");
-		const before: Message[] = [...messages, { role: "user", text: question }];
+		const submitted: Message = { role: "user", text: question };
+		const before = [...messages, submitted];
 		function render(text: string, refs: Reference[] = []) {
 			if (!signal.aborted) set([...before, { role: "bot", text, refs }]);
 		}
@@ -351,7 +352,10 @@ function Chat({
 			render(result.answer, result.sources);
 		} catch (error) {
 			if (!signal.aborted) {
-				set(messages);
+				// Drop just this question and its partial answer, keeping earlier turns.
+				set((current) =>
+					current.at(-2) === submitted ? current.slice(0, -2) : current,
+				);
 				edit(question);
 				notify(
 					error instanceof Error && error.message === "402"
