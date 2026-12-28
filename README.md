@@ -1,8 +1,20 @@
 ![Riffle — Doomscrolling, but rather productive](docs/visuals/readme-banner.png)
 
+**[Open Riffle](https://riffle-gamma.vercel.app)** · **[Watch the demo on YouTube](https://youtu.be/Y431HiROpr4)** · [Try the walkthrough](#suggested-walkthrough) · [How Riffle uses Sarvam](#how-riffle-uses-sarvam)
+
 Riffle is a web reader for discovering books through short, swipeable cards. Each card introduces an idea, links to the exact passage it came from and lets you continue reading the full book.
 
 The catalog covers **24 public-domain classics across eight genres**. Each book has 30 cards, for a total of **720 ideas** with English and Hindi introductions.
+
+## Suggested walkthrough
+
+Try the opening of Jane Austen’s *Pride and Prejudice* as a guest. Keep the same browser tab open so Riffle can bring back your note.
+
+1. **Read the opening.** [Open Chapter 1](https://riffle-gamma.vercel.app/volume/pride-and-prejudice-v1-1/0) and read the first two paragraphs. Who thinks the new neighbor needs a wife?
+2. **Hear it in another language.** Select the entire first paragraph, starting with “It is a truth universally acknowledged,” and choose **Translate**. Pick Hindi or another language, then press **Listen**.
+3. **Save your interpretation.** Close the translation, select a phrase in the first paragraph and choose **Add note**. Write whose point of view you think Austen is describing, then choose **Save note**.
+4. **Find the original again.** Open **Library → Your collection → Notes**, choose *Pride and Prejudice* and select **Open passage**. Riffle takes you back to the words you marked.
+5. **Try recalling the idea.** [Open the matching idea](https://riffle-gamma.vercel.app/idea/pride-and-prejudice-v1-1), read the source passage and tap **Back**. The question becomes available 30 seconds after Riffle marks the passage as read. Swipe up in Discover, answer in your own words and choose **Submit** to compare your answer with the passage and your note.
 
 ## Features
 
@@ -12,6 +24,26 @@ The catalog covers **24 public-domain classics across eight genres**. Each book 
 - **Pico.** Ask a question by text or voice about a selected phrase, character or passage. Text replies include source links that open the relevant paragraphs.
 - **Recall.** Answer a question from memory, then compare your answer with the source and your notes. Reading stats show active days, time spent reading and reviews due.
 - **Private books.** Import EPUB, PDF or UTF-8 TXT files up to 16 MiB each. Review OCR results for scanned pages, then read the book directly or generate private cards for Discover.
+
+## How Riffle uses Sarvam
+
+Riffle prepares cards, recordings and related passages before you open a book. Other tools respond while you read, ask questions or review an idea.
+
+| Sarvam product | What it powers in Riffle |
+| --- | --- |
+| [Sarvam 105B](packages/ai/src/analysis.ts) | Creates bilingual Discover cards from book excerpts, [translates book text](packages/ai/src/translation.ts) and [answers Pico questions](apps/api/src/pico.ts) with links to relevant passages. |
+| [Content Studio](apps/worker/src/publish/preview.ts) | Dubs the English introduction to *Pride and Prejudice* into Hindi for the book preview. |
+| [Sarvam Translate](apps/api/src/compare.ts) | Translates selected text so readers can compare it with the original in ten Indian languages. |
+| [Bulbul](packages/ai/src/speech.ts) | Narrates book passages, [translated selections](apps/worker/src/publish/comparisons.ts) and [recall questions](apps/worker/src/publish/questions.ts). |
+| [Dictate](apps/api/src/transcribe.ts) | Turns a signed-in reader’s spoken note into editable text attached to a passage. |
+| [Voice Agents](apps/api/src/pico.ts) | Powers spoken conversations with Pico. A [separately configured agent](apps/api/src/conversation.ts) lets readers talk through a recall question. |
+| [Saaras](apps/web/src/recall/useDictation.ts) | Transcribes signed-in readers’ spoken recall answers so they can edit them before submitting. |
+| [Prism](packages/ai/src/prism.ts) | Checks an answer against the source passage and a reviewed answer. Readers can assess uncertain results themselves. |
+| [Token Factory](apps/worker/src/publish/connections.ts) | Uses embeddings to find related ideas across the catalog. Riffle publishes 28 curated connections. |
+| [Cowork](apps/api/src/weekly.ts) | With a connected workspace and reader opt-in, chooses a next step for **This week** in Reading Stats. Guests get a local suggestion. |
+| [Document AI](apps/api/src/cloudBooks.ts) | Extracts text from PDFs, including scanned pages, for private imports on the hosted service. |
+
+The walkthrough uses prepared translations and audio. Guests can type notes and answers without a microphone. See [reading tools and service checks](docs/reading-tools.md#service-checks) for live service requirements, tested examples and fallbacks.
 
 ## Local setup
 
@@ -44,7 +76,8 @@ flowchart TD
     Worker["Catalog worker"] -->|Publish editions and cards| DB
     API -->|Sessions| Auth["Better Auth"]
     Auth --> DB
-    API -.->|Optional language and voice services| Sarvam
+    Worker -->|Card generation, audio and embeddings| Sarvam
+    API -->|Translation, Pico, recall and document processing| Sarvam
 ```
 
 | Component | Responsibility |
