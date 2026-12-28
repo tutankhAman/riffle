@@ -152,6 +152,18 @@
 	position: relative;
 	margin: 0 auto 48px;
 }
+@media (max-width: 959px) {
+	.upload-book:has(.file-picker[data-chosen="true"]) .book-fan {
+		display: none;
+	}
+	.import-body:has(.import-consent) {
+		padding-bottom: calc(100px + env(safe-area-inset-bottom));
+	}
+	.import-consent .manage {
+		margin-top: 8px;
+		min-height: 44px;
+	}
+}
 .book-fan .jacket {
 	position: absolute;
 	inset: 0;

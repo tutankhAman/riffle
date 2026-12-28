@@ -410,7 +410,7 @@
 	align-items: center;
 	gap: 12px clamp(20px, 2.8cqw, 46px);
 }
-.desk > a {
+.desk > :is(a, .pending-cover) {
 	display: block;
 	grid-row: 1 / 3;
 }
@@ -727,7 +727,7 @@
 	.desk {
 		grid-template-columns: clamp(120px, 22cqw, 150px) 1fr;
 	}
-	.desk > a {
+	.desk > :is(a, .pending-cover) {
 		grid-row: 1 / 4;
 		align-self: start;
 	}
@@ -752,13 +752,13 @@
 		grid-template-columns: 90px 1fr;
 		gap: 12px 18px;
 	}
-	.desk > a {
+	.desk > :is(a, .pending-cover) {
 		grid-row: 1;
 	}
 	.desk-copy {
 		align-self: center;
 	}
-	.desk > :not(a, .desk-copy) {
+	.desk > :not(a, .pending-cover, .desk-copy) {
 		grid-column: 1 / -1;
 	}
 	.cover-grid {

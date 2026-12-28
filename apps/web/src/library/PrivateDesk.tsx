@@ -37,7 +37,7 @@ export function PrivateDesk({
 		return (
 			<section className="current-book" aria-label="Selected book">
 				<div className="desk">
-					<div>
+					<div className="pending-cover">
 						<PrivateCover details={story.personal} />
 					</div>
 					<div className="desk-copy">
