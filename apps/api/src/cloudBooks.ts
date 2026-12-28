@@ -1,3 +1,5 @@
+import { reserveOcr } from "./importBudget";
+import type { Block } from "./imports";
 import { consumeCards, queueImportCards } from "./privateCards";
 import { type Database, tables } from "@riffle/db";
 import { eq, sql, and } from "drizzle-orm";
@@ -35,12 +37,7 @@ export async function readUpload(user: string, request: Request) {
 	const id = request.headers.get("x-upload-id");
 	if (!id) return request.bytes();
 	const size = Number(request.headers.get("x-upload-size"));
-	if (
-		!uuid.test(id) ||
-		!Number.isInteger(size) ||
-		size <= chunk ||
-		size > maxInput
-	)
+	if (!uuid.test(id) || !Number.isInteger(size) || size < 1 || size > maxInput)
 		throw Error("Invalid upload");
 	const bytes = new Uint8Array(size);
 	for (let i = 0; i * chunk < size; i++) {
@@ -123,28 +120,62 @@ async function documentAI(path: string, body?: FormData): Promise<Result> {
 	if (!r.ok) throw Error("Document service " + r.status);
 	return r.json() as Promise<Result>;
 }
+export async function indexedPdf(bytes: Uint8Array, index: unknown) {
+	if (
+		typeof index !== "string" ||
+		Buffer.byteLength(index) > 3800000 ||
+		new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-"
+	)
+		throw Error("Missing PDF index");
+	const pages: unknown = JSON.parse(index);
+	if (!Array.isArray(pages) || !pages.length || pages.length > 1000)
+		throw Error("Invalid PDF index");
+	const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+	if (pages.length !== pdf.getPageCount()) throw Error("Page count mismatch");
+	const book = new Book();
+	const blocks: Block[] = book.blocks;
+
+	for (const [i, text] of pages.entries()) {
+		const page = i + 1;
+		if (text === null) {
+			blocks.push({
+				chapter: "Page " + page,
+				text: "Image page " + page,
+				page,
+				scan: true,
+			});
+		} else if (typeof text === "string") book.add("Page " + page, text, page);
+		else throw Error("Invalid page");
+	}
+	if (!blocks.length || Buffer.byteLength(JSON.stringify(blocks)) > 4000000)
+		throw Error("Invalid PDF text");
+	return blocks;
+}
 export async function parseBatch(
 	bytes: Uint8Array,
-	start: number,
+	pages: number[],
 	language: string,
 ) {
-	const pdf = await PDFDocument.load(bytes, {
-		ignoreEncryption: false,
-		updateMetadata: false,
-	});
-	const length = pdf.getPageCount();
-	if (length < 1 || length > 1000 || start >= length)
-		throw Error("Invalid page count");
-	const count = Math.min(20, length - start);
-	if (length > 20) {
-		const part = await PDFDocument.create();
-		for (const page of await part.copyPages(
-			pdf,
-			Array.from({ length: count }, (_, i) => start + i),
-		))
-			part.addPage(page);
-		bytes = await part.save();
-	}
+	const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+	if (
+		!pages.length ||
+		pages.length > 20 ||
+		pages.some(
+			(n, i) =>
+				!Number.isInteger(n) ||
+				n < 1 ||
+				n > pdf.getPageCount() ||
+				n <= (pages[i - 1] ?? 0),
+		)
+	)
+		throw Error("Invalid OCR selection");
+	const part = await PDFDocument.create();
+	for (const page of await part.copyPages(
+		pdf,
+		pages.map((n) => n - 1),
+	))
+		part.addPage(page);
+	bytes = await part.save();
 	const form = new FormData();
 	form.set(
 		"file",
@@ -154,17 +185,18 @@ export async function parseBatch(
 	form.set("output_format", "json");
 	form.set("language", language);
 	form.set("digital_text", "true");
-	return { count, length, form };
+	return form;
 }
 export async function consume(
 	db: Database,
 	{ id, generation }: { id: string; generation: string },
+	services = { get: storage.get, documentAI, reserveOcr },
 ) {
 	const done = () => new Response(null, { status: 204 }),
 		again = () => new Response(null, { status: 202 });
 	if (!uuid.test(id) || !uuid.test(generation)) return done();
 	const [job] = await db.execute(
-		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.auto_cards,b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page`,
+		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.auto_cards,b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page,b.blocks`,
 	);
 	if (!job) {
 		if (await consumeCards(db, id, generation)) return again();
@@ -178,46 +210,92 @@ export async function consume(
 		eq(books.stage, "processing"),
 		sql`exists(select 1 from import_jobs where book=${id} and generation=${generation})`,
 	);
-	const start = Number(job.cursor_page);
+	const finish = async (blocks: Block[]) => {
+		if (!blocks.length || Buffer.byteLength(JSON.stringify(blocks)) > 4000000)
+			throw Error("Invalid extraction");
+		const pending = blocks.some((b) => b.scan);
+		const readable = blocks.some((b) => !b.imageOnly);
+		const queued = await db.transaction(async (tx) => {
+			const [row] = await tx
+				.update(books)
+				.set({
+					blocks,
+					stage: pending ? "processing" : "ready",
+					updated: new Date(),
+					...(!readable ? { autoCards: false } : {}),
+				})
+				.where(current)
+				.returning({ id: books.id });
+			if (row && pending) {
+				await tx.execute(
+					sql`update import_jobs set provider_id=null,leased_until=null where book=${id} and generation=${generation}`,
+				);
+				return true;
+			}
+			return (
+				row &&
+				readable &&
+				job.auto_cards &&
+				(await queueImportCards(tx, id, generation, blocks))
+			);
+		});
+		return queued ? again() : done();
+	};
 	try {
 		if (Date.now() - new Date(String(job.updated)).getTime() > 1800000)
 			throw Error("Processing timeout");
+		const blocks = job.blocks as Block[];
+		if (
+			job.format === "pdf" &&
+			(!Array.isArray(blocks) ||
+				!blocks.length ||
+				Number(job.cursor_page) !== 0)
+		)
+			throw Error("Missing PDF index");
+		let pages =
+			job.format === "pdf"
+				? blocks.flatMap((b) => (b.scan && b.page ? [b.page] : [])).slice(0, 20)
+				: [];
 		if (!job.provider_id) {
-			const bytes = await storage.get("private/" + id + "/original");
+			if (job.format === "pdf" && !pages.length) return await finish(blocks);
+			const bytes = await services.get("private/" + id + "/original");
 			if (!bytes || digest(bytes) !== job.digest) throw Error("Missing book");
-			if (job.format !== "pdf") {
-				const blocks = readLocal(String(job.format), bytes);
-				const queued = await db.transaction(async (tx) => {
-					const [row] = await tx
-						.update(books)
-						.set({ blocks, stage: "ready", updated: new Date() })
-						.where(current)
-						.returning({ id: books.id });
-					return (
-						row &&
-						job.auto_cards &&
-						(await queueImportCards(tx, id, generation, blocks))
-					);
-				});
-				return queued ? again() : done();
+			if (job.format !== "pdf")
+				return await finish(readLocal(String(job.format), bytes));
+			const count = await services.reserveOcr(db, pages.length);
+			if (!count) {
+				return await finish(
+					blocks.map((b) =>
+						b.scan
+							? {
+									page: b.page,
+									chapter: b.chapter,
+									text: b.text,
+									imageOnly: true as const,
+								}
+							: b,
+					),
+				);
 			}
-			const { form, count, length } = await parseBatch(
-				bytes,
-				start,
-				String(job.language),
-			);
-			const result = await documentAI("parse", form);
+			pages = pages.slice(0, count);
+			const form = await parseBatch(bytes, pages, String(job.language));
+			const result = await services.documentAI("parse", form);
 			if (!result.job_id) throw Error("Missing identifier");
-			const marker = JSON.stringify({ job: result.job_id, count, length });
+			const marker = JSON.stringify({ job: result.job_id, pages });
 			await db.execute(
 				sql`update import_jobs set provider_id=${marker},leased_until=null where book=${id} and generation=${generation}`,
 			);
-			await usage(db, "document", count);
+			await usage(db, "document", pages.length);
 			return again();
 		}
 		const marker = JSON.parse(String(job.provider_id));
+		if (!Array.isArray(marker.pages) || !marker.pages.length)
+			throw Error("Invalid OCR selection");
+		pages = pages.slice(0, marker.pages.length);
+		if (!pages.length || JSON.stringify(marker.pages) !== JSON.stringify(pages))
+			throw Error("Invalid OCR selection");
 		const key = encodeURIComponent(marker.job);
-		const status = (await documentAI(key + "/status")).status;
+		const status = (await services.documentAI(key + "/status")).status;
 		if (["failed", "rejected", "partially_completed"].includes(status)) {
 			await db.execute(
 				sql`update import_jobs set provider_id=null where book=${id} and generation=${generation}`,
@@ -230,49 +308,34 @@ export async function consume(
 			);
 			return again();
 		}
-		const doc = (await documentAI(key + "/results")).documents?.[0];
-		if (!doc || doc.partial || doc.pages.length !== marker.count)
+		const doc = (await services.documentAI(key + "/results")).documents?.[0];
+		if (!doc || doc.partial || doc.pages.length !== pages.length)
 			throw Error("Incomplete pages");
 		const book = new Book();
-		for (const page of doc.pages.sort((a, b) => a.page_num - b.page_num)) {
-			const n = start + page.page_num;
+		for (const [i, page] of doc.pages
+			.sort((a, b) => a.page_num - b.page_num)
+			.entries()) {
+			if (page.page_num !== i + 1) throw Error("Invalid OCR order");
+			const n = pages[i]!;
 			const text = page.blocks
 				.sort((a, b) => a.reading_order - b.reading_order)
 				.map((b) => b.text)
 				.join("\n");
 			if (text.trim()) book.add("Page " + n, text, n, true);
 		}
-		const next = start + marker.count,
-			finished = next >= marker.length;
-		const queued = await db.transaction(async (tx) => {
-			const [row] = await tx
-				.update(books)
-				.set({
-					blocks: sql`coalesce(blocks,'[]'::jsonb) || ${JSON.stringify(book.blocks)}::text::jsonb`,
-					stage: finished ? "ready" : "processing",
-					updated: new Date(),
-				})
-				.where(current)
-				.returning({
-					n: sql<number>`jsonb_array_length(blocks)`,
-					...(finished && job.auto_cards ? { blocks: books.blocks } : {}),
-					size: sql<number>`octet_length(blocks::text)`,
-				});
-			if (!row) return;
-			if ((finished && !row.n) || row.size > 4000000)
-				throw Error("Invalid OCR output");
-			await tx.execute(
-				sql`update import_jobs set provider_id=null,cursor_page=${next},leased_until=null where book=${id} and generation=${generation}`,
-			);
-			if (finished && row.blocks)
-				return queueImportCards(
-					tx,
-					id,
-					generation,
-					row.blocks as import("./imports").Block[],
-				);
-		});
-		return finished && !queued ? done() : again();
+		const recognized = new Map(book.blocks.map((b) => [b.page, b]));
+		return await finish(
+			blocks.map((b) =>
+				b.scan && b.page && pages.includes(b.page)
+					? (recognized.get(b.page) ?? {
+							page: b.page,
+							chapter: b.chapter,
+							text: b.text,
+							imageOnly: true as const,
+						})
+					: b,
+			),
+		);
 	} catch (error) {
 		console.error(
 			"Import failed",

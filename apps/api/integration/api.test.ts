@@ -709,3 +709,195 @@ test("transcription requires an authenticated same-origin request and stays off 
 		await call("/api/auth/delete-user", cookie, { password });
 	}
 });
+
+test("₹10 import cap survives concurrent jobs, retries and missing receipts", async () => {
+	const { fitsImportBudget, reserveImport } = await import(
+		"../src/importBudget"
+	);
+	expect(await fitsImportBudget(db, 8, false)).toBe(true);
+	expect(await fitsImportBudget(db, 8, true)).toBe(false);
+	const results = await Promise.allSettled(
+		Array.from({ length: 12 }, () => reserveImport(db, 1_000_000)),
+	);
+	const ok = results.filter((r) => r.status === "fulfilled");
+	expect(ok).toHaveLength(10);
+	await expect(reserveImport(db, 1)).rejects.toThrow("limit");
+	const settle = ok[0]!.value;
+	await settle(100_000);
+	await expect(settle(100_000)).rejects.toThrow("receipt");
+	await reserveImport(db, 900_000);
+	await expect(reserveImport(db, 1)).rejects.toThrow("limit");
+});
+
+test("digital PDFs reach the library and finish nine card batches without OCR", async () => {
+	const { tables } = await import("@riffle/db");
+	const { consume } = await import("../src/cloudBooks");
+	const { consumeCards } = await import("../src/privateCards");
+	const account = await register();
+	const userId = (await (await call("/v1/me/library", account.cookie)).json())
+		.userId;
+	const id = crypto.randomUUID(),
+		generation = crypto.randomUUID();
+	const blocks = Array.from({ length: 663 }, (_, i) => ({
+		chapter: "Page " + (i + 1),
+		page: i + 1,
+		text: "The books in the garden were blooming. ".repeat(40),
+	}));
+	try {
+		await db.insert(tables.imports).values({
+			id,
+			userId,
+			blocks,
+			autoCards: true,
+			title: "Example",
+			format: "pdf",
+			original: "r2:" + id,
+			digest: "abc",
+			updated: new Date(),
+			stage: "processing",
+			details: {
+				title: "Example",
+				genre: "general",
+				author: "",
+				isbn: "",
+				language: "en",
+				color: "#443322",
+				cover: "",
+			},
+		});
+		await db.$client`insert into import_jobs(book,generation,language) values(${id},${generation},'en-IN')`;
+		expect((await consume(db, { id, generation })).status).toBe(202);
+		let batch = 0;
+		const run: typeof import("@riffle/ai/analysis").analyze = async (
+			options,
+		) => ({
+			usage: { input: 1000, output: 1500 },
+			ideas: options.blocks.map((quote, block) => ({
+				block,
+				quote,
+				hook: "Question " + batch + "." + block,
+				hookHi: "क्या?",
+				topic: "Garden",
+				prompt: "Who?",
+				answer: "Reader",
+				reveal: "Reviewed.",
+			})),
+		});
+		for (; batch < 9; batch++)
+			expect(await consumeCards(db, id, generation, run)).toBe(batch < 8);
+		const shelf = await (
+			await call("/v1/me/imports/shelf", account.cookie)
+		).json();
+		expect(shelf.items[0]).toMatchObject({
+			id,
+			stage: "ready",
+			total: 663,
+			cardInfo: { count: 45, status: "ready" },
+		});
+	} finally {
+		await call("/api/auth/delete-user", account.cookie, {
+			password: account.password,
+		});
+	}
+});
+
+test("production OCR shares ₹50 across workers independently of the spent test budget", async () => {
+	const { reserveOcr, productionImports } = await import("../src/importBudget");
+	const prod = { VERCEL_ENV: "production" };
+	expect(productionImports(prod)).toBe(true);
+	expect(productionImports({ ...prod, RIFFLE_TEST_IMPORTS: "true" })).toBe(
+		false,
+	);
+	expect(
+		productionImports({ NODE_ENV: "production", VERCEL_ENV: "preview" }),
+	).toBe(false);
+	const counts = await Promise.all(
+		Array.from({ length: 6 }, () => reserveOcr(db, 20, prod)),
+	);
+	expect(counts.sort((a, b) => a - b)).toEqual([0, 0, 0, 1, 20, 20]);
+	expect(await reserveOcr(db, 1, prod)).toBe(0);
+	const [usage] =
+		await db.$client`select units from provider_usage where service='ocr_production_micro_inr'`;
+	expect(Number(usage!.units)).toBe(49_200_000);
+});
+
+test("automatic OCR preserves digital pages, resumes a partial batch and saves unfunded scans", async () => {
+	const { tables } = await import("@riffle/db");
+	const { PDFDocument } = await import("pdf-lib");
+	const { consume, indexedPdf } = await import("../src/cloudBooks");
+	const account = await register();
+	const userId = (await (await call("/v1/me/library", account.cookie)).json())
+		.userId;
+	const id = crypto.randomUUID(),
+		generation = crypto.randomUUID();
+	const pdf = await PDFDocument.create();
+	for (let i = 1; i <= 24; i++) pdf.addPage([200 + i, 300]);
+	const bytes = await pdf.save();
+	const blocks = await indexedPdf(
+		bytes,
+		JSON.stringify(["digital", ...Array(21).fill(null), "more text", null]),
+	);
+	const sent: number[][] = [];
+	let available = 21;
+	const services: NonNullable<Parameters<typeof consume>[2]> = {
+		get: async () => bytes,
+		reserveOcr: async (_, n) => {
+			const count = Math.min(n, available);
+			available -= count;
+			return count;
+		},
+		documentAI: async (path, form) => {
+			if (path === "parse") {
+				const part = await PDFDocument.load(
+					await (form!.get("file") as Blob).arrayBuffer(),
+				);
+				sent.push(part.getPages().map((p) => p.getWidth() - 200));
+			}
+			return {
+				job_id: "test",
+				status: "completed",
+				documents: [
+					{
+						partial: false,
+						pages: sent.at(-1)!.map((n, i) => ({
+							page_num: i + 1,
+							blocks: [{ text: "Scan " + n, reading_order: 1 }],
+						})),
+					},
+				],
+			};
+		},
+	};
+	try {
+		await db.insert(tables.imports).values({
+			id,
+			userId,
+			blocks,
+			autoCards: true,
+			title: "Example",
+			format: "pdf",
+			original: "r2:" + id,
+			digest: new Bun.CryptoHasher("sha256").update(bytes).digest("hex"),
+			updated: new Date(),
+			stage: "processing",
+		});
+		await db.$client`insert into import_jobs(book,generation,language) values(${id},${generation},'en-IN')`;
+		for (let i = 0; i < 5; i++)
+			expect((await consume(db, { id, generation }, services)).status).toBe(
+				202,
+			);
+		expect(sent).toEqual([Array.from({ length: 20 }, (_, i) => i + 2), [22]]);
+		const [row] =
+			await db.$client`select stage,blocks,cards from private_books where id=${id}`;
+		expect(row!.stage).toBe("ready");
+		expect(row!.blocks[0].text).toBe("digital");
+		expect(row!.blocks[21].text).toBe("Scan 22");
+		expect(row!.blocks[22].text).toBe("more text");
+		expect(row!.blocks[23].imageOnly).toBe(true);
+		expect(row!.cards.status).toBe("working");
+	} finally {
+		await call("/api/auth/delete-user", account.cookie, {
+			password: account.password,
+		});
+	}
+});

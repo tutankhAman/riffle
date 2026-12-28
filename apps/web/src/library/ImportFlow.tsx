@@ -65,7 +65,6 @@ export function ChooseBook({
 	canAnalyze: boolean;
 }) {
 	const [file, setFile] = useState<File>();
-	const [version, change] = useState(0);
 	return (
 		<>
 			<div className="book-fan" aria-hidden="true">
@@ -75,7 +74,7 @@ export function ChooseBook({
 					</span>
 				))}
 			</div>
-			<h1>{file ? "Import this book?" : "Bring your own book"}</h1>
+			<h1>{file ? "How would you like to read?" : "Bring your own book"}</h1>
 			{!file && (
 				<p className="import-intro">Turn your book into a Riffle experience.</p>
 			)}
@@ -95,38 +94,26 @@ export function ChooseBook({
 					required
 					disabled={busy}
 					accept=".epub,.pdf,.txt"
-					onChange={(e) => {
-						setFile(e.target.files?.[0]);
-						change((n) => n + 1);
-					}}
+					onChange={(e) => setFile(e.target.files?.[0])}
 				/>
 			</label>
 			{!file ? (
 				<p>Or drop a PDF, EPUB or TXT here · Up to 16 MB</p>
 			) : (
-				<fieldset className="import-consent" key={version} disabled={busy}>
+				<fieldset className="import-consent" disabled={busy}>
 					<p>
 						By adding this book, you confirm you have permission to import it.
 					</p>
 					{cloud && /\.pdf$/i.test(file.name) && (
-						<>
-							<label>
-								PDF language{" "}
-								<select name="language">
-									<option value="en-IN">English</option>
-									<option value="hi-IN">Hindi</option>
-								</select>
-							</label>
-							<label>
-								<input type="checkbox" required name="consent" /> I agree to
-								send this PDF to Sarvam Document AI for text extraction and OCR.
-							</label>
-						</>
+						<p>
+							Riffle extracts text on your device and sends only detected scans
+							to Sarvam for OCR.
+						</p>
 					)}
 					{canAnalyze ? (
 						<>
 							<button type="submit" name="cards" className="primary">
-								{busy ? "Adding book…" : "Read with Riffle"} <ArrowRight />
+								Read with Riffle <ArrowRight />
 							</button>
 							<p>
 								Save to Library and create private cards. Sarvam receives the

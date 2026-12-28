@@ -8,7 +8,7 @@ Open [Private books](http://127.0.0.1:4280/imports) from Library after starting 
 
 You can edit the title, author, genre and language later in Library. Riffle checks for EPUB artwork or the first PDF page in the browser. **Find on Open Library** looks up the ISBN when available, then the title and author. Only this button contacts Open Library and its image hosts. Check the edition before continuing. Uploading an image or using the cloth cover also works offline from Open Library. In Discover, private books use the selected cover across the full card. Classics keep their [original illustrations](classics.md#artwork-for-the-first-seven-books) and show the book cover as a thumbnail.
 
-**Just read** opens the reader without card generation. **Read with Riffle** sends selected passages, title, genre and earlier hooks to Sarvam 105B. A cloud PDF requires separate consent for Sarvam Document AI during import. Local parsing uses Docker. Narration requires separate consent for Bulbul.
+**Just read** opens the reader without card generation. **Read with Riffle** sends selected passages, title, genre and earlier hooks to Sarvam 105B. For hosted imports the browser extracts PDF text, and the private library stores the original PDF for figures. Riffle automatically sends pages with a large image and no readable body text to Sarvam OCR. The original pages stay available if the OCR budget runs out. Cards use the available text and skip image placeholders. Local parsing uses Docker. Narration requires separate consent for Bulbul.
 
 Each 1,500 characters counts as about one page. The initial targets are 5 cards under 50 pages, 10 through 100, 15 through 200, 25 through 400, 35 through 600 and 45 beyond that. Each batch adds up to five verified quotes and bilingual hooks. A completed batch stays available if a later one fails. Library shows progress, approximate cost from returned usage and a retry option. After reading, **Edit details & cards** can request two additional batches from the portion reached.
 
@@ -17,6 +17,12 @@ Discover and book narration each have their own language preference. English, Hi
 **Listen in** selects the output language. When it differs from the source, Sarvam 105B translates requested segments before Bulbul v4 Flash narrates them. The reader marks the original segment during playback. This uses both the translation and speech budgets. Migration 0010 caches translations by source, language and book. Deleting a private book removes its cached translations and recordings. A translation failure leaves the source available.
 
 Migration 0009 stores the cover, metadata and cards on the private book. Discover mixes private cards into **For you** on the device. Choose **My books** or **Classics** to separate them. Bookmarks, likes, saved card numbers, review and completion state for imports stay on this device under the account ID. Deleting an import clears its local state on this device. The book and its cards never enter the public catalog.
+
+## Import budgets
+
+Production OCR has one ₹50 allowance across all users, starting when this counter is deployed. It never resets automatically. Each submitted page reserves ₹1.20, including a margin, so at most 41 pages can be processed. The counter tracks reservations and can differ from the provider invoice. Card generation is separate. When the allowance runs out, fully scanned books remain readable as images without generated cards.
+
+Local, preview and test imports share a separate ₹10 allowance per database for OCR and card generation. Card batches reserve up to ₹1.73 and release unused funds on a confirmed receipt. Timeouts keep their reservation. Both counters persist across retries, restarts and account deletion. Production uses the server’s VERCEL_ENV, falling back to NODE_ENV outside Vercel. CI and RIFFLE_TEST_IMPORTS=true force test mode.
 
 ## Processing and privacy
 

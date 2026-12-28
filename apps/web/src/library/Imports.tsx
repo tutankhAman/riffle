@@ -133,6 +133,7 @@ function Collection({
 	owner: string;
 	edit: string | undefined;
 }) {
+	const [progress, setProgress] = useState("");
 	const [manage, setManage] = useState(false);
 	const { shelf, reload, failed } = usePrivateShelf();
 
@@ -144,10 +145,32 @@ function Collection({
 		setError("");
 		setBusy(true);
 		try {
+			let pdfIndex = "";
+			if (
+				shelf?.cloud &&
+				init.body instanceof File &&
+				/\.pdf$/i.test(init.body.name)
+			) {
+				setProgress("Checking PDF on your device…");
+				const { indexPdf } = await import("./pdf");
+				const index = await indexPdf(
+					init.body,
+					new AbortController().signal,
+					(n, total) => setProgress("Reading page " + n + " of " + total + "…"),
+				);
+				pdfIndex = index.json;
+				if (index.language === "hi-IN")
+					init.headers = { ...init.headers, "x-language": index.language };
+			}
+			if (init.body instanceof File) setProgress("Adding to your library…");
 			const fileData =
 				init.body instanceof File ? inspect(init.body) : undefined;
 			const size = 3 * 1024 * 1024;
-			if (shelf?.cloud && init.body instanceof File && init.body.size > size) {
+			if (
+				shelf?.cloud &&
+				init.body instanceof File &&
+				init.body.size + (pdfIndex ? new Blob([pdfIndex]).size : 0) > size
+			) {
 				const file = init.body,
 					id = crypto.randomUUID();
 				for (let offset = 0; offset < file.size; offset += size)
@@ -169,6 +192,7 @@ function Collection({
 				const headers = new Headers(init.headers);
 				const fallback = decodeURIComponent(headers.get("x-title")!);
 				const payload = new FormData();
+				if (pdfIndex) payload.set("pdfIndex", pdfIndex);
 				if (init.body instanceof File) payload.set("file", init.body);
 				payload.set(
 					"details",
@@ -200,11 +224,14 @@ function Collection({
 			reload();
 		} catch (e) {
 			setError(
-				e instanceof Error && e.message === "409"
-					? "This book is already in your library."
-					: "Couldn’t finish. Check the file and your connection.",
+				e instanceof Error && e.message === "402"
+					? "The ₹10 testing budget can’t cover this request."
+					: e instanceof Error && e.message === "409"
+						? "This book is already in your library."
+						: "Couldn’t finish. Check the file and your connection.",
 			);
 		} finally {
+			setProgress("");
 			setBusy(false);
 		}
 	}
@@ -279,12 +306,6 @@ function Collection({
 									),
 									"x-rights": "confirmed",
 									...(data.has("cards") ? { "x-card-consent": "sarvam" } : {}),
-									...(data.has("consent")
-										? {
-												"x-document-consent": "sarvam",
-												"x-language": String(data.get("language")),
-											}
-										: {}),
 								},
 								body: file,
 							},
@@ -297,6 +318,7 @@ function Collection({
 						busy={busy}
 						cloud={shelf.cloud}
 					/>
+					{busy && progress && <p role="status">{progress}</p>}
 				</form>
 			) : (
 				<p role="status">

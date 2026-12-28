@@ -41,7 +41,7 @@ Riffle prepares cards, recordings and related passages before you open a book. O
 | [Prism](packages/ai/src/prism.ts)                       | Checks an answer against the source passage and a reviewed answer. Readers can assess uncertain results themselves.                                                                             |
 | [Token Factory](apps/worker/src/publish/connections.ts) | Uses embeddings to find related ideas across the catalog. Riffle publishes 28 curated connections.                                                                                              |
 | [Cowork](apps/api/src/weekly.ts)                        | With a connected workspace and reader opt-in, chooses a next step for **This week** in Reading Stats. Guests get a local suggestion.                                                            |
-| [Document AI](apps/api/src/cloudBooks.ts)               | Extracts text from PDFs, including scanned pages, for private imports on the hosted service.                                                                                                    |
+| [Document AI](apps/api/src/cloudBooks.ts)               | Automatically reads scanned PDF pages within the shared OCR budget. Digital text stays local during extraction.                                                                                 |
 
 The walkthrough uses prepared translations and audio. Guests can type notes and answers without a microphone. See [reading tools and service checks](docs/reading-tools.md#service-checks) for live service requirements, tested examples and fallbacks.
 

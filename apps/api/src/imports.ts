@@ -1,3 +1,4 @@
+import { fitsImportBudget, productionImports } from "./importBudget";
 import { bookDetails } from "@riffle/core/imports";
 import {
 	canAnalyze,
@@ -6,7 +7,7 @@ import {
 	runLocalCards,
 } from "./privateCards";
 import { cloud, storage } from "./cloud";
-import { readUpload, startCloud, storeChunk } from "./cloudBooks";
+import { indexedPdf, readUpload, startCloud, storeChunk } from "./cloudBooks";
 import { Buffer } from "node:buffer";
 import { and, eq, sql, or, lt, desc, inArray } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
@@ -17,6 +18,8 @@ export type Block = {
 	text: string;
 	page: number | null;
 	ocr?: true;
+	scan?: true;
+	imageOnly?: true;
 };
 type Extract = (format: string, data: Uint8Array) => Promise<Block[]>;
 const { imports: books } = tables;
@@ -181,12 +184,6 @@ export function privateShelf(db: Database) {
 			request.headers.get("x-rights") !== "confirmed"
 		)
 			return invalid(400);
-		if (
-			cloud &&
-			format === "pdf" &&
-			request.headers.get("x-document-consent") !== "sarvam"
-		)
-			return invalid(400);
 		const autoCards = request.headers.get("x-card-consent") === "sarvam";
 		if (autoCards && !canAnalyze()) return invalid(503);
 		const form = request.headers
@@ -210,7 +207,20 @@ export function privateShelf(db: Database) {
 		if (!data.length || data.length > limit) return invalid(413);
 		const digest = new Bun.CryptoHasher("sha256").update(data).digest("hex");
 		const id = crypto.randomUUID();
+		const blocks =
+			cloud && format === "pdf"
+				? await indexedPdf(data, form?.get("pdfIndex"))
+				: undefined;
+		const scans = blocks?.filter((b) => b.scan).length ?? 0;
+		if (
+			cloud &&
+			!productionImports() &&
+			(scans || autoCards) &&
+			!(await fitsImportBudget(db, scans, autoCards))
+		)
+			return invalid(402);
 		const job = {
+			...(blocks ? { blocks } : {}),
 			id,
 			userId,
 			title: details?.title ?? title,

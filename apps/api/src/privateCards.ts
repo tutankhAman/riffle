@@ -1,3 +1,4 @@
+import { reserveImport, cardReserve, productionImports } from "./importBudget";
 import { analyze, AnalysisError } from "@riffle/ai/analysis";
 import { Ledger } from "@riffle/ai/budget";
 import { cardCount, type CardSet, type Details } from "@riffle/core/imports";
@@ -38,7 +39,10 @@ export function passages(
 			: blocks.flatMap((b, block) =>
 					b.text.trim().length >= 30 ? [block] : [],
 				);
-	const ids = candidates.length ? candidates : blocks.map((_, i) => i);
+	const ids = candidates.length
+		? candidates
+		: blocks.flatMap((b, i) => (b.imageOnly ? [] : [i]));
+	if (!ids.length) throw Error("No readable passages");
 	const length = fiction ? Math.ceil(ids.length * 0.8) : ids.length;
 	const rounds = Math.ceil(target / 5);
 	return Array.from({ length: Math.min(5, target - start) }, (_, i) => {
@@ -143,8 +147,13 @@ export async function consumeCards(
 	const { cards, details } = row;
 	const current = and(match, eq(books.lease, row.lease));
 	try {
+		const settle =
+			run === analyze && !productionImports()
+				? await reserveImport(db, cardReserve)
+				: undefined;
 		const result = await batch(id, details, row.blocks as Block[], cards, run);
 		cards.cost += cost(result.usage);
+		await settle?.(cost(result.usage));
 		if (cloud)
 			await usage(db, "105b", result.usage.input + result.usage.output);
 		if (result.overview) {
@@ -228,6 +237,7 @@ export async function startCards(
 	more: string | null,
 ) {
 	const generation = crypto.randomUUID();
+	if (blocks.every((b) => b.imageOnly)) return false;
 	const base = plan(blocks).target;
 	if (
 		cards?.status === "ready" &&
