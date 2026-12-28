@@ -49,7 +49,9 @@ export function createApp(db: Database, origin: string, secret: string) {
 			or(...fixtures) ?? sql`false`,
 		),
 	);
-	return new Elysia({ serve: { maxRequestBodySize: 16 * 1024 * 1024 } })
+	return new Elysia({
+		serve: { maxRequestBodySize: 16 * 1024 * 1024 + 256 * 1024 },
+	})
 		.onRequest(async ({ set, request, status }) => {
 			set.headers["x-request-id"] = crypto.randomUUID();
 			set.headers["cache-control"] = "no-store";
@@ -62,7 +64,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 			}
 			if (
 				!["GET", "HEAD"].includes(request.method) &&
-				!/^\/v1\/me\/imports\/(shelf|chunk|[a-f0-9-]{36}\/approve)$/.test(
+				!/^\/v1\/me\/imports\/(shelf|chunk)$/.test(
 					new URL(request.url).pathname,
 				) &&
 				(request.headers.has("transfer-encoding") ||

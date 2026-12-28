@@ -346,7 +346,7 @@ test("listen and preview signals stay private, deduplicate and erase without rea
 	}
 });
 
-test("two accounts cannot see, approve, narrate or delete one another’s imports", async () => {
+test("two accounts cannot see, download, narrate or delete one another’s imports", async () => {
 	const { tables } = await import("@riffle/db");
 	const { processBook } = await import("../src/imports");
 	const { privateSpeech } = await import("../src/privateSpeech");
@@ -359,7 +359,7 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		userId,
 		id,
 		title: "Example",
-		format: "txt",
+		format: "pdf",
 		original: "YWJj",
 		digest: "abc",
 		updated: new Date(),
@@ -372,16 +372,14 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 			(await (await call(path + "shelf", b.cookie)).json()).items,
 		).toHaveLength(0);
 		await processBook(db, job, async () => [
-			{ text: "Review this.", chapter: "Page 1", page: 1, ocr: true },
+			{ text: "Reviewed text.", chapter: "Page 1", page: 1, ocr: true },
 		]);
 		expect((await call(path + id, b.cookie)).status).toBe(404);
-		expect((await call(path + id + "/approve", b.cookie, ["bad"])).status).toBe(
-			404,
-		);
+		expect((await call(path + id + "/original", b.cookie)).status).toBe(404);
 		expect((await call(path + id + "/audio", b.cookie, {})).status).toBe(404);
 		await call(path + id, b.cookie, undefined, "DELETE");
 		expect((await (await call(path + id, a.cookie)).json()).stage).toBe(
-			"review",
+			"ready",
 		);
 		const frames = new Uint8Array(144 * 6);
 		for (let i = 0; i < frames.length; i += 144)
@@ -412,10 +410,9 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 					},
 				}),
 			);
-		expect((await listen(userId)).status).toBe(404);
-		expect(
-			(await call(path + id + "/approve", a.cookie, ["Reviewed text."])).status,
-		).toBe(200);
+		expect(await (await call(path + id + "/original", a.cookie)).text()).toBe(
+			"abc",
+		);
 		const details = {
 			title: "Garden",
 			author: "",
@@ -454,7 +451,9 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 			await (await readTranslation(userId, "x-translation-consent")).json(),
 		).toEqual({ text: "ଓଡ଼ିଆ" });
 		expect(calls).toBe(0);
-		const { consumeCards } = await import("../src/privateCards");
+		const { consumeCards, queueImportCards } = await import(
+			"../src/privateCards"
+		);
 		const generation = crypto.randomUUID();
 		const cards = {
 			target: 5,
@@ -463,7 +462,16 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 			synopsis: "",
 			cost: 0,
 		};
-		await db.$client`update private_books set generation=${generation},cards=${JSON.stringify(cards)}::text::jsonb where id=${id}`;
+		const blocks = [{ chapter: "Page 1", text: "Reviewed text.", page: 1 }];
+		expect(await queueImportCards(db, id, generation, blocks)).toBe(false);
+		await db.$client`update private_books set auto_cards=true where id=${id}`;
+		expect(await queueImportCards(db, id, generation, blocks)).toBe(true);
+		expect(await queueImportCards(db, id, generation, blocks)).toBe(false);
+		const poll = path + "shelf?id=" + id;
+		expect((await (await call(poll, b.cookie)).json()).items).toHaveLength(0);
+		const [progress] = (await (await call(poll, a.cookie)).json()).items;
+		expect(progress.details.cover).toBeUndefined();
+		expect(progress.cardInfo).toMatchObject({ target: 5, status: "working" });
 		const run: typeof import("@riffle/ai/analysis").analyze = async (
 			options,
 		) => ({

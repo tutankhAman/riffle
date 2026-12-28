@@ -5,28 +5,26 @@ import { PrivateCover } from "./PrivateCover";
 import { defaults, mark, marks, status, type Item } from "./private";
 
 export function privateBooks(owner: string, items: Item[]) {
-	return items
-		.filter((i) => i.stage === "ready")
-		.map((item) => {
-			const personal = item.details ?? defaults(item.title);
-			const progress = privateProgress(owner, item.id, item.total);
-			const state = marks(owner, item.id);
-			const finished = !!state.finished;
-			return {
-				private: true as const,
-				owner,
-				item,
-				state,
-				at: progress?.at || state.finished,
-				completed: state.finished,
-				percent: finished ? 100 : (progress?.percent ?? 0),
-				story: { ...personal, personal, bookId: item.id, pages: item.pages },
-				finished,
-				reading: !!progress && !finished,
-				liked: state.liked,
-				saved: state.saved,
-			};
-		});
+	return items.map((item) => {
+		const personal = item.details ?? defaults(item.title);
+		const progress = privateProgress(owner, item.id, item.total);
+		const state = marks(owner, item.id);
+		const finished = !!state.finished;
+		return {
+			private: true as const,
+			owner,
+			item,
+			state,
+			at: progress?.at || state.finished,
+			completed: state.finished,
+			percent: finished ? 100 : (progress?.percent ?? 0),
+			story: { ...personal, personal, bookId: item.id, pages: item.pages },
+			finished,
+			reading: !!progress && !finished,
+			liked: state.liked,
+			saved: state.saved,
+		};
+	});
 }
 export function PrivateDesk({
 	book,
@@ -35,6 +33,32 @@ export function PrivateDesk({
 }) {
 	const { owner, item, story, percent, reading, finished, state } = book;
 	const base = "/imports/" + item.id;
+	if (item.stage !== "ready")
+		return (
+			<section className="current-book" aria-label="Selected book">
+				<div className="desk">
+					<div>
+						<PrivateCover details={story.personal} />
+					</div>
+					<div className="desk-copy">
+						<h2>Saved to Library</h2>
+						<div className="desk-title">
+							<h3>{item.title}</h3>
+						</div>
+					</div>
+					{item.stage === "processing" ? (
+						<p role="status">Extracting text… You can leave this page.</p>
+					) : (
+						<p role="alert">
+							Couldn’t extract text.{" "}
+							<a href={base + "/edit"} onClick={openLink}>
+								Retry import
+							</a>
+						</p>
+					)}
+				</div>
+			</section>
+		);
 	return (
 		<section className="current-book" aria-label="Selected book">
 			<div className="desk">

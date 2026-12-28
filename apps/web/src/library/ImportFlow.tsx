@@ -55,7 +55,15 @@ export function ImportFlow({
 	);
 }
 
-export function ChooseBook({ cloud, busy }: { cloud: boolean; busy: boolean }) {
+export function ChooseBook({
+	cloud,
+	busy,
+	canAnalyze,
+}: {
+	cloud: boolean;
+	busy: boolean;
+	canAnalyze: boolean;
+}) {
 	const [file, setFile] = useState<File>();
 	const [version, change] = useState(0);
 	return (
@@ -97,10 +105,9 @@ export function ChooseBook({ cloud, busy }: { cloud: boolean; busy: boolean }) {
 				<p>Or drop a PDF, EPUB or TXT here · Up to 16 MB</p>
 			) : (
 				<fieldset className="import-consent" key={version} disabled={busy}>
-					<label>
-						<input type="checkbox" required /> I have permission to import this
-						book.
-					</label>
+					<p>
+						By adding this book, you confirm you have permission to import it.
+					</p>
 					{cloud && /\.pdf$/i.test(file.name) && (
 						<>
 							<label>
@@ -116,9 +123,21 @@ export function ChooseBook({ cloud, busy }: { cloud: boolean; busy: boolean }) {
 							</label>
 						</>
 					)}
-					<button type="submit" className="primary">
-						{busy ? "Importing book…" : "Import book"}
-						<ArrowRight />
+					{canAnalyze ? (
+						<>
+							<button type="submit" name="cards" className="primary">
+								{busy ? "Adding book…" : "Read with Riffle"} <ArrowRight />
+							</button>
+							<p>
+								Save to Library and create private cards. Sarvam receives the
+								title, genre and selected passages.
+							</p>
+						</>
+					) : (
+						<p>Card creation is offline. You can add cards later.</p>
+					)}
+					<button type="submit" className={canAnalyze ? "manage" : "primary"}>
+						Just read
 					</button>
 				</fieldset>
 			)}

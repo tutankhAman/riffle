@@ -5,8 +5,9 @@ import { Elysia } from "elysia";
 const policy = [
 	"default-src 'self'; connect-src 'self' wss://*.sarvam.ai https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.archive.org",
 	"script-src 'self'",
+	"font-src 'self' data:",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: https://riffle-art.tutankhaman.workers.dev",
+	"img-src 'self' data: blob: https://riffle-art.tutankhaman.workers.dev",
 	"media-src 'self' blob:",
 	"object-src 'none'",
 	"frame-ancestors 'none'",
@@ -33,7 +34,9 @@ export function site(root: string) {
 			"referrer-policy": "no-referrer",
 			"x-content-type-options": "nosniff",
 			"cache-control":
-				path === "/" ? "no-cache" : "public, max-age=31536000, immutable",
+				path === "/" || path.endsWith("_nowasm_fallback.js")
+					? "no-cache"
+					: "public, max-age=31536000, immutable",
 			vary: "Accept-Encoding",
 		};
 		for (const route of [path, ...aliases])
@@ -77,9 +80,10 @@ export function site(root: string) {
 	})) {
 		if (
 			entry.isFile() &&
-			/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|png|svg|webp|mp3|woff2?)$/.test(
-				entry.name,
-			)
+			(/^(openjpeg|jbig2)_nowasm_fallback\.js$/.test(entry.name) ||
+				/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|png|svg|webp|mp3|woff2?)$/.test(
+					entry.name,
+				))
 		)
 			add("/assets/" + entry.name, "assets/" + entry.name);
 	}

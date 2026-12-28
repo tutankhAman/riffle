@@ -8,7 +8,7 @@
 	],
 	"scripts": {
 		"operator": "bun apps/worker/src/cli.ts",
-		"build:site": "VITE_RIFFLE_CATALOG=true VITE_RIFFLE_LIVE=true bun --cwd apps/web run build",
+		"build:site": "VITE_RIFFLE_CATALOG=true VITE_RIFFLE_LIVE=true bun run --cwd apps/web --bun build",
 		"local": "bash scripts/local.sh",
 		"dev": "bun --cwd apps/web run dev",
 		"build": "turbo run build",

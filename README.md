@@ -1,6 +1,6 @@
 ![Riffle — Doomscrolling, but rather productive](docs/visuals/readme-banner.png)
 
-**[Open Riffle](https://riffle-gamma.vercel.app)** · **[Watch the demo on YouTube](https://youtu.be/Y431HiROpr4)** · [Try the walkthrough](#suggested-walkthrough) · [How Riffle uses Sarvam](#how-riffle-uses-sarvam)
+**[Open Riffle](https://riffle.aamn.dev)** · **[Watch the demo on YouTube](https://youtu.be/Y431HiROpr4)** · [Try the walkthrough](#suggested-walkthrough) · [How Riffle uses Sarvam](#how-riffle-uses-sarvam)
 
 Riffle is a web reader for discovering books through short, swipeable cards. Each card introduces an idea, links to the exact passage it came from and lets you continue reading the full book.
 
@@ -8,13 +8,13 @@ The catalog covers **24 public-domain classics across eight genres**. Each book 
 
 ## Suggested walkthrough
 
-Try the opening of Jane Austen’s *Pride and Prejudice* as a guest. Keep the same browser tab open so Riffle can bring back your note.
+Try the opening of Jane Austen’s _Pride and Prejudice_ as a guest. Keep the same browser tab open so Riffle can bring back your note.
 
-1. **Read the opening.** [Open Chapter 1](https://riffle-gamma.vercel.app/volume/pride-and-prejudice-v1-1/0) and read the first two paragraphs. Who thinks the new neighbor needs a wife?
+1. **Read the opening.** [Open Chapter 1](https://riffle.aamn.dev/volume/pride-and-prejudice-v1-1/0) and read the first two paragraphs. Who thinks the new neighbor needs a wife?
 2. **Hear it in another language.** Select the entire first paragraph, starting with “It is a truth universally acknowledged,” and choose **Translate**. Pick Hindi or another language, then press **Listen**.
 3. **Save your interpretation.** Close the translation, select a phrase in the first paragraph and choose **Add note**. Write whose point of view you think Austen is describing, then choose **Save note**.
-4. **Find the original again.** Open **Library → Your collection → Notes**, choose *Pride and Prejudice* and select **Open passage**. Riffle takes you back to the words you marked.
-5. **Try recalling the idea.** [Open the matching idea](https://riffle-gamma.vercel.app/idea/pride-and-prejudice-v1-1), read the source passage and tap **Back**. The question becomes available 30 seconds after Riffle marks the passage as read. Swipe up in Discover, answer in your own words and choose **Submit** to compare your answer with the passage and your note.
+4. **Find the original again.** Open **Library → Your collection → Notes**, choose _Pride and Prejudice_ and select **Open passage**. Riffle takes you back to the words you marked.
+5. **Try recalling the idea.** [Open the matching idea](https://riffle.aamn.dev/idea/pride-and-prejudice-v1-1), read the source passage and tap **Back**. The question becomes available 30 seconds after Riffle marks the passage as read. Swipe up in Discover, answer in your own words and choose **Submit** to compare your answer with the passage and your note.
 
 ## Features
 
@@ -23,25 +23,25 @@ Try the opening of Jane Austen’s *Pride and Prejudice* as a guest. Keep the sa
 - **Translations and notes.** Compare English text with a translation in one of ten Indian languages. Notes on translated text link back to the original paragraph. Library groups notes by book.
 - **Pico.** Ask a question by text or voice about a selected phrase, character or passage. Text replies include source links that open the relevant paragraphs.
 - **Recall.** Answer a question from memory, then compare your answer with the source and your notes. Reading stats show active days, time spent reading and reviews due.
-- **Private books.** Import EPUB, PDF or UTF-8 TXT files up to 16 MiB each. Review OCR results for scanned pages, then read the book directly or generate private cards for Discover.
+- **Private books.** Import EPUB, PDF or UTF-8 TXT files up to 16 MiB each. Save directly to Library with automatic text extraction and optional private cards for Discover.
 
 ## How Riffle uses Sarvam
 
 Riffle prepares cards, recordings and related passages before you open a book. Other tools respond while you read, ask questions or review an idea.
 
-| Sarvam product | What it powers in Riffle |
-| --- | --- |
-| [Sarvam 105B](packages/ai/src/analysis.ts) | Creates bilingual Discover cards from book excerpts, [translates book text](packages/ai/src/translation.ts) and [answers Pico questions](apps/api/src/pico.ts) with links to relevant passages. |
-| [Content Studio](apps/worker/src/publish/preview.ts) | Dubs the English introduction to *Pride and Prejudice* into Hindi for the book preview. |
-| [Sarvam Translate](apps/api/src/compare.ts) | Translates selected text so readers can compare it with the original in ten Indian languages. |
-| [Bulbul](packages/ai/src/speech.ts) | Narrates book passages, [translated selections](apps/worker/src/publish/comparisons.ts) and [recall questions](apps/worker/src/publish/questions.ts). |
-| [Dictate](apps/api/src/transcribe.ts) | Turns a signed-in reader’s spoken note into editable text attached to a passage. |
-| [Voice Agents](apps/api/src/pico.ts) | Powers spoken conversations with Pico. A [separately configured agent](apps/api/src/conversation.ts) lets readers talk through a recall question. |
-| [Saaras](apps/web/src/recall/useDictation.ts) | Transcribes signed-in readers’ spoken recall answers so they can edit them before submitting. |
-| [Prism](packages/ai/src/prism.ts) | Checks an answer against the source passage and a reviewed answer. Readers can assess uncertain results themselves. |
-| [Token Factory](apps/worker/src/publish/connections.ts) | Uses embeddings to find related ideas across the catalog. Riffle publishes 28 curated connections. |
-| [Cowork](apps/api/src/weekly.ts) | With a connected workspace and reader opt-in, chooses a next step for **This week** in Reading Stats. Guests get a local suggestion. |
-| [Document AI](apps/api/src/cloudBooks.ts) | Extracts text from PDFs, including scanned pages, for private imports on the hosted service. |
+| Sarvam product                                          | What it powers in Riffle                                                                                                                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Sarvam 105B](packages/ai/src/analysis.ts)              | Creates bilingual Discover cards from book excerpts, [translates book text](packages/ai/src/translation.ts) and [answers Pico questions](apps/api/src/pico.ts) with links to relevant passages. |
+| [Content Studio](apps/worker/src/publish/preview.ts)    | Dubs the English introduction to _Pride and Prejudice_ into Hindi for the book preview.                                                                                                         |
+| [Sarvam Translate](apps/api/src/compare.ts)             | Translates selected text so readers can compare it with the original in ten Indian languages.                                                                                                   |
+| [Bulbul](packages/ai/src/speech.ts)                     | Narrates book passages, [translated selections](apps/worker/src/publish/comparisons.ts) and [recall questions](apps/worker/src/publish/questions.ts).                                           |
+| [Dictate](apps/api/src/transcribe.ts)                   | Turns a signed-in reader’s spoken note into editable text attached to a passage.                                                                                                                |
+| [Voice Agents](apps/api/src/pico.ts)                    | Powers spoken conversations with Pico. A [separately configured agent](apps/api/src/conversation.ts) lets readers talk through a recall question.                                               |
+| [Saaras](apps/web/src/recall/useDictation.ts)           | Transcribes signed-in readers’ spoken recall answers so they can edit them before submitting.                                                                                                   |
+| [Prism](packages/ai/src/prism.ts)                       | Checks an answer against the source passage and a reviewed answer. Readers can assess uncertain results themselves.                                                                             |
+| [Token Factory](apps/worker/src/publish/connections.ts) | Uses embeddings to find related ideas across the catalog. Riffle publishes 28 curated connections.                                                                                              |
+| [Cowork](apps/api/src/weekly.ts)                        | With a connected workspace and reader opt-in, chooses a next step for **This week** in Reading Stats. Guests get a local suggestion.                                                            |
+| [Document AI](apps/api/src/cloudBooks.ts)               | Extracts text from PDFs, including scanned pages, for private imports on the hosted service.                                                                                                    |
 
 The walkthrough uses prepared translations and audio. Guests can type notes and answers without a microphone. See [reading tools and service checks](docs/reading-tools.md#service-checks) for live service requirements, tested examples and fallbacks.
 
@@ -58,11 +58,11 @@ Open [127.0.0.1:4176](http://127.0.0.1:4176). The launcher starts PostgreSQL 18,
 
 Press Ctrl+C to stop the app. Run `docker stop riffle-reader` to stop PostgreSQL. The next launch reuses the Docker volume and the credentials in `.riffle/reader.env`.
 
-| Optional setup | Instructions |
-| --- | --- |
-| [Private imports](docs/private-books.md) | Start with `bun run local --imports` to build the Docker parser. |
-| [Live services](docs/reading-tools.md) | Configure server-side credentials for new translations, [narration](docs/narration.md), Pico and private card generation. |
-| UI development | Run `bun run dev` for a small sample catalog without Docker or account sync. |
+| Optional setup                           | Instructions                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Private imports](docs/private-books.md) | Start with `bun run local --imports` to build the Docker parser.                                                          |
+| [Live services](docs/reading-tools.md)   | Configure server-side credentials for new translations, [narration](docs/narration.md), Pico and private card generation. |
+| UI development                           | Run `bun run dev` for a small sample catalog without Docker or account sync.                                              |
 
 ## Architecture
 
@@ -80,13 +80,13 @@ flowchart TD
     API -->|Translation, Pico, recall and document processing| Sarvam
 ```
 
-| Component | Responsibility |
-| --- | --- |
-| [Web app](apps/web/src) | Renders the feed and reader, controls audio and stores guest activity and notes. |
-| [API](apps/api/src) | Checks sessions and publication rights, serves book text and processes reading events. |
-| [Worker](apps/worker/src) | Validates and publishes editions, prepares narration and runs catalog maintenance commands. |
-| [Core](packages/core/src) | Shares ranking, reading progress, recall scheduling and sync rules between the browser and API. |
-| [Database](packages/db/src) | Defines the PostgreSQL schema, migrations and catalog publication logic. |
+| Component                   | Responsibility                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| [Web app](apps/web/src)     | Renders the feed and reader, controls audio and stores guest activity and notes.                |
+| [API](apps/api/src)         | Checks sessions and publication rights, serves book text and processes reading events.          |
+| [Worker](apps/worker/src)   | Validates and publishes editions, prepares narration and runs catalog maintenance commands.     |
+| [Core](packages/core/src)   | Shares ranking, reading progress, recall scheduling and sync rules between the browser and API. |
+| [Database](packages/db/src) | Defines the PostgreSQL schema, migrations and catalog publication logic.                        |
 
 ## Data flow
 
@@ -129,18 +129,18 @@ The first [recall question](docs/recall.md) becomes eligible 30 seconds after a 
 
 ## Storage and privacy
 
-| Data | Where it lives |
-| --- | --- |
-| Guest activity | Detailed progress and recall history stay in the browser. The API keeps temporary feed sessions for pagination. |
-| Signed-in activity | PostgreSQL stores [synced progress](docs/account-sync.md), preferences and saved ideas. |
-| Passage notes | Notes stay in the browser, including after sign-in. |
-| Private imports | The local setup stores files and extracted text in PostgreSQL. [Production](deploy/README.md) stores originals and recordings in private Cloudflare R2 storage. Imports never enter the public catalog. |
-| [Pico conversations](docs/reading-tools.md#ask-pico) | Riffle keeps chat history in memory until the chat closes. Sarvam receives questions and relevant book excerpts. Voice calls also send microphone audio. |
+| Data                                                 | Where it lives                                                                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guest activity                                       | Detailed progress and recall history stay in the browser. The API keeps temporary feed sessions for pagination.                                                                                         |
+| Signed-in activity                                   | PostgreSQL stores [synced progress](docs/account-sync.md), preferences and saved ideas.                                                                                                                 |
+| Passage notes                                        | Notes stay in the browser, including after sign-in.                                                                                                                                                     |
+| Private imports                                      | The local setup stores files and extracted text in PostgreSQL. [Production](deploy/README.md) stores originals and recordings in private Cloudflare R2 storage. Imports never enter the public catalog. |
+| [Pico conversations](docs/reading-tools.md#ask-pico) | Riffle keeps chat history in memory until the chat closes. Sarvam receives questions and relevant book excerpts. Voice calls also send microphone audio.                                                |
 
 ## Development checks
 
-| Command | Checks |
-| --- | --- |
-| `bun run catalog:report` | Validates the catalog and reports edition, paragraph and idea counts without a database. |
-| `bun test packages/core/src/ranking.test.ts` | Tests feed selection, topic preferences and repeat avoidance. |
-| `bun test packages/core/src/sync.test.ts` | Tests how reading events update library state. |
+| Command                                      | Checks                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `bun run catalog:report`                     | Validates the catalog and reports edition, paragraph and idea counts without a database. |
+| `bun test packages/core/src/ranking.test.ts` | Tests feed selection, topic preferences and repeat avoidance.                            |
+| `bun test packages/core/src/sync.test.ts`    | Tests how reading events update library state.                                           |

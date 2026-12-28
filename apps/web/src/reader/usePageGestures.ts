@@ -14,6 +14,7 @@ function onPage(event: MouseEvent<HTMLDivElement>, quiet: boolean) {
 	const target = event.target;
 	return (
 		target instanceof Element &&
+		!target.closest("button,dialog") &&
 		(target.matches(".volume-paper") ||
 			!!target.closest(".volume-text") ||
 			(quiet &&

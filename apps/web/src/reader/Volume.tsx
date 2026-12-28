@@ -1,3 +1,4 @@
+import { PdfFigure } from "./PdfFigure";
 import { account } from "../account/port";
 import { pendingTour, finishTour } from "./tourState";
 import { ReaderTour } from "./ReaderTour";
@@ -538,6 +539,12 @@ function Pages({
 							{lines.get(b.chapter)?.text ?? b.chapter}
 						</h2>
 					) : null,
+					"owner" in story && story.pdf && story.blocks[b.ordinal]?.page ? (
+						<PdfFigure
+							key={"pdf" + b.ordinal}
+							page={story.blocks[b.ordinal]!.page!}
+						/>
+					) : null,
 					<p
 						key={b.ordinal}
 						data-volume={b.ordinal}
@@ -568,6 +575,7 @@ function Pages({
 			}),
 		[
 			data,
+			story,
 			lines,
 			translation.locale,
 			trim,

@@ -178,6 +178,46 @@ export async function consumeCards(
 		.returning({ id: books.id });
 	return more && !!changed.length;
 }
+// Complete extraction and reserve the first batch in the same transaction.
+// Hosted imports reuse their queue message for the next delivery.
+export async function queueImportCards(
+	tx: Pick<Database, "update">,
+	id: string,
+	generation: string,
+	blocks: Block[],
+) {
+	const rows = await tx
+		.update(books)
+		.set({
+			cards: {
+				status: "working",
+				target: plan(blocks).target,
+				ideas: [],
+				cost: 0,
+				synopsis: "",
+			},
+			generation,
+			autoCards: false,
+		})
+		.where(
+			and(
+				eq(books.id, id),
+				eq(books.autoCards, true),
+				eq(books.stage, "ready"),
+			),
+		)
+		.returning({ id: books.id });
+	return !!rows.length;
+}
+export function runLocalCards(db: Database, id: string, generation: string) {
+	void (async () => {
+		while (await consumeCards(db, id, generation)) {
+			/* one reserved batch at a time */
+		}
+	})().catch(() => {
+		/* Stale jobs can be resumed from the shelf. */
+	});
+}
 export async function startCards(
 	db: Database,
 	user: string,
@@ -245,13 +285,6 @@ export async function startCards(
 					),
 				);
 		}
-	} else
-		void (async () => {
-			while (await consumeCards(db, id, generation)) {
-				/* one reserved batch at a time */
-			}
-		})().catch(() => {
-			/* Stale jobs can be resumed from the shelf. */
-		});
+	} else runLocalCards(db, id, generation);
 	return true;
 }

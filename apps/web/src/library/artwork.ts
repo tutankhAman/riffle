@@ -119,15 +119,8 @@ export async function inspect(file: File): Promise<Partial<Details>> {
 				Object.assign(data, await imageCover(entry(bytes, name, 8000000)));
 			}
 		} else if (/\.pdf$/i.test(file.name)) {
-			const pdf = await import("pdfjs-dist");
-			pdf.GlobalWorkerOptions.workerSrc = (
-				await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
-			).default;
-			const task = pdf.getDocument({
-				data: await file.arrayBuffer(),
-				maxImageSize: 16000000,
-				useWasm: false,
-			});
+			const { openPdf } = await import("./pdf");
+			const task = openPdf(await file.arrayBuffer());
 			try {
 				const doc = await task.promise;
 				const { info } = await doc.getMetadata();

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type ProxyOptions } from "vite";
@@ -30,6 +31,21 @@ export default defineConfig({
 	preview: { proxy },
 	plugins: [
 		react(),
+		{
+			name: "pdf-image-decoders",
+			generateBundle() {
+				for (const name of [
+					"openjpeg_nowasm_fallback.js",
+					"jbig2_nowasm_fallback.js",
+				]) {
+					this.emitFile({
+						type: "asset",
+						fileName: "assets/" + name,
+						source: readFileSync("node_modules/pdfjs-dist/wasm/" + name),
+					});
+				}
+			},
+		},
 		tailwindcss(),
 		{
 			name: "absolute-share-image",

@@ -6,7 +6,7 @@ export type Item = {
 	id: string;
 	title: string;
 	format: string;
-	stage: "processing" | "failed" | "ready" | "review";
+	stage: "processing" | "failed" | "ready";
 	details: Details | null;
 	pages: number;
 	total: number;
@@ -67,18 +67,32 @@ export function usePrivateShelf(enabled = true) {
 		if (!owner) return;
 		let active = true,
 			timer = 0;
-		async function load() {
+		const pending = (i: Item) =>
+			i.stage === "processing" || i.cardInfo?.status === "working";
+		async function load(previous?: Shelf) {
 			try {
-				const shelf: Shelf = await (await request(owner, "shelf")).json();
+				const ids = previous?.items.filter(pending).map((i) => i.id) ?? [];
+				const partial = ids.length > 0 && ids.length <= 32;
+				const path = partial
+					? "shelf?" + new URLSearchParams(ids.map((id) => ["id", id]))
+					: "shelf";
+				const shelf: Shelf = await (await request(owner, path)).json();
 				if (!active) return;
+				if (partial && previous) {
+					const changes = new Map(shelf.items.map((i) => [i.id, i]));
+					shelf.items = previous.items.flatMap((item) => {
+						if (!pending(item)) return [item];
+						const updated = changes.get(item.id);
+						if (!updated) return [];
+						if (updated.details)
+							updated.details.cover = item.details?.cover ?? "";
+						return [updated];
+					});
+				}
 				fail(false);
 				set({ owner, shelf, revision });
-				if (
-					shelf.items.some(
-						(i) => i.stage === "processing" || i.cardInfo?.status === "working",
-					)
-				)
-					timer = window.setTimeout(load, 3000);
+				if (shelf.items.some(pending))
+					timer = window.setTimeout(() => void load(shelf), 3000);
 			} catch {
 				if (active) fail(true);
 			}

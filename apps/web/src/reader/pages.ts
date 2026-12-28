@@ -114,7 +114,9 @@ export function reveal(
 		el.scrollLeft =
 			Math.floor((el.scrollLeft + rect.left - box.left + 1) / step) * step;
 	} else {
-		const heading = p.previousElementSibling;
+		const heading = p.previousElementSibling?.matches(".pdf-figures")
+			? p.previousElementSibling.previousElementSibling
+			: p.previousElementSibling;
 		el.scrollTop +=
 			(point.offset === 0 && heading?.tagName === "H2"
 				? heading.getBoundingClientRect().top

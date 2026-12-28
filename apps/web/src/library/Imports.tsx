@@ -1,3 +1,4 @@
+import { PdfProvider } from "../reader/PdfFigure";
 import { removeImportNotes } from "../notes/store";
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole } from "lucide-react";
@@ -60,13 +61,10 @@ export default function Imports({
 			</ImportFlow>
 		);
 	if (id && action !== "edit") {
-		const edition = (
-			<Edition key={id} owner={account.owner} id={id} action={action} />
-		);
-		return action === "review" ? (
-			<ImportFlow>{edition}</ImportFlow>
-		) : (
-			<div className="imports">{edition}</div>
+		return (
+			<div className="imports">
+				<Edition key={id} owner={account.owner} id={id} action={action} />
+			</div>
 		);
 	}
 	return (
@@ -137,7 +135,7 @@ function Collection({
 }) {
 	const [manage, setManage] = useState(false);
 	const { shelf, reload, failed } = usePrivateShelf();
-	const [draft, draftBook] = useState<{ id: string; initial: Details }>();
+
 	const [editing, editBook] = useState(edit);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -166,20 +164,29 @@ function Collection({
 					},
 				};
 			}
-			const response = await request(owner, path, init);
 			if (fileData) {
-				const item: Item = await response.json();
 				const meta = await fileData;
-				draftBook({
-					id: item.id,
-					initial: {
-						...defaults(item.title),
+				const headers = new Headers(init.headers);
+				const fallback = decodeURIComponent(headers.get("x-title")!);
+				const payload = new FormData();
+				if (init.body instanceof File) payload.set("file", init.body);
+				payload.set(
+					"details",
+					JSON.stringify({
+						...defaults(fallback),
 						...meta,
-						title: meta.title || item.title,
-					},
-				});
-				editBook(item.id);
+						title: meta.title || fallback,
+						...(headers.get("x-language") === "hi-IN"
+							? { language: "hi" }
+							: {}),
+					}),
+				);
+				const response = await request(owner, path, { ...init, body: payload });
+				const item: Item = await response.json();
+				goTo("/library/" + item.id, true);
+				return;
 			}
+			await request(owner, path, init);
 			if (init.method === "DELETE") {
 				if (path === editing) editBook(undefined);
 				storePrivate(owner, path);
@@ -194,7 +201,7 @@ function Collection({
 		} catch (e) {
 			setError(
 				e instanceof Error && e.message === "409"
-					? "Already imported or the 20-book shelf is full."
+					? "This book is already in your library."
 					: "Couldn’t finish. Check the file and your connection.",
 			);
 		} finally {
@@ -202,7 +209,7 @@ function Collection({
 		}
 	}
 	const item = shelf?.items.find((i) => i.id === editing);
-	if (editing && !item && !failed && (!shelf || draft?.id === editing))
+	if (editing && !item && !failed && !shelf)
 		return <h1 role="status">Opening your book…</h1>;
 	if (item?.stage === "processing" && !failed)
 		return (
@@ -222,10 +229,7 @@ function Collection({
 			<BookSetup
 				key={item.id}
 				item={item}
-				initial={
-					item.details ??
-					(draft?.id === item.id ? draft.initial : defaults(item.title))
-				}
+				initial={item.details ?? defaults(item.title)}
 				owner={owner}
 				canAnalyze={!!shelf?.canAnalyze}
 				onCards={() => {
@@ -246,7 +250,10 @@ function Collection({
 					className="upload-book"
 					onSubmit={(e) => {
 						e.preventDefault();
-						const data = new FormData(e.currentTarget);
+						const data = new FormData(
+							e.currentTarget,
+							(e.nativeEvent as SubmitEvent).submitter,
+						);
 						const file = data.get("file");
 						if (
 							e.currentTarget.querySelector<HTMLInputElement>(
@@ -271,6 +278,7 @@ function Collection({
 										Array.from(title).slice(0, 80).join(""),
 									),
 									"x-rights": "confirmed",
+									...(data.has("cards") ? { "x-card-consent": "sarvam" } : {}),
 									...(data.has("consent")
 										? {
 												"x-document-consent": "sarvam",
@@ -284,7 +292,11 @@ function Collection({
 						);
 					}}
 				>
-					<ChooseBook busy={busy} cloud={shelf.cloud} />
+					<ChooseBook
+						canAnalyze={shelf.canAnalyze}
+						busy={busy}
+						cloud={shelf.cloud}
+					/>
 				</form>
 			) : (
 				<p role="status">
@@ -368,15 +380,13 @@ function Collection({
 									Retry import
 								</button>
 							)}
-							{(item.stage === "ready" || item.stage === "review") && (
+							{item.stage === "ready" && (
 								<a
 									href={"/imports/" + item.id}
 									onClick={openLink}
 									className="primary"
 								>
-									{item.stage === "review"
-										? "Review scanned pages"
-										: "Read book"}
+									Read book
 								</a>
 							)}
 							{remove === item.id ? (
@@ -418,7 +428,6 @@ function Edition({
 }) {
 	const [book, setBook] = useState<Book>();
 	const [failed, setFailed] = useState(false);
-	const [error, setError] = useState(false);
 	useEffect(() => {
 		let active = true;
 		request(owner, id)
@@ -443,46 +452,6 @@ function Edition({
 			</p>
 		);
 	if (!book) return <p role="status">Opening book…</p>;
-	if (book.stage === "review")
-		return (
-			<form
-				className="scan-review"
-				onSubmit={async (e) => {
-					e.preventDefault();
-					const edits = new FormData(e.currentTarget).getAll("page");
-					try {
-						await request(owner, id + "/approve", {
-							method: "POST",
-							body: JSON.stringify(edits),
-						});
-						if (action === "review") goTo("/imports/" + id + "/edit", true);
-						else setBook(await (await request(owner, id)).json());
-					} catch {
-						setError(true);
-					}
-				}}
-			>
-				<h1>Review scanned pages</h1>
-				<p>
-					Compare the recognized text with your original copy of {book.title}.
-					Correct any mistakes before you continue.
-				</p>
-				{book.blocks
-					.filter((b) => b.ocr)
-					.map((b) => (
-						<label key={b.page}>
-							Page {b.page}
-							<textarea required name="page" rows={10} defaultValue={b.text} />
-						</label>
-					))}
-				{error && (
-					<span role="alert">Couldn’t save corrections. Try again.</span>
-				)}
-				<button className="primary" type="submit">
-					Approve reviewed text
-				</button>
-			</form>
-		);
 	return <PrivateVolume id={id} book={book} owner={owner} action={action} />;
 }
 function PrivateVolume({
@@ -503,6 +472,7 @@ function PrivateVolume({
 		title: book.title,
 		language: book.details?.language,
 		blocks: book.blocks,
+		pdf: book.format === "pdf",
 		canGenerate: book.canGenerate,
 		owner,
 	}));
@@ -531,14 +501,16 @@ function PrivateVolume({
 	const at = !!idea && offset >= 0;
 	return createPortal(
 		<div className="private-volume">
-			<Volume
-				story={source}
-				noteId={action?.startsWith("note-") ? action.slice(5) : undefined}
-				initial={at ? block : 0}
-				offset={at ? offset : 0}
-				quoteLength={at ? idea.quote.length : 0}
-				intent={at ? "card" : action === "listen" ? "listen" : "resume"}
-			/>
+			<PdfProvider book={source}>
+				<Volume
+					story={source}
+					noteId={action?.startsWith("note-") ? action.slice(5) : undefined}
+					initial={at ? block : 0}
+					offset={at ? offset : 0}
+					quoteLength={at ? idea.quote.length : 0}
+					intent={at ? "card" : action === "listen" ? "listen" : "resume"}
+				/>
+			</PdfProvider>
 		</div>,
 		document.body,
 	);

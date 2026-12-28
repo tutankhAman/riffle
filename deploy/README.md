@@ -1,8 +1,8 @@
 # Riffle production reader
 
-[Public reader](https://riffle-gamma.vercel.app) · [Vercel project](https://vercel.com/amans-projects-b0488b84/riffle)
+[Public reader](https://riffle.aamn.dev) · [Vercel project](https://vercel.com/amans-projects-b0488b84/riffle)
 
-Vercel builds the repository root on pushes to main. The build emits Vite assets to apps/web/dist and serves the Bun API through api/server.js. Signed-in users can generate narration, request recall assessment and import documents. Production has no app-level spending ceiling. The public art Worker only serves published keys. A separate authenticated Worker uses the same private R2 bucket for narration and originals. The queue `riffle-production` delivers opaque import IDs to the production callback. PDF imports require consent to send the file to Sarvam Document AI and require reader review before playback.
+Vercel builds the repository root on pushes to main. The build emits Vite assets to apps/web/dist and serves the Bun API through api/server.js. Signed-in users can generate narration, request recall assessment and import documents. Production has no app-level spending ceiling. The public art Worker only serves published keys. A separate authenticated Worker uses the same private R2 bucket for narration and originals. The queue `riffle-production` delivers opaque import IDs to the production callback. PDF imports require consent to send the file to Sarvam Document AI. Recognized text becomes available automatically.
 
 ## Private services
 

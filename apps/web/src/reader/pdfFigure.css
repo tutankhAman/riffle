@@ -1,0 +1,60 @@
+.pdf-figures {
+	text-align: center;
+	margin: 0 auto 1em;
+	line-height: 1.4;
+}
+.pdf-figures button {
+	display: block;
+	margin: 0 auto 10px;
+	font: 600 14px system-ui;
+	color: var(--accent);
+	cursor: zoom-in;
+	break-inside: avoid;
+}
+.pdf-figures img {
+	display: block;
+	max-width: 100%;
+	max-height: 44dvh;
+	object-fit: contain;
+	background: white;
+	border-radius: 4px;
+}
+.pdf-original {
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 14px;
+	width: min(96vw, 920px);
+	max-height: 94dvh;
+	background: #faf9f4;
+	color: #202823;
+}
+.pdf-original::backdrop {
+	background: #1119;
+}
+.pdf-original nav {
+	display: flex;
+	justify-content: space-evenly;
+	align-items: center;
+	font: 600 14px system-ui;
+}
+.pdf-original button {
+	padding: 14px 4px;
+	cursor: pointer;
+}
+.pdf-original button:disabled {
+	opacity: 0.4;
+}
+.pdf-original > div {
+	overflow: auto;
+	max-height: calc(94dvh - 56px);
+	overscroll-behavior: contain;
+}
+.pdf-original canvas {
+	display: block;
+	width: 100%;
+}
+.pdf-original [data-zoom="true"] canvas {
+	width: 200%;
+	max-width: none;
+}

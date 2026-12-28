@@ -358,6 +358,7 @@ export const imports = pgTable(
 		format: text().notNull(),
 		digest: text().notNull(),
 		original: text().notNull(),
+		autoCards: boolean("auto_cards").default(false).notNull(),
 		stage: text().notNull(),
 		blocks: jsonb("blocks"),
 		details: jsonb("details").$type<import("@riffle/core/imports").Details>(),

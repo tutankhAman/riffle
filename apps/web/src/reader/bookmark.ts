@@ -17,7 +17,8 @@ export type PrivateBook = {
 	owner: string;
 	language?: Details["language"] | undefined;
 	canGenerate: boolean;
-	blocks: { chapter: string; text: string }[];
+	pdf?: boolean;
+	blocks: { chapter: string; text: string; page?: number | null }[];
 };
 export type ReadingBook = PreparedStory | PrivateBook;
 const privateKey = (owner: string, id: string) =>

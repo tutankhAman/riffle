@@ -1,4 +1,4 @@
-import { consumeCards } from "./privateCards";
+import { consumeCards, queueImportCards } from "./privateCards";
 import { type Database, tables } from "@riffle/db";
 import { eq, sql, and } from "drizzle-orm";
 import { Buffer } from "node:buffer";
@@ -164,7 +164,7 @@ export async function consume(
 		again = () => new Response(null, { status: 202 });
 	if (!uuid.test(id) || !uuid.test(generation)) return done();
 	const [job] = await db.execute(
-		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page`,
+		sql`update import_jobs j set leased_until=now()+interval '100 seconds' from private_books b where j.book=b.id and b.id=${id} and j.generation=${generation} and b.stage='processing' and (j.leased_until is null or j.leased_until<now()) returning b.auto_cards,b.format,b.digest,b.updated,j.provider_id,j.language,j.cursor_page`,
 	);
 	if (!job) {
 		if (await consumeCards(db, id, generation)) return again();
@@ -187,11 +187,19 @@ export async function consume(
 			if (!bytes || digest(bytes) !== job.digest) throw Error("Missing book");
 			if (job.format !== "pdf") {
 				const blocks = readLocal(String(job.format), bytes);
-				await db
-					.update(books)
-					.set({ blocks, stage: "ready", updated: new Date() })
-					.where(current);
-				return done();
+				const queued = await db.transaction(async (tx) => {
+					const [row] = await tx
+						.update(books)
+						.set({ blocks, stage: "ready", updated: new Date() })
+						.where(current)
+						.returning({ id: books.id });
+					return (
+						row &&
+						job.auto_cards &&
+						(await queueImportCards(tx, id, generation, blocks))
+					);
+				});
+				return queued ? again() : done();
 			}
 			const { form, count, length } = await parseBatch(
 				bytes,
@@ -236,17 +244,18 @@ export async function consume(
 		}
 		const next = start + marker.count,
 			finished = next >= marker.length;
-		await db.transaction(async (tx) => {
+		const queued = await db.transaction(async (tx) => {
 			const [row] = await tx
 				.update(books)
 				.set({
 					blocks: sql`coalesce(blocks,'[]'::jsonb) || ${JSON.stringify(book.blocks)}::text::jsonb`,
-					stage: finished ? "review" : "processing",
+					stage: finished ? "ready" : "processing",
 					updated: new Date(),
 				})
 				.where(current)
 				.returning({
 					n: sql<number>`jsonb_array_length(blocks)`,
+					...(finished && job.auto_cards ? { blocks: books.blocks } : {}),
 					size: sql<number>`octet_length(blocks::text)`,
 				});
 			if (!row) return;
@@ -255,8 +264,15 @@ export async function consume(
 			await tx.execute(
 				sql`update import_jobs set provider_id=null,cursor_page=${next},leased_until=null where book=${id} and generation=${generation}`,
 			);
+			if (finished && row.blocks)
+				return queueImportCards(
+					tx,
+					id,
+					generation,
+					row.blocks as import("./imports").Block[],
+				);
 		});
-		return finished ? done() : again();
+		return finished && !queued ? done() : again();
 	} catch (error) {
 		console.error(
 			"Import failed",

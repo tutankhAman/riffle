@@ -1,9 +1,14 @@
 import { bookDetails } from "@riffle/core/imports";
-import { canAnalyze, startCards } from "./privateCards";
-import { cloud } from "./cloud";
+import {
+	canAnalyze,
+	startCards,
+	queueImportCards,
+	runLocalCards,
+} from "./privateCards";
+import { cloud, storage } from "./cloud";
 import { readUpload, startCloud, storeChunk } from "./cloudBooks";
 import { Buffer } from "node:buffer";
-import { and, eq, sql, or, lt, desc, count } from "drizzle-orm";
+import { and, eq, sql, or, lt, desc, inArray } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { privateSpeech } from "./privateSpeech";
 
@@ -132,11 +137,17 @@ export async function processBook(
 			job.format,
 			Buffer.from(job.original, "base64"),
 		);
-		const stage = blocks.some((b) => b.ocr) ? "review" : "ready";
-		await db
-			.update(books)
-			.set({ stage, blocks, updated: new Date() })
-			.where(active);
+
+		const generation = crypto.randomUUID();
+		const queued = await db.transaction(async (tx) => {
+			const [row] = await tx
+				.update(books)
+				.set({ stage: "ready", blocks, updated: new Date() })
+				.where(active)
+				.returning({ auto: books.autoCards });
+			return row?.auto && queueImportCards(tx, job.id, generation, blocks);
+		});
+		if (queued) runLocalCards(db, job.id, generation);
 	} catch {
 		await db
 			.update(books)
@@ -176,36 +187,46 @@ export function privateShelf(db: Database) {
 			request.headers.get("x-document-consent") !== "sarvam"
 		)
 			return invalid(400);
-		const data = cloud
-			? await readUpload(userId, request)
-			: await request.bytes();
+		const autoCards = request.headers.get("x-card-consent") === "sarvam";
+		if (autoCards && !canAnalyze()) return invalid(503);
+		const form = request.headers
+			.get("content-type")
+			?.startsWith("multipart/form-data")
+			? await request.formData()
+			: null;
+		const details = form
+			? bookDetails.parse(JSON.parse(String(form.get("details"))))
+			: null;
+		if (autoCards && !details) return invalid(400);
+		const file = form?.get("file");
+		const data =
+			cloud && request.headers.has("x-upload-id")
+				? await readUpload(userId, request)
+				: file instanceof Blob
+					? new Uint8Array(await file.arrayBuffer())
+					: form
+						? new Uint8Array()
+						: await request.bytes();
 		if (!data.length || data.length > limit) return invalid(413);
 		const digest = new Bun.CryptoHasher("sha256").update(data).digest("hex");
 		const id = crypto.randomUUID();
 		const job = {
 			id,
 			userId,
-			title,
+			title: details?.title ?? title,
+			details,
+			autoCards,
 			format,
 			digest,
 			original: cloud ? "r2:" + id : Buffer.from(data).toString("base64"),
 			stage: "processing",
 			updated: new Date(),
 		};
-		const inserted = await db.transaction(async (tx) => {
-			await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
-			const [n] = await tx
-				.select({ n: count() })
-				.from(books)
-				.where(eq(books.userId, userId));
-			if (!n || n.n >= 20) return;
-			const [row] = await tx
-				.insert(books)
-				.values(job)
-				.onConflictDoNothing()
-				.returning(metadata);
-			return row;
-		});
+		const [inserted] = await db
+			.insert(books)
+			.values(job)
+			.onConflictDoNothing()
+			.returning(metadata);
 		if (!inserted) return invalid(409);
 		if (cloud)
 			await startCloud(
@@ -230,10 +251,24 @@ export function privateShelf(db: Database) {
 		if (id === "shelf" && !action) {
 			if (method === "POST") return upload(userId, request);
 			if (method === "GET") {
+				// Background progress polling only needs the active books. Keep
+				// large JPEG covers out of repeated responses.
+				const ids = path.searchParams.getAll("id");
+				if (ids.length > 32 || ids.some((id) => !/^[a-f0-9-]{36}$/.test(id)))
+					return invalid(400);
 				const rows = await db
-					.select(metadata)
+					.select(
+						ids.length
+							? { ...metadata, details: sql`details - 'cover'` }
+							: metadata,
+					)
 					.from(books)
-					.where(eq(books.userId, userId))
+					.where(
+						and(
+							eq(books.userId, userId),
+							ids.length ? inArray(books.id, ids) : undefined,
+						),
+					)
 					.orderBy(desc(books.updated));
 				return Response.json({
 					cloud,
@@ -252,6 +287,26 @@ export function privateShelf(db: Database) {
 		if (!id || extra !== undefined || !/^[a-f0-9-]{36}$/.test(id))
 			return invalid(404);
 		const match = owned(userId, id);
+		if (method === "GET" && action === "original") {
+			const [row] = await db
+				.select({ original: books.original })
+				.from(books)
+				.where(and(match, eq(books.stage, "ready"), eq(books.format, "pdf")));
+			if (!row) return invalid(404);
+			const bytes =
+				row.original === "r2:" + id
+					? cloud && (await storage.get("private/" + id + "/original"))
+					: Buffer.from(row.original, "base64");
+			if (!bytes || !bytes.length || bytes.length > limit) return invalid(404);
+			return new Response(new Blob([new Uint8Array(bytes)]).stream(), {
+				headers: {
+					"Content-Type": "application/octet-stream",
+					"Content-Disposition": "attachment",
+					"Cache-Control": "private, no-store",
+					"X-Content-Type-Options": "nosniff",
+				},
+			});
+		}
 		if (method === "DELETE" && !action) {
 			await db.delete(books).where(match);
 			return new Response(null, { status: 204 });
@@ -288,17 +343,13 @@ export function privateShelf(db: Database) {
 			.select({ ...metadata, blocks: books.blocks, cards: books.cards })
 			.from(books)
 			.where(match);
-		if (
-			!item ||
-			!["ready", "review"].includes(item.stage) ||
-			!Array.isArray(item.blocks)
-		)
+		if (!item || item.stage !== "ready" || !Array.isArray(item.blocks))
 			return invalid(404);
 		const blocks = item.blocks as Block[];
 		if (method === "POST" && action === "details") {
 			const details = bookDetails.parse(await request.json());
 			if (request.headers.get("x-card-consent") === "sarvam") {
-				if (item.stage !== "ready" || !canAnalyze()) return invalid(503);
+				if (!canAnalyze()) return invalid(503);
 				return (await startCards(
 					db,
 					userId,
@@ -329,29 +380,6 @@ export function privateShelf(db: Database) {
 						process.env.RIFFLE_AUDIO_MODE === "release" &&
 						Number(process.env.RIFFLE_BULBUL_LIMIT_INR) > 0),
 			});
-		if (method === "POST" && action === "approve" && item.stage === "review") {
-			const edits: unknown = await request.json();
-			if (
-				!Array.isArray(edits) ||
-				edits.length !== blocks.filter((b) => b.ocr).length ||
-				edits.some(
-					(s) =>
-						typeof s !== "string" ||
-						!s.trim() ||
-						s.length > 96000 ||
-						s.includes("\0"),
-				)
-			)
-				return invalid(400);
-			let i = 0;
-			for (const b of blocks) if (b.ocr) b.text = edits[i++].trim();
-			const changed = await db
-				.update(books)
-				.set({ stage: "ready", blocks, updated: new Date() })
-				.where(and(match, eq(books.stage, "review")))
-				.returning(metadata);
-			return changed.length ? Response.json({ id }) : invalid(409);
-		}
 		return invalid(404);
 	};
 }

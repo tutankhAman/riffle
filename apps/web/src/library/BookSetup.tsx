@@ -73,7 +73,6 @@ export function BookSetup({
 				},
 			);
 			if (cards) onCards();
-			else if (item.stage === "review") goTo("/imports/" + item.id + "/review");
 			else if (!item.cardInfo) goTo("/imports/" + item.id);
 			else goTo("/library/" + item.id);
 		} catch {
@@ -156,7 +155,7 @@ export function BookSetup({
 							next(false);
 						}}
 					>
-						Back to details
+						Edit details
 					</button>
 				</div>
 			) : (
@@ -167,10 +166,10 @@ export function BookSetup({
 							next(true);
 							say("");
 							editCover(false);
-						} else if (item.stage === "review") void save(false);
+						}
 					}}
 				>
-					<h1 className="setup-label">Confirm the details</h1>
+					<h1 className="setup-label">Edit details</h1>
 					<fieldset disabled={busy}>
 						<div className="book-proof">
 							<PrivateCover details={d} />
@@ -286,7 +285,7 @@ export function BookSetup({
 							className="primary"
 							disabled={item.stage === "processing"}
 						>
-							{item.stage === "review" ? "Review scanned pages" : "Continue"}
+							Continue
 							<ArrowRight aria-hidden="true" size={18} />
 						</button>
 					</fieldset>

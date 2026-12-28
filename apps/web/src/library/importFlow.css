@@ -183,8 +183,7 @@
 	color: #384b43;
 	font-weight: 620;
 }
-.import-flow .shelf,
-.import-flow .scan-review {
+.import-flow .shelf {
 	text-align: left;
 }
 .import-flow .shelf .actions {
