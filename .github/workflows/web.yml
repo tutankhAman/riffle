@@ -28,7 +28,9 @@ jobs:
           test ! -e apps/web/dist/fixtures
           test ! -e apps/web/dist/audio
           test ! -e apps/web/dist/crow.wav
-          grep -qF '/v1/me/friends' apps/web/dist/assets/Friends-*.js
+          # Profile and Friends share the API client, so it can land in a shared chunk.
+          grep -qF '/v1/me/friends' apps/web/dist/assets/*.js
+          grep -qF '/suggestions' apps/web/dist/assets/Friends-*.js
           if grep -qE 'riffle:friends:preview:v1|Mira Shah|Maya Stone' apps/web/dist/assets/*.js; then
             echo "Friends demo data found in the live build"
             exit 1
