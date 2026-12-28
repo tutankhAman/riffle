@@ -30,7 +30,7 @@ export function calendar(now: number, offsetMinutes: number) {
 
 function ordinal(key: string) {
 	const [year, month, day] = key.split("-").map(Number);
-	if (!year || !month || !day) return NaN;
+	if (!year || !month || !day) return Number.NaN;
 	return Date.UTC(year, month - 1, day) / dayMs;
 }
 

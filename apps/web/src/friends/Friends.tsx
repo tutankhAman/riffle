@@ -1,3 +1,4 @@
+import { useSave } from "./useSave";
 import { Recovery } from "../errors/Recovery";
 import { Bell, RotateCcw, UserRoundPlus } from "lucide-react";
 import { lazy, useEffect, useState } from "react";
@@ -95,6 +96,7 @@ function Header({
 }
 
 function PreviewNote({ dispatch }: Pick<JournalProps, "dispatch">) {
+	const { save, saving, failed } = useSave(dispatch);
 	const [reset, confirmReset] = useState(false);
 	return (
 		<footer className="friends-row journal-preview">
@@ -111,6 +113,9 @@ function PreviewNote({ dispatch }: Pick<JournalProps, "dispatch">) {
 						This restores the sample friends, goals, stamps, reading log and
 						sharing settings. Your own reading history stays unchanged.
 					</p>
+					{failed && (
+						<p role="alert">Couldn’t reset the sample week. Try again.</p>
+					)}
 					<div className="friends-row">
 						<button
 							type="button"
@@ -122,9 +127,10 @@ function PreviewNote({ dispatch }: Pick<JournalProps, "dispatch">) {
 						<button
 							type="button"
 							className="friends-primary"
-							onClick={() => {
+							disabled={saving}
+							onClick={async () => {
+								if (!(await save({ type: "reset" }))) return;
 								resetViews();
-								dispatch({ type: "reset" });
 								confirmReset(false);
 								goTo("/friends", true);
 							}}
