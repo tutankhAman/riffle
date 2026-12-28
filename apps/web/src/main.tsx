@@ -1,3 +1,4 @@
+import { inject } from "@vercel/analytics";
 import { upgradeBookmark } from "./navigation";
 import { AppLoader } from "./AppLoader";
 import { account, live, prepared } from "./account/port";
@@ -14,6 +15,24 @@ import { initialize } from "./library/session";
 import { App } from "./App";
 // Route transitions restore either a paragraph anchor or the saved page offset.
 upgradeBookmark();
+if (import.meta.env.PROD && import.meta.env.VITE_RIFFLE_CLOUD === "true") {
+	inject({
+		beforeSend(event) {
+			// Keep reading paths and intents, excluding auth callbacks and tokens.
+			const url = new URL(event.url);
+			if (url.pathname.startsWith("/api/auth/")) return null;
+			url.hash = "";
+			for (const key of [...url.searchParams.keys()]) {
+				if (
+					!["note", "listen", "resume", "preview"].includes(key) &&
+					!key.startsWith("utm_")
+				)
+					url.searchParams.delete(key);
+			}
+			return { ...event, url: url.href };
+		},
+	});
+}
 history.scrollRestoration = "manual";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
