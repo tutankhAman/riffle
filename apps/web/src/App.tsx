@@ -1,12 +1,19 @@
+import { MissingPage } from "./errors/Recovery";
 import { Daybook } from "./for-you/Daybook";
 import { MobileBrand } from "./MobileBrand";
 import { AppLoader } from "./AppLoader";
-import { readingRoomEnabled } from "./features";
+import {
+	Friends,
+	friendsDemo,
+	friendsEnabled,
+	readingRoomEnabled,
+} from "./features";
 import { ReaderLoader } from "./reader/ReaderLoader";
 import { lazy, Suspense } from "react";
 import { account, live, prepared } from "./account/port";
 
 import {
+	Armchair,
 	ArrowLeft,
 	Compass,
 	Library,
@@ -25,7 +32,7 @@ import {
 	bookOrder,
 	allStories,
 } from "@riffle/core/catalog";
-import { MobileSidebar, Sidebar } from "./Sidebar";
+import { MobileBookSearch, Sidebar } from "./Sidebar";
 import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
@@ -39,7 +46,8 @@ import {
 	narrationLanguages,
 	narrationLocales,
 } from "@riffle/core/languages";
-import { Profile, ReadingSettings } from "./profile/Profile";
+import { useSocialProfile } from "./profile/useSocialProfile";
+import { Portrait, Profile, ReadingSettings } from "./profile/Profile";
 import { finishWelcome } from "./onboarding/enterDiscover";
 import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
@@ -153,7 +161,7 @@ export function App() {
 function Shell({ selection }: { selection?: Selection }) {
 	const routePath = useRoutePath();
 	const desktop = useMedia("(min-width: 960px)");
-	const { data } = useSession();
+	const { data, owner } = useSession();
 	const { likes, taste } = data;
 	const { large, hindi } = taste;
 	const saved = allStories.filter((item) => data.saved.includes(item.id));
@@ -195,6 +203,12 @@ function Shell({ selection }: { selection?: Selection }) {
 	const main = useRef<HTMLElement>(null);
 	const route = parseRoute(routePath, stories, catalog.book);
 	const page = route.kind;
+	const social = useSocialProfile(
+		friendsEnabled && !friendsDemo && (!desktop || page === "profile")
+			? account?.owner
+			: undefined,
+		page === "profile" ? "profile" : page === "friends" ? "friends" : "other",
+	);
 	const { zen, setZen } = useZenMode();
 	const canSwitchView = desktop && page === "discover";
 	const story = "story" in route ? route.story : undefined;
@@ -240,6 +254,7 @@ function Shell({ selection }: { selection?: Selection }) {
 				? story.title
 				: (tabs.find((tab) => tab.path === page)?.label ??
 					new Map([
+						["friends", "Friends"],
 						["login", "Log in or sign up"],
 						["imports", "Add your own book"],
 						["room", "Reading room"],
@@ -250,7 +265,11 @@ function Shell({ selection }: { selection?: Selection }) {
 		const target = Array.from(
 			main.current?.querySelectorAll<HTMLAnchorElement>("a:not([inert] *)") ??
 				[],
-		).find((link) => link.pathname + link.search === history.state?.focus);
+		).find(
+			(link) =>
+				(link.dataset.returnFocus ?? link.pathname + link.search) ===
+				history.state?.focus,
+		);
 		if (page !== "source") window.scrollTo(0, history.state?.scroll ?? 0);
 		if (target) target.focus({ preventScroll: page === "source" });
 		else main.current?.focus({ preventScroll: true });
@@ -401,6 +420,7 @@ function Shell({ selection }: { selection?: Selection }) {
 			return (
 				<LibraryView
 					key={route.selected}
+					search={!desktop && <MobileBookSearch />}
 					initial={route.selected}
 					data={data}
 					stories={allStories}
@@ -409,6 +429,12 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (page === "for-you")
 			return <ForYou key={account?.owner} stories={allStories} />;
 		if (page === "stats") return <ReadingStats stories={allStories} />;
+		if (route.kind === "friends" && Friends)
+			return (
+				<Suspense fallback={<p role="status">Opening Friends…</p>}>
+					<Friends key={account?.owner ?? "guest"} route={route} />
+				</Suspense>
+			);
 		if (page === "onboarding")
 			return (
 				<Tastes
@@ -421,13 +447,25 @@ function Shell({ selection }: { selection?: Selection }) {
 			);
 		if (page === "profile")
 			return (
-				<Profile stories={allStories}>
-					<h2>Discovery</h2>
+				<Profile stories={allStories} social={social}>
+					{!desktop && prepared && readingRoomEnabled && (
+						<a className="setting" href="/room" onClick={openLink}>
+							<Armchair aria-hidden="true" />
+							Reading room
+							<ChevronRight aria-hidden="true" />
+						</a>
+					)}
+					<Suspense
+						fallback={<span role="status">Loading reading preferences…</span>}
+					>
+						<ReadingSettings />
+					</Suspense>
+
 					<a className="setting" href="/onboarding" onClick={openLink}>
 						<SlidersHorizontal aria-hidden="true" /> Edit interests{" "}
 						<ChevronRight aria-hidden="true" />
 					</a>
-					<h2>Reading</h2>
+
 					<button
 						className="setting"
 						type="button"
@@ -480,11 +518,6 @@ function Shell({ selection }: { selection?: Selection }) {
 							</button>
 						</>
 					)}
-					<Suspense
-						fallback={<span role="status">Loading reading preferences…</span>}
-					>
-						<ReadingSettings />
-					</Suspense>
 					<div className="reset-row">
 						<button
 							type="button"
@@ -500,16 +533,21 @@ function Shell({ selection }: { selection?: Selection }) {
 					</div>
 				</Profile>
 			);
-		return (
-			<>
-				<h1>Page unavailable</h1>
-				<a onClick={openLink} className="primary" href="/discover">
-					Discover
-				</a>
-			</>
-		);
+		return <MissingPage />;
 	}
 
+	const activeTab =
+		page === "friends" || page === "stats"
+			? "profile"
+			: page === "imports"
+				? "library"
+				: page === "mode"
+					? "discover"
+					: page;
+	const fullBleed =
+		!desktop && ["library", "for-you", "profile"].includes(page);
+	const friendsAccess =
+		route.kind === "friends" && !friendsDemo && !account?.owner;
 	if (page === "onboarding")
 		return (
 			<main ref={main} data-page="onboarding" className="welcome" tabIndex={-1}>
@@ -531,10 +569,21 @@ function Shell({ selection }: { selection?: Selection }) {
 			</main>
 		);
 	return (
-		<div className={large ? "large" : ""} data-page={page}>
-			{!desktop && page !== "source" && page !== "read" && (
-				<MobileBrand key={page} main={main} />
-			)}
+		<div
+			className={large ? "large" : ""}
+			data-page={page}
+			data-full-bleed={fullBleed || undefined}
+			data-wide-folio={
+				(!friendsAccess &&
+					["library", "stats", "for-you", "friends"].includes(page)) ||
+				undefined
+			}
+		>
+			{!desktop &&
+				!fullBleed &&
+				!friendsAccess &&
+				page !== "source" &&
+				page !== "read" && <MobileBrand key={page} main={main} />}
 			{desktop ? (
 				<Sidebar
 					page={page}
@@ -545,7 +594,6 @@ function Shell({ selection }: { selection?: Selection }) {
 				/>
 			) : (
 				<nav className="mobile-pill" aria-label="Main">
-					<MobileSidebar page={page} mixedLink={mixedLink} />
 					{tabs.map(({ path, label, icon: Icon }) => (
 						<a
 							onClick={openLink}
@@ -555,9 +603,34 @@ function Shell({ selection }: { selection?: Selection }) {
 									? mixedLink
 									: "/" + path
 							}
-							aria-current={page === path ? "page" : undefined}
+							aria-current={
+								page === path
+									? "page"
+									: path === activeTab
+										? "location"
+										: undefined
+							}
+							aria-description={
+								path === "profile" && social?.incoming
+									? "Pending friend requests"
+									: undefined
+							}
 						>
-							<Icon />
+							{path === "profile" ? (
+								<span
+									className="mobile-portrait"
+									data-pending={social?.incoming || undefined}
+								>
+									<Portrait
+										guest={owner === "guest"}
+										photo={account?.image}
+										name={account?.name || "Reader"}
+										avatar={social?.avatar}
+									/>
+								</span>
+							) : (
+								<Icon aria-hidden="true" />
+							)}
 							{label}
 						</a>
 					))}
@@ -566,9 +639,16 @@ function Shell({ selection }: { selection?: Selection }) {
 			<main
 				tabIndex={-1}
 				ref={main}
+				className={friendsAccess ? "login-page friends-access" : undefined}
 				data-zen={(canSwitchView && zen) || undefined}
 			>
-				{discover ? (
+				{friendsAccess ? (
+					<Suspense fallback={<AppLoader />}>
+						<Login
+							friends={route.section === "join" ? "invitation" : "overview"}
+						/>
+					</Suspense>
+				) : discover ? (
 					<>
 						{mode && (
 							<div className="mode-bar">

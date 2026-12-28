@@ -1,3 +1,4 @@
+import { Recovery } from "../errors/Recovery";
 import { useSelectionGuard } from "../useSelectionGuard";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import {
@@ -56,7 +57,7 @@ export function Feed({
 		excerpt: boolean;
 	} | null>(null);
 	const anchor = stories[anchorIndex];
-	const { slots, available, failed, loaded } = useCards(discovery);
+	const { slots, available, failed, loaded, reload } = useCards(discovery);
 	const returnTo = discovery && account?.owner ? history.state : null;
 	const [filter, select] = useState(returnTo?.myBooks ? "My books" : "For you");
 	const [personal, pick] = useState<string>(returnTo?.privateSlot ?? "");
@@ -337,16 +338,24 @@ export function Feed({
 					start.current = null;
 				}}
 			>
-				{!restoring && !feed.length && filter === "My books" && (
-					<div className="private-empty">
-						{failed
-							? "Couldn’t load your cards."
-							: "Your private cards will appear here."}
-						<a href="/library" onClick={openLink}>
-							View library
-						</a>
-					</div>
-				)}
+				{!restoring &&
+					!feed.length &&
+					filter === "My books" &&
+					(failed ? (
+						<Recovery
+							title="Couldn’t load your cards"
+							message="Check your connection or open a book from your library."
+							retry={{ label: "Try again", run: reload }}
+							destination={{ href: "/library", label: "View library" }}
+						/>
+					) : (
+						<div className="private-empty">
+							Your private cards will appear here.
+							<a href="/library" onClick={openLink}>
+								View library
+							</a>
+						</div>
+					))}
 				{feed.map((story, i) => {
 					// Keep native snap targets in the rail without mounting every card,
 					// audio player or image. Only paint extra neighbors during a fling.

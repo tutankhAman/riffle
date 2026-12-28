@@ -23,6 +23,7 @@ Try the opening of Jane Austen’s _Pride and Prejudice_ as a guest. Keep the sa
 - **Translations and notes.** Compare English text with a translation in one of ten Indian languages. Notes on translated text link back to the original paragraph. Library groups notes by book.
 - **Pico.** Ask a question by text or voice about a selected phrase, character or passage. Text replies include source links that open the relevant paragraphs.
 - **Recall.** Answer a question from memory, then compare your answer with the source and your notes. Reading stats show active days, time spent reading and reviews due.
+- **[Friends](#friends).** Add readers, compare streaks, cheer each other on and set a weekly goal together. Open **Friends** in the desktop sidebar or **Profile → Friends** on a phone. A red dot marks pending requests.
 - **Private books.** Import EPUB, PDF or UTF-8 TXT files up to 16 MiB each. Save directly to Library with automatic text extraction and optional private cards for Discover.
 
 ## How Riffle uses Sarvam
@@ -126,6 +127,21 @@ Each [edition](docs/catalog.md) contains ordered text blocks, chapter informatio
 Signed-in clients send batches of reading events to `POST /v1/me/events`. The API records event IDs to prevent duplicate updates on retry. A revision identifies the current library state. Clearing history advances a separate counter so pending events from another device cannot restore erased progress.
 
 The first [recall question](docs/recall.md) becomes eligible 30 seconds after a passage counts as read. An incorrect answer schedules another review in ten minutes, a partial or uncertain answer in one day and a correct answer in one week. Skipping retires the question.
+
+### Friends
+
+To try the live flow, run `bun run local` and sign in with two accounts in separate browser profiles. Edit your name, photo and @username from **Profile**.
+
+1. In **Friends → People**, search for the other reader’s exact @username or browse suggested readers. Send a request and accept it in the second account. You can also share a single-use invitation link or QR code.
+2. Open your friend’s profile to compare reading days and streaks. Set a weekly goal together. A shared day counts when both of you read. The **Leaderboard** scores each reader separately, one point per reading day from Monday through Sunday. Ties share a rank.
+3. Use **People → Sharing & privacy** to opt into suggestions, control book and time sharing, leave the leaderboard or block someone. Titles, finished books, genres and minutes start private. Suggestions prioritize mutual friends and exclude existing friends, pending requests and blocked readers.
+
+#### How Friends works
+
+- **Data and deployment.** Run `bun run db:migrate` against the existing PostgreSQL database before deploying the API and `bun run build:site` bundle. The [Friends tables](packages/db/migrations/0015_friends.sql) store profiles, requests, friendships, blocks and manual reading logs. The [discovery migration](packages/db/migrations/0017_friend_discovery.sql) adds opt-in discovery and its index.
+- **API and privacy.** [Friends routes](apps/api/src/friends.ts) use the signed-in session and matching `x-riffle-owner` header, with an origin check on writes. `GET /v1/me/friends` returns a journal filtered for the viewer. `POST` applies an action and returns the updated journal. Under the same path, `/summary` powers Profile, `/search` looks up a username, `/suggestions` returns eight readers at a time and `/invite/:code` previews an invitation.
+- **Updates.** The [journal](apps/api/src/friendsJournal.ts) combines synced catalog activity with manual **Log reading** entries. Manual entries leave Library progress unchanged. [The client](apps/web/src/friends/live.ts) refreshes on open, focus, reconnect and every 30 seconds while visible. Failed social actions require a retry.
+- **Demo and tests.** `bun run dev` uses local sample readers. Set `VITE_RIFFLE_FRIENDS=demo` for an explicit demo build or `VITE_RIFFLE_FRIENDS=off` to hide the UI. Run `bun run e2e friends.spec.ts` for the sample flow. See the [Friends guide](docs/friends.md#running-and-testing) for separate-account tests against a disposable database.
 
 ## Storage and privacy
 

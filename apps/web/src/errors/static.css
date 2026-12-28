@@ -1,0 +1,6 @@
+@import "@fontsource-variable/dm-sans/index.css";
+@import "./recovery.css";
+body {
+	margin: 0;
+	background: #fffefa;
+}

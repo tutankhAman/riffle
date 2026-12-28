@@ -6,7 +6,7 @@ import { finishLogin, finishWelcome } from "../onboarding/enterDiscover";
 import { Tastes } from "../onboarding/Tastes";
 import { preloadGenreCovers } from "../onboarding/Genres";
 import { useRef, useState, useEffect } from "react";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Flame, Target, Trophy } from "lucide-react";
 import { authClient } from "@riffle/auth/client";
 import { minPasswordLength, signUpSchema } from "@riffle/auth/signup";
 import { identify, readGuest, type Remote } from "./remote";
@@ -14,6 +14,7 @@ import { account, live } from "./port";
 import { back, goTo } from "../navigation";
 import icon from "../riffle-icon.svg";
 import { BookSea } from "./BookSea";
+import readingFriends from "./reading-friends.webp";
 import tabby from "./sleeping-tabby.webp";
 import "./login.css";
 
@@ -71,7 +72,11 @@ function hasLibrary({ data }: Remote["snapshot"]) {
 		Object.keys(data.history).length || data.saved.length || data.likes.length,
 	);
 }
-export default function Login() {
+export default function Login({
+	friends,
+}: {
+	friends?: "overview" | "invitation";
+}) {
 	const card = useRef<HTMLFieldSetElement>(null);
 	const [guest, setGuest] = useState<Remote["snapshot"]>();
 	const [pending, setPending] = useState<Remote>();
@@ -115,7 +120,7 @@ export default function Login() {
 	}
 	return (
 		<>
-			<BookSea />
+			{!friends && <BookSea />}
 			<fieldset ref={card} className="login-card" disabled={busy}>
 				<div className="login-header">
 					<div className="login-brand">
@@ -253,7 +258,13 @@ export default function Login() {
 					>
 						<div className="login-intro">
 							<h1 key={String(create)}>
-								{create ? (
+								{friends ? (
+									<>
+										Read with
+										<br />
+										friends.
+									</>
+								) : create ? (
 									<>
 										Let’s get
 										<br />
@@ -269,13 +280,35 @@ export default function Login() {
 							</h1>
 							<img
 								className="login-tabby"
-								src={tabby}
+								src={friends ? readingFriends : tabby}
 								width="448"
 								height="448"
 								alt=""
 								draggable={false}
 							/>
 						</div>
+						{friends === "invitation" ? (
+							<p className="friends-intro">
+								{create
+									? "Create an account to see who invited you and decide whether to join."
+									: "Log in to see who invited you and decide whether to join."}
+							</p>
+						) : friends && !create ? (
+							<ul className="friends-intro">
+								<li>
+									<Flame aria-hidden="true" />
+									Compare reading streaks
+								</li>
+								<li>
+									<Target aria-hidden="true" />
+									Reach a weekly goal together
+								</li>
+								<li>
+									<Trophy aria-hidden="true" />
+									See where you rank this week
+								</li>
+							</ul>
+						) : null}
 						{create && (
 							<>
 								<label htmlFor="login-name">Name</label>
@@ -337,9 +370,15 @@ export default function Login() {
 									: "Log in"}
 							<ArrowRight aria-hidden="true" />
 						</button>
-						<button className="login-guest" type="button" onClick={back}>
-							Continue as guest
-						</button>
+						{friends ? (
+							<p className="friends-privacy">
+								You choose what friends can see.
+							</p>
+						) : (
+							<button className="login-guest" type="button" onClick={back}>
+								Continue as guest
+							</button>
+						)}
 					</form>
 				)}
 				{busy && (

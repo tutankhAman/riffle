@@ -60,6 +60,14 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	await second.locator(".login-loader").waitFor({ state: "detached" });
 	await second.goto("/profile");
 	await expect(second.getByText("Synced", { exact: true })).toBeVisible();
+	await page.getByRole("button", { name: "Edit profile" }).click();
+	await page.getByLabel("Display name").fill("Mira Lane");
+	await page.getByRole("button", { name: "Save changes" }).click();
+	await expect(page.getByRole("heading", { name: "Mira Lane" })).toBeVisible();
+	await second.evaluate(() => window.dispatchEvent(new Event("focus")));
+	await expect(
+		second.getByRole("heading", { name: "Mira Lane" }),
+	).toBeVisible();
 	await second.goto("/book/bell");
 	await expect(
 		second.getByRole("link", { name: "Resume", exact: true }),
@@ -72,12 +80,12 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	]);
 	await second.context().setOffline(true);
 	await second.getByLabel("Save idea").click();
-	await second.getByText("Profile", { exact: true }).click();
+	await second.getByRole("link", { name: "Profile", exact: true }).click();
 	await expect(second.getByText(/Saving changes|Sync paused/)).toBeVisible();
 	await second.context().setOffline(false);
-	await second.getByText("Sync now").click();
+	await expect(second.getByText("Sync now")).toHaveCount(0);
 	await expect(second.getByText("Synced", { exact: true })).toBeVisible();
-	await page.reload();
+	await page.evaluate(() => window.dispatchEvent(new Event("focus")));
 	await expect(page.locator(".stats").getByText("Saved ideas")).toContainText(
 		"1",
 	);
@@ -90,10 +98,17 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
 		"0",
 	);
-	await second.getByText("Sync now").click();
+	await second.evaluate(() => window.dispatchEvent(new Event("focus")));
 	await expect(second.locator(".stats").getByText("Discovered")).toContainText(
 		"0",
 	);
+	await expect
+		.poll(() =>
+			second
+				.locator(".circle-main img")
+				.evaluate((image: HTMLImageElement) => image.naturalWidth),
+		)
+		.toBeGreaterThan(0);
 	await second.screenshot({
 		mask: [second.locator("fieldset strong")],
 		path: info.outputPath("account.png"),
@@ -142,7 +157,7 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 	await expect(page.getByLabel("Save idea")).toBeVisible();
 	await page.context().setOffline(true);
 	await page.getByLabel("Save idea").click();
-	await page.getByText("Profile", { exact: true }).click();
+	await page.getByRole("link", { name: "Profile", exact: true }).click();
 	const edit = await request.post("/v1/me/events", {
 		headers,
 		data: {
@@ -174,7 +189,7 @@ test("conflicting offline changes require a choice and revoked sessions hide pri
 		data: {},
 	});
 	expect(revoke.ok()).toBeTruthy();
-	await page.getByText("Sync now").click();
+	await page.evaluate(() => window.dispatchEvent(new Event("focus")));
 	await expect(
 		page.getByRole("heading", { name: "Guest reader" }),
 	).toBeVisible();
@@ -219,7 +234,9 @@ test("revoking a pending session prevents activating its account", async ({
 	await expect(
 		page.getByRole("heading", { name: "Let’s get you started" }),
 	).toBeVisible();
-	await expect(page.getByText("Sync now")).toHaveCount(0);
+	await expect(
+		page.getByRole("button", { name: "Sign out", exact: true }),
+	).toHaveCount(0);
 });
 test("consenting in one tab cannot erase newer guest edits in another", async ({
 	page,
@@ -255,4 +272,74 @@ test("consenting in one tab cannot erase newer guest edits in another", async ({
 	);
 	expect(saved).toContain("crow");
 	await other.close();
+});
+
+test("a lost save acknowledgement retries automatically and updates an open sibling tab", async ({
+	page,
+}) => {
+	await pendingSignIn(page);
+	await page.getByRole("button", { name: "Skip", exact: true }).click();
+	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+	const sibling = await page.context().newPage();
+	try {
+		await sibling.goto("/profile");
+		const saved = sibling.locator(".stats").getByText("Saved ideas");
+		await expect(saved).toContainText("0");
+		const attempts: string[] = [];
+		await page.route("**/v1/me/events", async (route) => {
+			const edit = route
+				.request()
+				.postDataJSON()
+				.events.find((event: { kind: string }) => event.kind === "saved");
+			if (!edit) return route.continue();
+			attempts.push(edit.id);
+			if (attempts.length !== 1) return route.continue();
+			const committed = await route.fetch();
+			expect(committed.ok()).toBeTruthy();
+			await route.abort();
+		});
+		await page.goto("/discover/bell");
+		await page.getByLabel("Save idea").click();
+		await expect(saved).toContainText("1");
+		expect(attempts).toHaveLength(2);
+		expect(attempts[1]).toBe(attempts[0]);
+		await page.goto("/profile");
+		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+		await expect(page.locator(".stats").getByText("Saved ideas")).toContainText(
+			"1",
+		);
+	} finally {
+		await sibling.close();
+	}
+});
+
+test("a reload after a lost acknowledgement keeps the saved idea without a false conflict", async ({
+	page,
+}) => {
+	await pendingSignIn(page);
+	await page.getByRole("button", { name: "Skip", exact: true }).click();
+	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+	await page.goto("/discover/bell");
+	await page.route("**/v1/me/events", async (route) => {
+		const save = route
+			.request()
+			.postDataJSON()
+			.events.some((event: { kind: string }) => event.kind === "saved");
+		if (!save) return route.continue();
+		const result = await route.fetch();
+		expect(result.ok()).toBeTruthy();
+		await route.abort();
+	});
+	const lost = page.waitForEvent("requestfailed", (req) =>
+		req.url().endsWith("/v1/me/events"),
+	);
+	await page.getByLabel("Save idea").click();
+	await lost;
+	await page.unroute("**/v1/me/events");
+	await page.goto("/profile");
+	await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+	await expect(page.locator(".stats").getByText("Saved ideas")).toContainText(
+		"1",
+	);
+	await expect(page.getByText("Keep server edits")).toHaveCount(0);
 });

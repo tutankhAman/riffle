@@ -302,3 +302,14 @@ button.fy-task > span {
 		font-size: 15px;
 	}
 }
+
+[data-full-bleed] .for-you :is(.fy-pick, .fy-rest) {
+	margin: 10px 0 14px;
+}
+[data-full-bleed] .fy-grid {
+	margin-top: 12px;
+	gap: 12px;
+}
+[data-full-bleed] .fy-days {
+	margin-block: 10px;
+}

@@ -1,24 +1,19 @@
-#root:has(
-	:is([data-page="library"], [data-page="stats"], [data-page="for-you"])
-)::before {
+#root:has([data-wide-folio])::before {
 	background: linear-gradient(170deg, #dce8df, #f8f5eb 55%, #f3dfd1);
 }
-:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) main {
+[data-wide-folio] main {
 	min-width: 0;
 	padding: 14px;
 }
-:is([data-page="library"], [data-page="stats"], [data-page="for-you"]):has(
-		> .sidebar
-	)
-	main {
+[data-wide-folio]:has(> .sidebar) main {
 	padding-left: 8px;
 }
 @media (max-width: 959px) {
-	:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) main {
-		padding: 8px 8px calc(6rem + env(safe-area-inset-bottom));
+	[data-wide-folio] main {
+		padding-inline: 8px;
 	}
 }
-:is([data-page="library"], [data-page="stats"], [data-page="for-you"]) .folio {
+[data-wide-folio] .folio {
 	max-width: none;
 	width: 100%;
 	min-height: calc(100svh - 28px);
@@ -147,6 +142,20 @@
 	min-height: 0;
 	background: none;
 	perspective: 850px;
+}
+[data-full-bleed] .oak:has(.bare-shelf) {
+	--depth: 72px;
+	margin-block: 0 12px;
+}
+[data-full-bleed] .collection {
+	margin-top: 14px;
+	padding-top: 16px;
+}
+[data-full-bleed] .collection-tools {
+	margin-bottom: 14px;
+}
+[data-full-bleed] .no-books {
+	padding-block: 12px;
 }
 .volumes:has(.bare-shelf) {
 	justify-content: center;

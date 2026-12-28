@@ -29,6 +29,13 @@ async function verifyIdentity(owner: string, status: number, actual?: string) {
 const api = createClient(location.origin);
 const queries = createQueries();
 type Pending = { event: ReaderEvent; epoch: number; revision: number };
+// Activity and progress can advance a revision without touching reader choices.
+function sameChoices(a: ReaderData, b: ReaderData) {
+	return (["likes", "saved", "taste"] as const).every(
+		(key) =>
+			a[key] === b[key] || JSON.stringify(a[key]) === JSON.stringify(b[key]),
+	);
+}
 const prefix = (owner: string) => "pending:" + owner + ":";
 async function pendingKeys(owner: string) {
 	return (await keys(db)).filter(
@@ -48,8 +55,13 @@ async function library(owner: string) {
 		},
 	});
 }
+export class UsernameTaken extends Error {}
 const updates = new BroadcastChannel("riffle-identity");
 updates.onmessage = ({ data }) => {
+	if (data?.type === "library") {
+		if (account instanceof Remote && account.owner === data.owner) refresh();
+		return;
+	}
 	if (data?.type !== "photo") return location.reload();
 	if (account instanceof Remote && account.owner === data.owner) {
 		if (
@@ -58,14 +70,20 @@ updates.onmessage = ({ data }) => {
 				!/^\/v1\/me\/photo\?v=[a-f0-9-]+$/.test(data.image))
 		)
 			return;
+		if (typeof data.name === "string") account.name = data.name;
 		account.image = data.image;
 		account.photoChanged();
+		if (data.social) window.dispatchEvent(new Event("riffle-social-change"));
 	}
 };
 export class Remote implements AccountPort {
 	private queue: Pending[] = [];
 	private timer: number | undefined;
 	private running: Promise<void> | undefined;
+	private retryDelay = 0;
+	private unconfirmedSize = 0;
+	private refreshing = false;
+	private refreshAgain = false;
 	private writes: Promise<void> = Promise.resolve();
 	conflict = false;
 	private get choicePending() {
@@ -84,7 +102,7 @@ export class Remote implements AccountPort {
 	constructor(
 		readonly owner: string,
 		readonly email: string,
-		readonly name: string,
+		public name: string,
 		initial: Snapshot,
 		public image: string | null,
 	) {
@@ -93,6 +111,32 @@ export class Remote implements AccountPort {
 	}
 	photoChanged() {
 		this.notify(this.queue.length ? "Saving changes…" : "");
+	}
+	async editProfile(form: FormData) {
+		if (account !== this) throw Error("Session changed");
+		const response = await fetch("/v1/me/profile", {
+			method: "PUT",
+			headers: { "x-riffle-owner": this.owner },
+			body: form,
+		});
+		await verifyIdentity(this.owner, response.status);
+		if (response.status === 409) throw new UsernameTaken();
+		if (!response.ok) throw Error("Profile change failed");
+		const { image } = await response.json();
+		if (account !== this) return;
+		const social = form.has("handle") || form.has("discoverable");
+		const name = form.get("name");
+		if (typeof name === "string") this.name = name;
+		this.image = image;
+		updates.postMessage({
+			type: "photo",
+			owner: this.owner,
+			image,
+			...(name ? { name } : {}),
+			social,
+		});
+		this.photoChanged();
+		if (social) window.dispatchEvent(new Event("riffle-social-change"));
 	}
 	async changePhoto(photo?: Blob) {
 		const response = await fetch("/v1/me/photo", {
@@ -138,7 +182,9 @@ export class Remote implements AccountPort {
 		if (revalidate) this.confirmed = await library(this.owner);
 		await this.dropExpired();
 		this.replay();
-		this.conflict = this.choicePending;
+		this.conflict =
+			this.choicePending &&
+			!sameChoices(this.confirmed.data, this.snapshot.data);
 		beforePublish?.();
 		showAccount(
 			this,
@@ -156,13 +202,45 @@ export class Remote implements AccountPort {
 			);
 	}
 	private schedule() {
-		if (this.timer !== undefined || this.conflict) return;
+		if (account !== this || this.timer !== undefined || this.conflict) return;
+		if (!navigator.onLine) {
+			this.notify("Sync paused. Changes will sync when you’re back online.");
+			return;
+		}
 		this.timer = window.setTimeout(() => {
 			this.timer = undefined;
-			void this.flush().catch(() =>
-				this.notify("Sync paused. Retry when online or sign in again."),
-			);
-		}, 1200);
+			void this.sync(this.retryDelay > 0);
+		}, this.retryDelay || 1200);
+	}
+	// Local edits only need a push. On return, reconnect or a sibling tab’s
+	// commit, also pull changes. An event during a GET needs one fresh read.
+	async sync(pull: boolean) {
+		if (account !== this || this.conflict) return;
+		if (!pull && !this.queue.length) return;
+		if (this.refreshing) {
+			this.refreshAgain ||= pull;
+			return;
+		}
+		this.refreshing = true;
+		window.clearTimeout(this.timer);
+		this.timer = undefined;
+		try {
+			do {
+				this.refreshAgain = false;
+				if (pull) await this.refresh();
+				else await this.flush();
+				pull = this.refreshAgain;
+			} while (pull && account === this && !this.conflict);
+			this.retryDelay = 0;
+		} catch {
+			if (account !== this || this.conflict) return;
+			this.notify("Sync paused. Retrying automatically…");
+			this.retryDelay = Math.min(60000, this.retryDelay * 2 || 2000);
+			this.schedule();
+		} finally {
+			this.refreshing = false;
+			if (this.queue.length) this.schedule();
+		}
 	}
 	private enqueue(event: ReaderEvent) {
 		const pending = {
@@ -177,7 +255,11 @@ export class Remote implements AccountPort {
 			.catch(() =>
 				this.notify("Device storage unavailable. Keep this tab open."),
 			);
-		if (!this.conflict) this.notify("Saving changes…");
+		this.notify(
+			this.retryDelay
+				? "Sync paused. Retrying automatically…"
+				: "Saving changes…",
+		);
 		this.schedule();
 	}
 	change(before: ReaderData, after: ReaderData) {
@@ -216,18 +298,25 @@ export class Remote implements AccountPort {
 		while (this.queue.length && account === this) {
 			if (this.conflict) throw new Error("Resolve pending conflict");
 			await this.writes;
-			const batch = this.queue.slice(0, 100);
+			// An acknowledgement may be lost after the server commits. Resend
+			// exactly that batch so newer edits don't masquerade as a conflict.
+			const batch = this.queue.slice(0, this.unconfirmedSize || 100);
+			this.unconfirmedSize = batch.length;
 			const response = await api.me.events.post({
 				...this.envelope(),
 				events: batch.map((p) => p.event),
 			});
 			await verifyIdentity(this.owner, response.status, response.data?.userId);
 			if (response.status === 409) {
+				this.unconfirmedSize = 0;
 				if (++retries > 3) throw new Error("Too many concurrent changes");
+				const previous = this.confirmed.data;
 				this.confirmed = await library(this.owner);
 				await this.dropExpired();
 				this.replay();
 				if (
+					!sameChoices(previous, this.confirmed.data) &&
+					!sameChoices(this.snapshot.data, this.confirmed.data) &&
 					this.queue.some((p) =>
 						["likes", "saved", "taste"].includes(p.event.kind),
 					)
@@ -248,6 +337,9 @@ export class Remote implements AccountPort {
 				db,
 			);
 			this.queue.splice(0, batch.length);
+			this.unconfirmedSize = 0;
+			if (response.data.accepted.length || response.data.duplicates.length)
+				updates.postMessage({ type: "library", owner: this.owner });
 			this.replay();
 			if (response.data.invalid.length) rejected = true;
 		}
@@ -261,10 +353,28 @@ export class Remote implements AccountPort {
 	}
 	async refresh() {
 		await this.flush();
-		const latest = await library(this.owner);
+		if (account !== this) return;
+		const { name, image } = this;
+		const [latest, session] = await Promise.all([
+			library(this.owner),
+			location.pathname === "/profile" ? authClient.getSession() : undefined,
+		]);
+		const user = session?.data?.user;
+		if (
+			account === this &&
+			user?.id === this.owner &&
+			this.name === name &&
+			this.image === image
+		) {
+			this.name = user.name;
+			this.image = user.image?.startsWith("/v1/me/photo?v=")
+				? user.image
+				: null;
+		}
 		if (
 			account !== this ||
 			this.queue.length ||
+			latest.epoch < this.confirmed.epoch ||
 			latest.revision < this.confirmed.revision
 		)
 			return;
@@ -300,7 +410,7 @@ export class Remote implements AccountPort {
 		await this.dropExpired();
 		this.replay();
 		this.notify();
-		updates.postMessage("deleted");
+		updates.postMessage({ type: "library", owner: this.owner });
 	}
 	async merge(choice: "guest" | "account", guest: Snapshot) {
 		if (account || currentData() !== guest.data)
@@ -410,7 +520,7 @@ export async function leave(password?: string) {
 	if (!password && (await pendingKeys(remote.owner)).length) {
 		showAccount(
 			remote,
-			"Pending edits remain. Sync other tabs or reload this page before signing out.",
+			"Waiting for edits in other tabs. Try signing out again shortly.",
 		);
 		return;
 	}
@@ -439,13 +549,18 @@ function refresh() {
 		account instanceof Remote &&
 		navigator.onLine &&
 		document.visibilityState === "visible"
-	) {
-		const remote = account;
-		void remote.refresh().catch(() => {
-			if (remote === account && !remote.conflict)
-				showAccount(remote, "Sync paused. Retry or sign in again.");
-		});
-	}
+	)
+		void account.sync(true);
+}
+function onNavigation() {
+	if (["/profile", "/library"].includes(location.pathname)) refresh();
 }
 window.addEventListener("online", refresh);
 window.addEventListener("focus", refresh);
+window.addEventListener("riffle-navigation", onNavigation);
+window.addEventListener("popstate", onNavigation);
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) {
+		if (account instanceof Remote && navigator.onLine) void account.sync(false);
+	} else refresh();
+});

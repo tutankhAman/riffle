@@ -11,6 +11,7 @@ import {
 	text,
 	timestamp,
 	uniqueIndex,
+	uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { ReaderData } from "@riffle/core/library";
@@ -401,4 +402,76 @@ export const picoMinutes = pgTable(
 		due: date("due").notNull(),
 	},
 	(t) => [index("pico_minutes_due").on(t.due)],
+);
+
+export type FriendStamp =
+	"dawn" | "stack" | "sprout" | "cheer" | "letter" | "cup";
+export const friendProfiles = pgTable(
+	"friend_profiles",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		userId: owner().unique(),
+		handle: text().notNull().unique(),
+		discoverable: boolean().notNull().default(false),
+		inviteCode: uuid("invite_code").notNull().unique().defaultRandom(),
+		offsetMinutes: integer("offset_minutes").notNull().default(0),
+		time: boolean().notNull().default(false),
+		books: boolean().notNull().default(false),
+		reminders: boolean().notNull().default(false),
+		leaderboard: boolean().notNull().default(true),
+		earned: jsonb().$type<FriendStamp[]>().notNull().default([]),
+	},
+	(t) => [check("friend_offset", sql`${t.offsetMinutes} between -840 and 720`)],
+);
+const friend = (name: string) =>
+	uuid(name)
+		.notNull()
+		.references(() => friendProfiles.id, { onDelete: "cascade" });
+
+export const friendships = pgTable(
+	"friendships",
+	{
+		sender: friend("sender"),
+		recipient: friend("recipient"),
+		accepted: boolean().notNull().default(false),
+		invited: boolean().notNull().default(false),
+		goal: integer().notNull().default(0),
+		senderCheer: text("sender_cheer"),
+		recipientCheer: text("recipient_cheer"),
+		senderReminder: text("sender_reminder"),
+		recipientReminder: text("recipient_reminder"),
+	},
+	(t) => [
+		primaryKey({ columns: [t.sender, t.recipient] }),
+		index("friendships_recipient").on(t.recipient),
+		uniqueIndex("friendships_pair").on(
+			sql`least(${t.sender}, ${t.recipient})`,
+			sql`greatest(${t.sender}, ${t.recipient})`,
+		),
+		check("friend_pair", sql`${t.sender} <> ${t.recipient}`),
+		check("friend_goal", sql`${t.goal} between 0 and 7`),
+	],
+);
+
+export const friendBlocks = pgTable(
+	"friend_blocks",
+	{ blocker: friend("blocker"), blocked: friend("blocked") },
+	(t) => [
+		primaryKey({ columns: [t.blocker, t.blocked] }),
+		index("friend_blocks_blocked").on(t.blocked),
+		check("friend_block_pair", sql`${t.blocker} <> ${t.blocked}`),
+	],
+);
+
+export const friendLogs = pgTable(
+	"friend_logs",
+	{
+		profileId: friend("profile_id"),
+		day: text().notNull(),
+		minutes: integer().notNull(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.profileId, t.day] }),
+		check("friend_minutes", sql`${t.minutes} between 1 and 1440`),
+	],
 );

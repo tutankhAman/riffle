@@ -1,3 +1,4 @@
+import { Recovery } from "../errors/Recovery";
 import { discoverLanguage } from "@riffle/core/languages";
 import { AppLoader } from "../AppLoader";
 import { ReaderLoader } from "../reader/ReaderLoader";
@@ -16,7 +17,7 @@ import { displayGenre, reviewAt } from "@riffle/core/library";
 import { account } from "../account/port";
 import { interest } from "@riffle/core/ranking";
 import { currentData } from "../library/session";
-import { openLink, useRoutePath } from "../navigation";
+import { useRoutePath } from "../navigation";
 
 const queries = createQueries();
 const client = createClient(location.origin);
@@ -88,20 +89,17 @@ export async function openEdition(
 }
 function Unavailable() {
 	return (
-		<main className="sheet">
-			<h1>Edition unavailable</h1>
-			<p>The catalog has changed. Refresh to find another story.</p>
-			<button
-				className="primary"
-				type="button"
-				onClick={() => {
-					history.replaceState(null, "", "/discover");
-					location.reload();
-				}}
-			>
-				Refresh catalog
-			</button>
-		</main>
+		<Recovery
+			standalone
+			art="book"
+			title="Edition unavailable"
+			message="This edition is no longer in the catalog. Refresh to find another book."
+			retry={{
+				label: "Refresh catalog",
+				run: () => location.replace("/discover"),
+			}}
+			destination={{ href: "/library", label: "My library" }}
+		/>
 	);
 }
 function preferences() {
@@ -150,19 +148,13 @@ export type Selection = {
 };
 function Failure({ retry }: { retry: () => void }) {
 	return (
-		<main className="sheet">
-			<h1>Reading paused</h1>
-			<p>
-				This selection is unavailable. Check your connection or try a new
-				selection.
-			</p>
-			<button className="primary" type="button" onClick={retry}>
-				Try again
-			</button>{" "}
-			<a className="pill" href="/discover" onClick={openLink}>
-				Discover
-			</a>
-		</main>
+		<Recovery
+			standalone
+			title="Reading paused"
+			message="We couldn’t load this selection. Check your connection or choose a book from your library."
+			retry={{ label: "Try again", run: retry }}
+			destination={{ href: "/library", label: "My library" }}
+		/>
 	);
 }
 function EditionGate({

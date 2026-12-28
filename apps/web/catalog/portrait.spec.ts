@@ -165,7 +165,9 @@ test("a tall tablet uses the bottom pill without scroll buttons", async ({
 }) => {
 	await page.setViewportSize({ width: 800, height: 1600 });
 	await page.goto("/");
-	await checkAction(page.getByRole("button", { name: "Open sidebar" }));
+	await checkAction(
+		page.locator(".mobile-pill").getByRole("link", { name: "Profile" }),
+	);
 	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
 });
 

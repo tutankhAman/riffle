@@ -39,7 +39,9 @@ function closeDialog(dialog: HTMLDialogElement) {
 	dialog.close();
 	dialog.remove();
 	document
-		.querySelector<HTMLElement>('[data-page="discover"] main')
+		.querySelector<HTMLElement>(
+			'[data-page="discover"] main, [data-page="friends"] main',
+		)
 		?.focus({ preventScroll: true });
 }
 
@@ -47,7 +49,7 @@ function closeDialog(dialog: HTMLDialogElement) {
 function waitForFeed() {
 	const ready = () =>
 		document.querySelector(
-			'[data-page="discover"] main, main.sheet:not([role="status"])',
+			'[data-page="discover"] main, [data-page="friends"] main:not(.friends-access), main.sheet:not([role="status"])',
 		);
 	if (ready()) return;
 	return new Promise<void>((resolve) => {
@@ -64,8 +66,26 @@ function waitForFeed() {
 	});
 }
 
-function openDiscover() {
-	history.replaceState(null, "", "/discover");
+// Keep an invitation through login and account creation. Never redirect off-site.
+function friendsReturn() {
+	// The embedded account form is already on the intended Friends route.
+	if (
+		location.pathname === "/friends" ||
+		location.pathname.startsWith("/friends/")
+	)
+		return location.pathname + location.search;
+	if (!/^\/login(?:\/signup)?$/.test(location.pathname)) return;
+	const target = new URLSearchParams(location.search).get("returnTo");
+	return target &&
+		/^\/friends(?:\/(?:join\/[0-9a-f-]{36}|people|invite|leaderboard|achievements))?$/.test(
+			target,
+		)
+		? target
+		: undefined;
+}
+function openDestination() {
+	if (location.pathname.startsWith("/friends")) window.scrollTo(0, 0);
+	history.replaceState(null, "", friendsReturn() ?? "/discover");
 	window.dispatchEvent(new Event("riffle-navigation"));
 }
 
@@ -74,7 +94,7 @@ export async function finishLogin(reader: Remote, revalidate = false) {
 	const root = createRoot(dialog);
 	try {
 		root.render(createElement(AppLoader));
-		await reader.start(revalidate, openDiscover);
+		await reader.start(revalidate, openDestination);
 		// Returning after an interrupted signup keeps all existing preferences.
 		if (!reader.snapshot.data.taste.introduced)
 			update((current) => ({
@@ -97,7 +117,7 @@ export async function finishWelcome(
 		if (join) await join();
 		// Set the destination before publishing introduced=true. Otherwise
 		// Login can remount and send the new account back to the previous page.
-		if (!skip) openDiscover();
+		if (!skip || friendsReturn()) openDestination();
 		update((current) => ({ ...current, taste }));
 	}
 	if (skip) return save();

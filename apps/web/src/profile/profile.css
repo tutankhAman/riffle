@@ -1,0 +1,333 @@
+.reader-journal {
+	max-width: 42rem;
+	margin-inline: auto;
+	font:
+		500 15px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.018em;
+	--pine: #204d3d;
+}
+.reader-journal :is(p, button, select, input, a) {
+	font-family: "DM Sans Variable", system-ui, sans-serif;
+}
+.reader-journal h1 {
+	font:
+		800 28px / 1.1 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.06em;
+}
+.journal-line,
+.journal-identity,
+.journal-flame {
+	display: flex;
+	align-items: center;
+}
+.journal-line {
+	justify-content: space-between;
+	gap: 8px;
+}
+.journal-gear {
+	width: 44px;
+	border-radius: 50%;
+	background: #f0f2ec;
+}
+.journal-identity {
+	gap: clamp(16px, 4vw, 24px);
+	margin: 18px 0 24px;
+}
+.journal-identity > div {
+	min-width: 0;
+}
+.journal-mascot {
+	width: clamp(84px, 27vw, 112px);
+	height: auto;
+	flex: none;
+}
+.journal-photo {
+	width: clamp(76px, 23vw, 96px);
+	aspect-ratio: 1;
+	flex: none;
+	border-radius: 50%;
+	object-fit: cover;
+	display: grid;
+	place-items: center;
+	background: #e4eee5 center / 400% 400%;
+	font:
+		650 36px "DM Sans Variable",
+		system-ui,
+		sans-serif;
+}
+.reader-journal .journal-identity h2 {
+	font: 600 clamp(26px, 7vw, 34px) / 1.1 var(--serif);
+	letter-spacing: -0.045em;
+	margin: 0;
+}
+.journal-meta {
+	font-size: 13px;
+	color: var(--muted);
+}
+.journal-login,
+.journal-preview-link {
+	color: var(--pine);
+	font-size: 14px;
+	gap: 4px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.journal-identity svg {
+	width: 16px;
+}
+.journal-week {
+	border-radius: 20px;
+	background: #e4eee5;
+	padding: clamp(16px, 4.6vw, 26px);
+}
+.reader-journal .journal-week h2 {
+	font:
+		700 18px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.04em;
+	margin: 0;
+}
+.journal-flame {
+	gap: 3px;
+	color: #923f1d;
+	font-size: 13px;
+	font-weight: 700;
+}
+.journal-flame svg {
+	fill: #f6c18d;
+}
+.journal-week ol {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	margin: 18px 0;
+}
+.journal-week li {
+	text-align: center;
+	font-size: 12px;
+	color: #475c52;
+}
+.journal-week li span {
+	display: grid;
+	place-items: center;
+	margin: 5px auto 0;
+	aspect-ratio: 1;
+	width: min(100%, 38px);
+	font-size: 14px;
+	font-weight: 600;
+	border-radius: 50%;
+	background: #fffefacc;
+}
+.journal-week [aria-current] span {
+	outline: 1.5px solid var(--pine);
+	outline-offset: 1px;
+}
+.journal-week [data-read="true"] span {
+	background: var(--pine);
+	color: white;
+}
+.journal-week li svg {
+	stroke-width: 2.5;
+}
+.journal-caption {
+	font-size: 13px;
+	font-weight: 600;
+}
+.reader-journal .stats {
+	grid-template-columns: repeat(4, 1fr);
+	margin: 0;
+	padding: 24px 0;
+	gap: 0;
+	border-bottom: 1px solid var(--line);
+}
+.reader-journal .stats > div {
+	padding: 0;
+	background: none;
+	border-radius: 0;
+	text-align: center;
+	font-size: clamp(11px, 3vw, 13px);
+	color: var(--muted);
+}
+.reader-journal .stats > div + div {
+	border-left: 1px solid var(--line);
+}
+.reader-journal .stats strong {
+	font:
+		730 25px / 1.2 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.045em;
+	font-variant-numeric: tabular-nums;
+	margin-bottom: 3px;
+	color: var(--ink);
+}
+.folio .reader-journal .setting {
+	min-height: 58px;
+	align-items: center;
+	text-align: left;
+}
+.reader-journal .setting select {
+	max-width: 40%;
+	text-align: right;
+	min-height: 44px;
+}
+.reader-journal .journal-section {
+	font:
+		740 21px / 1.25 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.045em;
+	margin: 30px 0 8px;
+	scroll-margin-top: 12px;
+}
+.reader-journal .actions {
+	margin-top: 12px;
+}
+.reader-journal .account {
+	width: 100%;
+	min-width: 0;
+}
+.reader-journal .pill {
+	align-items: center;
+}
+@media (max-width: 360px) {
+	.journal-identity {
+		gap: 10px;
+	}
+	.reader-journal .stats {
+		grid-template-columns: repeat(2, 1fr);
+		row-gap: 12px;
+	}
+	.reader-journal .stats > div:nth-child(3) {
+		border: 0;
+	}
+}
+
+.circle-panel {
+	container-type: inline-size;
+	background: #f0edf9;
+	color: #342e4d;
+	border-radius: 20px;
+	padding: 0 16px;
+	margin: 0 0 18px;
+}
+.circle-main {
+	display: flex;
+	justify-content: flex-start;
+	padding: 12px 0;
+	gap: 14px;
+}
+.circle-main .circle-fallback {
+	margin: 0;
+	flex: none;
+	padding: 14px;
+	color: #655398;
+}
+.circle-main img,
+.circle-main .circle-fallback {
+	width: clamp(60px, 22cqw, 80px);
+	height: auto;
+}
+.circle-main strong {
+	display: block;
+	font-size: 21px;
+	font-weight: 760;
+	letter-spacing: -0.045em;
+}
+.circle-main small {
+	display: block;
+	color: #5e5673;
+	font-size: 13px;
+	font-weight: 500;
+	margin-top: 3px;
+}
+.circle-main svg,
+.request-dot {
+	margin-left: auto;
+}
+.circle-links,
+.circle-requests {
+	border-top: 1px solid #d9d3e9;
+}
+.circle-links {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	padding: 8px 0;
+	gap: 4px;
+}
+.circle-links a {
+	flex-direction: column;
+	gap: 5px;
+	min-height: 56px;
+	font-size: 12px;
+	letter-spacing: -0.025em;
+	border-radius: 12px;
+}
+.circle-requests {
+	display: flex;
+	justify-content: start;
+	gap: 10px;
+	font-size: 14px;
+	color: #52378a;
+	min-height: 50px;
+}
+.request-dot {
+	align-self: center;
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #dc303e;
+}
+.circle-panel a:hover {
+	color: #684da5;
+}
+.circle-links a:hover {
+	background: #e4def5;
+}
+@container (max-width: 290px) {
+	.circle-links {
+		grid-template-columns: 1fr;
+	}
+	.circle-links a {
+		flex-direction: row;
+		justify-content: flex-start;
+		gap: 12px;
+		min-height: 44px;
+		font-size: 14px;
+	}
+}
+.journal-identity .portrait-wrap {
+	position: relative;
+	flex: none;
+}
+.journal-identity h2,
+.journal-meta {
+	overflow-wrap: anywhere;
+}
+.journal-identity .portrait-edit {
+	position: absolute;
+	bottom: -3px;
+	right: -3px;
+	width: 34px;
+	height: 34px;
+	min-height: 0;
+	padding: 0;
+	border-radius: 50%;
+	color: white;
+	background: var(--pine);
+	border: 3px solid var(--paper);
+}
+.portrait-edit::after {
+	content: "";
+	position: absolute;
+	inset: -8px;
+}
+.portrait-edit:hover {
+	background: #356e58;
+}

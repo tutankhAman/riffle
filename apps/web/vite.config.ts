@@ -26,6 +26,7 @@ const integrated = process.env.VITE_RIFFLE_CATALOG === "true";
 if (integrated && process.env.VITE_RIFFLE_LIVE !== "true")
 	throw Error("Catalog builds require the live API");
 export default defineConfig({
+	build: { rollupOptions: { input: ["index.html", "404.html"] } },
 	publicDir: integrated ? false : "public",
 	server: { proxy },
 	preview: { proxy },

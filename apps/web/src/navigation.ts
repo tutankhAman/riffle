@@ -1,4 +1,4 @@
-import { readingRoomEnabled } from "./features";
+import { friendsDemo, friendsEnabled, readingRoomEnabled } from "./features";
 import { nextOpening } from "./reader/opening";
 import { flushSync } from "react-dom";
 import { useSyncExternalStore, type MouseEvent } from "react";
@@ -8,7 +8,22 @@ import {
 	type Story,
 } from "@riffle/core/catalog";
 
+const publicId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+export type FriendsRoute =
+	| { kind: "friends"; section: "join"; token?: string }
+	| { kind: "friends"; section: "reader" | "streak"; id: string }
+	| {
+			kind: "friends";
+			section:
+				| "overview"
+				| "people"
+				| "leaderboard"
+				| "achievements"
+				| "invite";
+	  };
+
 type Route =
+	| FriendsRoute
 	| {
 			kind: "volume";
 			story: PreparedStory;
@@ -42,6 +57,32 @@ export function parseRoute(
 	if (!path || pathname === "/")
 		return feed[0] ? { kind: "discover", story: feed[0] } : { kind: "missing" };
 	if (!path.startsWith("/")) return { kind: "missing" };
+	if (friendsEnabled && page === "friends" && tail === undefined) {
+		if (
+			(id === "reader" || id === "streak") &&
+			extra &&
+			(extra === "you" ||
+				publicId.test(extra) ||
+				(friendsDemo && /^[a-z]{1,32}$/.test(extra)))
+		)
+			return { kind: page, section: id, id: extra };
+		if (id === "join" && extra) {
+			if (friendsDemo && extra === "sam") return { kind: page, section: id };
+			if (!friendsDemo && publicId.test(extra))
+				return { kind: page, section: id, token: extra };
+		}
+		if (extra === undefined) {
+			if (id === undefined) return { kind: page, section: "overview" };
+			if (
+				id === "people" ||
+				id === "leaderboard" ||
+				id === "achievements" ||
+				id === "invite"
+			)
+				return { kind: page, section: id };
+		}
+		return { kind: "missing" };
+	}
 	if (page === "volume" && id && tail === undefined) {
 		const story = book(id);
 		const start = Number(extra);
@@ -174,7 +215,7 @@ function currentPath() {
 export function upgradeBookmark() {
 	const fragment = location.hash.slice(1);
 	if (
-		!/^\/(discover|mode|library|book|idea|read|volume|source|imports|profile|preferences|stats|for-you|onboarding|room|login)(?:\/[\w-]+)*\/?(?:\?[^#]*)?$/.test(
+		!/^\/(discover|mode|library|book|idea|read|volume|source|imports|profile|preferences|stats|for-you|friends|onboarding|room|login)(?:\/[\w-]+)*\/?(?:\?[^#]*)?$/.test(
 			fragment,
 		)
 	)
@@ -283,7 +324,7 @@ export function openLink(
 		{
 			...history.state,
 			...returnTo,
-			focus: destination,
+			focus: link.dataset.returnFocus ?? destination,
 			scroll: window.scrollY,
 		},
 		"",

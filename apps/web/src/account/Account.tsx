@@ -1,4 +1,5 @@
-import { ProfilePhoto } from "./ProfilePhoto";
+import { CloudCheck, Cloud, LogOut, Trash2 } from "lucide-react";
+import "./editor.css";
 import { useAccountAction } from "./useAccountAction";
 import { useState } from "react";
 import { account } from "./port";
@@ -7,23 +8,28 @@ import { useSession } from "../library/session";
 
 export default function Account() {
 	const { sync } = useSession();
-	const [uploading, setUploading] = useState(false);
+
 	const [deleting, setDeleting] = useState(false);
 	const { busy, error, run } = useAccountAction();
 	const remote = account instanceof Remote ? account : undefined;
 
 	if (!remote) return null;
 	return (
-		<fieldset disabled={busy || uploading} className="account">
+		<fieldset disabled={busy} className="account">
 			{!deleting ? (
 				<>
-					<ProfilePhoto reader={remote} onBusy={setUploading} />
-					<strong>{remote.email}</strong>
-					<div role="status" className="fine">
-						{sync || "Synced"}
+					<div className="cloud-status">
+						<div>{sync ? <Cloud /> : <CloudCheck />}</div>
+						<div>
+							<strong>Cloud sync</strong>
+							<small>{remote.email}</small>
+						</div>
+						<div role="status" className="fine">
+							{sync || "Synced"}
+						</div>
 					</div>
 					<div className="actions">
-						{remote.conflict ? (
+						{remote.conflict && (
 							<>
 								<button
 									className="pill"
@@ -40,27 +46,21 @@ export default function Account() {
 									Keep server edits
 								</button>
 							</>
-						) : (
-							<button
-								type="button"
-								className="pill"
-								onClick={() => run(() => remote.refresh())}
-							>
-								Sync now
-							</button>
 						)}
 						<button
 							type="button"
 							className="pill"
 							onClick={() => run(() => leave())}
 						>
+							<LogOut />
 							Sign out
 						</button>
 						<button
 							type="button"
-							className="pill"
+							className="pill danger-link"
 							onClick={() => setDeleting(true)}
 						>
+							<Trash2 />
 							Delete account
 						</button>
 					</div>

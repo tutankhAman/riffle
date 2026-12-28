@@ -1,0 +1,107 @@
+.journal-header > div {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.journal-header .friends-icon {
+	position: relative;
+}
+.journal-header .friends-icon span {
+	position: absolute;
+	right: -4px;
+	top: -4px;
+	background: var(--rust);
+	color: white;
+	border: 2px solid var(--paper);
+	border-radius: 50%;
+	width: 21px;
+	height: 21px;
+	display: grid;
+	place-items: center;
+	font-size: 11px;
+	font-weight: 720;
+}
+.journal-nav {
+	display: flex;
+	align-items: center;
+	gap: clamp(16px, 3cqw, 34px);
+	border-bottom: 1px solid var(--line);
+	margin: 14px 0 24px;
+}
+.journal-nav a {
+	padding: 0 2px;
+	min-height: 46px;
+	font-size: 15px;
+	letter-spacing: -0.025em;
+	color: var(--muted);
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+}
+.journal-nav a span + span {
+	display: none;
+}
+.journal-nav a[aria-current] {
+	border-color: var(--green);
+	color: var(--green);
+	font-weight: 740;
+}
+.journal-preview {
+	margin-top: 24px;
+	font-size: 12px;
+	color: var(--muted);
+	border-top: 1px solid var(--line);
+	padding-top: 10px;
+}
+.journal-preview > button {
+	font-size: 13px;
+	flex: none;
+	gap: 6px;
+}
+.journal-preview > button svg {
+	width: 15px;
+}
+.journal-preview .journal-dialog {
+	font-size: 15px;
+}
+@container (max-width: 480px) {
+	.journal-nav {
+		justify-content: space-between;
+		gap: 4px;
+		margin: 8px 0 17px;
+	}
+	.journal-nav a {
+		font-size: clamp(13px, 3.8cqw, 14px);
+		padding: 0;
+	}
+	.journal-header > div {
+		gap: 9px;
+	}
+	.journal-header .friends-primary {
+		padding: 6px 14px;
+		gap: 6px;
+	}
+}
+@container (max-width: 310px) {
+	.journal-nav a span:first-child {
+		display: none;
+	}
+	.journal-nav a span + span {
+		display: inline;
+	}
+	.journal-nav a {
+		font-size: 13px;
+	}
+	.journal-preview .friends-primary {
+		padding-inline: 10px;
+	}
+}
+@media (hover: hover) {
+	.journal-nav a:hover {
+		color: var(--ink);
+		border-color: #86a796;
+	}
+	.journal-preview > button:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}

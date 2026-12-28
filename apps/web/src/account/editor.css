@@ -1,0 +1,303 @@
+.profile-dialog {
+	width: min(452px, 100%);
+	background: #fffefa;
+	font:
+		500 15px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.02em;
+}
+.profile-dialog fieldset {
+	min-width: 0;
+	padding: clamp(18px, 5vw, 26px);
+	padding-bottom: max(24px, env(safe-area-inset-bottom));
+	display: grid;
+	gap: 16px;
+	border: 0;
+	margin: 0;
+}
+.profile-dialog .edit-line,
+.edit-footer,
+.edit-handle,
+.edit-tools,
+.edit-zoom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+.profile-dialog .edit-line h2 {
+	font:
+		780 24px / 1.2 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.055em;
+	margin: 0;
+}
+.profile-dialog button,
+.profile-dialog input {
+	font-family: inherit;
+	font-size: 15px;
+	letter-spacing: -0.02em;
+}
+.profile-dialog button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 42px;
+	border-radius: 30px;
+	color: var(--pine);
+	padding: 0 14px;
+	font-weight: 700;
+}
+.profile-dialog button:disabled {
+	opacity: 0.52;
+}
+.profile-dialog button:enabled:hover {
+	filter: brightness(0.94);
+}
+.profile-dialog svg,
+.reader-journal .account .actions svg {
+	width: 18px;
+	height: 18px;
+}
+.profile-dialog .edit-line button {
+	background: #eff2eb;
+	width: 42px;
+	padding: 0;
+}
+.edit-portrait {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 22px 6px 16px;
+	background: #e8f1e7;
+	border-radius: 20px;
+}
+.edit-portrait :is(.journal-photo, canvas) {
+	width: 108px;
+	height: 108px;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 4px white,
+		0 5px 16px #17382d22;
+	background-color: #d5e5d9;
+	color: var(--pine);
+}
+.edit-portrait canvas[width] {
+	touch-action: none;
+	cursor: grab;
+	width: 140px;
+	height: 140px;
+}
+.edit-portrait canvas:active {
+	cursor: grabbing;
+}
+.edit-portrait small {
+	color: #53655d;
+	font-size: 13px;
+}
+.edit-zoom {
+	margin-top: 6px;
+	font-size: 14px;
+	accent-color: var(--pine);
+}
+.edit-tools {
+	margin-top: 6px;
+	gap: 4px;
+}
+.edit-tools button:first-of-type {
+	background: white;
+	box-shadow: 0 1px 3px #19382c1a;
+}
+.edit-tools button + button,
+.reader-journal .account .actions .danger-link {
+	color: #a2382d;
+}
+.edit-tools input[hidden] {
+	display: none;
+}
+.edit-name {
+	display: grid;
+	gap: 7px;
+	font-weight: 700;
+}
+.edit-name input {
+	width: 100%;
+	background: white;
+	border: 1px solid #cbd6ce;
+	border-radius: 13px;
+	height: 50px;
+	padding: 0 14px;
+	font-size: 16px;
+	color: var(--ink);
+}
+.edit-name input:focus {
+	outline: 2px solid #34735b;
+	outline-offset: 1px;
+}
+.edit-handle {
+	border: 1px solid #cbd6ce;
+	background: white;
+	border-radius: 13px;
+	padding: 0 6px 0 14px;
+	gap: 3px;
+	color: #52655b;
+}
+.edit-handle:focus-within {
+	outline: 2px solid #34735b;
+	outline-offset: 1px;
+}
+.edit-handle input,
+.edit-handle input:focus {
+	min-width: 0;
+	height: 48px;
+	padding: 0;
+	border: 0;
+	outline: none;
+}
+.edit-handle button {
+	width: 42px;
+	padding: 0;
+	flex: none;
+}
+.edit-discovery {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-weight: 700;
+	justify-content: space-between;
+}
+.edit-discovery small,
+.username-field small {
+	font-size: 13px;
+	line-height: 1.36;
+	display: block;
+	color: #53655d;
+	font-weight: 500;
+}
+.edit-discovery small {
+	margin-top: 4px;
+}
+.edit-discovery input {
+	flex: none;
+	cursor: pointer;
+	appearance: none;
+	width: 44px;
+	height: 26px;
+	border-radius: 20px;
+	background: #bac6be;
+	position: relative;
+}
+.edit-discovery input:checked {
+	background: var(--pine);
+}
+.edit-discovery input:before {
+	content: "";
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: white;
+}
+.edit-discovery input:checked:before {
+	left: 21px;
+}
+@media (max-height: 780px) {
+	.profile-dialog fieldset {
+		gap: 12px;
+		padding-block: 14px;
+	}
+	.edit-portrait {
+		padding-block: 14px;
+		gap: 6px;
+	}
+	.edit-portrait :is(.journal-photo, canvas[width]) {
+		width: 84px;
+		height: 84px;
+	}
+}
+.edit-footer {
+	padding-top: 16px;
+	border-top: 1px solid #dde5dd;
+}
+.edit-footer button {
+	min-height: 48px;
+}
+.edit-footer button[type="submit"] {
+	color: white;
+	background: var(--pine);
+	padding: 0 23px;
+}
+.profile-dialog [role="alert"] {
+	color: #9f3425;
+	margin: 0;
+	font: inherit;
+}
+.reader-journal .account {
+	background: transparent;
+	border: 1px solid #dbe2da;
+	padding: 0 16px;
+	border-radius: 18px;
+}
+.cloud-status {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 18px 0;
+	flex-wrap: wrap;
+}
+.cloud-status > div:first-child {
+	width: 42px;
+	height: 42px;
+	display: grid;
+	place-items: center;
+	color: var(--pine);
+	background: #e4eee5;
+	border-radius: 50%;
+}
+.cloud-status > div:nth-child(2) {
+	flex: 1;
+	min-width: 120px;
+}
+.cloud-status small {
+	display: block;
+	color: var(--muted);
+	font-size: 13px;
+}
+.cloud-status [role="status"] {
+	font:
+		600 13px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	color: var(--pine);
+	background: #eef4eb;
+	padding: 6px 10px;
+	border-radius: 14px;
+}
+.folio .reader-journal .account > .actions {
+	border-top: 1px solid #dde5dd;
+	margin: 0;
+	padding: 6px 0;
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0;
+}
+.reader-journal .account > .actions .pill {
+	width: auto;
+	gap: 7px;
+	border: 0;
+	box-shadow: none;
+	background: none;
+	padding: 0 4px;
+	min-height: 44px;
+	font-size: 14px;
+}
+.reader-journal .account form {
+	padding: 18px 0;
+}

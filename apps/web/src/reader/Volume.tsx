@@ -1,4 +1,5 @@
 import { PdfFigure } from "./PdfFigure";
+import { Recovery } from "../errors/Recovery";
 import { account } from "../account/port";
 import { pendingTour, finishTour } from "./tourState";
 import { ReaderTour } from "./ReaderTour";
@@ -81,13 +82,14 @@ function NoteOpening(props: Props) {
 	);
 	if (!note)
 		return (
-			<div className="volume">
-				<p role="status">
-					This note is unavailable on this device or edition.{" "}
-					<button type="button" onClick={back}>
-						Back
-					</button>
-				</p>
+			<div className="recovery-stage">
+				<Recovery
+					title="This note is unavailable"
+					art="book"
+					message="We couldn’t find this note on this device or in this edition."
+					retry={{ label: "Back", run: back }}
+					destination={{ href: "/library", label: "My library" }}
+				/>
 			</div>
 		);
 	return (
@@ -607,6 +609,17 @@ function Pages({
 	const gestures = usePageGestures(paged, quiet, turn, () =>
 		hide((value) => !value),
 	);
+	if (failed && !data)
+		return (
+			<div className="recovery-stage">
+				<Recovery
+					title="This section is unavailable"
+					message="Check your connection and try loading this section again."
+					retry={{ label: "Retry", run: retry }}
+					destination={{ href: "/library", label: "My library" }}
+				/>
+			</div>
+		);
 	return (
 		<FollowNarration
 			onWord={prefs.follow && !detached ? followWord : undefined}
