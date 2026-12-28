@@ -1,4 +1,5 @@
 import { PdfProvider } from "../reader/PdfFigure";
+import { Recovery } from "../errors/Recovery";
 import { removeImportNotes } from "../notes/store";
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole } from "lucide-react";
@@ -98,12 +99,12 @@ function CardJob({ owner, id }: { owner: string; id: string }) {
 	if (!shelf && !failed) return <p role="status">Checking your cards…</p>;
 	if (!item?.cardInfo || failed)
 		return (
-			<div role="alert">
-				Couldn’t check card progress.{" "}
-				<button type="button" onClick={reload}>
-					Check again
-				</button>
-			</div>
+			<Recovery
+				title="Couldn’t check card progress"
+				message="Try again to see if your cards are ready."
+				retry={{ label: "Check again", run: reload }}
+				destination={{ href: "/library", label: "My library" }}
+			/>
 		);
 	const details = item.details;
 	return (
@@ -449,6 +450,7 @@ function Edition({
 	action: string | undefined;
 }) {
 	const [book, setBook] = useState<Book>();
+	const [attempt, retry] = useState(0);
 	const [failed, setFailed] = useState(false);
 	useEffect(() => {
 		let active = true;
@@ -463,15 +465,22 @@ function Edition({
 		return () => {
 			active = false;
 		};
-	}, [owner, id]);
+	}, [owner, id, attempt]);
 	if (failed)
 		return (
-			<p role="alert">
-				This book is unavailable.{" "}
-				<a href="/imports" onClick={openLink}>
-					Add your own book
-				</a>
-			</p>
+			<Recovery
+				art="book"
+				title="This book is unavailable"
+				message="Check your connection or open another book from your library."
+				retry={{
+					label: "Try again",
+					run: () => {
+						setFailed(false);
+						retry((n) => n + 1);
+					},
+				}}
+				destination={{ href: "/library", label: "My library" }}
+			/>
 		);
 	if (!book) return <p role="status">Opening book…</p>;
 	return <PrivateVolume id={id} book={book} owner={owner} action={action} />;

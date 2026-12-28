@@ -24,7 +24,7 @@ export type Slot = {
 	number: number;
 };
 export function useCards(enabled: boolean) {
-	const { owner, shelf, failed: offline } = usePrivateShelf(enabled);
+	const { owner, shelf, reload, failed: offline } = usePrivateShelf(enabled);
 	const [slots, set] = useState<Slot[]>([]);
 	const [failed, fail] = useState(false);
 	const [loaded, ready] = useState(false);
@@ -59,6 +59,7 @@ export function useCards(enabled: boolean) {
 	return {
 		slots: slots.filter((s) => s.owner === owner),
 		loaded,
+		reload,
 		failed: failed || offline,
 		available: shelf?.items.some((i) => i.cardInfo),
 	};

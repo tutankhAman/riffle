@@ -66,6 +66,7 @@ export function site(root: string) {
 		"preferences",
 		"stats",
 		"for-you",
+		"friends",
 		"onboarding",
 		"room",
 		"login",
@@ -87,5 +88,27 @@ export function site(root: string) {
 		)
 			add("/assets/" + entry.name, "assets/" + entry.name);
 	}
+	// A direct browser visit to a broken link must also work without JS.
+	const missing = join(root, "404.html");
+	if (!lstatSync(missing).isFile()) throw Error("Invalid error page");
+	const page = readFileSync(missing);
+	app.get("/*", ({ request, status }) => {
+		const path = new URL(request.url).pathname;
+		if (
+			!request.headers.get("accept")?.includes("text/html") ||
+			/^\/(?:api|v1|assets|fixtures)(?:\/|$)/.test(path)
+		)
+			return status(404, { error: "missing" });
+		return new Response(page, {
+			status: 404,
+			headers: {
+				"content-type": "text/html; charset=utf-8",
+				"content-security-policy": policy,
+				"cache-control": "no-store",
+				"x-content-type-options": "nosniff",
+				"referrer-policy": "no-referrer",
+			},
+		});
+	});
 	return app;
 }

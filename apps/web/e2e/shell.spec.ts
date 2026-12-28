@@ -122,34 +122,38 @@ test("sidebar keeps recent covers and progress accessible when collapsed", async
 	await expect(page).toHaveURL(/source\/bell\/2$/);
 });
 
-test("mobile sidebar opens, searches, and dismisses without moving the feed", async ({
+test("four mobile tabs lead to catalog search, recent reads and Friends", async ({
 	page,
 }, info) => {
 	test.skip(info.project.name !== "phone");
 	await page.goto("/");
-	const trigger = page.getByRole("button", { name: "Open sidebar" });
+	const nav = page.locator(".mobile-pill");
+	await expect(nav.getByRole("link")).toHaveText([
+		"Discover",
+		"For you",
+		"Library",
+		"Profile",
+	]);
+	await expect(nav.getByRole("button")).toHaveCount(0);
 	await expect(page.locator(".mobile-brand .logo")).toBeInViewport();
 	await expect(page.locator(".pager .circle:visible")).toHaveCount(0);
-	await expect(page.locator(".mobile-pill")).toBeInViewport();
 	await expect(page.locator(".rail")).toHaveCSS("position", "relative");
+	await nav.getByText("Profile").click();
+	await page.getByRole("link", { name: "Friends", exact: true }).click();
+	await expect(nav.getByText("Profile")).toHaveAttribute(
+		"aria-current",
+		"location",
+	);
+	await nav.getByText("Library").click();
+	const trigger = page.getByRole("button", { name: "Search books" });
 	await trigger.click();
-	const drawer = page.getByRole("dialog", { name: "Menu" });
-	await expect(drawer.getByText("Recent reads")).toBeVisible();
-	await expect(drawer.getByText("Choose interests")).toHaveCount(0);
-	await expect(drawer.getByRole("link", { name: "Profile" })).toBeInViewport();
-	await page.screenshot({ path: info.outputPath("drawer.png") });
+	const finder = page.getByRole("dialog", { name: "Search books" });
+	await expect(finder.getByText("Recent reads")).toBeVisible();
 	await page.keyboard.press("Escape");
-	await expect(drawer).toBeHidden();
+	await expect(finder).toBeHidden();
 	await expect(trigger).toBeFocused();
 	await trigger.click();
-	await page.mouse.click(380, 300);
-	await expect(drawer).toBeHidden();
-	await trigger.click();
-	await drawer.getByRole("searchbox").fill("Aesop");
-	await drawer.getByRole("link", { name: /Crow and the Pitcher/ }).click();
-	await expect(drawer).toBeHidden();
+	await finder.getByRole("searchbox").fill("Aesop");
+	await finder.getByRole("link", { name: /Crow and the Pitcher/ }).click();
 	await expect(page).toHaveURL(/book\/crow$/);
-	await trigger.click();
-	await drawer.getByRole("button", { name: "Close sidebar" }).click();
-	await expect(drawer).toBeHidden();
 });

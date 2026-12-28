@@ -1,0 +1,140 @@
+.stamp-album .friends-row {
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+.stamp-album .friends-row > span,
+.stamp-album li button > span {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--muted);
+}
+.stamp-album ul {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	border-radius: 20px;
+	border: 1px solid var(--line);
+	background: #fff;
+}
+.stamp-album li:not(:nth-child(3n)) {
+	border-right: 1px dashed var(--line);
+}
+.stamp-album li:nth-child(n + 4) {
+	border-top: 1px dashed var(--line);
+}
+.stamp-album li button {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	width: 100%;
+	height: 100%;
+	padding: clamp(20px, 3.5cqw, 34px) 8px;
+	border-radius: 20px;
+}
+.stamp-album li strong {
+	font-size: clamp(14px, 2cqw, 18px);
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+}
+.stamp-album li button > span {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.stamp-album [data-collected="true"] span {
+	color: var(--green);
+}
+.stamp-album li span svg {
+	width: 14px;
+	height: 14px;
+	stroke-width: 2.2;
+}
+.stamp-album .reader-stamp {
+	width: clamp(84px, 15cqw, 128px);
+	height: auto;
+	rotate: -6deg;
+	margin-bottom: 12px;
+	filter: drop-shadow(0 3px 2px #3a32131a);
+}
+.stamp-album li:nth-child(even) .reader-stamp {
+	rotate: 5deg;
+}
+.stamp-album [data-collected="false"] .reader-stamp {
+	filter: saturate(0.28);
+	opacity: 0.55;
+}
+.stamp-album dialog {
+	margin: auto;
+	width: min(350px, 100vw - 24px);
+	max-height: calc(100dvh - 2rem);
+	overscroll-behavior: contain;
+	border-radius: 24px;
+	background: var(--paper);
+	color: var(--ink);
+	padding: 32px;
+	text-align: center;
+}
+.stamp-album dialog::backdrop {
+	background: #132c2660;
+}
+.stamp-album dialog .friends-icon {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+}
+.stamp-album dialog .reader-stamp {
+	display: block;
+	width: 148px;
+	max-width: 100%;
+	margin: 16px auto 24px;
+}
+.stamp-album dialog h2 {
+	margin-top: 4px;
+}
+.stamp-album dialog p {
+	font-size: 15px;
+	line-height: 1.5;
+	color: var(--muted);
+	margin: 8px 0 0;
+}
+.stamp-album .friends-primary {
+	margin-top: 20px;
+}
+@container (max-width: 540px) {
+	.stamp-album ul {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.stamp-album li:nth-child(odd) {
+		border-right: 1px dashed var(--line);
+	}
+	.stamp-album li:nth-child(even) {
+		border-right: 0;
+	}
+	.stamp-album li:nth-child(3) {
+		border-top: 1px dashed var(--line);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.stamp-album .reader-stamp {
+		transition: transform 0.24s ease-out;
+	}
+	.stamp-album li button:is(:hover, :focus-visible) .reader-stamp {
+		transform: translateY(-4px) scale(1.04);
+	}
+	.stamp-album dialog[open] .reader-stamp {
+		animation: stamp-press 300ms ease-out;
+	}
+	@keyframes stamp-press {
+		from {
+			transform: scale(1.16) rotate(10deg);
+			opacity: 0;
+		}
+		to {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+}
+
+html:has(.stamp-album dialog[open]) {
+	overflow: hidden;
+}

@@ -1,3 +1,4 @@
+import { Recovery } from "../errors/Recovery";
 import { ReaderLoader } from "./ReaderLoader";
 import { useQuery } from "@tanstack/react-query";
 import { createClient, createQueries } from "@riffle/api-client";
@@ -59,16 +60,12 @@ export default function LiveEdition(props: Props) {
 	if (isPending) return <ReaderLoader />;
 	if (isError)
 		return (
-			<>
-				<h1>Passage unavailable</h1>
-				<button
-					type="button"
-					className="primary"
-					onClick={() => void refetch()}
-				>
-					Retry
-				</button>
-			</>
+			<Recovery
+				title="Passage unavailable"
+				message="We couldn’t open this passage. Try again or choose another book."
+				retry={{ label: "Retry", run: () => void refetch() }}
+				destination={{ href: "/library", label: "My library" }}
+			/>
 		);
 	return <Authorized {...props} />;
 }

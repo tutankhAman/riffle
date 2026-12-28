@@ -13,7 +13,22 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	await symlink(root + "/.env", root + "/assets/bad-12345678.js");
 	expect(() => site(root)).toThrow();
 	await writeFile(root + "/catalog-build", "v1");
+	await writeFile(root + "/404.html", "<h1>Page unavailable</h1>");
 	const app = site(root);
+	const visit = (path: string) =>
+		app.handle(
+			new Request("http://localhost" + path, {
+				headers: { accept: "text/html" },
+			}),
+		);
+	const missing = await visit("/lost/chapter");
+	expect(missing.status).toBe(404);
+	expect(await missing.text()).toContain("Page unavailable");
+	for (const path of ["/api/unknown", "/v1/unknown", "/assets/missing.js"]) {
+		const response = await visit(path);
+		expect(response.status).toBe(404);
+		expect(response.headers.get("content-type")).not.toContain("text/html");
+	}
 	const read = (path: string) =>
 		app.handle(
 			new Request("http://localhost" + path, {
@@ -27,6 +42,8 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	);
 	for (const route of [
 		"/for-you",
+		"/friends",
+		"/friends/join/sam",
 		"/discover",
 		"/volume/book-v1-1/4?resume",
 		"/source/mirror/3",

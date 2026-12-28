@@ -1,4 +1,5 @@
 import { inject } from "@vercel/analytics";
+import { AppBoundary, StartupError } from "./errors/Recovery";
 import { upgradeBookmark } from "./navigation";
 import { AppLoader } from "./AppLoader";
 import { account, live, prepared } from "./account/port";
@@ -20,7 +21,12 @@ if (import.meta.env.PROD && import.meta.env.VITE_RIFFLE_CLOUD === "true") {
 		beforeSend(event) {
 			// Keep reading paths and intents, excluding auth callbacks and tokens.
 			const url = new URL(event.url);
-			if (url.pathname.startsWith("/api/auth/")) return null;
+			// Friend links include private invitation codes and reader IDs.
+			if (
+				url.pathname.startsWith("/api/auth/") ||
+				url.pathname.startsWith("/friends/")
+			)
+				return null;
 			url.hash = "";
 			for (const key of [...url.searchParams.keys()]) {
 				if (
@@ -46,18 +52,7 @@ async function start() {
 			const { loadDirectory } = await import("./feed/prepared");
 			await loadDirectory();
 		} catch {
-			view.render(
-				<main className="sheet">
-					<h1>Catalog unavailable</h1>
-					<button
-						className="primary"
-						type="button"
-						onClick={() => location.reload()}
-					>
-						Try again
-					</button>
-				</main>,
-			);
+			view.render(<StartupError catalog />);
 			return;
 		}
 	}
@@ -72,19 +67,12 @@ async function start() {
 				import("./reader/Preferences"),
 			]);
 	}
-	view.render(<App />);
+	view.render(
+		<AppBoundary>
+			<App />
+		</AppBoundary>,
+	);
 }
 void start().catch(() => {
-	view.render(
-		<main className="sheet">
-			<h1>Couldn’t open Riffle</h1>
-			<button
-				type="button"
-				className="primary"
-				onClick={() => location.reload()}
-			>
-				Try again
-			</button>
-		</main>,
-	);
+	view.render(<StartupError />);
 });

@@ -65,6 +65,10 @@
 			"destination": "/index.html"
 		},
 		{
+			"source": "/friends/:path*",
+			"destination": "/index.html"
+		},
+		{
 			"source": "/onboarding/:path*",
 			"destination": "/index.html"
 		},

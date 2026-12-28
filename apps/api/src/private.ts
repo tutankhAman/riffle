@@ -107,6 +107,9 @@ export function privateRoutes(
 			},
 			{ parse: "none" },
 		)
+		.put("/me/profile", ({ userId, request }) => photos.edit(userId, request), {
+			parse: "none",
+		})
 		.all("/me/photo", ({ userId, request }) => photos.handle(userId, request), {
 			parse: "none",
 		})

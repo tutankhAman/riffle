@@ -47,3 +47,66 @@ test("path queries do not change the selected story or page", () => {
 	expect(route("/stats?utm_source=test").kind).toBe("stats");
 	expect(route("//library").kind).toBe("missing");
 });
+
+test("friend links preserve their destination and reject malformed paths", () => {
+	const route = (path: string) =>
+		parseRoute(path, catalog.feed(), catalog.book);
+	for (const section of [
+		"people",
+		"leaderboard",
+		"invite",
+		"achievements",
+	] as const)
+		expect(route("/friends/" + section)).toEqual({ kind: "friends", section });
+	expect(route("/friends")).toEqual({ kind: "friends", section: "overview" });
+	expect(route("/friends/join/sam")).toEqual({
+		kind: "friends",
+		section: "join",
+	});
+	for (const section of ["reader", "streak"] as const)
+		expect(route("/friends/" + section + "/mira?from=stats")).toEqual({
+			kind: "friends",
+			section,
+			id: "mira",
+		});
+	for (const part of [
+		"reader",
+		"streak",
+		"join",
+		"join/nobody",
+		"streak//",
+		"people/lee",
+		"reader/mira/extra",
+		"reader/a%2Fb",
+		"reader/..",
+		"reader/__proto__",
+		"bogus",
+	])
+		expect(route("/friends/" + part).kind).toBe("missing");
+});
+
+test("Friends recognizes public reader IDs and rejects malformed invite paths", () => {
+	const token = "8c331cf4-bca6-4c3b-9bc1-21d7c0869353";
+	for (const section of ["reader", "streak", "join"] as const) {
+		const route = parseRoute(
+			"/friends/" + section + "/" + token,
+			catalog.feed(),
+			catalog.book,
+		);
+		if (section === "join") expect(route.kind).toBe("missing");
+		else expect(route).toEqual({ kind: "friends", section, id: token });
+		for (const bad of [
+			"../login",
+			token + "/reader",
+			token + "%2Fmore",
+			"__proto__",
+		])
+			expect(
+				parseRoute(
+					"/friends/" + section + "/" + bad,
+					catalog.feed(),
+					catalog.book,
+				).kind,
+			).toBe("missing");
+	}
+});

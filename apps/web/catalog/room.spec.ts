@@ -16,18 +16,12 @@ test(
 		await expect(
 			page.getByRole("main").getByRole("link", { name: "Reading room" }),
 		).toHaveCount(0);
-		const menu = page.getByRole("button", { name: "Open sidebar" });
-		if (await menu.isVisible()) await menu.click();
-		const room = page
-			.getByRole("complementary", { name: "Sidebar" })
-			.getByRole("link", { name: "Reading room" });
+		const mobile = await page.locator(".mobile-pill").isVisible();
+		if (mobile)
+			await page.getByRole("link", { name: "Profile", exact: true }).click();
+		const room = page.getByRole("link", { name: "Reading room" });
 		if (!readingRoomEnabled) {
-			await expect(
-				page.getByRole("complementary", { name: "Sidebar" }),
-			).toBeVisible();
 			await expect(room).toHaveCount(0);
-			if (await menu.isVisible())
-				await page.getByRole("button", { name: "Close sidebar" }).click();
 			await page.goto("/room");
 			await expect(
 				page.getByRole("heading", { name: "Page unavailable" }),
@@ -37,9 +31,7 @@ test(
 		}
 		await room.click();
 		await expect(page).toHaveURL(/\/room$/);
-		if (await menu.isVisible())
-			await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
-		else await expect(room).toHaveAttribute("aria-current", "page");
+		if (!mobile) await expect(room).toHaveAttribute("aria-current", "page");
 		await expect(page.getByText(/lines are fictional/)).toBeVisible();
 		await page.getByRole("button", { name: "Restraint" }).click();
 		await expect(page.getByText(/You chose Restraint/)).toBeVisible();

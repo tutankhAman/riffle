@@ -68,7 +68,7 @@ test("both preview recordings are opt-in, stop on leaving the book and earn no r
 	const hindi = await player.elementHandle();
 	// Navigate inside the app so the original audio element remains observable.
 	if (info.project.name === "phone")
-		await page.getByRole("button", { name: "Open sidebar" }).click();
+		await page.getByRole("link", { name: "Profile", exact: true }).click();
 	await page.getByRole("link", { name: "Reading stats", exact: true }).click();
 	await expect(page.locator(".this-week")).toContainText("No reading");
 	await expect

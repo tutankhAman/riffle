@@ -91,8 +91,8 @@ test("reader walkthrough with delayed recall", async ({ page }, info) => {
 	await page.getByText("Options").click();
 	await page.locator("details").getByText("Return to discovery").click();
 	await expect(page).toHaveURL(/discover\/tide$/);
-	const menu = page.getByRole("button", { name: "Open sidebar" });
-	if (await menu.isVisible()) await menu.click();
+	if (await page.locator(".mobile-pill").isVisible())
+		await page.getByRole("link", { name: "Profile", exact: true }).click();
 	await page.getByRole("link", { name: "Reading stats" }).click();
 	await page.reload();
 	await expect(page.getByText(/1 of 1 correct/)).toBeVisible();

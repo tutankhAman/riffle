@@ -408,8 +408,8 @@
 	/* Keep the active card above the floating navigation while the next
 	   illustration continues behind it to the bottom of the screen. */
 	:is([data-page="discover"], [data-page="mode"]) main {
-		--nav-space: calc(66px + env(safe-area-inset-bottom));
-		--peek: calc(var(--nav-space) + clamp(30px, 5dvh, 58px));
+		--nav-space: calc(var(--nav-bottom) + var(--nav-height));
+		--peek: calc(var(--nav-space) + var(--gap) + 12px);
 	}
 	.rail {
 		scroll-padding-bottom: var(--nav-space);
@@ -422,11 +422,10 @@
 		display: none;
 	}
 	.pager {
-		left: auto;
-		right: 16px;
-		top: auto;
-		bottom: calc(var(--nav-space) + 38px);
-		transform: none;
+		/* Keep loading and retry clear of the card's bottom actions. */
+		left: 50%;
+		top: calc(60px + env(safe-area-inset-top));
+		transform: translateX(-50%);
 	}
 	.pager .pill,
 	.pager .feed-status {
@@ -439,7 +438,6 @@
 @media (max-width: 760px) {
 	.rail {
 		--gap: 10px;
-		--peek: calc(var(--nav-space) + 34px);
 	}
 	.card {
 		width: min(calc(100% - 20px), max(350px, calc(var(--height) * 0.5625)));

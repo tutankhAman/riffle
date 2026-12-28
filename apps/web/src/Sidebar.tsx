@@ -1,10 +1,9 @@
 import { Daybook } from "./for-you/Daybook";
-import { readingRoomEnabled } from "./features";
+import { friendsEnabled, readingRoomEnabled } from "./features";
 import { Logo } from "./Logo";
 import { allStories, isPrepared, type Story } from "@riffle/core/catalog";
 import { metrics, type Entry } from "@riffle/core/library";
 import {
-	Menu,
 	X,
 	ChevronLeft,
 	ChevronRight,
@@ -14,6 +13,7 @@ import {
 	Search,
 	ChartNoAxesColumn,
 	UserRound,
+	UsersRound,
 	BookPlus,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -108,69 +108,7 @@ function SidebarBook({
 	);
 }
 
-type SidebarProps = { page: string; mixedLink: string };
-
-export function MobileSidebar(props: SidebarProps) {
-	const dialog = useRef<HTMLDialogElement>(null);
-	const [open, setOpen] = useState(false);
-	function close() {
-		dialog.current?.close();
-	}
-	return (
-		<>
-			<button
-				className="side-open"
-				type="button"
-				aria-label="Open sidebar"
-				aria-haspopup="dialog"
-				aria-expanded={open}
-				onClick={() => {
-					setOpen(true);
-					dialog.current?.showModal();
-				}}
-			>
-				<Menu />
-				Menu
-			</button>
-			<dialog
-				ref={dialog}
-				className="side-drawer"
-				aria-label="Menu"
-				onClose={() => setOpen(false)}
-				onKeyDown={(event) => event.stopPropagation()}
-				onClick={(event) => {
-					if (
-						event.target === event.currentTarget ||
-						(event.target instanceof Element &&
-							event.target.closest("a") &&
-							event.defaultPrevented)
-					)
-						close();
-				}}
-			>
-				{open && <Sidebar {...props} onClose={close} />}
-			</dialog>
-		</>
-	);
-}
-
-export function Sidebar({
-	page,
-	mixedLink,
-	onClose,
-	discoverView,
-}: SidebarProps & {
-	onClose?: () => void;
-	discoverView?:
-		| { collapsed: boolean; setCollapsed: (value: boolean) => void }
-		| undefined;
-}) {
-	const { data, owner } = useSession();
-	const [compact, setCompact] = useState(false);
-	const collapsed = discoverView?.collapsed ?? compact;
-	const setCollapsed = discoverView?.setCollapsed ?? setCompact;
-	const [query, setQuery] = useState("");
-	const input = useRef<HTMLInputElement>(null);
+function searchBooks(query: string) {
 	const term = query.trim().toLowerCase();
 	const results = term
 		? uniqueBooks(
@@ -179,6 +117,11 @@ export function Sidebar({
 				),
 			)
 		: [];
+
+	return { term, results };
+}
+function useRecentReads() {
+	const { data } = useSession();
 	const recent = Object.entries(data.history)
 		.filter(
 			([, e]) =>
@@ -192,6 +135,104 @@ export function Sidebar({
 			return story ? [{ story, entry }] : [];
 		})
 		.slice(0, 5);
+
+	return recent;
+}
+
+export function MobileBookSearch() {
+	const dialog = useRef<HTMLDialogElement>(null);
+	const [query, setQuery] = useState("");
+	const { term, results } = searchBooks(query);
+	const recent = useRecentReads();
+	function close() {
+		dialog.current?.close();
+	}
+	return (
+		<>
+			<button
+				type="button"
+				className="find-book"
+				aria-label="Search books"
+				aria-haspopup="dialog"
+				onClick={() => dialog.current?.showModal()}
+			>
+				<Search aria-hidden="true" />
+			</button>
+			<dialog
+				className="book-finder"
+				aria-label="Search books"
+				ref={dialog}
+				onClose={() => setQuery("")}
+				onKeyDown={(event) => event.stopPropagation()}
+				onClick={(event) => {
+					if (event.target === event.currentTarget) close();
+				}}
+			>
+				<div>
+					<div className="finder-top">
+						<label className="side-search">
+							<Search aria-hidden="true" />
+							<input
+								type="search"
+								value={query}
+								placeholder="Search by title or author"
+								aria-label="Search books"
+								onChange={(event) => setQuery(event.target.value)}
+							/>
+						</label>
+						<button type="button" aria-label="Close search" onClick={close}>
+							<X />
+						</button>
+					</div>
+					<h2>{term ? "Search results" : "Recent reads"}</h2>
+					{term
+						? results.map((story) => (
+								<SidebarBook
+									key={story.bookId}
+									story={story}
+									onSelect={close}
+								/>
+							))
+						: recent.map(({ story, entry }) => (
+								<SidebarBook
+									key={story.bookId}
+									story={story}
+									entry={entry}
+									onSelect={close}
+								/>
+							))}
+					{(term ? !results.length : !recent.length) && (
+						<p role="status">
+							{term
+								? "No matching books"
+								: "Books you start reading will appear here."}
+						</p>
+					)}
+				</div>
+			</dialog>
+		</>
+	);
+}
+
+type SidebarProps = { page: string; mixedLink: string };
+
+export function Sidebar({
+	page,
+	mixedLink,
+	discoverView,
+}: SidebarProps & {
+	discoverView?:
+		| { collapsed: boolean; setCollapsed: (value: boolean) => void }
+		| undefined;
+}) {
+	const { owner } = useSession();
+	const [compact, setCompact] = useState(false);
+	const collapsed = discoverView?.collapsed ?? compact;
+	const setCollapsed = discoverView?.setCollapsed ?? setCompact;
+	const [query, setQuery] = useState("");
+	const input = useRef<HTMLInputElement>(null);
+	const { term, results } = searchBooks(query);
+	const recent = useRecentReads();
 	function search() {
 		setCollapsed(false);
 		requestAnimationFrame(() => input.current?.focus());
@@ -211,6 +252,9 @@ export function Sidebar({
 		{ path: "discover", label: "Discover", icon: Compass },
 		{ path: "for-you", label: "For you", icon: Daybook },
 		{ path: "library", label: "Library", icon: Library },
+		...(friendsEnabled
+			? [{ path: "friends", label: "Friends", icon: UsersRound }]
+			: []),
 		...(prepared && readingRoomEnabled
 			? [{ path: "room", label: "Reading room", icon: Armchair }]
 			: []),
@@ -222,29 +266,19 @@ export function Sidebar({
 	return (
 		<aside className="sidebar" data-compact={collapsed} aria-label="Sidebar">
 			<Logo />
-			{onClose ? (
-				<button
-					className="side-close"
-					type="button"
-					aria-label="Close sidebar"
-					onClick={onClose}
-				>
-					<X />
-				</button>
-			) : (
-				<button
-					type="button"
-					className="side-toggle"
-					aria-expanded={!collapsed}
-					aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-					onClick={() => {
-						setQuery("");
-						setCollapsed(!collapsed);
-					}}
-				>
-					{collapsed ? <ChevronRight /> : <ChevronLeft />}
-				</button>
-			)}
+			<button
+				type="button"
+				className="side-toggle"
+				aria-expanded={!collapsed}
+				aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+				onClick={() => {
+					setQuery("");
+					setCollapsed(!collapsed);
+				}}
+			>
+				{collapsed ? <ChevronRight /> : <ChevronLeft />}
+			</button>
+
 			{collapsed ? (
 				<button
 					className="side-search"
@@ -272,7 +306,7 @@ export function Sidebar({
 							}
 						}}
 					/>
-					{!onClose && !query && (
+					{!query && (
 						<kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K</kbd>
 					)}
 				</label>

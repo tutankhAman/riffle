@@ -132,7 +132,7 @@ test("import private books, review scans, recover and delete", async ({
 	}
 });
 
-test("import pane keeps sidebar navigation usable", async ({ page }, info) => {
+test("import pane keeps navigation usable", async ({ page }, info) => {
 	await page.goto("/imports");
 	const pane = page.locator(".import-flow");
 	await expect(pane).toBeVisible();
@@ -145,15 +145,9 @@ test("import pane keeps sidebar navigation usable", async ({ page }, info) => {
 			.poll(() => pane.evaluate((node) => node.clientWidth))
 			.toBeGreaterThan(width);
 		await button("Expand sidebar").click();
-	} else {
-		await button("Open sidebar").click();
-		await expect(page.locator(".side-drawer")).toBeVisible();
-		await page.keyboard.press("Escape");
-		await expect(pane).toBeVisible();
-		await button("Open sidebar").click();
 	}
 	await page
-		.locator(".sidebar")
+		.locator(info.project.name === "desktop" ? ".sidebar" : ".mobile-pill")
 		.getByRole("link", { name: "Library", exact: true })
 		.click();
 	await expect(page).toHaveURL(/\/library$/);

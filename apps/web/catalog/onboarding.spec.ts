@@ -62,7 +62,9 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 				new URL("../src/account/sleeping-tabby.webp", import.meta.url),
 			),
 		);
-		const photo = page.locator(".photo-frame img");
+		const photo = page.locator(
+			".photo-frame img, .profile-dialog img.journal-photo",
+		);
 		await expect
 			.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
 			.toBe(384);
@@ -78,6 +80,7 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 		await page.goto("/profile");
 		await expect(page.getByText("Synced", { exact: true })).toBeVisible();
 		await page.reload();
+		await button("Edit profile").click();
 		await expect(button("Change photo")).toBeVisible();
 		await expect
 			.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
@@ -91,6 +94,8 @@ test("signup opens setup, saves the reader’s choices and manages one private p
 		});
 		await button("Remove").click();
 		await expect(button("Upload photo")).toBeVisible();
+		await button("Save changes").click();
+		await expect(page.getByRole("dialog")).toHaveCount(0);
 		await page.goto("/volume/pride-and-prejudice-v1-1/0");
 		await expect(page.locator(".volume")).toHaveCSS(
 			"background-color",

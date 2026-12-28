@@ -1,3 +1,4 @@
+import { friendsRoutes } from "./friends";
 import { picoRoutes } from "./pico";
 import { voiceConfig } from "./conversation";
 import { coworkRoutes } from "./weekly";
@@ -173,6 +174,7 @@ export function createApp(db: Database, origin: string, secret: string) {
 			speech: cloud || Boolean(readingKey()),
 			conversation: Boolean(voiceConfig()),
 		}))
+		.use(friendsRoutes(db, auth, origin))
 		.use(coworkRoutes(db))
 		.use(picoRoutes(db, auth, origin))
 		.use(comparisonRoutes(db, auth, origin))

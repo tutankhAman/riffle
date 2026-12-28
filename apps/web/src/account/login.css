@@ -412,3 +412,154 @@
 	padding: 0;
 	background: #fff;
 }
+
+/* Friends keeps the main navigation while the account card is open. */
+.login-page.friends-access:not(:has(> .reader-setup)) {
+	background: var(--paper);
+	min-height: 100dvh;
+	padding: 20px 16px;
+}
+.friends-access .login-intro {
+	margin: 10px 0;
+	height: 38cqw;
+}
+.friends-access .login-tabby {
+	width: 40%;
+}
+.friends-access .login-intro h1 {
+	font-size: 12.3cqw;
+	padding-bottom: 0;
+}
+.friends-access .friends-intro {
+	padding-top: 13px;
+	background:
+		radial-gradient(circle at 1px 1px, #cccac7 1px, transparent 1.15px) repeat-x
+		top left / 9px 2px;
+	display: grid;
+	gap: 8px;
+	color: #302d29;
+	font:
+		500 15px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.018em;
+	text-wrap: pretty;
+}
+.friends-access .friends-intro li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.friends-intro svg {
+	width: 19px;
+	height: 19px;
+	flex: none;
+}
+.friends-access .friends-privacy {
+	text-align: center;
+	text-wrap: balance;
+	color: #5f605b;
+	font:
+		450 13px / 1.4 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	margin: 4px auto 0;
+}
+.friends-access .signup-form .login-intro {
+	height: 29cqw;
+}
+.friends-access .signup-form .login-tabby {
+	width: 32%;
+}
+.friends-access .signup-form .login-intro h1 {
+	font-size: 11cqw;
+}
+.friends-access .login-submit {
+	margin: 19px 0 10px;
+}
+@media (max-width: 959px) {
+	[data-page="friends"]
+		> .mobile-pill
+		+ main.friends-access:not(:has(> .reader-setup)) {
+		padding-top: calc(10px + env(safe-area-inset-top));
+		padding-inline: 12px;
+	}
+}
+@media (min-height: 780px) and (max-width: 959px) {
+	.friends-access .login-card:has(form) {
+		width: min(504px, 100%);
+		padding-block: 28px;
+	}
+	.friends-access .login-card .login-intro {
+		margin-block: 20px;
+	}
+	.friends-access .friends-intro {
+		gap: 14px;
+		padding-block: 18px 8px;
+	}
+}
+@media (max-width: 550px) {
+	.friends-access .login-card {
+		padding: 20px 20px 16px;
+	}
+	.friends-access .login-intro {
+		margin: 8px 0 10px;
+	}
+	.friends-access .friends-intro {
+		font-size: 14px;
+	}
+	.friends-access .login-input input {
+		height: 44px;
+	}
+	.friends-access .login-submit {
+		height: 48px;
+		margin: 15px 0 8px;
+	}
+}
+@media (max-width: 360px) {
+	.friends-access .login-card {
+		padding: 16px;
+	}
+	.friends-access .login-brand {
+		font-size: 19px;
+		gap: 5px;
+	}
+	.friends-access .login-tabs {
+		width: 134px;
+	}
+}
+
+@media (max-height: 700px) and (max-width: 550px) {
+	.friends-access .login-card {
+		padding-block: 12px;
+	}
+	.friends-access .login-card label {
+		margin-block: 7px 4px;
+	}
+	.friends-access .signup-form .login-intro {
+		margin-block: 6px;
+		height: 24cqw;
+	}
+	.friends-access .signup-form .login-tabby {
+		width: 26%;
+	}
+	.friends-access .login-submit {
+		margin-block: 12px 6px;
+	}
+}
+
+@media (min-height: 810px) and (max-width: 959px) {
+	.friends-access .login-card label {
+		margin-block: 18px 8px;
+	}
+	.friends-access .login-card .login-input input {
+		height: 50px;
+	}
+	.friends-access .login-card .login-submit {
+		height: 52px;
+		margin-block: 22px 14px;
+	}
+	.friends-access .login-card .friends-intro {
+		font-size: 15px;
+	}
+}

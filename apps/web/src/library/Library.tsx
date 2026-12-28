@@ -402,11 +402,13 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 }
 
 export function LibraryView({
+	search,
 	initial = "",
 	backdrop = false,
 	data,
 	stories,
 }: {
+	search?: React.ReactNode;
 	initial?: string | undefined;
 	backdrop?: boolean;
 	data: ReaderData;
@@ -480,14 +482,17 @@ export function LibraryView({
 		>
 			<header>
 				<h1>Library</h1>
-				<a
-					className="primary"
-					href={imports ? "/imports" : "/discover"}
-					onClick={openLink}
-				>
-					<Plus />
-					Add a book
-				</a>
+				<div className="library-tools">
+					{search}
+					<a
+						className="primary"
+						href={imports ? "/imports" : "/discover"}
+						onClick={openLink}
+					>
+						<Plus />
+						Add a book
+					</a>
+				</div>
 				<p>
 					{books.length} {books.length === 1 ? "book" : "books"} ·{" "}
 					{books.filter((b) => b.finished).length} finished ·{" "}
