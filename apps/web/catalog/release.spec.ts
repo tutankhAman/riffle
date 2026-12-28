@@ -25,7 +25,11 @@ test("integrated build serves only prepared content with same-origin authenticat
 		)
 		.toBeGreaterThan(0);
 	await active.getByRole("button", { name: "Card settings" }).click();
-	await active.getByLabel("Card language").selectOption("hi");
+	await active.getByLabel("Card language").click();
+	await active
+		.getByLabel("Choose language")
+		.getByRole("button", { name: "हिन्दी" })
+		.click();
 	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 	await active.locator('[href^="/read/"]').click();

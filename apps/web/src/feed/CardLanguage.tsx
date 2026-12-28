@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	isNarrationLocale,
 	narrationLanguages,
@@ -7,7 +7,83 @@ import {
 	languagePreference,
 	type NarrationLocale,
 } from "@riffle/core/languages";
+import { Check, ChevronDown } from "lucide-react";
 import { update, useSession } from "../library/session";
+
+function chooseLanguage(code: NarrationLocale) {
+	update((data) => ({
+		...data,
+		taste: { ...data.taste, ...languagePreference(code) },
+	}));
+}
+
+function label(code: NarrationLocale) {
+	return code === "hi" ? "हिन्दी" : narrationLanguages[code];
+}
+
+export function CardLanguageMenu({ locale }: { locale: NarrationLocale }) {
+	const [open, setOpen] = useState(false);
+	const trigger = useRef<HTMLButtonElement>(null);
+	function close() {
+		setOpen(false);
+		trigger.current?.focus();
+	}
+	return (
+		<div
+			className="card-languages"
+			// WebKit otherwise moves focus to the surrounding main and dismisses settings.
+			onMouseDown={(event) => {
+				if (event.target instanceof Element && event.target.closest("button"))
+					event.preventDefault();
+			}}
+			onKeyDown={(event) => {
+				if (open && event.key === "Escape") {
+					event.stopPropagation();
+					close();
+				}
+			}}
+		>
+			<div className="language-row">
+				Language
+				<button
+					ref={trigger}
+					type="button"
+					aria-label="Card language"
+					aria-expanded={open}
+					onClick={() => {
+						trigger.current?.focus({ preventScroll: true });
+						setOpen(!open);
+					}}
+				>
+					{label(locale)}
+					<ChevronDown size={16} aria-hidden="true" />
+				</button>
+			</div>
+			{open && (
+				<div
+					className="language-choices"
+					role="group"
+					aria-label="Choose language"
+				>
+					{narrationLocales.map((code) => (
+						<button
+							type="button"
+							key={code}
+							aria-pressed={locale === code}
+							onClick={() => {
+								chooseLanguage(code);
+								close();
+							}}
+						>
+							{label(code)}
+							{locale === code && <Check size={15} aria-hidden="true" />}
+						</button>
+					))}
+				</div>
+			)}
+		</div>
+	);
+}
 
 export function CardLanguage({ locale }: { locale: NarrationLocale }) {
 	return (
@@ -16,19 +92,12 @@ export function CardLanguage({ locale }: { locale: NarrationLocale }) {
 			value={locale}
 			onChange={(e) => {
 				const code = e.target.value;
-				if (!isNarrationLocale(code)) return;
-				update((data) => ({
-					...data,
-					taste: {
-						...data.taste,
-						...languagePreference(code),
-					},
-				}));
+				if (isNarrationLocale(code)) chooseLanguage(code);
 			}}
 		>
 			{narrationLocales.map((code) => (
 				<option key={code} value={code}>
-					{code === "hi" ? "हिन्दी" : narrationLanguages[code]}
+					{label(code)}
 				</option>
 			))}
 		</select>

@@ -11,6 +11,46 @@ function clip(route: Route) {
 	return route.fulfill({ status: 200, contentType: "audio/mpeg", path });
 }
 
+test("Discover shows every Bulbul language and remembers the translated selection", async ({
+	page,
+}) => {
+	await page.addInitScript(() =>
+		localStorage.setItem("riffle:mute-hooks", "true"),
+	);
+	await page.route(endpoint, (route) => {
+		expect(route.request().url()).toMatch(/\/ta\?part=card$/);
+		return route.fulfill({ json: { hook: "இது என்ன?" } });
+	});
+	await page.goto("/");
+	const active = page.locator('[data-active="true"]');
+	await active.getByLabel("Card settings").click();
+	const language = active.getByLabel("Card language");
+	await language.click();
+	const choices = active.getByLabel("Choose language");
+	await expect(choices.getByRole("button")).toHaveText([
+		"English",
+		"हिन्दी",
+		"Bengali",
+		"Tamil",
+		"Telugu",
+		"Kannada",
+		"Malayalam",
+		"Marathi",
+		"Gujarati",
+		"Punjabi",
+		"Odia",
+	]);
+	const tamil = choices.getByRole("button", { name: "Tamil" });
+	await tamil.click();
+	await expect(active.locator("h1:lang(ta)")).toHaveText("இது என்ன?");
+	await expect(language).toHaveText("Tamil");
+	await language.click();
+	await expect(tamil).toHaveAttribute("aria-pressed", "true");
+	await page.keyboard.press("Escape");
+	await expect(choices).toBeHidden();
+	await expect(language).toBeFocused();
+});
+
 test("card text and narration switch together and speed carries across cards", async ({
 	page,
 }) => {
@@ -68,7 +108,11 @@ test("card text and narration switch together and speed carries across cards", a
 		"background-color",
 		"rgba(0, 0, 0, 0)",
 	);
-	await active.getByLabel("Card language").selectOption("hi");
+	await active.getByLabel("Card language").click();
+	await active
+		.getByLabel("Choose language")
+		.getByRole("button", { name: "हिन्दी" })
+		.click();
 	await expect(active.locator("h1")).toHaveAttribute("lang", "hi");
 	await page.keyboard.press("Escape");
 	await expect(settings).toBeFocused();
@@ -214,7 +258,11 @@ test("muting a queued hook cancels polls and does not request another language",
 	await expect.poll(() => calls).toEqual(["GET", "POST"]);
 	await page.getByRole("button", { name: "Mute hooks", exact: true }).click();
 	await page.getByRole("button", { name: "Card settings" }).click();
-	await page.getByLabel("Card language").selectOption("hi");
+	await page.getByLabel("Card language").click();
+	await page
+		.getByLabel("Choose language")
+		.getByRole("button", { name: "हिन्दी" })
+		.click();
 	await page.clock.runFor(3500);
 	expect(calls).toEqual(["GET", "POST"]);
 	await expect(page.locator(".hook-player audio")).toHaveCount(0);

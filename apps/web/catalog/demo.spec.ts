@@ -42,7 +42,11 @@ test("From a ride in the rain to a remembered detail", async ({
 	);
 	await hold("01-curiosity", 2700);
 	await active.getByRole("button", { name: "Card settings" }).click();
-	await active.getByLabel("Card language").selectOption("hi");
+	await active.getByLabel("Card language").click();
+	await active
+		.getByLabel("Choose language")
+		.getByRole("button", { name: "हिन्दी" })
+		.click();
 	await page.keyboard.press("Escape");
 	await expect(active.locator("h1")).toHaveText(
 		"मिसेज़ बेनेट क्यों चाहती थीं कि जेन बारिश में फँस जाए?",

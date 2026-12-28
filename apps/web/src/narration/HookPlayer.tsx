@@ -14,7 +14,7 @@ import {
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { prepareHook, probeHook } from "./hook";
 import { streamAudio } from "./stream";
-import { CardLanguage } from "../feed/CardLanguage";
+import { CardLanguageMenu } from "../feed/CardLanguage";
 import type { NarrationLocale } from "@riffle/core/languages";
 
 type State = "blocked" | "idle" | "waiting" | "playing" | "paused" | "failed";
@@ -139,10 +139,7 @@ export function HookPlayer({
 				aria-label="Card playback"
 				hidden={!open}
 			>
-				<label>
-					Language
-					<CardLanguage locale={locale} />
-				</label>
+				{open && <CardLanguageMenu locale={locale} />}
 				<label>
 					Speed
 					<select

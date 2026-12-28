@@ -16,7 +16,11 @@ if (process.env.RIFFLE_TEST_AUDIO === "true" && !process.env.CI) {
 		const listen = active.getByRole("button", { name: "Listen", exact: true });
 		const pause = active.getByRole("button", { name: "Pause", exact: true });
 		for (const locale of ["en", "hi"]) {
-			await active.getByLabel("Card language").selectOption(locale);
+			await active.getByLabel("Card language").click();
+			await active
+				.getByLabel("Choose language")
+				.getByRole("button", { name: locale === "en" ? "English" : "हिन्दी" })
+				.click();
 			await expect(pause).toBeVisible({ timeout: 65000 });
 			if (process.env.RIFFLE_RECORD && locale === "en")
 				await page.screenshot({ path: info.outputPath("hook-playing.png") });
