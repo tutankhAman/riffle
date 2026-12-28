@@ -21,8 +21,12 @@ export function bookmarks(
 	story: Pick<PreparedStory, "editionId" | "bookId">,
 	owner?: AccountPort,
 	language?: string,
+	voice?: string,
 ) {
-	const suffix = language ? ":translated:" + language : "";
+	// Elapsed seconds are specific to the performance, unlike the paragraph anchor.
+	const suffix =
+		(language ? ":translated:" + language : "") +
+		(voice && voice !== "girish" ? ":voice:" + voice : "");
 	const key = "audio:v1:" + story.bookId + suffix;
 	const session = owner
 		? (accounts.get(owner) ?? new Map<string, Bookmark | null>())

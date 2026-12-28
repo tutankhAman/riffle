@@ -46,3 +46,42 @@ export function languagePreference(code: NarrationLocale) {
 		narrateHindi: code === "hi",
 	};
 }
+
+// Stable reader preferences, independent of Discover genre assignments.
+export const readerVoices = {
+	girish: {
+		name: "Girish",
+		tone: "Documentary",
+		speaker: "girish_en_documentary",
+	},
+	neha: {
+		name: "Neha",
+		tone: "Soft and intimate",
+		speaker: "neha_en_latenight",
+	},
+	shubh: {
+		name: "Shubh",
+		tone: "Gentle and calm",
+		speaker: "shubh_en_narration_gentle",
+	},
+	chandrika: {
+		name: "Chandrika",
+		tone: "Expressive storytelling",
+		speaker: "chandrika_en_stories",
+	},
+	varun: {
+		name: "Varun",
+		tone: "Dramatic suspense",
+		speaker: "varun_en_suspense",
+	},
+	simran: {
+		name: "Simran",
+		tone: "Clear narration",
+		speaker: "simran_en_narration",
+	},
+} as const;
+export type ReaderVoice = keyof typeof readerVoices;
+export const readerVoiceIds = Object.keys(readerVoices) as ReaderVoice[];
+export function isReaderVoice(value: string): value is ReaderVoice {
+	return Object.hasOwn(readerVoices, value);
+}

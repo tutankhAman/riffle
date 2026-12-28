@@ -25,15 +25,19 @@ export function switchText() {
 }
 type Props = { story: Story; layer: "hook" | "read" };
 export function Player({ story, layer }: Props) {
-	const locale = discoverLanguage(currentData().taste);
+	const { taste } = currentData();
+	const locale = discoverLanguage(taste);
 	if (isPrepared(story))
 		return import.meta.env?.VITE_RIFFLE_READER_ONLY === "true" ||
 			layer === "hook" ? null : (
 			<BookPlayer
 				story={story}
 				locale={locale}
+				voice={taste.readerVoice}
 				key={
 					story.editionId +
+					":" +
+					(taste.readerVoice ?? "girish") +
 					":" +
 					locale +
 					":" +

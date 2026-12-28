@@ -4,7 +4,15 @@
 
 The speaker above the text toggles automatic narration across cards on this device. Use **Card settings** (•••) for language and playback speed. Language applies to card text and speech. Recall dictation detects the spoken language automatically. Changing speed uses local playback and keeps the same recording. English cards join the opening and hook into one request. Hindi cards use the complete localized passage.
 
+Sarvam uses the book genre to select a consistent narrator for Discover cards, including private imports. The [voice table](../packages/ai/src/speech.ts) sets English and Hindi performances and retains the previous choices for other languages. General and unknown genres and comparison clips retain the original narrator. Deepgram development voices are unchanged.
+
+Changing the speaker creates a new cache key. With generation enabled, the first play generates the new audio within the configured budget. Cache-only installations need matching recordings before the affected cards can play.
+
 The active card waits 300 ms at 65% visibility before requesting English or Hindi speech. Mute stops playback, detaches requests and persists across cards, visits and tabs. A browser that denies autoplay leaves **Listen** available on the same recording. Automatic playback earns no recommendation credit.
+
+Open **Aa → Narrator** and tap a landscape to hear the sample in your reading language. Select a name and confirm with **Use** to save it for all books, including private imports. Back and Escape discard unconfirmed changes. Signed-in readers sync their choice with other reading preferences. Guests keep it on their device. Previewing pauses the book. Press **Listen** to continue. Each narrator has a separate playback time within a passage.
+
+The database migration command installs the pre-recorded demos from `packages/db/src/voice-demos` once per language and speaker. Demo playback reads PostgreSQL and never calls Sarvam. A new narrator can incur generation costs for uncached book passages.
 
 Choose **Listen** at the top of a full book to start with the speech segment containing your place. Open the player for **From beginning**, speed, seek, 15-second skips and a sleep timer. The English original continues through uncited paragraphs. Scrolling away leaves narration running. **Return to narration** brings the current segment back into view. Lock-screen controls depend on the browser’s Media Session support.
 

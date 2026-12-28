@@ -1,4 +1,4 @@
-import { narrationLocales } from "./languages";
+import { narrationLocales, readerVoiceIds } from "./languages";
 import { explored, paragraphRanges, progress } from "./progress";
 import { z } from "zod";
 import {
@@ -51,6 +51,7 @@ export const tasteSchema = z.object({
 	narrateHindi: z.boolean().default(false),
 	discoverLocale: z.enum(narrationLocales).optional(),
 	narrationLocale: z.enum(narrationLocales).optional(),
+	readerVoice: z.enum(readerVoiceIds).optional(),
 	large: z.boolean(),
 	introduced: z.boolean(),
 });

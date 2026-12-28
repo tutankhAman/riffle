@@ -5,7 +5,7 @@ import {
 } from "./translatedSpeech";
 import { readingSegments } from "@riffle/core/speechSegments";
 import { translate } from "./translate";
-import { isNarrationLocale } from "@riffle/core/languages";
+import { isNarrationLocale, isReaderVoice } from "@riffle/core/languages";
 import { cloud, scoped, usage } from "./cloud";
 import { Buffer } from "node:buffer";
 import { and, eq, sql } from "drizzle-orm";
@@ -60,6 +60,9 @@ export function privateSpeech(
 		request: Request,
 	) => {
 		const part = query.get("part");
+		const voice = query.get("voice");
+		if (voice !== null && (part !== "book" || !isReaderVoice(voice)))
+			return new Response(null, { status: 400 });
 		if (
 			part !== "card" &&
 			request.headers.get(
@@ -87,6 +90,7 @@ export function privateSpeech(
 		try {
 			const card = part === "card" || part === "hook";
 			let translated = false;
+			let reelGenre: string | undefined;
 			let source = "",
 				spoken = "",
 				start = 0,
@@ -96,7 +100,10 @@ export function privateSpeech(
 				const number = query.get("number");
 				if (!number || !/^(0|[1-9]\d?)$/.test(number)) return unavailable();
 				const [record] = await db
-					.select({ cards: books.cards })
+					.select({
+						cards: books.cards,
+						genre: sql<string | null>`${books.details}->>'genre'`,
+					})
 					.from(books)
 					.where(match);
 				const idea = record?.cards?.ideas[Number(number)];
@@ -120,6 +127,7 @@ export function privateSpeech(
 								}
 							: await localize(db, { book: id }, fields, locale);
 				if (part === "card") return Response.json(copy);
+				reelGenre = record?.genre ?? undefined;
 				spoken = [copy.setup, copy.hook].filter(Boolean).join(" ");
 			} else {
 				const [row] = await db
@@ -172,6 +180,8 @@ export function privateSpeech(
 					)
 				: undefined;
 			const clip: BulbulClip = {
+				reelGenre,
+				readerVoice: voice ?? undefined,
 				text: partAudio?.text ?? spoken,
 				locale,
 				idea: card ? "hook/" + query.get("number") : block + "/" + segment,

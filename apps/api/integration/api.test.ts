@@ -512,6 +512,36 @@ test("two accounts cannot see, approve, narrate or delete one another’s import
 		expect(odia.headers.get("X-Speech-Text")).toBe("Reviewed%20text.");
 		await odia.bytes();
 		expect(locales).toEqual(["en", "od"]);
+		const reel = privateSpeech(db, async (clip) => {
+			expect(clip.reelGenre).toBe("fiction");
+			return new Response(frames, {
+				headers: { "Content-Type": "audio/mpeg" },
+			});
+		});
+		const hook = await reel(
+			userId,
+			id,
+			new URLSearchParams("part=hook&number=0"),
+			new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+		);
+		expect(await hook.bytes()).toEqual(frames);
+		const narrators: string[] = [];
+		const book = privateSpeech(db, async (clip) => {
+			narrators.push(clip.readerVoice ?? "default");
+			return new Response(frames, {
+				headers: { "Content-Type": "audio/mpeg" },
+			});
+		});
+		for (const voice of ["neha", "shubh", "neha"]) {
+			const audio = await book(
+				userId,
+				id,
+				new URLSearchParams({ part: "book", voice }),
+				new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+			);
+			expect(await audio.bytes()).toEqual(frames);
+		}
+		expect(narrators).toEqual(["neha", "shubh"]);
 		await call(path + id, a.cookie, undefined, "DELETE");
 		expect((await listen(userId)).status).toBe(404);
 		expect(

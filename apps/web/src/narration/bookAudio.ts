@@ -1,4 +1,4 @@
-import type { NarrationLocale } from "@riffle/core/languages";
+import type { NarrationLocale, ReaderVoice } from "@riffle/core/languages";
 import { streamAudio } from "./stream";
 
 export type Cursor = {
@@ -58,6 +58,7 @@ export function prepare(
 	privateReader?: string,
 	locale: NarrationLocale = "en",
 	fraction?: number,
+	voice?: ReaderVoice,
 ) {
 	let failure = "Audio unavailable";
 	const player = new Audio();
@@ -68,6 +69,7 @@ export function prepare(
 		AbortSignal.timeout(60000),
 	]);
 	const query = new URLSearchParams({ part: "book" });
+	if (voice && voice !== "girish") query.set("voice", voice);
 	if (start) {
 		query.set("block", String(start.block));
 		query.set("segment", String(start.segment));

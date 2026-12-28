@@ -110,9 +110,10 @@ export function useReading(
 		};
 	}, [ready]);
 	return {
-		moved() {
+		moved(savePosition = false) {
 			preview.current = false;
 			engaged.current = true;
+			if (savePosition) emit(1, []);
 		},
 		heard(block: number, ms: number) {
 			preview.current = false;

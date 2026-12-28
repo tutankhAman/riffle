@@ -180,6 +180,9 @@ export class Remote implements AccountPort {
 		if (!this.conflict) this.notify("Saving changes…");
 		this.schedule();
 	}
+	localWrites() {
+		return this.writes;
+	}
 	change(before: ReaderData, after: ReaderData) {
 		for (const event of changes(before, after)) this.enqueue(event);
 	}
