@@ -19,7 +19,7 @@
 		"/v1/cowork/week": {
 			"post": {
 				"operationId": "claimReadingWeek",
-				"summary": "Claim one opt-in weekly suggestion or stop if job is null",
+				"summary": "Claim one eligible weekly suggestion or stop if job is null",
 				"requestBody": {
 					"required": true,
 					"content": {

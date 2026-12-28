@@ -9,7 +9,7 @@ import {
 	type Suggestion,
 } from "@riffle/core/weekly";
 import { tables, type Database } from "@riffle/db";
-import { and, eq, gt, lte } from "drizzle-orm";
+import { sql, and, eq, gt, lte } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 import { directory } from "./directory";
 
@@ -21,18 +21,32 @@ function connectorKey() {
 	return key && key.length >= 32 ? key : undefined;
 }
 
-export async function weekPreferences(db: Database, userId: string) {
-	const [settings] = await db
-		.select({
-			week: choices.week,
-			choice: choices.choice,
-		})
-		.from(choices)
-		.where(eq(choices.userId, userId));
+export async function weekPreferences(
+	db: Database,
+	userId: string,
+	offsetMinutes = 0,
+) {
 	const available = !!connectorKey();
+	const read = () =>
+		db
+			.select({
+				nextAt: choices.nextAt,
+				week: choices.week,
+				choice: choices.choice,
+			})
+			.from(choices)
+			.where(eq(choices.userId, userId));
+	let [settings] = await read();
+	if (available && !settings) {
+		await db
+			.insert(choices)
+			.values({ userId, offsetMinutes, nextAt: new Date() })
+			.onConflictDoNothing({ target: choices.userId });
+		[settings] = await read();
+	}
 	return {
 		available,
-		enabled: !!settings,
+		enabled: !!settings?.nextAt,
 		week: settings?.week ?? null,
 		choice: available ? (settings?.choice ?? null) : null,
 	};
@@ -44,17 +58,28 @@ export async function chooseWeekly(
 	enabled: boolean,
 	offsetMinutes: number,
 ) {
-	if (!enabled) await db.delete(choices).where(eq(choices.userId, userId));
-	else if (connectorKey())
+	if (!enabled || connectorKey()) {
+		const nextAt = enabled ? new Date() : null;
 		await db
 			.insert(choices)
-			// Schedule the first poll on the same millisecond clock as claim().
-			// Database defaults can have higher precision or a different clock.
-			.values({ userId, offsetMinutes, nextAt: new Date() })
+			.values({ userId, offsetMinutes, nextAt })
 			.onConflictDoUpdate({
 				target: choices.userId,
-				set: { offsetMinutes },
+				set: enabled
+					? {
+							offsetMinutes,
+							nextAt: sql`coalesce(${choices.nextAt}, excluded.next_at)`,
+						}
+					: {
+							nextAt: null,
+							week: null,
+							job: null,
+							expires: null,
+							candidates: null,
+							choice: null,
+						},
 			});
+	}
 	return weekPreferences(db, userId);
 }
 

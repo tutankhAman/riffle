@@ -155,7 +155,8 @@ export const weeklyChoices = pgTable(
 	{
 		userId: owner().primaryKey(),
 		offsetMinutes: integer("offset_minutes").notNull(),
-		nextAt: date("next_at").notNull().defaultNow(),
+		// A null schedule records an explicit Cowork opt-out.
+		nextAt: date("next_at").defaultNow(),
 		week: text(),
 		job: text().unique(),
 		expires: date("expires"),

@@ -99,6 +99,13 @@
 			"when": 1798400003500,
 			"tag": "0013_automatic_imports",
 			"breakpoints": true
+		},
+		{
+			"idx": 14,
+			"version": "7",
+			"when": 1798400003750,
+			"tag": "0014_cowork_default",
+			"breakpoints": true
 		}
 	]
 }

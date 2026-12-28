@@ -110,10 +110,17 @@ export function privateRoutes(
 		.all("/me/photo", ({ userId, request }) => photos.handle(userId, request), {
 			parse: "none",
 		})
-		.get("/me/week", ({ userId, request, status }) =>
-			request.headers.get("x-reader") === userId
-				? weekPreferences(db, userId)
-				: status(403, { error: "owner" }),
+		.get(
+			"/me/week",
+			({ userId, request, status, query }) =>
+				request.headers.get("x-reader") === userId
+					? weekPreferences(db, userId, query.offsetMinutes)
+					: status(403, { error: "owner" }),
+			{
+				query: t.Object({
+					offsetMinutes: t.Optional(t.Integer({ minimum: -840, maximum: 720 })),
+				}),
+			},
 		)
 		.post(
 			"/me/week",

@@ -1,0 +1,1 @@
+ALTER TABLE weekly_choices ALTER COLUMN next_at DROP NOT NULL;

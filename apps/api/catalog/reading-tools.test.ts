@@ -228,7 +228,7 @@ function reply(
 ) {
 	return call(claim + "/" + job.job, { id: candidate.id, reason }, auth);
 }
-test("weekly suggestions are opt-in, disclose only aggregates, and reject mismatched and replayed results", async () => {
+test("weekly suggestions default on, disclose only aggregates, and reject mismatched and replayed results", async () => {
 	const a = await reader(),
 		b = await reader();
 	expect((await call(claim, {}, auth)).status).toBe(404);
@@ -250,9 +250,12 @@ test("weekly suggestions are opt-in, disclose only aggregates, and reject mismat
 		expect(
 			(await call(week, { ...enable, offsetMinutes: 999 }, headers)).status,
 		).toBe(400);
-		expect((await (await call(week, enable, headers)).json()).enabled).toBe(
-			true,
+		const preferences = await call(
+			week + "?offsetMinutes=" + enable.offsetMinutes,
+			undefined,
+			headers,
 		);
+		expect((await preferences.json()).enabled).toBe(true);
 	}
 	const first = await take(),
 		second = await take();
@@ -304,9 +307,14 @@ test("weekly suggestions are opt-in, disclose only aggregates, and reject mismat
 		expect(
 			await (await call(week, { ...enable, enabled: false }, headers)).json(),
 		).toEqual({ available: true, enabled: false, week: null, choice: null });
+		expect((await (await call(week, undefined, headers)).json()).enabled).toBe(
+			false,
+		);
 	}
 	expect((await reply(second)).status).toBe(409);
 	expect(await (await call(claim, {}, auth)).json()).toEqual({ job: null });
+	await call(week, enable, a.headers);
+	expect((await take()).job).toBeTruthy();
 });
 
 test("expired jobs and suggestions for a cleared history cannot change Stats", async () => {

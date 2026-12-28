@@ -99,7 +99,12 @@ export function useWeeklyChoice(owner: string | undefined) {
 		pending.current = controller;
 		if (enabled !== undefined) save(enabled);
 		try {
-			const result = await fetch("/v1/me/week", {
+			const offsetMinutes = new Date().getTimezoneOffset();
+			const path =
+				enabled === undefined
+					? `/v1/me/week?offsetMinutes=${offsetMinutes}`
+					: "/v1/me/week";
+			const result = await fetch(path, {
 				cache: "no-store",
 				redirect: "error",
 				signal: AbortSignal.any([
@@ -113,7 +118,7 @@ export function useWeeklyChoice(owner: string | undefined) {
 							method: "POST",
 							body: JSON.stringify({
 								enabled,
-								offsetMinutes: new Date().getTimezoneOffset(),
+								offsetMinutes,
 							}),
 						}),
 			});

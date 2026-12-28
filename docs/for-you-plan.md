@@ -34,7 +34,7 @@ The reader should be able to open For you, see a useful next step and start it i
 
 The [existing connector](reading-tools.md#connect-sarvam-cowork) supports **one lead option and up to six future selections per reader per week**. Riffle builds the rest of the plan.
 
-- Share the existing opt-in, preferences and weekly selection logic with Stats. Make the same control reachable from For you. Do not require sign-in to view the local plan.
+- Share the existing preferences and weekly selection logic with Stats. Make the same control reachable from For you. Do not require sign-in to view the local plan.
 - Use a verified current-week choice in its matching slot. A selected review belongs in recall. A selected resume or related passage can lead the reading plan. Avoid duplicate assignments. Keep a completed choice from resurfacing.
 - Use the official header label as a settings control. Identify local plans explicitly. Let it explain what Cowork picked and provide access to settings. For enabled readers awaiting a result, indicate pending status in settings. Keep the page usable without a response. Remove attribution on opt-out, expiry or invalidation.
 - Keep titles, notes, answers, audio, imports and identity out of connector requests. Reuse the existing restricted credential and single-use jobs. No additional external API calls on page load.
@@ -49,4 +49,4 @@ The [existing connector](reading-tools.md#connect-sarvam-cowork) supports **one 
 
 ## Operator follow-up
 
-The optional multi-day mode uses the same opt-in and weekly job. Follow the [connector instructions](reading-tools.md#optional-multi-day-suggestions) to configure the private agent and verify a live run.
+The optional multi-day mode uses the same preference and weekly job. Follow the [connector instructions](reading-tools.md#optional-multi-day-suggestions) to configure the private agent and verify a live run.
