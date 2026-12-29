@@ -382,8 +382,11 @@
 	position: fixed;
 	inset: 0 0 auto;
 }
+.mobile-brand ~ main {
+	--brand-space: calc(66px + env(safe-area-inset-top));
+}
 .mobile-brand ~ main :is(.mode-bar, .source-tabs) {
-	margin-top: calc(66px + env(safe-area-inset-top));
+	margin-top: var(--brand-space);
 }
 .brand-pill {
 	position: relative;
@@ -468,8 +471,8 @@
 }
 /* Keep artwork controls reachable while the pill floats above them. */
 .mobile-brand ~ main .card .art :is(.clip, .switch-text),
-.mobile-brand ~ main .card .hook-player {
-	top: max(60px, calc(60px + env(safe-area-inset-top)));
+.mobile-brand ~ main .card :is(.hook-player, .judges-button) {
+	top: var(--art-controls-top, calc(60px + env(safe-area-inset-top)));
 }
 
 .library-tools,

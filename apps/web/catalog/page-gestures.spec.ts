@@ -54,6 +54,41 @@ test("outer thirds turn once, including the margins, while the middle toggles co
 	expect(Math.abs((await position()) - origin)).toBeLessThan(2);
 });
 
+test("phone controls overlay the full reading area without moving the passage", async ({
+	page,
+}) => {
+	const { width, height } = page.viewportSize()!;
+	test.skip(width > 600, "Phone reader");
+	const text = page.locator(".volume-text");
+	const chapter = text.locator("[data-volume='0']");
+	const header = page.getByRole("button", { name: "Go to chapter" });
+	const footer = page.getByRole("button", { name: "Next page" });
+	await expect(chapter).toBeInViewport();
+	const opening = await chapter.boundingBox();
+	const bounds = (await text.boundingBox())!;
+	expect(bounds.y).toBeCloseTo(0, 0);
+	expect(bounds.height).toBeCloseTo(height, 0);
+	await header.tap({ trial: true });
+	await footer.tap({ trial: true });
+	await page.touchscreen.tap(width / 2, height / 2);
+	await expect(header).toBeHidden();
+	await expect(footer).toBeHidden();
+	expect(await text.boundingBox()).toEqual(bounds);
+	expect(await chapter.boundingBox()).toEqual(opening);
+	// Transparent toolbars must release their hit targets as well as their pixels.
+	expect(
+		await text.evaluate((el) =>
+			[1, innerHeight - 2].every((y) =>
+				el.contains(document.elementFromPoint(innerWidth / 2, y)),
+			),
+		),
+	).toBe(true);
+	await page.touchscreen.tap(width / 2, height / 2);
+	await expect(header).toBeVisible();
+	await expect(footer).toBeVisible();
+	expect(await chapter.boundingBox()).toEqual(opening);
+});
+
 test("a center tap brings back both bars after scrolling on a phone", async ({
 	page,
 }) => {

@@ -398,7 +398,7 @@ test("mode changes leave the previous story and neighboring details still", asyn
 	}
 });
 
-test("mobile previews continue behind the navigation without obscuring actions", async ({
+test("mobile Discover floats navigation over a stable full-height card", async ({
 	page,
 }, info) => {
 	test.skip(info.project.name !== "phone", "Mobile navigation");
@@ -406,21 +406,28 @@ test("mobile previews continue behind the navigation without obscuring actions",
 	await page.goto("/discover/crow");
 	const rail = page.locator(".rail");
 	const active = rail.locator('[data-active="true"]');
-	const preview = rail.locator('[data-active="true"] + .slide .card');
 	const nav = page.locator(".mobile-pill");
-	for (const id of ["crow", "tide"]) {
-		await expect(page).toHaveURL(new RegExp("discover/" + id + "$"));
-		await expect(preview).toBeInViewport();
-		const bar = await nav.boundingBox();
-		const card = await active.locator(".card").boundingBox();
-		const next = await preview.boundingBox();
-		if (!bar || !card || !next) throw Error("Missing mobile layout");
-		expect(card.y + card.height).toBeLessThan(bar.y);
-		expect(next.y).toBeLessThan(bar.y);
-		expect(await rail.evaluate((el) => el.getBoundingClientRect().bottom)).toBe(
-			894,
-		);
-		await expect(active.locator(".continue")).toBeInViewport({ ratio: 1 });
-		if (id === "crow") await nextStory(page);
-	}
+	const brand = page.locator(".mobile-brand");
+	await expect(nav).toBeInViewport();
+	const card = active.locator(".card");
+	await expect(card).toBeInViewport({ ratio: 1 });
+	const initial = await card.boundingBox();
+	expect(initial?.y).toBeCloseTo(10, 0);
+	expect(initial?.height).toBeCloseTo(874, 0);
+	const bar = await nav.boundingBox();
+	expect(bar!.y).toBeLessThan(initial!.y + initial!.height);
+	await rail.hover();
+	await page.mouse.wheel(0, 720);
+	await expect(page).toHaveURL(/discover\/tide$/);
+	await expect(brand).toBeHidden();
+	await expect(nav).toBeHidden();
+	await expect.poll(() => card.boundingBox()).toEqual(initial);
+	await expect(active.locator(".continue")).toBeInViewport({ ratio: 1 });
+	await page.mouse.wheel(0, -720);
+	await expect(page).toHaveURL(/discover\/crow$/);
+	await expect(brand).toBeInViewport();
+	await expect(nav).toBeInViewport();
+	await expect.poll(() => card.boundingBox()).toEqual(initial);
+	const actions = await active.locator(".continue").boundingBox();
+	expect(actions!.y + actions!.height).toBeLessThan(bar!.y);
 });

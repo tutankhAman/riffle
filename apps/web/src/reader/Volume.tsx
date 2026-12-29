@@ -45,6 +45,7 @@ import { usePreferences } from "./Preferences";
 import {
 	frameExcerpt,
 	firstPosition,
+	readingBounds,
 	reveal,
 	turnWidth,
 	type Location,
@@ -282,7 +283,11 @@ function Pages({
 		) {
 			reveal(el, { ordinal: backward.current, offset: 0 }, paged);
 			if (paged) el.scrollLeft = Math.max(0, el.scrollLeft - turnWidth(el));
-			else el.scrollTop = Math.max(0, el.scrollTop - el.clientHeight * 0.88);
+			else
+				el.scrollTop = Math.max(
+					0,
+					el.scrollTop - readingBounds(el, true).height * 0.88,
+				);
 			backward.current = null;
 			moved();
 			remember(firstPosition(el) ?? anchor);
@@ -302,9 +307,22 @@ function Pages({
 		});
 		observer.observe(el);
 		observer.observe(el.parentElement!);
+		// WebKit can finish swapping the reader font without a loadingdone
+		// event. Reframe the opening passage before the user starts scrolling.
+		let active = true;
+		if (
+			framing.current &&
+			document.fonts.status === "loading" &&
+			getComputedStyle(el).getPropertyValue("--bar-height")
+		) {
+			void document.fonts.ready.then(() => {
+				if (active && framing.current && !scrollIntent.current) measure();
+			});
+		}
 		const fonts = () => measure();
 		document.fonts.addEventListener("loadingdone", fonts);
 		return () => {
+			active = false;
 			observer.disconnect();
 			document.fonts.removeEventListener("loadingdone", fonts);
 		};
@@ -396,7 +414,11 @@ function Pages({
 		if (paged) {
 			const step = turnWidth(el);
 			el.scrollLeft = (Math.round(current / step) + dir) * step;
-		} else el.scrollTop = current + dir * Math.round(el.clientHeight * 0.9);
+		} else {
+			// Keep the same step when the bars fade between a turn and its reverse.
+			const height = readingBounds(el, true).height;
+			el.scrollTop = current + dir * Math.round(height * 0.9);
+		}
 		if ((paged ? el.scrollLeft : el.scrollTop) === current) return;
 		guide.complete("turn");
 		const at = firstPosition(el);

@@ -21,7 +21,7 @@ async function checkAction(action: Locator) {
 	expect(unobstructed, "Link must be usable without scrolling").toBe(true);
 }
 
-test("portrait feed shows a preview and a short wheel scroll advances one card", async ({
+test("portrait feed fits the viewport and a short wheel scroll advances one card", async ({
 	page,
 }, info) => {
 	const phone = info.project.name === "phone";
@@ -94,14 +94,21 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 		const preview = await bounds(next);
 		const clip = await bounds(rail);
 
-		const lowerEdge = Math.min(
-			clip.bottom,
-			phone
-				? (await bounds(page.locator(".mobile-pill"))).top
-				: page.viewportSize()!.height,
-		);
+		if (phone) {
+			const nav = page.locator(".mobile-pill");
+			expect(current.height).toBeCloseTo(clip.height - 20, 0);
+			if (await nav.isVisible()) {
+				const bar = await bounds(nav);
+				expect(current.bottom).toBeGreaterThan(bar.top);
+				expect((await bounds(card.locator(".continue"))).bottom).toBeLessThan(
+					bar.top,
+				);
+			}
+			expect(preview.top).toBeGreaterThanOrEqual(clip.bottom - 1);
+			return;
+		}
 		expect(preview.top).toBeGreaterThanOrEqual(current.bottom - 1);
-		expect(lowerEdge - preview.top).toBeGreaterThanOrEqual(8);
+		expect(clip.bottom - preview.top).toBeGreaterThanOrEqual(8);
 		await expect(next).toBeInViewport();
 	}
 
