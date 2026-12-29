@@ -63,7 +63,7 @@ test("prepared reading and preferences sync across devices until account deletio
 			)
 			.toEqual([]);
 		await active.getByRole("button", { name: "Save idea" }).click();
-		await active.getByRole("button", { name: "Like book" }).click();
+		await active.getByRole("button", { name: "Like idea" }).click();
 		await active.getByRole("button", { name: "Card settings" }).click();
 		await active.getByLabel("Card language").click();
 		await active
@@ -149,10 +149,10 @@ test("prepared reading and preferences sync across devices until account deletio
 		).toHaveAttribute(
 			"href",
 			new RegExp(
-				`^/volume/pride-and-prejudice-v1-\\d+/${data.history[data.likes[0]].volume.position}\\?resume$`,
+				`^/volume/pride-and-prejudice-v1-\\d+/${data.history["pride-and-prejudice"].volume.position}\\?resume$`,
 			),
 		);
-		expect(data.likes).toHaveLength(1);
+		expect(data.ideaLikes).toEqual([idea]);
 		await second.goto("/preferences");
 		await expect(second.getByLabel("Discover language")).toHaveValue("hi");
 		await expect(

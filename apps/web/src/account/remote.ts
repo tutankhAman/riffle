@@ -1,3 +1,4 @@
+import { mark, marks } from "../library/private";
 import type { Visitor } from "../opening";
 import { notebookKey } from "../notes/store";
 import { authClient } from "@riffle/auth/client";
@@ -32,7 +33,7 @@ const queries = createQueries();
 type Pending = { event: ReaderEvent; epoch: number; revision: number };
 // Activity and progress can advance a revision without touching reader choices.
 function sameChoices(a: ReaderData, b: ReaderData) {
-	return (["likes", "saved", "taste"] as const).every(
+	return (["likes", "ideaLikes", "saved", "taste"] as const).every(
 		(key) =>
 			a[key] === b[key] || JSON.stringify(a[key]) === JSON.stringify(b[key]),
 	);
@@ -86,13 +87,14 @@ export class Remote implements AccountPort {
 	private unconfirmedSize = 0;
 	private refreshing = false;
 	private refreshAgain = false;
+	private unwritten = new Set<string>();
 	private writes: Promise<void> = Promise.resolve();
 	conflict = false;
 	private get choicePending() {
 		return this.queue.some(
 			(p) =>
 				p.revision !== this.confirmed.revision &&
-				["likes", "saved", "taste"].includes(p.event.kind),
+				["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 		);
 	}
 	private get warning() {
@@ -254,9 +256,10 @@ export class Remote implements AccountPort {
 		this.queue.push(pending);
 		this.writes = this.writes
 			.then(() => set(this.key(event.id), pending, db))
-			.catch(() =>
-				this.notify("Device storage unavailable. Keep this tab open."),
-			);
+			.catch(() => {
+				this.unwritten.add(event.id);
+				this.notify("Device storage unavailable. Keep this tab open.");
+			});
 		this.notify(
 			this.retryDelay
 				? "Sync paused. Retrying automatically…"
@@ -264,7 +267,11 @@ export class Remote implements AccountPort {
 		);
 		this.schedule();
 	}
-
+	localWrites() {
+		return this.writes.then(
+			() => !this.queue.some(({ event }) => this.unwritten.has(event.id)),
+		);
+	}
 	change(before: ReaderData, after: ReaderData) {
 		for (const event of changes(before, after)) this.enqueue(event);
 	}
@@ -321,7 +328,7 @@ export class Remote implements AccountPort {
 					!sameChoices(previous, this.confirmed.data) &&
 					!sameChoices(this.snapshot.data, this.confirmed.data) &&
 					this.queue.some((p) =>
-						["likes", "saved", "taste"].includes(p.event.kind),
+						["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 					)
 				) {
 					this.conflict = true;
@@ -339,6 +346,7 @@ export class Remote implements AccountPort {
 				batch.map((p) => this.key(p.event.id)),
 				db,
 			);
+			for (const { event } of batch) this.unwritten.delete(event.id);
 			this.queue.splice(0, batch.length);
 			this.unconfirmedSize = 0;
 			if (response.data.accepted.length || response.data.duplicates.length)
@@ -389,12 +397,25 @@ export class Remote implements AccountPort {
 		if (!keep) {
 			await this.writes;
 			const discarded = this.queue.filter((p) =>
-				["likes", "saved", "taste"].includes(p.event.kind),
+				["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 			);
 			await delMany(
 				discarded.map((p) => this.key(p.event.id)),
 				db,
 			);
+			// Discarding a migrated save must also retire its legacy local source.
+			for (const { event } of discarded) {
+				this.unwritten.delete(event.id);
+				if (event.kind !== "saved" || !event.enabled) continue;
+				const match = /^private-(.+)-(\d+)$/.exec(event.key);
+				if (!match) continue;
+				const id = match[1]!;
+				const saved = marks(this.owner, id).saved;
+				if (saved.includes(Number(match[2])))
+					mark(this.owner, id, {
+						saved: saved.filter((n) => n !== Number(match[2])),
+					});
+			}
 			this.queue = this.queue.filter((p) => !discarded.includes(p));
 			this.replay();
 		}

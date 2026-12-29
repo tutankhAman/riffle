@@ -11,6 +11,7 @@ export interface AccountPort {
 	image: string | null;
 	changePhoto(photo?: Blob): Promise<void>;
 	flush(): Promise<void>;
+	localWrites?(): Promise<boolean>;
 	change(before: ReaderData, after: ReaderData): void;
 	activity(story: Story, event: Activity): void;
 	position(story: Story, paragraph?: number): void;

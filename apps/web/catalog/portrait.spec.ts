@@ -38,7 +38,7 @@ test("portrait feed shows a preview and a short wheel scroll advances one card",
 	await expect(card.locator(".setup")).toHaveCSS("font-weight", "350");
 	await expect(card.locator(".setup")).toHaveCSS("font-family", /Newsreader/);
 	await expect(card.locator(".byline, .time")).toHaveCount(0);
-	await expect(active.getByRole("button", { name: "Like book" })).toBeVisible();
+	await expect(active.getByRole("button", { name: "Like idea" })).toBeVisible();
 	await expect(active.getByRole("button", { name: "Save idea" })).toBeVisible();
 
 	async function checkLayout() {

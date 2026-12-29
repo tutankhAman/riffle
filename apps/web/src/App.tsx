@@ -1,3 +1,5 @@
+import { AccountTour } from "./onboarding/AccountTour";
+import { accountPreview } from "./onboarding/Walkthrough";
 import { MissingPage } from "./errors/Recovery";
 import { Daybook } from "./for-you/Daybook";
 import { MobileBrand } from "./MobileBrand";
@@ -191,7 +193,14 @@ function Shell({ selection }: { selection?: Selection }) {
 	const routePath = useRoutePath();
 	const desktop = useMedia("(min-width: 960px)");
 	const { data, owner } = useSession();
-	const { likes, taste } = data;
+	const { taste } = data;
+	const likedIdeas = new Set(data.ideaLikes);
+	const likes = [
+		...new Set([
+			...data.likes,
+			...allStories.filter((s) => likedIdeas.has(s.id)).map((s) => s.bookId),
+		]),
+	];
 	const { large, hindi } = taste;
 	const saved = allStories.filter((item) => data.saved.includes(item.id));
 	const [fixtures, setStories] = useState(() =>
@@ -553,7 +562,12 @@ function Shell({ selection }: { selection?: Selection }) {
 							type="button"
 							className="pill"
 							onClick={() => {
-								setTaste({ ...defaults(), introduced: taste.introduced });
+								setTaste({
+									...defaults(),
+									walkthrough: taste.walkthrough,
+									accountTour: taste.accountTour,
+									introduced: taste.introduced,
+								});
 								if (selection) selection.restart();
 								else setStories([...editorial]);
 							}}
@@ -707,12 +721,12 @@ function Shell({ selection }: { selection?: Selection }) {
 									}
 								: {})}
 							index={index}
-							likes={likes}
+							likes={data.ideaLikes ?? []}
 							saved={saved}
 							onLike={(item) =>
 								update((value) => ({
 									...value,
-									likes: toggle(value.likes, item.bookId),
+									ideaLikes: toggle(value.ideaLikes ?? [], item.id),
 								}))
 							}
 							onSave={(item) =>
@@ -747,6 +761,9 @@ function Shell({ selection }: { selection?: Selection }) {
 					</div>
 				)}
 			</main>
+			{(owner === "account" || accountPreview) && (
+				<AccountTour page={page} preview={accountPreview} />
+			)}
 		</div>
 	);
 }

@@ -1,3 +1,4 @@
+import { seedVoiceDemos } from "./voiceDemos";
 import { publishCatalog } from "./prepared";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
 import { connect } from "./index";
@@ -10,9 +11,10 @@ const url =
 if (!url) throw new Error("Missing database URL");
 const db = connect(url, 1);
 try {
-	if (action === "migrate")
+	if (action === "migrate") {
 		await migrate(db, { migrationsFolder: import.meta.dir + "/../migrations" });
-	else if (action === "seed") await seed(db);
+		await seedVoiceDemos(db);
+	} else if (action === "seed") await seed(db);
 	else if (action === "catalog")
 		console.log("New editions", await publishCatalog(db));
 	else throw new Error("Choose migrate, seed or catalog");

@@ -28,6 +28,20 @@ export function privateRoutes(
 	photos: ReturnType<typeof profilePhotos>,
 ) {
 	const shelf = privateShelf(db);
+	// Register GET explicitly so the integrated site's GET fallback cannot shadow imports.
+	async function handleImport({
+		request,
+		userId,
+	}: {
+		request: Request;
+		userId: string;
+	}) {
+		try {
+			return await shelf(userId, request);
+		} catch {
+			return Response.json({ error: "invalid_request" }, { status: 400 });
+		}
+	}
 	const dictate = transcription(readingKey(), (bytes) =>
 		meterReading(db, "dictate", bytes, 300000),
 	);
@@ -96,17 +110,8 @@ export function privateRoutes(
 			({ userId, request }) => transcribe(userId, request),
 			{ parse: "none" },
 		)
-		.all(
-			"/me/imports/*",
-			async ({ request, userId, status }) => {
-				try {
-					return await shelf(userId, request);
-				} catch {
-					return status(400, { error: "invalid_request" });
-				}
-			},
-			{ parse: "none" },
-		)
+		.get("/me/imports/*", handleImport)
+		.all("/me/imports/*", handleImport, { parse: "none" })
 		.put("/me/profile", ({ userId, request }) => photos.edit(userId, request), {
 			parse: "none",
 		})

@@ -1,3 +1,8 @@
+import {
+	Walkthrough,
+	TourWelcome,
+	useWalkthrough,
+} from "../onboarding/Walkthrough";
 import { useArtwork } from "./useArtwork";
 import { conserve } from "./buffer";
 import { Recovery } from "../errors/Recovery";
@@ -159,8 +164,14 @@ export function Feed({
 	}
 	useArtwork(upcoming(2)?.bookId, upcoming(3)?.bookId);
 
+	const tour = useWalkthrough(
+		"discover",
+		discovery && !!anchor && !review.active && !chosen && !restoring,
+	);
+	const desktopCard = useMedia("(min-width: 960px)");
 	function go(item: Story | RecallSlot | Slot | undefined, fromScroll = false) {
 		if (!item) return;
+		if (item !== anchor) tour.complete("browse");
 		if (discovery) beginChange();
 		userScroll.current = fromScroll;
 		setCoasting(undefined);
@@ -352,13 +363,7 @@ export function Feed({
 
 	return (
 		<>
-			{live &&
-				discovery &&
-				!account &&
-				anchor &&
-				!review.active &&
-				!chosen &&
-				!restoring && <GuestInvite story={anchor.id} />}
+			{live && tour.invite && <GuestInvite dismiss={tour.dismiss} />}
 			{available && (
 				<fieldset className="source-tabs" aria-label="Discover from">
 					{["For you", "My books", "Classics"].map((label) => (
@@ -448,12 +453,32 @@ export function Feed({
 									nextId={active ? upcoming(1)?.id : undefined}
 									story={story}
 									active={active}
-									liked={likes.includes(story.bookId)}
+									liked={likes.includes(story.id)}
 									saved={saved.includes(story)}
 									onLike={() => onLike(story)}
-									onSave={() => onSave(story)}
+									onSave={() => {
+										onSave(story);
+										if (!saved.includes(story)) tour.complete("save");
+									}}
+									onRead={() => {
+										if (isPrepared(story) && story.access === "complete")
+											tour.complete("browse", "open");
+										else tour.complete("browse", "open", "turn");
+									}}
 								/>
 							)}
+							{active &&
+								tour.step &&
+								(tour.welcome ? (
+									<TourWelcome start={tour.start} skip={tour.skip} />
+								) : (
+									<Walkthrough
+										step={tour.step}
+										number={tour.number}
+										mobile={!desktopCard}
+										skip={tour.skip}
+									/>
+								))}
 							{discovery && margins && !("recallStory" in story) && (
 								<Suspense fallback={<div hidden className="book-details" />}>
 									<BookDetails story={story} />

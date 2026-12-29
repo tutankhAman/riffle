@@ -108,9 +108,15 @@ export function usePrivateShelf(enabled = true) {
 		shelf: data?.owner === owner ? data.shelf : undefined,
 		refreshing: data?.revision !== revision,
 		failed,
-		reload: () => refresh((n) => n + 1),
+		reload: () => {
+			fail(false);
+			refresh((n) => n + 1);
+		},
 	};
 }
+export const privateCardId = (id: string, number: number) =>
+	`private-${id}-${number}`;
+
 export type Marks = {
 	liked: boolean;
 	saved: number[];

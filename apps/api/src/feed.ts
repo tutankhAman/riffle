@@ -280,7 +280,25 @@ async function feed(
 
 export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
 	const candidates: CandidateCache = latest();
-	return new Elysia().post(
+	// Fetch only visible Profile previews without creating a feed session.
+	const app = new Elysia().post(
+		"/v1/cards",
+		async ({ body }) => {
+			const rows = await db.transaction((tx) => deliver(tx, body.ids));
+			return rows.map(({ id, hook, hookHi, setup }) => ({
+				id,
+				hook,
+				hookHi,
+				setup,
+			}));
+		},
+		{
+			body: t.Object({
+				ids: t.Array(slug, { minItems: 1, maxItems: 20, uniqueItems: true }),
+			}),
+		},
+	);
+	return app.post(
 		"/v1/feed",
 		async ({ body, request, status, set }) => {
 			const started = performance.now();

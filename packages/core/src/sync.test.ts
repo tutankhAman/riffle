@@ -361,3 +361,46 @@ test("visited ideas retain the newest timestamp across replay and account import
 		});
 	}
 });
+
+test("walkthrough progress survives offline preferences from another device", () => {
+	const event = (walkthrough?: string[]) =>
+		eventSchema.parse({
+			id: crypto.randomUUID(),
+			visit: meta.visit,
+			version: 1,
+			at: meta.at,
+			kind: "taste",
+			taste: { ...state.data.taste, walkthrough },
+		});
+	const phone = applyEvent(state, event(["browse", "open"]));
+	const desktop = applyEvent(phone, event(["browse", "turn"]));
+	expect(applyEvent(desktop, event()).data.taste.walkthrough).toEqual([
+		"browse",
+		"open",
+		"turn",
+	]);
+});
+
+test("account tour completion survives stale settings and guest merges", () => {
+	const preferences = (accountTour?: number) =>
+		eventSchema.parse({
+			id: crypto.randomUUID(),
+			visit: meta.visit,
+			version: 1,
+			at: meta.at,
+			kind: "taste",
+			taste: { ...state.data.taste, accountTour },
+		});
+	const started = applyEvent(state, preferences(2));
+	const finished = applyEvent(started, preferences(5));
+	expect(applyEvent(finished, preferences(1)).data.taste.accountTour).toBe(5);
+	expect(applyEvent(finished, preferences()).data.taste.accountTour).toBe(5);
+	expect(
+		mergeGuest({ ...finished, revision: 2 }, state, "guest").data.taste
+			.accountTour,
+	).toBe(5);
+	const discover = applyEvent(started, preferences(6));
+	const complete = applyEvent(discover, preferences(7));
+	expect(applyEvent(complete, preferences(4)).data.taste.accountTour).toBe(7);
+	expect(() => preferences(8)).toThrow();
+});

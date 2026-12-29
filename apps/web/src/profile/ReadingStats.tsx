@@ -51,10 +51,7 @@ export function ReadingStats({ stories }: { stories: readonly Story[] }) {
 					["Total reading time", duration(total)],
 					["Books finished", complete.length],
 					["Current streak", streak + (streak === 1 ? " day" : " days")],
-					[
-						"Saved ideas",
-						stories.filter((s) => data.saved.includes(s.id)).length,
-					],
+					["Saved ideas", data.saved.length],
 				].map(([label, value], i) => (
 					<div key={label}>
 						<dt>{label}</dt>

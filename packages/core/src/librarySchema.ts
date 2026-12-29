@@ -1,4 +1,4 @@
-import { narrationLocales } from "./languages";
+import { narrationLocales, readerVoiceIds } from "./languages";
 import { z } from "zod";
 import { genres } from "./library";
 export const tasteSchema = z.object({
@@ -8,8 +8,14 @@ export const tasteSchema = z.object({
 	narrateHindi: z.boolean().default(false),
 	discoverLocale: z.enum(narrationLocales).optional(),
 	narrationLocale: z.enum(narrationLocales).optional(),
+	readerVoice: z.enum(readerVoiceIds).optional(),
 	large: z.boolean(),
 	introduced: z.boolean(),
+	accountTour: z.int().min(0).max(7).optional(),
+	walkthrough: z
+		.array(z.enum(["browse", "open", "save", "turn"]))
+		.max(4)
+		.optional(),
 });
 export const attempt = z
 	.object({
@@ -57,6 +63,7 @@ export const historySchema = z.object({
 export const schema = z.object({
 	taste: tasteSchema,
 	likes: z.array(z.string()),
+	ideaLikes: z.array(z.string()).optional(),
 	saved: z.array(z.string()),
 	history: z.record(z.string(), historySchema),
 });

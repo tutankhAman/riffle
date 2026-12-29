@@ -91,6 +91,28 @@ test("only approved hooks and book segments stream, coalesce and survive cache-o
 		expect(calls).toBe(2);
 		const reopened = audioRoutes(db, origin, store, true, disabled);
 		expect(await (await reopened.handle(request(book))).bytes()).toEqual(bytes);
+		const voices: string[] = [];
+		const reader = audioRoutes(db, origin, store, false, async (clip) => {
+			voices.push(clip.readerVoice ?? "default");
+			return new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
+		});
+		for (const invalid of [
+			"/en?voice=neha",
+			book + "&voice=unknown",
+			book + "&voice=constructor",
+		])
+			expect((await reader.handle(request(invalid))).status).toBe(400);
+		for (const id of ["neha", "neha", "varun", "neha"]) {
+			const demo = await reader.handle(
+				new Request(origin + "/v1/voice-demos/en/" + id),
+			);
+			expect(demo.headers.get("content-type")).toBe("audio/mpeg");
+			expect((await demo.bytes()).length).toBeGreaterThan(1000);
+			expect(
+				await (await reader.handle(request(book + "&voice=" + id))).bytes(),
+			).toEqual(bytes);
+		}
+		expect(voices).toEqual(["neha", "varun"]);
 		const spoken: string[] = [];
 		const translated = audioRoutes(
 			db,

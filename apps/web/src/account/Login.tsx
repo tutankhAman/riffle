@@ -1,4 +1,3 @@
-import { queueReaderTour } from "../reader/tourState";
 import { flushSync } from "react-dom";
 import { useAccountAction } from "./useAccountAction";
 import { expandCard } from "./expandCard";
@@ -69,7 +68,10 @@ function PasswordField({
 
 function hasLibrary({ data }: Remote["snapshot"]) {
 	return Boolean(
-		Object.keys(data.history).length || data.saved.length || data.likes.length,
+		Object.keys(data.history).length ||
+			data.saved.length ||
+			data.likes.length ||
+			data.ideaLikes?.length,
 	);
 }
 export default function Login({
@@ -237,7 +239,6 @@ export default function Login({
 									return;
 								}
 								if (signup) {
-									queueReaderTour(result.data.user.id);
 									preloadGenreCovers();
 								}
 								const next = await identify();

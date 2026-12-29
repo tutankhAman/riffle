@@ -45,6 +45,30 @@ test("imported text gets a private bookmark, Aa and explicit narration consent",
 		await expect(page).toHaveURL(/\/discover/);
 		await page.locator(".welcome-quote").waitFor({ state: "detached" });
 		await page.goto("/imports/" + id);
+		const permission = page.getByRole("dialog", {
+			name: "Translate private book",
+		});
+		await expect(permission).toContainText("Tamil");
+		await permission.getByRole("button", { name: "Cancel" }).click();
+		// Public samples never require consent to send a private book.
+		const bookAudio: string[] = [];
+		page.on("request", (request) => {
+			if (request.url().includes(id + "/audio?part=book"))
+				bookAudio.push(request.url());
+		});
+		await page.locator(".aa-trigger").click();
+		await page.locator(".voice-trigger").click();
+		const demo = page.waitForResponse("**/v1/voice-demos/en/shubh");
+		await page.getByRole("button", { name: "Preview Shubh" }).click();
+		expect((await demo).status()).toBe(200);
+		await page.getByRole("radio", { name: /Shubh/ }).check();
+		await page.getByRole("button", { name: "Use Shubh" }).click();
+		await expect(
+			page.getByRole("button", { name: "Narrator, Shubh" }),
+		).toBeVisible();
+		await page.getByRole("button", { name: "Close preferences" }).click();
+		expect(bookAudio).toEqual([]);
+
 		await expect(
 			page.getByLabel("Reading preferences", { exact: true }).first(),
 		).toBeVisible();

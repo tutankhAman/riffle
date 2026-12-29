@@ -1,11 +1,11 @@
 import { nextStory } from "./navigation";
 import { test, expect } from "@playwright/test";
 
-test("book likes are shared across Greene stories without sharing bookmarks", async ({
+test("likes and saves are independent across Greene stories", async ({
 	page,
 }) => {
 	await page.goto("/discover/capone");
-	const like = page.getByRole("button", { name: "Like book" });
+	const like = page.getByRole("button", { name: "Like idea" });
 	const save = page.getByRole("button", { name: "Save idea" });
 	await like.click();
 	await save.click();
@@ -18,10 +18,10 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 		page.getByRole("link", { name: "Meet the passengers" }),
 	).toBeVisible();
 	await nextStory(page);
-	await expect(like).toHaveAttribute("aria-pressed", "true");
+	await expect(like).toHaveAttribute("aria-pressed", "false");
 	await expect(save).toHaveAttribute("aria-pressed", "false");
 	await like.click();
-	await expect(like).toHaveAttribute("aria-pressed", "false");
+	await expect(like).toHaveAttribute("aria-pressed", "true");
 	await page.getByRole("link", { name: "Watch the trick" }).click();
 	await expect(page.getByText("The critic moved.")).toBeVisible();
 	await page.goBack();
@@ -32,7 +32,7 @@ test("book likes are shared across Greene stories without sharing bookmarks", as
 
 test("quote is located in its chapter", async ({ page }) => {
 	await page.goto("/discover/bell");
-	const quote = await page.getByRole("heading").innerText();
+	const quote = await page.getByRole("heading", { level: 1 }).innerText();
 	await page.getByRole("link", { name: "Open the ledger" }).click();
 	await expect(page.locator("mark")).toHaveText(quote);
 	await expect(page.locator("section p")).toHaveCount(5);
@@ -93,7 +93,7 @@ test("vertical swipes snap once without expanding, then only a left swipe opens 
 	page,
 }, info) => {
 	await page.goto("/");
-	await expect(page.getByRole("heading")).toBeVisible();
+	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 	const cdp = await page.context().newCDPSession(page);
 	async function swipe(x: number, y: number, dx: number, dy: number) {
 		if (info.project.name === "phone") {
@@ -124,7 +124,7 @@ test("vertical swipes snap once without expanding, then only a left swipe opens 
 	for (const id of ["tide", "bell", "capone", "station", "david", "party"]) {
 		await swipe(x, 590, 45, -450);
 		await expect(page).toHaveURL(new RegExp("discover/" + id + "$"));
-		await expect(page.getByRole("heading")).toHaveCount(1);
+		await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 		expect(await page.locator(".card").count()).toBeLessThanOrEqual(3);
 	}
 	await expect(page.getByLabel("Next story")).toBeDisabled();
@@ -140,7 +140,7 @@ test("discovery walkthrough", async ({ page }, info) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Listen" }).click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-	await page.getByRole("button", { name: "Like book" }).click();
+	await page.getByRole("button", { name: "Like idea" }).click();
 	await page.getByRole("button", { name: "Save idea" }).click();
 	await page.evaluate(() => document.fonts.ready);
 	await page.screenshot({ path: info.outputPath("active.png") });

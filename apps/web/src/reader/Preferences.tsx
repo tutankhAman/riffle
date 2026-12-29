@@ -1,5 +1,13 @@
+import { VoiceMenu, type NarratorSettings } from "./VoiceMenu";
+import { readerVoices } from "@riffle/core/languages";
 import { useMedia } from "../useMedia";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+	useLayoutEffect,
+	useEffect,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import {
 	BookOpen,
 	ChevronRight,
@@ -17,7 +25,6 @@ import {
 	fonts,
 	palettes,
 	loadStyles as load,
-	styleKey as key,
 	storeStyles,
 	surfaces,
 	textures,
@@ -58,7 +65,11 @@ function useWakeLock(enabled: boolean) {
 export function ProfileReadingSettings() {
 	return usePreferences(undefined, true).panel;
 }
-export function usePreferences(language?: ReactNode, profile = false) {
+export function usePreferences(
+	language?: ReactNode,
+	profile = false,
+	narrator?: NarratorSettings,
+) {
 	const wide = useMedia("(min-width: 900px)");
 	const dark = useMedia("(prefers-color-scheme: dark)");
 	const [wideStyles, setWide] = useState(() => load(true));
@@ -82,8 +93,8 @@ export function usePreferences(language?: ReactNode, profile = false) {
 		panel: (
 			<Panel
 				language={language}
+				narrator={narrator}
 				profile={profile}
-				key={key(wide)}
 				styles={styles}
 				update={update}
 				wide={wide}
@@ -129,6 +140,7 @@ function minWeight(font: Preferences["font"]) {
 	return ["Lora", "EB Garamond", "Baskerville"].includes(font) ? 400 : 300;
 }
 function Panel({
+	narrator,
 	profile,
 	language,
 	styles,
@@ -139,6 +151,7 @@ function Panel({
 }: {
 	profile: boolean;
 	language: ReactNode;
+	narrator: NarratorSettings | undefined;
 	styles: Styles;
 	update: (next: Styles) => void;
 	wide: boolean;
@@ -147,9 +160,20 @@ function Panel({
 }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const body = useRef<HTMLDivElement>(null);
+	const narratorTrigger = useRef<HTMLButtonElement>(null);
+	const [choosing, setChoosing] = useState(false);
+	const showVoices = choosing && !!narrator;
+	useLayoutEffect(() => {
+		if (!showVoices && dialog.current?.open)
+			narratorTrigger.current?.focus({ preventScroll: true });
+	}, [showVoices]);
 	const [tab, setTab] = useState<Tab>("Themes");
 	const [editing, edit] = useState<number | null>(null);
 	const [name, setName] = useState("");
+	// Saved style indices belong to one layout. Keep the dialog mounted on rotation.
+	useLayoutEffect(() => {
+		edit(null);
+	}, [wide]);
 	const { prefs: p, saved } = styles;
 	function apply(patch: Partial<Preferences>) {
 		update({ ...styles, prefs: { ...p, ...patch } });
@@ -267,9 +291,19 @@ function Panel({
 			<dialog
 				ref={dialog}
 				className="aa-panel"
-				aria-label="Reading preferences"
+				aria-label={showVoices ? "Choose a narrator" : "Reading preferences"}
+				data-voices={showVoices}
+				onCancel={(e) => {
+					if (showVoices) {
+						e.preventDefault();
+						setChoosing(false);
+					}
+				}}
 				onKeyDown={(e) => e.stopPropagation()}
-				onClose={() => edit(null)}
+				onClose={() => {
+					edit(null);
+					setChoosing(false);
+				}}
 				onClick={(e) => {
 					if (e.target !== e.currentTarget) return;
 					const r = e.currentTarget.getBoundingClientRect();
@@ -282,6 +316,13 @@ function Panel({
 						e.currentTarget.close();
 				}}
 			>
+				{showVoices && (
+					<VoiceMenu
+						key={narrator.locale}
+						{...narrator}
+						back={() => setChoosing(false)}
+					/>
+				)}
 				<div className="aa-heading">
 					<strong>Reading preferences</strong>
 					<button
@@ -310,6 +351,21 @@ function Panel({
 				</div>
 				<div ref={body} className="aa-body">
 					{language}
+					{narrator && (
+						<button
+							type="button"
+							ref={narratorTrigger}
+							className="voice-trigger"
+							aria-label={"Narrator, " + readerVoices[narrator.value].name}
+							onClick={() => setChoosing(true)}
+						>
+							Narrator
+							<span>
+								{readerVoices[narrator.value].name}
+								<ChevronRight size={16} aria-hidden />
+							</span>
+						</button>
+					)}
 					{tab === "Themes" && (
 						<>
 							{swatches(

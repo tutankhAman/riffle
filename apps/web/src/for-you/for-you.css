@@ -2,6 +2,8 @@
 	background: #fffefa;
 }
 .for-you {
+	container-type: inline-size;
+	width: 100%;
 	overflow-wrap: anywhere;
 }
 .fy-settings {
@@ -136,6 +138,7 @@
 	margin: 18px 0 22px;
 }
 .fy-days button {
+	white-space: nowrap;
 	flex-direction: column;
 	background: #f7f5f1;
 	padding: 10px 0;

@@ -5,8 +5,8 @@ import {
 	languageTag,
 	narrationLocales,
 } from "./languages";
-import { defaults } from "./library";
 import { tasteSchema } from "./librarySchema";
+import { defaults } from "./library";
 import { bookDetails } from "./imports";
 test("Bulbul locales survive preference and import parsing, including Odia", () => {
 	expect(narrationLocales).toHaveLength(11);

@@ -44,7 +44,7 @@ test("only active books persist, and removing history preserves explicit signals
 	await page.getByText("Skip", { exact: true }).click();
 	await nextStory(page);
 	await page.getByLabel("Save idea").click();
-	await page.getByLabel("Like book").click();
+	await page.getByLabel("Like idea").click();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.reload();
 	await expect(page.locator(".cover-grid button")).toHaveCount(2);
@@ -193,11 +193,33 @@ test("a stale guest tab cannot restore history after deletion", async ({
 	await other.goto("/preferences");
 	const large = other.getByRole("button", { name: "Large text", exact: true });
 	await expect(large).toBeVisible();
+	const audioKeys = [
+		"audio:v1:ledger:voice:neha",
+		"audio:v1:ledger:translated:hi:voice:neha",
+	];
+	await page.evaluate(async (keys) => {
+		const request = indexedDB.open("riffle-guest");
+		await new Promise<void>((resolve, reject) => {
+			request.onerror = () => reject(request.error);
+			request.onsuccess = () => {
+				const tx = request.result.transaction("activity", "readwrite");
+				for (const key of keys)
+					tx.objectStore("activity").put({ seconds: 12 }, key);
+				tx.oncomplete = () => {
+					request.result.close();
+					resolve();
+				};
+				tx.onabort = () => reject(tx.error);
+			};
+		});
+	}, audioKeys);
 	await page.getByText("Clear all history").click();
 	await page.getByText("Confirm removal").click();
 	await expect(page.locator(".stats").getByText("Discovered")).toContainText(
 		"0",
 	);
+	for (const key of audioKeys)
+		expect(await guestRecord(page, key)).toBeUndefined();
 	await large.click();
 	await expect(other).toHaveURL(/\/profile$/);
 	await expect(other.locator(".stats").getByText("Discovered")).toContainText(

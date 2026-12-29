@@ -80,3 +80,65 @@ test("Bulbul v4 supports all eleven narration locales with separate cache entrie
 	}
 	expect(keys.size).toBe(11);
 });
+
+test("reels use genre-specific performers without changing the requested language", () => {
+	for (const locale of ["en", "hi", "ta"] as const) {
+		const romance = { ...clip, locale, reelGenre: "romance" };
+		const psychology = { ...romance, reelGenre: "psychology" };
+		expect(bulbulPayload(romance)).toMatchObject({
+			speaker:
+				locale === "hi"
+					? "sanchita_hi_romantic"
+					: locale === "en"
+						? "neha_en_latenight"
+						: "ishita_enhi_companion",
+			language_code: locale + "-IN",
+		});
+		expect(bulbulPayload(psychology).speaker).toBe(
+			locale === "hi"
+				? "simran_hi_narration"
+				: locale === "en"
+					? "shubh_en_narration_gentle"
+					: "simran_en_therapist",
+		);
+		expect(speechKey("bulbul", romance)).not.toBe(
+			speechKey("bulbul", psychology),
+		);
+		expect(speechKey("bulbul", romance)).not.toBe(
+			speechKey("bulbul", { ...clip, locale }),
+		);
+	}
+});
+test("fallback genres reuse the original recording when the speaker is unchanged", () => {
+	for (const reelGenre of ["general", "unknown"]) {
+		const fallback = { ...clip, reelGenre };
+		expect(bulbulPayload(fallback)).toEqual(bulbulPayload(clip));
+		expect(speechKey("bulbul", fallback)).toBe(speechKey("bulbul", clip));
+	}
+});
+
+test("English reels use the selected performances and reader cache entries follow the speaker", () => {
+	const picks = {
+		romance: "neha_en_latenight",
+		psychology: "shubh_en_narration_gentle",
+		mystery: "varun_en_suspense",
+		fiction: "chandrika_en_stories",
+		philosophy: "shubh_en_narration_gentle",
+		science: "girish_en_documentary",
+		business: "simran_en_narration",
+		"self-improvement": "shubh_en_narration_gentle",
+	};
+	for (const [reelGenre, speaker] of Object.entries(picks))
+		expect(bulbulPayload({ ...clip, locale: "en", reelGenre }).speaker).toBe(
+			speaker,
+		);
+	expect(speechKey("bulbul", { ...clip, readerVoice: "girish" })).toBe(
+		speechKey("bulbul", clip),
+	);
+	expect(bulbulPayload({ ...clip, readerVoice: "neha" }).speaker).toBe(
+		picks.romance,
+	);
+	expect(speechKey("bulbul", { ...clip, readerVoice: "neha" })).not.toBe(
+		speechKey("bulbul", clip),
+	);
+});

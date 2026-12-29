@@ -123,6 +123,7 @@ export function Card({
 	story,
 	saved,
 	onSave,
+	onRead,
 }: {
 	story: Story;
 	active?: boolean;
@@ -132,6 +133,7 @@ export function Card({
 	onLike: () => void;
 	saved: boolean;
 	onSave: () => void;
+	onRead?: () => void;
 }) {
 	const [speaker, setSpeaker] = useState<HTMLDivElement | null>(null);
 	const localized = useCardLanguage(active && isPrepared(story), story.id);
@@ -164,7 +166,7 @@ export function Card({
 		<div className="card-actions">
 			<button
 				className="circle"
-				aria-label={active ? "Like book" : undefined}
+				aria-label={active ? "Like idea" : undefined}
 				aria-pressed={liked}
 				type="button"
 				onClick={onLike}
@@ -242,7 +244,10 @@ export function Card({
 					<div className="continue">
 						<a
 							lang={translated ? "hi" : "en"}
-							onClick={openLink}
+							onClick={(event) => {
+								openLink(event);
+								if (event.defaultPrevented) onRead?.();
+							}}
 							className="primary"
 							href={`/read/${story.id}`}
 						>

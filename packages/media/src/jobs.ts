@@ -5,7 +5,7 @@ import { enqueue } from "@riffle/db/jobs";
 import type { Store } from "@riffle/infrastructure";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
-const { ideas, editions, manifests, jobs, outbox, synthesis } = tables;
+const { books, ideas, editions, manifests, jobs, outbox, synthesis } = tables;
 type Claimed = typeof jobs.$inferSelect & { lease: string };
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Input = { ideaId: string; locale: Clip["locale"] };
@@ -54,6 +54,7 @@ async function approved(
 	const [row] = await tx
 		.select({
 			editionId: editions.id,
+			genre: books.genre,
 			text: locale === "en" ? ideas.hook : ideas.hookHi,
 			metadata: manifests.metadata,
 			depth: editions.depth,
@@ -61,6 +62,7 @@ async function approved(
 		})
 		.from(editions)
 		.innerJoin(ideas, eq(ideas.editionId, editions.id))
+		.innerJoin(books, eq(books.id, editions.bookId))
 		.innerJoin(manifests, eq(manifests.editionId, editions.id))
 		.where(
 			and(
@@ -91,6 +93,7 @@ async function approved(
 		throw new Unavailable();
 	const clip: Clip = {
 		idea: ideaId,
+		reelGenre: row.genre,
 		locale,
 		text,
 		scope: "public/" + row.editionId,
@@ -208,11 +211,14 @@ export async function withdraw(
 		const content = await tx
 			.select({
 				id: ideas.id,
+				genre: books.genre,
 				hook: ideas.hook,
 				hookHi: ideas.hookHi,
 				editionId: ideas.editionId,
 			})
 			.from(ideas)
+			.innerJoin(editions, eq(editions.id, ideas.editionId))
+			.innerJoin(books, eq(books.id, editions.bookId))
 			.where(eq(ideas.editionId, editionId));
 		const live = await tx
 			.select({ key: tables.narrationAssets.key })
@@ -226,10 +232,13 @@ export async function withdraw(
 			...new Set(
 				content.flatMap((row) => {
 					const clips = variants(row);
+					const legacy = { ...row, genre: undefined };
+					// Releases before genre selection used the default speaker.
+					clips.push(...variants(legacy));
 					// Include pre-opening keys when withdrawing older releases.
 					clips.push(
-						...variants(row, true, false),
-						...variants(row, false, false),
+						...variants(legacy, true, false),
+						...variants(legacy, false, false),
 					);
 					return clips.map((clip) => speechKey("bulbul", clip));
 				}),
@@ -263,13 +272,20 @@ export function developmentAudio(
 }
 
 function variants(
-	row: Pick<typeof ideas.$inferSelect, "id" | "hook" | "hookHi" | "editionId">,
+	row: Pick<
+		typeof ideas.$inferSelect,
+		"id" | "hook" | "hookHi" | "editionId"
+	> & { genre: string | undefined },
 	current = true,
 	includeOpening = true,
 ): Clip[] {
 	const edit = current ? editorialCopy(row.id) : undefined;
 	const hook = edit?.hook ?? row.hook;
-	const base = { idea: row.id, scope: "public/" + row.editionId };
+	const base = {
+		reelGenre: row.genre,
+		idea: row.id,
+		scope: "public/" + row.editionId,
+	};
 	return [
 		{
 			...base,
@@ -284,12 +300,14 @@ export async function catalogClips(db: Database) {
 	const rows = await db
 		.select({
 			id: ideas.id,
+			genre: books.genre,
 			hook: ideas.hook,
 			hookHi: ideas.hookHi,
 			editionId: ideas.editionId,
 		})
 		.from(ideas)
 		.innerJoin(editions, eq(ideas.editionId, editions.id))
+		.innerJoin(books, eq(books.id, editions.bookId))
 		.innerJoin(manifests, eq(manifests.editionId, editions.id))
 		.where(
 			and(

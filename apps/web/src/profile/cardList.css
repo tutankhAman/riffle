@@ -1,0 +1,107 @@
+.journal-tabs {
+	display: flex;
+	border-bottom: 1px solid var(--line);
+	margin-bottom: 20px;
+}
+.journal-tabs a,
+.journal-empty a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 46px;
+	font-size: 14px;
+	font-weight: 650;
+	text-decoration: none;
+	color: var(--pine);
+}
+.journal-tabs a {
+	flex: 1;
+	color: var(--muted);
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+}
+.journal-tabs a[aria-current] {
+	border-color: var(--pine);
+	color: var(--pine);
+}
+.journal-tabs svg,
+.journal-empty svg,
+.journal-card > svg {
+	width: 17px;
+	height: 17px;
+	flex: none;
+}
+.journal-tabs [aria-current] svg {
+	fill: #dfebe2;
+}
+.reader-journal .journal-card {
+	display: grid;
+	width: 100%;
+	grid-template-columns: clamp(52px, 14vw, 68px) minmax(0, 1fr) 18px;
+	align-items: center;
+	gap: clamp(12px, 3vw, 20px);
+	padding: 18px 0;
+	border-radius: 0;
+	border-bottom: 1px solid var(--line);
+	text-decoration: none;
+	text-align: left;
+	color: var(--ink);
+	background: transparent;
+}
+.journal-copy {
+	font: 550 clamp(18px, 4vw, 22px) / 1.23 var(--serif);
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+.journal-copy small {
+	display: block;
+	color: var(--pine);
+	font:
+		650 13px / 1.35 "DM Sans Variable",
+		system-ui,
+		sans-serif;
+	letter-spacing: -0.01em;
+	margin-bottom: 5px;
+}
+.journal-card > svg {
+	color: var(--muted);
+	transition: transform 0.16s ease-out;
+}
+.journal-empty {
+	text-align: center;
+	padding: 28px 12px 20px;
+	border-radius: 16px;
+	background: #f0f2ec;
+}
+.journal-empty strong {
+	font: 600 24px / 1.2 var(--serif);
+}
+.journal-empty p {
+	font-size: 14px;
+	color: var(--muted);
+	margin: 6px 0;
+}
+.journal-cards .pill {
+	margin: 20px auto 0;
+}
+@media (hover: hover) {
+	.journal-tabs a:hover,
+	.journal-card:hover .journal-copy {
+		color: var(--pine);
+	}
+	.journal-card:hover > svg {
+		transform: translateX(3px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.journal-card > svg {
+		transition: none;
+	}
+}
+@media (max-width: 360px) {
+	.journal-tabs a {
+		font-size: 13px;
+		gap: 4px;
+	}
+}

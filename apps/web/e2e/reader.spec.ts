@@ -96,7 +96,7 @@ test("returning to Book Mode leaves the continuous reading anchor intact", async
 	await expect(page).toHaveURL(/mode\/mirror$/);
 });
 
-test("book detail exposes progress and shares likes with the feed", async ({
+test("book detail exposes progress and keeps book likes independent of the feed", async ({
 	page,
 }) => {
 	await page.goto("/discover/bell");
@@ -104,8 +104,8 @@ test("book detail exposes progress and shares likes with the feed", async ({
 	await expect(page.getByText(/0 of 3 ideas explored/)).toBeVisible();
 	await page.getByRole("button", { name: "Like book" }).click();
 	await page.keyboard.press("Escape");
-	await expect(page.getByLabel("Like book")).toHaveAttribute(
+	await expect(page.getByLabel("Like idea")).toHaveAttribute(
 		"aria-pressed",
-		"true",
+		"false",
 	);
 });

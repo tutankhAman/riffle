@@ -12,7 +12,7 @@ test("text and sound switch independently without microphone access", async ({
 	});
 	await page.goto("/");
 	await page.getByLabel("Switch text language").click();
-	await expect(page.getByRole("heading")).toContainText("कौए");
+	await expect(page.getByRole("heading", { level: 1 })).toContainText("कौए");
 	await page.getByRole("link", { name: "तरकीब जानें" }).click();
 	await expect(
 		page.getByRole("combobox", { name: "Narration language" }),
@@ -56,7 +56,9 @@ test("failed clip keeps text available and can retry", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Listen" }).click();
 	await expect(page.getByText("Retry audio")).toBeVisible();
-	await expect(page.getByRole("heading")).toContainText("thirsty");
+	await expect(page.getByRole("heading", { level: 1 })).toContainText(
+		"thirsty",
+	);
 	await page.unroute("**/crow.wav");
 	await page.getByText("Retry audio").click();
 	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();

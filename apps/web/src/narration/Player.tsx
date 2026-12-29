@@ -15,8 +15,11 @@ export function Player({ story, layer }: Props) {
 			<BookPlayer
 				story={story}
 				locale={locale}
+				voice={taste.readerVoice}
 				key={
 					story.editionId +
+					":" +
+					(taste.readerVoice ?? "girish") +
 					":" +
 					locale +
 					":" +
