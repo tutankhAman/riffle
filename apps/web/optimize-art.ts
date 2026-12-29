@@ -50,6 +50,7 @@ function similarity(reference: Buffer, decoded: Buffer, width: number) {
 	return sum / count;
 }
 const gray = (b: Uint8Array) => sharp(b).greyscale().raw().toBuffer();
+const widths = new Map<string, number>();
 const pending = Object.entries(art);
 const files: Record<string, string> = {};
 async function generate() {
@@ -57,6 +58,8 @@ async function generate() {
 		const [id, entry] = pair;
 		const jpg = await original(entry.covers);
 		const cover = sharp(jpg).resize({ width: 160, withoutEnlargement: true });
+		const width = (await cover.metadata()).width;
+		widths.set(id, width);
 		const target = await cover.clone().greyscale().raw().toBuffer();
 		let jacket = await cover
 			.clone()
@@ -64,7 +67,11 @@ async function generate() {
 			.toBuffer();
 		if (similarity(target, await gray(jacket), 160) < 0.965)
 			jacket = await cover.clone().webp({ quality: 94, effort: 6 }).toBuffer();
-		if (jacket.length < jpg.length)
+		if (
+			width > 160 &&
+			jacket.length < jpg.length &&
+			similarity(target, await gray(jacket), 160) >= 0.965
+		)
 			files[entry.covers] = jacket.toString("base64");
 		const print = await original(entry.prints);
 		const webp = await Bun.file(
@@ -112,6 +119,9 @@ await Bun.write(
 			sha256,
 			cards: Object.keys(art).filter(
 				(id) => files[art[id as keyof typeof art].prints],
+			),
+			coverWidths: Object.fromEntries(
+				Object.keys(art).map((id) => [id, widths.get(id)]),
 			),
 			originalCovers: Object.keys(art).filter(
 				(id) => !files[art[id as keyof typeof art].covers],

@@ -1,3 +1,4 @@
+import { ResponsiveCover } from "../feed/ResponsiveCover";
 import { PrivateCover } from "./PrivateCover";
 import { GenreStamp } from "./GenreStamp";
 import { bookOrder, isPrepared } from "@riffle/core/catalog";
@@ -21,14 +22,12 @@ export function Jacket({ story }: { story: Binding }) {
 	const art = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
 	return (
 		<span className="jacket">
-			{isPrepared(story) && (!art || failed === art) ? (
+			{!art || failed === art ? (
 				<PreparedCover story={story} size="cover" />
 			) : (
-				<img
-					draggable={false}
-					loading="lazy"
+				<ResponsiveCover
+					id={story.bookId}
 					src={art}
-					alt=""
 					onError={() => setFailed(art)}
 				/>
 			)}

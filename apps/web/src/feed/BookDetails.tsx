@@ -1,3 +1,4 @@
+import { ResponsiveCover } from "./ResponsiveCover";
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { displayGenre } from "@riffle/core/library";
 import { openLink } from "../navigation";
@@ -48,10 +49,9 @@ function ClassicDetails({ story }: { story: Story }) {
 						<PreparedCover story={story} size="thumbnail" />
 					) : (
 						cover && (
-							<img
+							<ResponsiveCover
+								id={story.bookId}
 								src={cover}
-								alt=""
-								loading="lazy"
 								onError={() => setFailed(cover)}
 							/>
 						)
