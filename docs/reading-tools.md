@@ -37,7 +37,7 @@ The [prepared comparisons](../apps/api/src/comparisons.json) cover four exact se
 
 The 30 English and 30 Hindi questions and two neutral follow-ups are pre-recorded. **Talk it through** is offered for due questions from this edition. The standard answer field works across the catalog. **Use draft** transfers editable words. Only **Submit** requests assessment. A hint or an unverified agent turn marks the conversation as practice and excludes it from independent recall results.
 
-The [28 related links](../catalog/related.json) were selected from embedding suggestions across 720 public ideas. Continue reading stays primary. A weak match or unavailable destination produces no link. Embeddings never use personal notes, answers or imported text.
+The [28 related links](catalog.md#catalog-files) (`related.json`) were selected from embedding suggestions across 720 public ideas. Continue reading stays primary. A weak match or unavailable destination produces no link. Embeddings never use personal notes, answers or imported text.
 
 ## Service checks
 
@@ -170,7 +170,7 @@ bun run media:deploy
 bun run media:verify
 bun apps/worker/src/publish/comparisons.ts --check
 bun apps/worker/src/publish/connections.ts --prepare
-# Review cross-book candidates in .riffle/related/matches.json and edit catalog/related.json.
+# Review cross-book candidates in .riffle/related/matches.json and edit related.json in your working copy.
 bun apps/worker/src/publish/connections.ts --check
 ```
 
