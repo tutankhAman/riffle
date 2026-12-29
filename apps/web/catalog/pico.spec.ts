@@ -107,10 +107,14 @@ test("Pico stays inside the reader controls and streams incremental text without
 	await page.evaluate(() => document.fonts.ready);
 	const launch = await button(page, "Ask Pico").boundingBox();
 	const book = await page.locator(".volume-text").boundingBox();
-	expect(
-		launch!.x >= book!.x + book!.width || launch!.y >= book!.y + book!.height,
-	).toBe(true);
 	const { width, height } = page.viewportSize()!;
+	if (width <= 600) {
+		expect(launch!.y + launch!.height).toBeLessThan(book!.y + book!.height);
+	} else {
+		expect(
+			launch!.x >= book!.x + book!.width || launch!.y >= book!.y + book!.height,
+		).toBe(true);
+	}
 	await page.mouse.click(width / 2, height / 2);
 	await expect(page.locator(".pico-trigger")).toBeHidden();
 	await page.mouse.click(width / 2, height / 2);

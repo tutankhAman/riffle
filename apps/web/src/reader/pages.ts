@@ -20,12 +20,32 @@ export function charRect(p: HTMLElement, index: number, displayOffset = false) {
 	}
 	return p.getClientRects()[0];
 }
+// Scroll mode draws under the phone controls. Keep jumps, narration and
+// highlights in the unobstructed part of the article when they are shown.
+export function readingBounds(el: HTMLElement, forTurn = false) {
+	const box = el.getBoundingClientRect();
+	if (
+		el.dataset.mode === "page" ||
+		(!forTurn && el.closest('[data-quiet="true"]'))
+	)
+		return box;
+	const style = getComputedStyle(el);
+	const top = box.top + (parseFloat(style.scrollPaddingTop) || 0);
+	const bottom = box.bottom - (parseFloat(style.scrollPaddingBottom) || 0);
+	return {
+		top,
+		bottom,
+		left: box.left,
+		right: box.right,
+		height: bottom - top,
+	};
+}
 export function visibleParagraphs(
 	el: HTMLElement,
 	firstOnly = false,
 	includeHeadings = false,
 ) {
-	const box = el.getBoundingClientRect();
+	const box = readingBounds(el);
 	// Blocks follow reading order down the scroll view or across page columns.
 	// A paragraph can span columns, so seek by its last edge, then check fragments.
 	const paged = el.dataset.mode === "page";
@@ -69,7 +89,7 @@ export function visibleParagraphs(
 export function firstPosition(el: HTMLElement): Location | undefined {
 	const p = visibleParagraphs(el, true)[0];
 	if (!p) return;
-	const box = el.getBoundingClientRect();
+	const box = readingBounds(el);
 	let low = Number(p.dataset.trim ?? 0),
 		high = low + Number(p.dataset.sourceLength ?? p.textContent?.length ?? 0);
 	while (low < high) {
@@ -100,7 +120,7 @@ export function reveal(
 	if (!p) return;
 	const rect = charRect(p, point.offset, displayOffset);
 	if (!rect) return;
-	const box = el.getBoundingClientRect();
+	const box = readingBounds(el);
 	if (
 		onlyIfHidden &&
 		rect.left >= box.left - 1 &&
@@ -137,7 +157,7 @@ export function frameExcerpt(el: HTMLElement, paged: boolean) {
 	el.style.columnCount = "auto";
 	const first = mark.getClientRects()[0];
 	if (first) {
-		const height = el.clientHeight;
+		const { top, height } = readingBounds(el);
 		const lines = Array.from(el.querySelectorAll("mark.card-excerpt")).flatMap(
 			(m) => Array.from(m.getClientRects()),
 		);
@@ -164,7 +184,7 @@ export function frameExcerpt(el: HTMLElement, paged: boolean) {
 				before >= height * 0.25 && before <= room
 					? before
 					: Math.floor(room / line) * line;
-			el.scrollTop += first.top - el.getBoundingClientRect().top - context - 5;
+			el.scrollTop += first.top - top - context - 5;
 		} else if (
 			before >= height * 0.2 &&
 			before <= room &&

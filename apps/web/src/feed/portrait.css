@@ -405,18 +405,59 @@
 	}
 }
 @media (max-width: 959px) {
-	/* Keep the active card above the floating navigation while the next
-	   illustration continues behind it to the bottom of the screen. */
-	:is([data-page="discover"], [data-page="mode"]) main {
+	[data-page="mode"] main {
 		--nav-space: calc(var(--nav-bottom) + var(--nav-height));
 		--peek: calc(var(--nav-space) + var(--gap) + 12px);
 	}
-	.rail {
+	[data-page="mode"] .rail {
 		scroll-padding-bottom: var(--nav-space);
 		mask-image: linear-gradient(
 			black calc(100% - var(--nav-space) - 14px),
 			transparent
 		);
+	}
+	/* Discover uses one viewport per story. Float both bars and the filters
+	   over the artwork without resizing the rail or changing snap points. */
+	[data-page="discover"] main {
+		--peek: 0px;
+		--top-edge: max(10px, env(safe-area-inset-top));
+		--bottom-edge: max(10px, env(safe-area-inset-bottom));
+		--height: calc(100cqh - var(--top-edge) - var(--bottom-edge));
+	}
+	[data-page="discover"] .rail {
+		isolation: isolate;
+	}
+	[data-page="discover"] .slide {
+		padding-block: var(--top-edge) var(--bottom-edge);
+	}
+	[data-page="discover"] .card .copy {
+		/* Keep actions tappable even when the floating bar is visible. */
+		padding-bottom: calc(var(--nav-clearance) + 4px - var(--bottom-edge));
+	}
+	[data-page="discover"] main:has(.source-tabs) {
+		--art-controls-top: calc(
+			var(--brand-space) +
+			var(--source-tabs-height) +
+			4px
+		);
+	}
+	[data-page="discover"] > .mobile-brand[data-hidden="true"] ~ main {
+		--art-controls-top: 14px;
+	}
+	[data-page="discover"] > .mobile-brand[data-hidden="true"] ~ .mobile-pill,
+	[data-page="discover"]
+		> .mobile-brand[data-hidden="true"]
+		~ main
+		.source-tabs {
+		visibility: hidden;
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-page="discover"] :is(.source-tabs, .mobile-pill) {
+			transition:
+				opacity 180ms ease-out,
+				visibility 180ms;
+		}
 	}
 	.pager .circle {
 		display: none;

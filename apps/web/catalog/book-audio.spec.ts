@@ -437,7 +437,8 @@ test("phone listening button follows scroll direction with both bars", async ({
 	await expect(page.locator(".audio-launcher")).toHaveCount(0);
 	const readingArea = page.locator(".volume-text");
 	const lines = (await readingArea.boundingBox())!;
-	expect(lines.y + lines.height).toBeLessThan((await start.boundingBox())!.y);
+	const launcher = (await start.boundingBox())!;
+	expect(lines.y + lines.height).toBeGreaterThan(launcher.y + launcher.height);
 	if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
 		const portrait = page.viewportSize()!;
 		await page.setViewportSize({

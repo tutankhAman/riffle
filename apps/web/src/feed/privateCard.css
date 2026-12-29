@@ -1,5 +1,18 @@
-[data-page="discover"] main:has(.source-tabs) {
-	grid-template-rows: auto minmax(0, 1fr);
+@media (min-width: 960px) {
+	[data-page="discover"] main:has(.source-tabs) {
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+}
+@media (max-width: 959px) {
+	[data-page="discover"] main {
+		--source-tabs-height: 52px;
+	}
+	[data-page="discover"] .source-tabs {
+		box-shadow: 0 3px 14px #201b1626;
+		height: var(--source-tabs-height);
+		position: absolute;
+		z-index: 5;
+	}
 }
 .source-tabs {
 	display: flex;
