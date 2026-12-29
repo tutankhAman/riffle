@@ -1,6 +1,6 @@
 # Riffle production reader
 
-[Public reader](https://riffle.aamn.dev) · [Vercel project](https://vercel.com/amans-projects-b0488b84/riffle)
+[Public reader](https://riffle.aamn.dev)
 
 Vercel builds the repository root on pushes to main. The build emits Vite assets to apps/web/dist and serves the Bun API through api/server.js. Signed-in users can generate narration, request recall assessment and import documents. Production has no app-level spending ceiling. The public art Worker only serves published keys. A separate authenticated Worker uses the same private R2 bucket for narration and originals. The queue `riffle-production` delivers opaque import IDs to the production callback. PDF imports require consent to send the file to Sarvam Document AI. Recognized text becomes available automatically.
 
@@ -40,4 +40,4 @@ Use the Bun version in `.bun-version` and authenticate Wrangler on the publishin
 3. After art changes run `bun --cwd apps/web run palettes` and review colors. Use `bun run media:art --restore-thumbs` to rebuild missing thumbnails from live originals. Include manifests, thumbnails and palettes with the reader release. Keep originals outside Git.
 4. Run `bun run build:site` and serve the integrated build on an isolated test database. From apps/web run `RIFFLE_VERIFY_MEDIA=true RIFFLE_LOCAL_PORT=4176 bunx playwright test -c release.config.ts media.spec.ts --project=phone --project=desktop` with the actual port. Verify the reader before removing working copies. Release the website separately.
 
-For rollback restore the matching reader and Worker manifests together. Keep previous R2 objects available. See the [migration checks and benchmark](../docs/media-migration.md).
+For rollback restore the matching reader and Worker manifests together. Keep previous R2 objects available.

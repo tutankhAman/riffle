@@ -1,7 +1,6 @@
 .riffle
 .env*
 docs
-context
 apps/video
 **/node_modules
 **/dist

@@ -3,7 +3,6 @@
 	"files": {
 		"includes": [
 			"**",
-			"!!context",
 			"!!.riffle",
 			"!!.vercel",
 			"!!**/dist",
