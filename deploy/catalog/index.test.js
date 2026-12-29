@@ -27,3 +27,19 @@ test("only reviewed archives reach R2", async () => {
 		(await worker.fetch(new Request(archive, { method: "HEAD" }), env)).body,
 	).toBeNull();
 });
+
+test("catalog chunks use bounded offsets and the final chunk is short", async () => {
+	const url = "https://example.org/" + sha256 + ".json.gz?part=";
+	const env = {
+		MEDIA: {
+			get: async (key, { range }) => {
+				expect(range).toEqual({ offset: 524288, length: 524288 });
+				return { size: 524290, body: "ok" };
+			},
+		},
+	};
+	const result = await worker.fetch(new Request(url + "1"), env);
+	expect(result.headers.get("Content-Length")).toBe("2");
+	expect(await result.text()).toBe("ok");
+	expect((await worker.fetch(new Request(url + "-1"), {})).status).toBe(400);
+});

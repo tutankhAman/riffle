@@ -7,21 +7,34 @@ const target = join(root, ".catalog-cache");
 const archive = join(root, ".riffle", sha256 + ".json.gz");
 const digest = (bytes: Uint8Array) =>
 	new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
-async function fetchArchive(url: string, attempt: number) {
-	const curl = attempt === 1 && Bun.which("curl");
-	if (curl) {
-		const proc = Bun.spawn([curl, "-q", "-fsS", "--max-time", "90", url], {
-			stdout: "pipe",
-		});
-		const bytes = new Uint8Array(await new Response(proc.stdout).arrayBuffer());
-		if ((await proc.exited) !== 0) throw Error("Catalog retry failed");
-		return bytes;
+const url =
+	"https://riffle-catalog.tutankhaman.workers.dev/" + sha256 + ".json.gz";
+async function request(part?: number, expected?: number): Promise<Uint8Array> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			const response = await fetch(
+				part === undefined ? url : url + "?part=" + part,
+				{
+					method: part === undefined ? "HEAD" : "GET",
+					signal: AbortSignal.timeout(45000),
+				},
+			);
+			if (!response.ok) throw Error("Catalog HTTP " + response.status);
+			if (part === undefined) {
+				const size = Number(response.headers.get("content-length"));
+				if (!Number.isSafeInteger(size) || size < 1 || size > 128 * 1024 * 1024)
+					throw Error("Invalid catalog size");
+				return new Uint8Array(size);
+			}
+			const bytes = new Uint8Array(await response.arrayBuffer());
+			if (bytes.length !== expected)
+				throw Error("Incomplete catalog part " + part);
+			return bytes;
+		} catch (error) {
+			if (attempt === 2) throw error;
+			await Bun.sleep(1000 * (attempt + 1));
+		}
 	}
-	const response = await fetch(url, {
-		signal: AbortSignal.timeout(attempt === 0 ? 30000 : 90000),
-	});
-	if (!response.ok) throw Error("Catalog HTTP " + response.status);
-	return new Uint8Array(await response.arrayBuffer());
 }
 async function download() {
 	const local = Bun.file(archive);
@@ -29,23 +42,26 @@ async function download() {
 		const bytes = await local.bytes();
 		if (digest(bytes) === sha256) return bytes;
 	}
-	const url =
-		"https://riffle-catalog.tutankhaman.workers.dev/" + sha256 + ".json.gz";
-	for (let attempt = 0; ; attempt++) {
-		try {
-			const bytes = await fetchArchive(url, attempt);
-			if (digest(bytes) !== sha256) throw Error("Catalog checksum mismatch");
-			await mkdir(join(root, ".riffle"), { recursive: true });
-			const tmp = archive + "." + crypto.randomUUID();
-			await Bun.write(tmp, bytes);
-			await rename(tmp, archive);
-			return bytes;
-		} catch (error) {
-			if (attempt === 2) throw error;
-			console.warn("Catalog download failed. Retrying.", error.message);
-			await Bun.sleep(1000 * (attempt + 1));
+	const bytes = await request();
+	const chunk = 512 * 1024;
+	let next = 0;
+	async function worker() {
+		while (next * chunk < bytes.length) {
+			const part = next++;
+			const start = part * chunk;
+			bytes.set(
+				await request(part, Math.min(chunk, bytes.length - start)),
+				start,
+			);
 		}
 	}
+	await Promise.all(Array.from({ length: 6 }, worker));
+	if (digest(bytes) !== sha256) throw Error("Catalog checksum mismatch");
+	await mkdir(join(root, ".riffle"), { recursive: true });
+	const tmp = archive + "." + crypto.randomUUID();
+	await Bun.write(tmp, bytes);
+	await rename(tmp, archive);
+	return bytes;
 }
 const files: Record<string, string> = JSON.parse(
 	new TextDecoder().decode(Bun.gunzipSync(await download())),
