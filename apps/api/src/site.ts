@@ -82,7 +82,7 @@ export function site(root: string) {
 		if (
 			entry.isFile() &&
 			(/^(openjpeg|jbig2)_nowasm_fallback\.js$/.test(entry.name) ||
-				/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|png|svg|webp|mp3|woff2?)$/.test(
+				/^[\w.-]+-[\w-]{8}\.(?:m?js|css|jpg|png|svg|webp|avif|mp3|woff2?)$/.test(
 					entry.name,
 				))
 		)

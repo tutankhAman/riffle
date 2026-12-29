@@ -1,5 +1,6 @@
 // Only reviewed public archives. Keep earlier releases available to older checkouts.
 const releases = new Set([
+	"b09c3aadf4386e353bca3f2113868ab19a6cfef48c84486bc535802f78735c82",
 	"2b07ea3bc0e7b1b0c7b2259019c39f6eceadf1348b5c053e8fbd2c1ff874187c",
 ]);
 export default {

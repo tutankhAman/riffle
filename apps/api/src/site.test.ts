@@ -9,6 +9,10 @@ test("only the integrated shell and hashed web assets can be served", async () =
 	await writeFile(root + "/index.html", "<title>Riffle</title>");
 	await writeFile(root + "/assets/main-12345678.js", "const text=1");
 	await writeFile(root + "/assets/book-12345678.webp", new Uint8Array([1, 2]));
+	await writeFile(
+		root + "/assets/reader-card-12345678.avif",
+		new Uint8Array([1, 2]),
+	);
 	await writeFile(root + "/.env", "private");
 	await symlink(root + "/.env", root + "/assets/bad-12345678.js");
 	expect(() => site(root)).toThrow();
@@ -55,6 +59,9 @@ test("only the integrated shell and hashed web assets can be served", async () =
 		expect(response.headers.get("content-type")).toContain("text/html");
 		expect(response.headers.get("cache-control")).toBe("no-cache");
 	}
+	const card = await read("/assets/reader-card-12345678.avif");
+	expect(card.headers.get("content-type")).toBe("image/avif");
+	expect(card.headers.get("cache-control")).toContain("immutable");
 	const art = await read("/assets/book-12345678.webp");
 	expect(art.headers.get("content-type")).toBe("image/webp");
 	expect(art.headers.get("cache-control")).toContain("immutable");

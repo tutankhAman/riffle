@@ -1,3 +1,4 @@
+import { webArt } from "./web-art";
 import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -68,6 +69,7 @@ export default defineConfig({
 		},
 		integrated && {
 			name: "catalog-build",
+
 			buildStart() {
 				if (this.meta.watchMode) return;
 				this.emitFile({
@@ -119,7 +121,9 @@ export default defineConfig({
 					},
 				];
 			},
-			generateBundle() {
+			async generateBundle() {
+				for (const asset of await webArt())
+					this.emitFile({ type: "asset", ...asset });
 				this.emitFile({
 					type: "asset",
 					fileName: "catalog-build",

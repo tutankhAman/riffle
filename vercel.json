@@ -91,7 +91,7 @@
 	],
 	"headers": [
 		{
-			"source": "/assets/:file(.*-[A-Za-z0-9_-]{8}\\.(?:js|css|webp|jpg|svg|woff2|png))",
+			"source": "/assets/:file(.*-[A-Za-z0-9_-]{8}\\.(?:js|css|webp|avif|jpg|svg|woff2|png))",
 			"headers": [
 				{
 					"key": "Cache-Control",
