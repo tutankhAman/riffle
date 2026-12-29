@@ -1,4 +1,4 @@
-import variants from "./variants.json";
+import variants from "./variants.json" with { type: "json" };
 
 const cards = new Set<string>(variants.cards);
 const originalCovers = new Set<string>(variants.originalCovers);

@@ -1,3 +1,4 @@
+import { variantPath } from "../src/feed/variants";
 import { test, expect } from "@playwright/test";
 import art from "../src/feed/art.json" with { type: "json" };
 import speech from "../src/speech.json" with { type: "json" };
@@ -75,3 +76,39 @@ if (process.env.RIFFLE_VERIFY_MEDIA === "true") {
 		console.log("Verified R2 playback and artwork", counts);
 	});
 }
+
+test("all genre covers render when the public art Worker is unavailable", async ({
+	page,
+}) => {
+	await page.route(mediaOrigin + "/**", (route) => route.abort());
+	await page.goto("/");
+	const skip = page.getByRole("button", { name: "Skip tour" });
+	if (await skip.isVisible()) await skip.click();
+	await page.addLocatorHandler(skip, () => skip.click());
+	await page.getByRole("link", { name: "Profile", exact: true }).click();
+	await page.getByRole("link", { name: "Edit interests" }).click();
+	const images = page.locator(".genre-book img");
+	await expect(images).toHaveCount(24);
+	const widths = await images.evaluateAll(async (images) =>
+		Promise.all(
+			images.map(async (element) => {
+				const img = element as HTMLImageElement;
+				await img.decode();
+				return img.naturalWidth;
+			}),
+		),
+	);
+	expect(widths).toEqual(Array(24).fill(160));
+	const paths = Object.keys(art)
+		.flatMap((id) => [variantPath(id, "covers"), variantPath(id, "prints")])
+		.filter((path): path is string => !!path);
+	await page.evaluate(async (paths) => {
+		for (const path of paths) {
+			const img = new Image();
+			img.src = "/" + path;
+			await img.decode();
+			if (img.naturalWidth !== (path.endsWith(".avif") ? 400 : 160))
+				throw Error("Invalid preview " + path);
+		}
+	}, paths);
+});
