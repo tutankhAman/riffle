@@ -17,7 +17,7 @@
 		"local": "bash scripts/local.sh",
 		"dev": "bun scripts/catalog-sync.ts && bun --cwd apps/web run dev",
 		"build": "bun scripts/catalog-sync.ts && turbo run build",
-		"verify": "bun scripts/catalog-sync.ts && biome format . && bun run check:types && turbo run lint check test build && bun test deploy/media/index.test.js deploy/private/index.test.js",
+		"verify": "bun scripts/catalog-sync.ts && biome format . && bun run check:types && turbo run lint check test build && bun test deploy/catalog/index.test.js deploy/media/index.test.js deploy/private/index.test.js",
 		"e2e": "bun --cwd apps/web run e2e",
 		"db:migrate": "bun scripts/catalog-sync.ts && bun packages/db/src/manage.ts migrate",
 		"db:seed": "bun scripts/catalog-sync.ts && bun packages/db/src/manage.ts seed",
