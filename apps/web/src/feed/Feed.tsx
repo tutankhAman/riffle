@@ -29,11 +29,19 @@ import { landingIndex, resolveDrag } from "./gestures";
 const Recall = lazy(() =>
 	import("../recall/Recall").then((m) => ({ default: m.Recall })),
 );
+// Optional desktop panels may still be downloading when the reader goes offline.
+// Keep the card, navigation and queued saves available if either chunk fails.
 const DiscoverAside = lazy(() =>
-	import("./DiscoverAside").then((m) => ({ default: m.DiscoverAside })),
+	import("./DiscoverAside").then(
+		(m) => ({ default: m.DiscoverAside }),
+		() => ({ default: () => <></> }),
+	),
 );
 const BookDetails = lazy(() =>
-	import("./BookDetails").then((m) => ({ default: m.BookDetails })),
+	import("./BookDetails").then(
+		(m) => ({ default: m.BookDetails }),
+		() => ({ default: () => <></> }),
+	),
 );
 
 type FeedProps = {

@@ -343,3 +343,25 @@ test("a reload after a lost acknowledgement keeps the saved idea without a false
 	);
 	await expect(page.getByText("Keep server edits")).toHaveCount(0);
 });
+
+test("missing desktop panels leave the current card and Profile usable", async ({
+	page,
+}) => {
+	const failed = page.waitForEvent("requestfailed", (r) =>
+		r.url().includes("/assets/DiscoverAside-"),
+	);
+	await page.route("**/assets/DiscoverAside-*.js", (r) =>
+		r.abort("internetdisconnected"),
+	);
+	await page.goto("/discover/bell");
+	await failed;
+	await page.getByLabel("Save idea").click();
+	await expect(page.getByLabel("Save idea")).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await page.getByRole("link", { name: "Profile", exact: true }).click();
+	await expect(
+		page.getByRole("heading", { name: "Guest reader" }),
+	).toBeVisible();
+});
