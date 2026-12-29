@@ -2,7 +2,7 @@
 
 Built for the **Read More Books** track at the **Sarvam Year-End Hackathon**.
 
-**[Open Riffle](https://riffle.aamn.dev)** · **[Watch the demo on YouTube](https://youtu.be/UMfIdvUWmFc)** · [Try the walkthrough](#suggested-walkthrough) · [How Riffle uses Sarvam](#how-riffle-uses-sarvam)
+**[Open Riffle](https://riffle.aamn.dev)** · **[Watch the demo on YouTube](https://youtu.be/gRO1yzmWjs8)** · [Try the walkthrough](#suggested-walkthrough) · [How Riffle uses Sarvam](#how-riffle-uses-sarvam)
 
 Riffle is a web reader for discovering books through short, swipeable cards. Each card introduces an idea, links to the exact passage it came from and lets you continue reading the full book.
 

@@ -97,7 +97,7 @@ export default function JudgesPanel({
 					</button>
 				</div>
 				<a
-					href="https://youtu.be/UMfIdvUWmFc"
+					href="https://youtu.be/gRO1yzmWjs8"
 					target="_blank"
 					rel="noopener noreferrer"
 				>

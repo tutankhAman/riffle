@@ -34,7 +34,7 @@ test("Discover shows the judges guide on the card or under Zen", async ({
 		await expect(panel).toBeInViewport({ ratio: 1 });
 		await expect(
 			panel.getByRole("link", { name: /Watch the product demo/ }),
-		).toHaveAttribute("href", "https://youtu.be/UMfIdvUWmFc");
+		).toHaveAttribute("href", "https://youtu.be/gRO1yzmWjs8");
 		const icons = panel.locator("li img");
 		await expect(icons).toHaveCount(11);
 		await expect
