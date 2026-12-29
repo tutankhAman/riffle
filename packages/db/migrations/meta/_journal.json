@@ -120,6 +120,13 @@
 			"when": 1798400008000,
 			"tag": "0017_friend_discovery",
 			"breakpoints": true
+		},
+		{
+			"idx": 18,
+			"version": "7",
+			"when": 1798400009000,
+			"tag": "0018_catalog_revision",
+			"breakpoints": true
 		}
 	]
 }

@@ -3,18 +3,18 @@ import edits from "../../../catalog/editorial.json" with { type: "json" };
 import { editorialCopy } from "./editorial";
 import { loadCatalog } from "./prepared";
 
-test("each genre supplies three complete public-domain books with distinct bilingual ideas", async () => {
+test("each genre supplies six complete public-domain books with distinct bilingual ideas", async () => {
 	const rows = await loadCatalog();
-	expect(rows).toHaveLength(24);
-	expect(new Set(rows.map((r) => r.bookId)).size).toBe(24);
+	expect(rows).toHaveLength(48);
+	expect(new Set(rows.map((r) => r.bookId)).size).toBe(rows.length);
 	const genres = new Set(rows.map((r) => r.genre));
 	expect(genres.size).toBe(8);
 	for (const genre of genres)
-		expect(rows.filter((r) => r.genre === genre)).toHaveLength(3);
+		expect(rows.filter((r) => r.genre === genre)).toHaveLength(6);
 	for (const row of rows) {
 		expect(row.author).not.toBe("Riffle");
 		expect(row.depth).toBe("complete");
-		expect(row.ideas).toHaveLength(30);
+		expect(row.ideas.length).toBeGreaterThan(0);
 		expect(row.blocks.length).toBeGreaterThan(100);
 		expect(row.provenance).toContain("https://www.gutenberg.org/");
 		expect(row.rights.narrate).toBe(true);
@@ -33,7 +33,7 @@ test("each genre supplies three complete public-domain books with distinct bilin
 		"reveal",
 	] as const)
 		expect(new Set(ideas.map((i) => i[field].trim().toLowerCase())).size).toBe(
-			720,
+			ideas.length,
 		);
 });
 

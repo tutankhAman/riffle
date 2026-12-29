@@ -1,4 +1,6 @@
 import { inject } from "@vercel/analytics";
+import { conserve } from "./feed/buffer";
+import { startMetrics } from "./feed/metrics";
 import { AppBoundary, StartupError } from "./errors/Recovery";
 import { upgradeBookmark } from "./navigation";
 import { AppLoader } from "./AppLoader";
@@ -39,37 +41,66 @@ if (import.meta.env.PROD && import.meta.env.VITE_RIFFLE_CLOUD === "true") {
 		},
 	});
 }
+if (prepared) startMetrics();
 history.scrollRestoration = "manual";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root");
 const view = createRoot(root);
 view.render(<AppLoader />);
 async function start() {
-	const remote = live ? import("./account/remote") : null;
-	const guest = initialize();
-	if (prepared) {
-		try {
-			const { loadDirectory } = await import("./feed/prepared");
-			await loadDirectory();
-		} catch {
-			view.render(<StartupError catalog />);
+	// Identity lookup and public metadata can run together. Pending reader
+	// events must only replay after the catalog and local snapshot are ready.
+	const catalog = prepared
+		? import("./feed/prepared").then(async (module) => {
+				await module.loadDirectory();
+				return module.PreparedFeed;
+			})
+		: undefined;
+	const ready = Promise.all([initialize(), catalog]);
+	const identity = (async () => {
+		if (!live) return;
+		const opening = await window.riffleOpening;
+		if (opening && (opening === "returning" || "page" in opening)) {
+			// Listen for cross-tab changes without blocking the guest's first card.
+			if (typeof BroadcastChannel !== "undefined") {
+				const events = new BroadcastChannel("riffle-identity");
+				events.onmessage = ({ data }) => {
+					if (data?.type !== "library" && data?.type !== "photo")
+						location.reload();
+				};
+				window.addEventListener("riffle-account-ready", () => events.close(), {
+					once: true,
+				});
+			}
+			if (opening !== "returning" && !conserve()) {
+				// Validate future IndexedDB reads without competing for first paint.
+				window.setTimeout(() => {
+					if (!document.hidden)
+						void import("@riffle/core/librarySchema").catch(() => {});
+				}, 230);
+			}
 			return;
 		}
+		const { restore } = await import("./account/remote");
+		delete window.riffleOpening;
+		await restore(ready, opening?.user);
+	})();
+	try {
+		await Promise.all([ready, identity]);
+	} catch {
+		view.render(<StartupError catalog={prepared} />);
+		return;
 	}
-	await guest;
-	if (remote) {
-		const { restore } = await remote;
-		await restore();
-		// Keep sync controls available if a signed-in reader loses connectivity.
-		if (account?.owner)
-			await Promise.allSettled([
-				import("./account/Account"),
-				import("./reader/Preferences"),
-			]);
+	if (account?.owner) {
+		// Warm offline controls without delaying the first card.
+		void Promise.allSettled([
+			import("./account/Account"),
+			import("./reader/Preferences"),
+		]);
 	}
 	view.render(
 		<AppBoundary>
-			<App />
+			<App PreparedFeed={await catalog} />
 		</AppBoundary>,
 	);
 }

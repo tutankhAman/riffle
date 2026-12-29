@@ -81,6 +81,27 @@ test("source totals count each segment once and every public route rechecks prep
 		expect((await (await read(volume)).json()).blocks[0].text).toBe(
 			"An uncurated page.",
 		);
+		const compressed = await app.handle(
+			new Request(origin + "/v1/directory", {
+				headers: { "accept-encoding": "br, gzip" },
+			}),
+		);
+		expect(compressed.headers.get("content-encoding")).toBe("gzip");
+		expect(compressed.headers.get("vary")).toContain("Accept-Encoding");
+		expect(
+			JSON.parse(
+				new TextDecoder().decode(Bun.gunzipSync(await compressed.bytes())),
+			),
+		).toEqual(await (await read("directory")).json());
+		const tag = compressed.headers.get("etag")!;
+		expect(tag).toContain(compressed.headers.get("x-catalog-revision")!);
+		const validate = () =>
+			app.handle(
+				new Request(origin + "/v1/directory", {
+					headers: { "if-none-match": tag, "accept-encoding": "gzip" },
+				}),
+			);
+		expect((await validate()).status).toBe(304);
 		const rows = await directory(db, { ideas: [id + "-0"] });
 		const ordered = [id + "-2", id + "-1", id + "-0"];
 		expect(rows.map((r) => r.id)).toEqual(ordered);
@@ -101,6 +122,12 @@ test("source totals count each segment once and every public route rechecks prep
 			};
 			await db.update(manifests).set({ metadata }).where(where);
 			await hidden();
+			const refreshed = await validate();
+			expect(refreshed.status).toBe(200);
+			expect(refreshed.headers.get("etag")).not.toBe(tag);
+			expect(
+				new TextDecoder().decode(Bun.gunzipSync(await refreshed.bytes())),
+			).not.toContain(bookId);
 		}
 		await db.update(manifests).set({ metadata: stored.metadata }).where(where);
 		await db

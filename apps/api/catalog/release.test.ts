@@ -8,6 +8,9 @@ import { editorialCopy, opening } from "@riffle/db/editorial";
 import { LocalStore } from "@riffle/infrastructure";
 import { catalogClips, resolveClip } from "@riffle/media/jobs";
 import { release } from "@riffle/media/release";
+import positions from "../../../catalog/continuations.json" with {
+	type: "json",
+};
 import { audioRoutes } from "../src/audio";
 
 // Distinguishable structural fixtures catch cross-card and cross-language swaps.
@@ -28,7 +31,7 @@ test("all reviewed variants survive a batch restart and reach only their release
 	try {
 		const catalog = () => catalogClips(db);
 		const clips = await catalog();
-		expect(clips).toHaveLength(1440);
+		expect(clips).toHaveLength(Object.keys(positions).length * 2);
 		for (const clip of clips) {
 			const edit = editorialCopy(clip.idea);
 			const expected = clip.locale === "en" ? edit?.hook : edit?.hookHi;
@@ -38,7 +41,9 @@ test("all reviewed variants survive a batch restart and reach only their release
 					expect(clip.text).toBe(opening(clip.idea) + " " + expected);
 			} else if (expected) expect(clip.text).toBe(expected);
 		}
-		expect(new Set(clips.map((c) => c.idea)).size).toBe(720);
+		expect(new Set(clips.map((c) => c.idea)).size).toBe(
+			Object.keys(positions).length,
+		);
 		const origin = "http://127.0.0.1:4175";
 		const read = (clip: Clip) =>
 			new Request(origin + "/v1/audio/" + clip.idea + "/" + clip.locale);

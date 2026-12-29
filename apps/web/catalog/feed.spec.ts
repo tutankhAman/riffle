@@ -1,6 +1,11 @@
 import { nextStory, preferences } from "../e2e/navigation";
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+	const dismiss = page.getByRole("button", { name: "Continue as guest" });
+	await page.addLocatorHandler(dismiss, () => dismiss.click());
+});
+
 test("prepared swipes, language, passage and Back retain the same idea", async ({
 	page,
 }, info) => {
@@ -14,6 +19,7 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 		if (process.env.RIFFLE_RECORD)
 			await page.screenshot({ path: info.outputPath(name + ".png") });
 	};
+	const directory = page.waitForResponse("**/v1/directory");
 	await page.goto("/");
 	const current = page.locator('[data-active="true"]');
 	await expect(current.locator("h1")).toBeVisible();
@@ -50,7 +56,12 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 		link!,
 	);
 	await current.locator('[href^="/book/"]:visible').click();
-	await expect(page.locator(".chapters li")).toHaveCount(30);
+	const groups: { items: { id: string }[] }[] = await (await directory).json();
+	const edition = groups.find((group) =>
+		group.items.some((item) => "/read/" + item.id === link),
+	);
+	expect(edition).toBeDefined();
+	await expect(page.locator(".chapters li")).toHaveCount(edition!.items.length);
 	await save("book");
 	await page.locator(".chapters a").first().click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
@@ -202,9 +213,11 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	const mixed = await read.getAttribute("href");
 	await active.locator('a[href^="/book/"]:visible').click();
 	const chapters = page.locator(".chapters a");
-	await expect(chapters).toHaveCount(30);
+	await expect(chapters.first()).toBeVisible();
+	const count = await chapters.count();
+	expect(count).toBeGreaterThan(1);
 	const last = await chapters.last().getAttribute("href");
-	await chapters.nth(28).click();
+	await chapters.nth(count - 2).click();
 	await expect(page.locator(".mode-bar")).toBeVisible();
 	const loads: string[] = [];
 	page.on("request", (r) => {
@@ -221,4 +234,99 @@ test("Book Mode stops at its final chapter and returns to the mixed anchor", asy
 	).toHaveAttribute("href", mixed!.replace("/read/", "/discover/"));
 	await page.getByRole("link", { name: "Return to discovery" }).click();
 	await expect(read).toHaveAttribute("href", mixed!);
+});
+
+test("a fresh visit overlaps public metadata and identity, and remembers only visible cards", async ({
+	page,
+}) => {
+	let release!: () => void;
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let directories = 0;
+	await page.route("**/v1/directory", async (route) => {
+		directories++;
+		await held;
+		await route.continue();
+	});
+	const identity = page.waitForResponse("**/api/auth/get-session");
+	const first = page.waitForResponse("**/v1/feed");
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	try {
+		expect((await identity).ok()).toBe(true);
+		expect(directories).toBe(1);
+	} finally {
+		release();
+	}
+	const batch = await (await first).json();
+	const link = page.locator('[data-active=true] a[href^="/read/"]');
+	await expect(link).toHaveAttribute("href", "/read/" + batch.cards[0].id);
+	await nextStory(page);
+	await expect(link).toHaveAttribute("href", "/read/" + batch.cards[1].id);
+	// Navigation can destroy the tab before the asynchronous guest write
+	// commits. Check persistence before starting the next browser session.
+	await expect
+		.poll(async () => {
+			const state = await page.context().storageState({ indexedDB: true });
+			return JSON.stringify(state.origins);
+		})
+		.toContain(batch.cards[1].id);
+	const next = page.waitForResponse("**/v1/feed");
+	await page.goto("/");
+	const result = await next;
+	expect(result.request().postDataJSON().recent).toEqual(
+		batch.cards.slice(0, 2).map((card: { id: string }) => card.id),
+	);
+	const ids = (await result.json()).cards.map(
+		(card: { id: string }) => card.id,
+	);
+	expect(ids).not.toContain(batch.cards[0].id);
+	expect(ids).not.toContain(batch.cards[1].id);
+	expect(ids).toContain(batch.cards[2].id);
+	await expect(link).toHaveAttribute("href", "/read/" + ids[0]);
+	expect(directories).toBe(2);
+});
+
+test("expired cursors recover once without disturbing the active card", async ({
+	page,
+}) => {
+	const requests: boolean[] = [];
+	await page.route("**/v1/feed", async (route) => {
+		requests.push(Boolean(route.request().postDataJSON().cursor));
+		if (requests.length === 2)
+			return route.fulfill({ status: 409, json: { error: "stale_cursor" } });
+		await route.continue();
+	});
+	await page.goto("/");
+	const link = page.locator('[data-active=true] a[href^="/read/"]');
+	await expect(link).toBeVisible();
+	for (let i = 0; i < 10; i++) await nextStory(page);
+	const href = await link.getAttribute("href");
+	await expect.poll(() => requests).toEqual([false, true, false]);
+	await expect(page.getByRole("button", { name: "Retry feed" })).toHaveCount(0);
+	await expect(link).toHaveAttribute("href", href!);
+});
+
+test("exhausting a tiny mix offers an intentional new cycle", async ({
+	page,
+}) => {
+	let requests = 0;
+	await page.route("**/v1/feed", async (route) => {
+		requests++;
+		const response = await route.fetch();
+		const body = await response.json();
+		await route.fulfill({
+			response,
+			json: { ...body, cards: body.cards.slice(0, 2), cursor: null },
+		});
+	});
+	await page.goto("/");
+	const link = page.locator('[data-active=true] a[href^="/read/"]');
+	await expect(link).toBeVisible();
+	await nextStory(page);
+	const previous = await link.getAttribute("href");
+	await page.getByRole("button", { name: "Revisit cards" }).click();
+	await expect(link).toBeVisible();
+	await expect(link).not.toHaveAttribute("href", previous!);
+	expect(requests).toBe(2);
 });

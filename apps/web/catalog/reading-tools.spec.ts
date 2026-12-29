@@ -139,7 +139,7 @@ test("single-block selection preserves native copy and every comparison keeps th
 test("a missing comparison recording leaves the translated passage readable", async ({
 	page,
 }) => {
-	await page.route("**/assets/hi-*.mp3", (route) =>
+	await page.route("**/public-audio/comparisons/hi-*.mp3", (route) =>
 		route.fulfill({ status: 404 }),
 	);
 	await page.goto(start);

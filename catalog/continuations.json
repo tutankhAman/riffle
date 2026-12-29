@@ -2878,5 +2878,969 @@
 	"how-to-live-on-24-hours-a-day-v1-30": {
 		"block": 149,
 		"offset": 0
+	},
+	"frankenstein-v1-1": {
+		"block": 17,
+		"offset": 258
+	},
+	"frankenstein-v1-2": {
+		"block": 50,
+		"offset": 0
+	},
+	"frankenstein-v1-3": {
+		"block": 145,
+		"offset": 250
+	},
+	"frankenstein-v1-4": {
+		"block": 154,
+		"offset": 477
+	},
+	"frankenstein-v1-5": {
+		"block": 241,
+		"offset": 441
+	},
+	"frankenstein-v1-6": {
+		"block": 334,
+		"offset": 258
+	},
+	"frankenstein-v1-7": {
+		"block": 334,
+		"offset": 356
+	},
+	"frankenstein-v1-8": {
+		"block": 346,
+		"offset": 966
+	},
+	"frankenstein-v1-9": {
+		"block": 436,
+		"offset": 459
+	},
+	"frankenstein-v1-10": {
+		"block": 505,
+		"offset": 117
+	},
+	"frankenstein-v1-11": {
+		"block": 579,
+		"offset": 429
+	},
+	"frankenstein-v1-12": {
+		"block": 590,
+		"offset": 316
+	},
+	"frankenstein-v1-13": {
+		"block": 594,
+		"offset": 0
+	},
+	"the-invisible-man-v1-1": {
+		"block": 12,
+		"offset": 776
+	},
+	"the-invisible-man-v1-2": {
+		"block": 88,
+		"offset": 130
+	},
+	"the-invisible-man-v1-3": {
+		"block": 143,
+		"offset": 237
+	},
+	"the-invisible-man-v1-4": {
+		"block": 151,
+		"offset": 0
+	},
+	"the-invisible-man-v1-5": {
+		"block": 156,
+		"offset": 0
+	},
+	"the-invisible-man-v1-6": {
+		"block": 414,
+		"offset": 383
+	},
+	"the-invisible-man-v1-7": {
+		"block": 638,
+		"offset": 0
+	},
+	"the-invisible-man-v1-8": {
+		"block": 643,
+		"offset": 0
+	},
+	"the-invisible-man-v1-9": {
+		"block": 781,
+		"offset": 116
+	},
+	"the-invisible-man-v1-10": {
+		"block": 890,
+		"offset": 221
+	},
+	"the-invisible-man-v1-11": {
+		"block": 943,
+		"offset": 210
+	},
+	"the-hungry-stones-and-other-stories-v1-1": {
+		"block": 8,
+		"offset": 79
+	},
+	"the-hungry-stones-and-other-stories-v1-2": {
+		"block": 13,
+		"offset": 0
+	},
+	"the-hungry-stones-and-other-stories-v1-3": {
+		"block": 20,
+		"offset": 156
+	},
+	"the-hungry-stones-and-other-stories-v1-4": {
+		"block": 122,
+		"offset": 148
+	},
+	"the-hungry-stones-and-other-stories-v1-5": {
+		"block": 326,
+		"offset": 411
+	},
+	"the-hungry-stones-and-other-stories-v1-6": {
+		"block": 500,
+		"offset": 631
+	},
+	"the-hungry-stones-and-other-stories-v1-7": {
+		"block": 709,
+		"offset": 0
+	},
+	"the-hungry-stones-and-other-stories-v1-8": {
+		"block": 729,
+		"offset": 409
+	},
+	"the-hungry-stones-and-other-stories-v1-9": {
+		"block": 926,
+		"offset": 494
+	},
+	"the-hungry-stones-and-other-stories-v1-10": {
+		"block": 932,
+		"offset": 300
+	},
+	"the-moonstone-v1-1": {
+		"block": 20,
+		"offset": 316
+	},
+	"the-moonstone-v1-2": {
+		"block": 124,
+		"offset": 335
+	},
+	"the-moonstone-v1-3": {
+		"block": 175,
+		"offset": 481
+	},
+	"the-moonstone-v1-4": {
+		"block": 203,
+		"offset": 0
+	},
+	"the-moonstone-v1-5": {
+		"block": 382,
+		"offset": 174
+	},
+	"the-moonstone-v1-6": {
+		"block": 482,
+		"offset": 0
+	},
+	"the-moonstone-v1-7": {
+		"block": 539,
+		"offset": 567
+	},
+	"the-moonstone-v1-8": {
+		"block": 762,
+		"offset": 0
+	},
+	"the-moonstone-v1-9": {
+		"block": 1064,
+		"offset": 294
+	},
+	"the-moonstone-v1-10": {
+		"block": 1250,
+		"offset": 767
+	},
+	"the-moonstone-v1-11": {
+		"block": 2554,
+		"offset": 0
+	},
+	"the-moonstone-v1-12": {
+		"block": 2890,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-1": {
+		"block": 17,
+		"offset": 201
+	},
+	"the-mystery-of-the-yellow-room-v1-2": {
+		"block": 36,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-3": {
+		"block": 179,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-4": {
+		"block": 506,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-5": {
+		"block": 559,
+		"offset": 270
+	},
+	"the-mystery-of-the-yellow-room-v1-6": {
+		"block": 1255,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-7": {
+		"block": 1428,
+		"offset": 0
+	},
+	"the-mystery-of-the-yellow-room-v1-8": {
+		"block": 1594,
+		"offset": 98
+	},
+	"the-red-house-mystery-v1-1": {
+		"block": 11,
+		"offset": 604
+	},
+	"the-red-house-mystery-v1-2": {
+		"block": 230,
+		"offset": 491
+	},
+	"the-red-house-mystery-v1-3": {
+		"block": 556,
+		"offset": 92
+	},
+	"the-red-house-mystery-v1-4": {
+		"block": 708,
+		"offset": 0
+	},
+	"the-red-house-mystery-v1-5": {
+		"block": 926,
+		"offset": 0
+	},
+	"the-red-house-mystery-v1-6": {
+		"block": 1042,
+		"offset": 421
+	},
+	"the-red-house-mystery-v1-7": {
+		"block": 1315,
+		"offset": 586
+	},
+	"the-red-house-mystery-v1-8": {
+		"block": 1582,
+		"offset": 0
+	},
+	"the-red-house-mystery-v1-9": {
+		"block": 1846,
+		"offset": 0
+	},
+	"the-red-house-mystery-v1-10": {
+		"block": 2225,
+		"offset": 242
+	},
+	"the-home-and-the-world-v1-1": {
+		"block": 20,
+		"offset": 104
+	},
+	"the-home-and-the-world-v1-2": {
+		"block": 71,
+		"offset": 141
+	},
+	"the-home-and-the-world-v1-3": {
+		"block": 91,
+		"offset": 120
+	},
+	"the-home-and-the-world-v1-4": {
+		"block": 220,
+		"offset": 583
+	},
+	"the-home-and-the-world-v1-5": {
+		"block": 224,
+		"offset": 176
+	},
+	"the-home-and-the-world-v1-6": {
+		"block": 317,
+		"offset": 291
+	},
+	"the-home-and-the-world-v1-7": {
+		"block": 520,
+		"offset": 272
+	},
+	"the-home-and-the-world-v1-8": {
+		"block": 679,
+		"offset": 109
+	},
+	"the-home-and-the-world-v1-9": {
+		"block": 966,
+		"offset": 0
+	},
+	"the-home-and-the-world-v1-10": {
+		"block": 1094,
+		"offset": 0
+	},
+	"the-home-and-the-world-v1-11": {
+		"block": 1333,
+		"offset": 328
+	},
+	"far-from-the-madding-crowd-v1-1": {
+		"block": 177,
+		"offset": 0
+	},
+	"far-from-the-madding-crowd-v1-2": {
+		"block": 215,
+		"offset": 0
+	},
+	"far-from-the-madding-crowd-v1-3": {
+		"block": 241,
+		"offset": 324
+	},
+	"far-from-the-madding-crowd-v1-4": {
+		"block": 1076,
+		"offset": 0
+	},
+	"far-from-the-madding-crowd-v1-5": {
+		"block": 1099,
+		"offset": 0
+	},
+	"far-from-the-madding-crowd-v1-6": {
+		"block": 1526,
+		"offset": 0
+	},
+	"far-from-the-madding-crowd-v1-7": {
+		"block": 1555,
+		"offset": 126
+	},
+	"far-from-the-madding-crowd-v1-8": {
+		"block": 2598,
+		"offset": 204
+	},
+	"far-from-the-madding-crowd-v1-9": {
+		"block": 2997,
+		"offset": 167
+	},
+	"far-from-the-madding-crowd-v1-10": {
+		"block": 3197,
+		"offset": 0
+	},
+	"daddy-long-legs-v1-1": {
+		"block": 2,
+		"offset": 106
+	},
+	"daddy-long-legs-v1-2": {
+		"block": 12,
+		"offset": 596
+	},
+	"daddy-long-legs-v1-3": {
+		"block": 18,
+		"offset": 0
+	},
+	"daddy-long-legs-v1-4": {
+		"block": 34,
+		"offset": 341
+	},
+	"daddy-long-legs-v1-5": {
+		"block": 94,
+		"offset": 158
+	},
+	"daddy-long-legs-v1-6": {
+		"block": 402,
+		"offset": 272
+	},
+	"daddy-long-legs-v1-7": {
+		"block": 461,
+		"offset": 135
+	},
+	"daddy-long-legs-v1-8": {
+		"block": 729,
+		"offset": 0
+	},
+	"daddy-long-legs-v1-9": {
+		"block": 740,
+		"offset": 187
+	},
+	"daddy-long-legs-v1-10": {
+		"block": 806,
+		"offset": 0
+	},
+	"daddy-long-legs-v1-11": {
+		"block": 992,
+		"offset": 314
+	},
+	"the-dhammapada-v1-1": {
+		"block": 3,
+		"offset": 0
+	},
+	"the-dhammapada-v1-2": {
+		"block": 33,
+		"offset": 0
+	},
+	"the-dhammapada-v1-3": {
+		"block": 48,
+		"offset": 0
+	},
+	"the-dhammapada-v1-4": {
+		"block": 49,
+		"offset": 0
+	},
+	"the-dhammapada-v1-5": {
+		"block": 80,
+		"offset": 0
+	},
+	"the-dhammapada-v1-6": {
+		"block": 101,
+		"offset": 0
+	},
+	"the-dhammapada-v1-7": {
+		"block": 119,
+		"offset": 0
+	},
+	"the-dhammapada-v1-8": {
+		"block": 126,
+		"offset": 0
+	},
+	"the-dhammapada-v1-9": {
+		"block": 170,
+		"offset": 0
+	},
+	"the-dhammapada-v1-10": {
+		"block": 210,
+		"offset": 0
+	},
+	"the-dhammapada-v1-11": {
+		"block": 305,
+		"offset": 102
+	},
+	"on-liberty-v1-1": {
+		"block": 33,
+		"offset": 628
+	},
+	"on-liberty-v1-2": {
+		"block": 34,
+		"offset": 0
+	},
+	"on-liberty-v1-3": {
+		"block": 54,
+		"offset": 480
+	},
+	"on-liberty-v1-4": {
+		"block": 57,
+		"offset": 510
+	},
+	"on-liberty-v1-5": {
+		"block": 126,
+		"offset": 208
+	},
+	"on-liberty-v1-6": {
+		"block": 144,
+		"offset": 0
+	},
+	"on-liberty-v1-7": {
+		"block": 240,
+		"offset": 314
+	},
+	"on-liberty-v1-8": {
+		"block": 280,
+		"offset": 0
+	},
+	"on-liberty-v1-9": {
+		"block": 361,
+		"offset": 361
+	},
+	"on-liberty-v1-10": {
+		"block": 400,
+		"offset": 495
+	},
+	"apology-v1-1": {
+		"block": 3,
+		"offset": 0
+	},
+	"apology-v1-2": {
+		"block": 43,
+		"offset": 114
+	},
+	"apology-v1-3": {
+		"block": 61,
+		"offset": 89
+	},
+	"apology-v1-4": {
+		"block": 69,
+		"offset": 123
+	},
+	"apology-v1-5": {
+		"block": 78,
+		"offset": 632
+	},
+	"apology-v1-6": {
+		"block": 81,
+		"offset": 522
+	},
+	"apology-v1-7": {
+		"block": 101,
+		"offset": 120
+	},
+	"apology-v1-8": {
+		"block": 103,
+		"offset": 144
+	},
+	"apology-v1-9": {
+		"block": 108,
+		"offset": 153
+	},
+	"apology-v1-10": {
+		"block": 112,
+		"offset": 543
+	},
+	"dream-psychology-v1-1": {
+		"block": 18,
+		"offset": 418
+	},
+	"dream-psychology-v1-2": {
+		"block": 35,
+		"offset": 393
+	},
+	"dream-psychology-v1-3": {
+		"block": 43,
+		"offset": 343
+	},
+	"dream-psychology-v1-4": {
+		"block": 92,
+		"offset": 178
+	},
+	"dream-psychology-v1-5": {
+		"block": 124,
+		"offset": 105
+	},
+	"dream-psychology-v1-6": {
+		"block": 130,
+		"offset": 414
+	},
+	"dream-psychology-v1-7": {
+		"block": 310,
+		"offset": 583
+	},
+	"dream-psychology-v1-8": {
+		"block": 418,
+		"offset": 0
+	},
+	"how-we-think-v1-1": {
+		"block": 28,
+		"offset": 113
+	},
+	"how-we-think-v1-2": {
+		"block": 76,
+		"offset": 663
+	},
+	"how-we-think-v1-3": {
+		"block": 80,
+		"offset": 130
+	},
+	"how-we-think-v1-4": {
+		"block": 201,
+		"offset": 0
+	},
+	"how-we-think-v1-5": {
+		"block": 386,
+		"offset": 0
+	},
+	"how-we-think-v1-6": {
+		"block": 415,
+		"offset": 57
+	},
+	"how-we-think-v1-7": {
+		"block": 482,
+		"offset": 284
+	},
+	"how-we-think-v1-8": {
+		"block": 493,
+		"offset": 565
+	},
+	"how-we-think-v1-9": {
+		"block": 550,
+		"offset": 110
+	},
+	"psychology-and-industrial-efficiency-v1-1": {
+		"block": 106,
+		"offset": 342
+	},
+	"psychology-and-industrial-efficiency-v1-2": {
+		"block": 142,
+		"offset": 0
+	},
+	"psychology-and-industrial-efficiency-v1-3": {
+		"block": 299,
+		"offset": 180
+	},
+	"psychology-and-industrial-efficiency-v1-4": {
+		"block": 361,
+		"offset": 186
+	},
+	"psychology-and-industrial-efficiency-v1-5": {
+		"block": 469,
+		"offset": 344
+	},
+	"psychology-and-industrial-efficiency-v1-6": {
+		"block": 472,
+		"offset": 531
+	},
+	"psychology-and-industrial-efficiency-v1-7": {
+		"block": 500,
+		"offset": 237
+	},
+	"the-human-machine-v1-1": {
+		"block": 6,
+		"offset": 55
+	},
+	"the-human-machine-v1-2": {
+		"block": 29,
+		"offset": 0
+	},
+	"the-human-machine-v1-3": {
+		"block": 39,
+		"offset": 144
+	},
+	"the-human-machine-v1-4": {
+		"block": 60,
+		"offset": 264
+	},
+	"the-human-machine-v1-5": {
+		"block": 62,
+		"offset": 0
+	},
+	"the-human-machine-v1-6": {
+		"block": 69,
+		"offset": 469
+	},
+	"the-human-machine-v1-7": {
+		"block": 86,
+		"offset": 559
+	},
+	"the-human-machine-v1-8": {
+		"block": 176,
+		"offset": 270
+	},
+	"self-help-v1-1": {
+		"block": 77,
+		"offset": 165
+	},
+	"self-help-v1-2": {
+		"block": 217,
+		"offset": 0
+	},
+	"self-help-v1-3": {
+		"block": 353,
+		"offset": 276
+	},
+	"self-help-v1-4": {
+		"block": 440,
+		"offset": 0
+	},
+	"self-help-v1-5": {
+		"block": 725,
+		"offset": 0
+	},
+	"self-help-v1-6": {
+		"block": 864,
+		"offset": 638
+	},
+	"self-help-v1-7": {
+		"block": 936,
+		"offset": 346
+	},
+	"self-help-v1-8": {
+		"block": 952,
+		"offset": 210
+	},
+	"self-help-v1-9": {
+		"block": 1077,
+		"offset": 232
+	},
+	"up-from-slavery-v1-1": {
+		"block": 4,
+		"offset": 264
+	},
+	"up-from-slavery-v1-2": {
+		"block": 50,
+		"offset": 0
+	},
+	"up-from-slavery-v1-3": {
+		"block": 57,
+		"offset": 591
+	},
+	"up-from-slavery-v1-4": {
+		"block": 60,
+		"offset": 155
+	},
+	"up-from-slavery-v1-5": {
+		"block": 71,
+		"offset": 0
+	},
+	"up-from-slavery-v1-6": {
+		"block": 94,
+		"offset": 105
+	},
+	"up-from-slavery-v1-7": {
+		"block": 226,
+		"offset": 357
+	},
+	"up-from-slavery-v1-8": {
+		"block": 277,
+		"offset": 651
+	},
+	"up-from-slavery-v1-9": {
+		"block": 289,
+		"offset": 224
+	},
+	"up-from-slavery-v1-10": {
+		"block": 354,
+		"offset": 0
+	},
+	"up-from-slavery-v1-11": {
+		"block": 390,
+		"offset": 292
+	},
+	"the-art-of-war-v1-1": {
+		"block": 35,
+		"offset": 0
+	},
+	"the-art-of-war-v1-2": {
+		"block": 40,
+		"offset": 66
+	},
+	"the-art-of-war-v1-3": {
+		"block": 66,
+		"offset": 0
+	},
+	"the-art-of-war-v1-4": {
+		"block": 92,
+		"offset": 0
+	},
+	"the-art-of-war-v1-5": {
+		"block": 147,
+		"offset": 114
+	},
+	"the-art-of-war-v1-6": {
+		"block": 177,
+		"offset": 0
+	},
+	"the-art-of-war-v1-7": {
+		"block": 208,
+		"offset": 0
+	},
+	"the-art-of-war-v1-8": {
+		"block": 231,
+		"offset": 223
+	},
+	"the-art-of-war-v1-9": {
+		"block": 307,
+		"offset": 0
+	},
+	"the-art-of-war-v1-10": {
+		"block": 549,
+		"offset": 0
+	},
+	"the-art-of-war-v1-11": {
+		"block": 555,
+		"offset": 0
+	},
+	"the-art-of-war-v1-12": {
+		"block": 681,
+		"offset": 0
+	},
+	"my-life-and-work-v1-1": {
+		"block": 59,
+		"offset": 385
+	},
+	"my-life-and-work-v1-2": {
+		"block": 110,
+		"offset": 131
+	},
+	"my-life-and-work-v1-3": {
+		"block": 228,
+		"offset": 0
+	},
+	"my-life-and-work-v1-4": {
+		"block": 258,
+		"offset": 515
+	},
+	"my-life-and-work-v1-5": {
+		"block": 258,
+		"offset": 618
+	},
+	"my-life-and-work-v1-6": {
+		"block": 282,
+		"offset": 71
+	},
+	"my-life-and-work-v1-7": {
+		"block": 368,
+		"offset": 833
+	},
+	"my-life-and-work-v1-8": {
+		"block": 408,
+		"offset": 370
+	},
+	"my-life-and-work-v1-9": {
+		"block": 508,
+		"offset": 135
+	},
+	"my-life-and-work-v1-10": {
+		"block": 669,
+		"offset": 219
+	},
+	"lombard-street-v1-1": {
+		"block": 32,
+		"offset": 283
+	},
+	"lombard-street-v1-2": {
+		"block": 76,
+		"offset": 0
+	},
+	"lombard-street-v1-3": {
+		"block": 97,
+		"offset": 625
+	},
+	"lombard-street-v1-4": {
+		"block": 118,
+		"offset": 0
+	},
+	"lombard-street-v1-5": {
+		"block": 172,
+		"offset": 754
+	},
+	"lombard-street-v1-6": {
+		"block": 310,
+		"offset": 596
+	},
+	"lombard-street-v1-7": {
+		"block": 382,
+		"offset": 608
+	},
+	"lombard-street-v1-8": {
+		"block": 529,
+		"offset": 0
+	},
+	"the-voyage-of-the-beagle-v1-1": {
+		"block": 22,
+		"offset": 172
+	},
+	"the-voyage-of-the-beagle-v1-2": {
+		"block": 23,
+		"offset": 0
+	},
+	"the-voyage-of-the-beagle-v1-3": {
+		"block": 113,
+		"offset": 299
+	},
+	"the-voyage-of-the-beagle-v1-4": {
+		"block": 223,
+		"offset": 0
+	},
+	"the-voyage-of-the-beagle-v1-5": {
+		"block": 472,
+		"offset": 670
+	},
+	"the-voyage-of-the-beagle-v1-6": {
+		"block": 929,
+		"offset": 0
+	},
+	"the-voyage-of-the-beagle-v1-7": {
+		"block": 982,
+		"offset": 558
+	},
+	"the-voyage-of-the-beagle-v1-8": {
+		"block": 1104,
+		"offset": 0
+	},
+	"the-voyage-of-the-beagle-v1-9": {
+		"block": 1225,
+		"offset": 241
+	},
+	"the-voyage-of-the-beagle-v1-10": {
+		"block": 1234,
+		"offset": 318
+	},
+	"the-voyage-of-the-beagle-v1-11": {
+		"block": 1479,
+		"offset": 272
+	},
+	"the-voyage-of-the-beagle-v1-12": {
+		"block": 1619,
+		"offset": 150
+	},
+	"the-voyage-of-the-beagle-v1-13": {
+		"block": 1625,
+		"offset": 109
+	},
+	"response-in-the-living-and-non-living-v1-1": {
+		"block": 6,
+		"offset": 774
+	},
+	"response-in-the-living-and-non-living-v1-2": {
+		"block": 145,
+		"offset": 194
+	},
+	"response-in-the-living-and-non-living-v1-3": {
+		"block": 225,
+		"offset": 888
+	},
+	"response-in-the-living-and-non-living-v1-4": {
+		"block": 287,
+		"offset": 0
+	},
+	"response-in-the-living-and-non-living-v1-5": {
+		"block": 343,
+		"offset": 450
+	},
+	"response-in-the-living-and-non-living-v1-6": {
+		"block": 382,
+		"offset": 107
+	},
+	"response-in-the-living-and-non-living-v1-7": {
+		"block": 384,
+		"offset": 534
+	},
+	"response-in-the-living-and-non-living-v1-8": {
+		"block": 435,
+		"offset": 0
+	},
+	"response-in-the-living-and-non-living-v1-9": {
+		"block": 753,
+		"offset": 398
+	},
+	"the-life-of-the-spider-v1-1": {
+		"block": 0,
+		"offset": 129
+	},
+	"the-life-of-the-spider-v1-2": {
+		"block": 39,
+		"offset": 838
+	},
+	"the-life-of-the-spider-v1-3": {
+		"block": 51,
+		"offset": 487
+	},
+	"the-life-of-the-spider-v1-4": {
+		"block": 66,
+		"offset": 436
+	},
+	"the-life-of-the-spider-v1-5": {
+		"block": 126,
+		"offset": 311
+	},
+	"the-life-of-the-spider-v1-6": {
+		"block": 175,
+		"offset": 0
+	},
+	"the-life-of-the-spider-v1-7": {
+		"block": 259,
+		"offset": 141
+	},
+	"the-life-of-the-spider-v1-8": {
+		"block": 550,
+		"offset": 97
+	},
+	"the-life-of-the-spider-v1-9": {
+		"block": 551,
+		"offset": 0
+	},
+	"the-life-of-the-spider-v1-10": {
+		"block": 600,
+		"offset": 102
 	}
 }

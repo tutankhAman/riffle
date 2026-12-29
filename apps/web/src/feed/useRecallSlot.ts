@@ -1,7 +1,7 @@
 import { isPrepared, type Story } from "@riffle/core/catalog";
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "../library/session";
-import { due, nextReview } from "../recall/model";
+import { due, nextReview } from "../recall/schedule";
 
 export type RecallSlot = { id: string; recallStory: Story };
 

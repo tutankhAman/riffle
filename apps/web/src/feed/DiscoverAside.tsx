@@ -2,7 +2,7 @@ import { allStories, isPrepared, type Story } from "@riffle/core/catalog";
 import { dayKey, summary } from "@riffle/core/library";
 import { Bookmark, Clock3, Flame } from "lucide-react";
 import { useState } from "react";
-import { uniqueBooks } from "../library/Library";
+import { uniqueBooks } from "../library/targets";
 import { useSession } from "../library/session";
 import { coverUrl } from "./covers";
 

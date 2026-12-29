@@ -1,7 +1,7 @@
 import { username, validUsername } from "@riffle/core/username";
 import { Camera, Check, Copy, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Portrait } from "../profile/Profile";
+import { Portrait } from "../profile/Portrait";
 import type { SocialProfile } from "../profile/useSocialProfile";
 import { account } from "./port";
 import { Remote, UsernameTaken } from "./remote";

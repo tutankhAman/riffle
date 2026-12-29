@@ -37,9 +37,7 @@ import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
-import { LibraryView } from "./library/Library";
-import { ForYou } from "./for-you/ForYou";
-import { ReadingStats } from "./profile/ReadingStats";
+
 import {
 	discoverLanguage,
 	languagePreference,
@@ -47,21 +45,46 @@ import {
 	narrationLocales,
 } from "@riffle/core/languages";
 import { useSocialProfile } from "./profile/useSocialProfile";
-import { Portrait, Profile, ReadingSettings } from "./profile/Profile";
+
 import { finishWelcome } from "./onboarding/enterDiscover";
-import { Tastes } from "./onboarding/Tastes";
 import { useActivity } from "./library/useActivity";
 import { useSession, update } from "./library/session";
 import { toggle, rank, defaults, type Taste } from "@riffle/core/library";
-import { BookDetail } from "./reader/BookDetail";
-import { Source } from "./reader/Source";
+
 import { rememberMode } from "./reader/positions";
-import { Reader } from "./reader/Reader";
 
 import { goTo, back, openLink, parseRoute, useRoutePath } from "./navigation";
-import type { Selection } from "./feed/prepared";
-const PreparedFeed = lazy(() =>
-	import("./feed/prepared").then((m) => ({ default: m.PreparedFeed })),
+import type { PreparedFeed as CatalogFeed, Selection } from "./feed/prepared";
+import { Portrait } from "./profile/Portrait";
+const Tastes = lazy(() =>
+	import("./onboarding/Tastes").then((m) => ({ default: m.Tastes })),
+);
+const LibraryView = lazy(() =>
+	import("./library/Library").then((m) => ({ default: m.LibraryView })),
+);
+const Reader = lazy(() =>
+	import("./reader/Reader").then((m) => ({ default: m.Reader })),
+);
+const Source = lazy(() =>
+	import("./reader/Source").then((m) => ({ default: m.Source })),
+);
+const BookDetail = lazy(() =>
+	import("./reader/BookDetail").then((m) => ({ default: m.BookDetail })),
+);
+
+const Profile = lazy(() =>
+	import("./profile/Profile").then((m) => ({ default: m.Profile })),
+);
+const ReadingSettings = lazy(() =>
+	import("./reader/Preferences").then((m) => ({
+		default: m.ProfileReadingSettings,
+	})),
+);
+const ForYou = lazy(() =>
+	import("./for-you/ForYou").then((m) => ({ default: m.ForYou })),
+);
+const ReadingStats = lazy(() =>
+	import("./profile/ReadingStats").then((m) => ({ default: m.ReadingStats })),
 );
 const Login = lazy(() => import("./account/Login"));
 const Imports = lazy(() => import("./library/Imports"));
@@ -95,7 +118,11 @@ function usesArrowKeys(target: EventTarget | null) {
 			))
 	);
 }
-export function App() {
+export function App({
+	PreparedFeed,
+}: {
+	PreparedFeed: typeof CatalogFeed | undefined;
+}) {
 	// The feed shell unmounts while a requested passage is being authorized.
 	useEffect(() => {
 		function leavePassage(event: KeyboardEvent) {
@@ -130,14 +157,16 @@ export function App() {
 	if (welcome) {
 		return (
 			<main className="welcome" tabIndex={-1}>
-				<Tastes
-					first
-					welcome
-					reader={account}
-					taste={data.taste}
-					stories={prepared ? [] : editorial}
-					apply={(taste, { skip }) => void finishWelcome(taste, skip)}
-				/>
+				<Suspense fallback={<AppLoader />}>
+					<Tastes
+						first
+						welcome
+						reader={account}
+						taste={data.taste}
+						stories={prepared ? [] : editorial}
+						apply={(taste, { skip }) => void finishWelcome(taste, skip)}
+					/>
+				</Suspense>
 			</main>
 		);
 	}
@@ -146,15 +175,15 @@ export function App() {
 			{error && (
 				<div role="alert">Changes may not persist. Check browser storage.</div>
 			)}
-			{prepared ? (
-				<Suspense fallback={<AppLoader />}>
+			<Suspense fallback={<AppLoader />}>
+				{PreparedFeed ? (
 					<PreparedFeed key={owner}>
 						{(selection) => <Shell selection={selection} />}
 					</PreparedFeed>
-				</Suspense>
-			) : (
-				<Shell key={owner} />
-			)}
+				) : (
+					<Shell key={owner} />
+				)}
+			</Suspense>
 		</>
 	);
 }
@@ -246,6 +275,7 @@ function Shell({ selection }: { selection?: Selection }) {
 		if (mode) rememberMode(mode).catch(() => setPositionError(true));
 	}, [mode]);
 	const [positionError, setPositionError] = useState(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Restore focus and scroll for URL changes within the same story.
 	useLayoutEffect(() => {
 		if (page === "discover" && story)
 			history.replaceState({ ...history.state, mixed: story.id }, "");
@@ -668,6 +698,14 @@ function Shell({ selection }: { selection?: Selection }) {
 							feed={feed}
 							state={mode ? "ready" : mixedFeed.state}
 							retry={mixedFeed.retry}
+							{...(selection && !mode && feed.length > 1
+								? {
+										revisit: () => {
+											goTo("/discover", true);
+											selection.restart();
+										},
+									}
+								: {})}
 							index={index}
 							likes={likes}
 							saved={saved}

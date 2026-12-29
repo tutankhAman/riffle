@@ -26,7 +26,12 @@ const integrated = process.env.VITE_RIFFLE_CATALOG === "true";
 if (integrated && process.env.VITE_RIFFLE_LIVE !== "true")
 	throw Error("Catalog builds require the live API");
 export default defineConfig({
-	build: { rollupOptions: { input: ["index.html", "404.html"] } },
+	build: {
+		assetsInlineLimit(path) {
+			if (path.includes("/feed/thumbs/")) return false;
+		},
+		rollupOptions: { input: ["index.html", "404.html"] },
+	},
 	publicDir: integrated ? false : "public",
 	server: { proxy },
 	preview: { proxy },
@@ -63,6 +68,57 @@ export default defineConfig({
 		},
 		integrated && {
 			name: "catalog-build",
+			buildStart() {
+				if (this.meta.watchMode) return;
+				this.emitFile({
+					type: "chunk",
+					id: "./src/opening.ts",
+					name: "opening",
+				});
+			},
+			transformIndexHtml(_, context) {
+				if (context.path !== "/index.html") return;
+				const chunks = Object.values(context.bundle ?? {});
+				const opening = chunks.find(
+					(chunk) => chunk.type === "chunk" && chunk.name === "opening",
+				);
+				const prepared = chunks.find(
+					(chunk) => chunk.type === "chunk" && chunk.name === "prepared",
+				);
+				const warm =
+					prepared?.type === "chunk"
+						? [
+								prepared.fileName,
+								...prepared.imports.filter(
+									(name) => !name.startsWith("assets/index-"),
+								),
+							]
+						: [];
+				return [
+					{
+						tag: "script",
+						attrs: {
+							type: "module",
+							src: opening ? "/" + opening.fileName : "/src/opening.ts",
+						},
+						injectTo: "head-prepend",
+					},
+					...warm.map((name) => ({
+						tag: "link",
+						attrs: { rel: "modulepreload", href: "/" + name, crossorigin: "" },
+					})),
+					{
+						tag: "link",
+						attrs: {
+							rel: "preload",
+							as: "fetch",
+							href: "/v1/directory",
+							crossorigin: "use-credentials",
+						},
+						injectTo: "head-prepend",
+					},
+				];
+			},
 			generateBundle() {
 				this.emitFile({
 					type: "asset",

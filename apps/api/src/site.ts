@@ -8,7 +8,7 @@ const policy = [
 	"font-src 'self' data:",
 	"style-src 'self' 'unsafe-inline'",
 	"img-src 'self' data: blob: https://riffle-art.tutankhaman.workers.dev",
-	"media-src 'self' blob:",
+	"media-src 'self' blob: https://riffle-art.tutankhaman.workers.dev",
 	"object-src 'none'",
 	"frame-ancestors 'none'",
 	"base-uri 'none'",

@@ -1,3 +1,4 @@
+import { publishedAudio } from "../publishedAudio";
 import { useEffect, useRef, useState } from "react";
 import { Headphones, Pause, Play } from "lucide-react";
 import manifest from "./previews/preview.json";
@@ -5,14 +6,11 @@ import { currentData } from "../library/session";
 import { discoverLanguage } from "@riffle/core/languages";
 import "./preview.css";
 
-const assets = import.meta.glob<string>("./previews/*.mp3", {
-	eager: true,
-	query: "?url",
-	import: "default",
-});
 const tracks = manifest.tracks.flatMap((track) => {
-	const src =
-		assets["./previews/" + manifest.edition + "-" + track.locale + ".mp3"];
+	const src = publishedAudio(
+		"previews",
+		manifest.edition + "-" + track.locale + ".mp3",
+	);
 	return src ? [{ ...track, src }] : [];
 });
 

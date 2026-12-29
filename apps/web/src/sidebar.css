@@ -560,6 +560,13 @@ html:has(.book-finder[open]) {
 		system-ui,
 		sans-serif;
 }
+.mobile-portrait .journal-photo {
+	border-radius: 50%;
+	object-fit: cover;
+	display: grid;
+	place-items: center;
+	background: #e4eee5 center / 400% 400%;
+}
 .mobile-portrait .journal-mascot {
 	object-fit: contain;
 	transform: scale(1.18);

@@ -7,12 +7,15 @@
 		"packages/*"
 	],
 	"scripts": {
+		"media:art": "bun apps/web/publish-art.ts",
+		"media:deploy": "bunx wrangler@4.177.0 deploy --config deploy/media/wrangler.jsonc",
+		"media:verify": "bun scripts/check-art.ts && bun scripts/check-speech.ts",
 		"operator": "bun apps/worker/src/cli.ts",
-		"build:site": "VITE_RIFFLE_CATALOG=true VITE_RIFFLE_LIVE=true bun run --cwd apps/web --bun build",
+		"build:site": "VITE_RIFFLE_CATALOG=true VITE_RIFFLE_LIVE=true bun run --cwd apps/web --bun build && bun scripts/check-discover-size.ts",
 		"local": "bash scripts/local.sh",
 		"dev": "bun --cwd apps/web run dev",
 		"build": "turbo run build",
-		"verify": "biome format . && bun run check:types && turbo run lint check test build",
+		"verify": "biome format . && bun run check:types && turbo run lint check test build && bun test deploy/media/index.test.js",
 		"e2e": "bun --cwd apps/web run e2e",
 		"db:migrate": "bun packages/db/src/manage.ts migrate",
 		"db:seed": "bun packages/db/src/manage.ts seed",

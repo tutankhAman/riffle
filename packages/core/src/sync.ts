@@ -6,12 +6,9 @@ import {
 	type Story,
 	type PreparedStory,
 } from "./fixtures/catalog";
+import { schema, tasteSchema, volumeOffset, attempt } from "./librarySchema";
 import {
-	schema,
 	lastReadAt,
-	tasteSchema,
-	volumeOffset,
-	attempt,
 	reviewAt,
 	record,
 	toggle,
@@ -212,7 +209,7 @@ export function allowsGuest(
 		return false;
 	const latest = Date.now() + 60000;
 	for (const [book, entry] of Object.entries(data.history)) {
-		for (const times of [entry.listened, entry.previews]) {
+		for (const times of [entry.visits, entry.listened, entry.previews]) {
 			if (!times) continue;
 			for (const [idea, at] of Object.entries(times))
 				if (at > latest || byIdea.get(idea)?.bookId !== book) return false;
@@ -312,11 +309,14 @@ export function mergeGuest(
 				},
 			};
 		}
-		for (const key of ["listened", "previews"] as const) {
+		for (const key of ["visits", "listened", "previews"] as const) {
 			if (!left[key] && !right[key]) continue;
 			const times = { ...right[key] };
 			for (const [id, at] of Object.entries(left[key] ?? {}))
-				times[id] = Math.min(times[id] ?? at, at);
+				times[id] =
+					key === "visits"
+						? Math.max(times[id] ?? at, at)
+						: Math.min(times[id] ?? at, at);
 			merged[key] = times;
 		}
 		history[book] = merged;

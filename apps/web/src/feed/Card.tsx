@@ -6,12 +6,14 @@ import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
 import { cardTheme } from "./cardTheme";
 import { coverUrl } from "./covers";
 import { illustration } from "./illustrations";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { artUrl } from "./art";
+import { conserve } from "./buffer";
 import { useMedia } from "../useMedia";
 import { usePreview } from "../library/usePreview";
 
 import { HookPlayer } from "../narration/HookPlayer";
-import { Player, switchText } from "../narration/Player";
+import { HookSample, switchText } from "../narration/SamplePlayer";
 import { openLink } from "../navigation";
 import { PreparedCover } from "../reader/PreparedCover";
 export function BookLink({
@@ -51,7 +53,42 @@ export function BookLink({
 
 function Artwork({ story, active }: { story: Story; active: boolean }) {
 	const [failed, setFailed] = useState(false);
-	const print = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	const small = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	const [full, setFull] = useState<string>();
+	const original = isPrepared(story)
+		? artUrl(story.bookId, "prints")
+		: undefined;
+	useEffect(() => {
+		if (
+			!original ||
+			!active ||
+			full === original ||
+			devicePixelRatio <= 1 ||
+			conserve()
+		)
+			return;
+		// Keep the local image visible while a high-density original downloads.
+		let cancelled = false;
+		const image = new Image();
+		const timer = window.setTimeout(() => {
+			if (document.hidden) return;
+			image.fetchPriority = "low";
+			image.src = original;
+			void image
+				.decode()
+				.then(() => {
+					if (!cancelled) setFull(original);
+				})
+				.catch(() => {});
+		}, 350);
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timer);
+			image.removeAttribute("src");
+		};
+	}, [active, original, full]);
+	const print = full && full === original ? full : small;
+
 	if (!print || (isPrepared(story) && failed))
 		return isPrepared(story) ? (
 			<PreparedCover story={story} size="panel" />
@@ -70,6 +107,7 @@ function Artwork({ story, active }: { story: Story; active: boolean }) {
 			draggable={false}
 			className="print panel"
 			fetchPriority={active ? "high" : "low"}
+			decoding="async"
 			src={print}
 			onError={() => setFailed(true)}
 		/>
@@ -78,6 +116,8 @@ function Artwork({ story, active }: { story: Story; active: boolean }) {
 
 export function Card({
 	active = true,
+	showArtwork = true,
+	nextId,
 	liked,
 	onLike,
 	story,
@@ -86,6 +126,8 @@ export function Card({
 }: {
 	story: Story;
 	active?: boolean;
+	showArtwork?: boolean;
+	nextId?: string | undefined;
 	liked: boolean;
 	onLike: () => void;
 	saved: boolean;
@@ -147,10 +189,10 @@ export function Card({
 		<>
 			<article className="card" style={cardTheme(story.bookId)}>
 				<div className="art">
-					<Artwork story={story} active={active} />
+					{showArtwork && <Artwork story={story} active={active} />}
 					{active && !isPrepared(story) && (
 						<>
-							{!desktop && <Player story={story} layer="hook" />}
+							{!desktop && <HookSample story={story} />}
 							<button
 								type="button"
 								className="switch-text"
@@ -164,6 +206,7 @@ export function Card({
 				</div>
 				{active && isPrepared(story) && speaker && (
 					<HookPlayer
+						nextId={nextId}
 						story={story}
 						locale={localized.locale}
 						waiting={localized.waiting}
@@ -224,7 +267,7 @@ export function Card({
 				<div className="desktop-actions">
 					{actions}
 					{speakerSlot}
-					{!isPrepared(story) && <Player story={story} layer="hook" />}
+					{!isPrepared(story) && <HookSample story={story} />}
 				</div>
 			)}
 		</>

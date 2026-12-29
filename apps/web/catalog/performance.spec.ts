@@ -22,9 +22,11 @@ function stats(samples: number[]) {
 // Use the browser clock throughout. The second animation frame allows a paint
 // between observing the usable card and recording its timestamp.
 function observeStartup(withAudio: boolean) {
+	if (location.protocol === "about:") return;
 	localStorage.clear();
 	if (!withAudio) localStorage.setItem("riffle:mute-hooks", "true");
 	sessionStorage.clear();
+	sessionStorage.setItem("riffle:guest-invite:v1", "shown");
 	performance.setResourceTimingBufferSize(1000);
 	const observer = new MutationObserver(() => {
 		const heading = document.querySelector('[data-active="true"] h1');
@@ -233,11 +235,21 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 		});
 		await page.addInitScript(observeStartup, audio);
 		const usable: number[] = [];
+		const startupBytes: number[] = [];
 		const initial = [];
 		let playback: number | null = null;
 		let editions = 0,
 			ideas = 0;
 		for (let i = 0; i < 5; i++) {
+			if (i > 0) {
+				const origin = new URL(page.url()).origin;
+				await page.goto("about:blank");
+				await cdp.send("Storage.clearDataForOrigin", {
+					origin,
+					storageTypes: "all",
+				});
+				await page.context().clearCookies();
+			}
 			const directory = page.waitForResponse("**/v1/directory");
 			const clip = audio ? page.waitForResponse("**/v1/audio/*/en") : null;
 			await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -247,6 +259,22 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 			usable.push(
 				await page.evaluate(
 					() => performance.getEntriesByName("usable")[0]!.startTime,
+				),
+			);
+			startupBytes.push(
+				await page.evaluate(() =>
+					(
+						performance.getEntriesByType(
+							"resource",
+						) as PerformanceResourceTiming[]
+					)
+						.filter(
+							(e) =>
+								e.name.endsWith(".js") &&
+								e.responseEnd <=
+									performance.getEntriesByName("usable")[0]!.startTime,
+						)
+						.reduce((sum, e) => sum + e.encodedBodySize, 0),
 				),
 			);
 			const feed = await page.evaluate(feedTimes);
@@ -296,6 +324,7 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 					dbWarmth: "unknown",
 					profile,
 					usableMs: usable.map(round),
+					startupBytes,
 					initialFeedMs: initial.map(({ app, total }) => ({
 						app: round(app),
 						total: round(total),
@@ -319,6 +348,96 @@ if (process.env.RIFFLE_BENCHMARK === "true") {
 					postGC: { before, after },
 					errors: errors.length,
 				}),
+		);
+		if (process.env.RIFFLE_ENFORCE_BUDGETS === "true") {
+			expect(stats(usable).p50).toBeLessThan(500);
+			expect(stats(warm.map((v) => v.total)).p95).toBeLessThan(150);
+			expect(stats(session.times).p50).toBeLessThan(50);
+			expect(session.waits).toBe(0);
+		}
+	});
+}
+
+// Routing disables Chromium's HTTP cache. Keep repeat visits in a separate
+// test and use a fresh context for each pair, retaining only the first visit.
+if (process.env.RIFFLE_BENCHMARK === "true") {
+	test("returning guest and artwork benchmark", async ({
+		browser,
+		browserName,
+		baseURL,
+	}, info) => {
+		test.skip(
+			browserName !== "chromium" ||
+				!["desktop", "phone"].includes(info.project.name),
+		);
+		const pairs = [];
+		for (let i = 0; i < 5; i++) {
+			const context = await browser.newContext({
+				baseURL: baseURL!,
+				viewport: info.project.use.viewport!,
+			});
+			try {
+				const page = await context.newPage();
+				const cdp = await context.newCDPSession(page);
+				await cdp.send("Network.enable");
+				await cdp.send("Network.emulateNetworkConditions", {
+					offline: false,
+					latency: profile.latencyMs,
+					downloadThroughput: profile.downMbps * 125000,
+					uploadThroughput: profile.upMbps * 125000,
+				});
+				await page.addInitScript(observeStartup, false);
+				const pair = [];
+				for (const path of ["/", "/discover"]) {
+					const feed = page.waitForResponse("**/v1/feed");
+					await page.goto(path, { waitUntil: "domcontentloaded" });
+					const body = await (await feed).json();
+					await page.waitForFunction(
+						() => performance.getEntriesByName("usable").length > 0,
+					);
+					const href = await page
+						.locator('[data-active="true"] a[href^="/read/"]')
+						.getAttribute("href");
+					expect(href).toBe("/read/" + body.cards[0].id);
+					expect(body.cards).toHaveLength(15);
+					const result = await page.evaluate(async () => {
+						const usable = performance.getEntriesByName("usable")[0]!.startTime;
+						const art = document.querySelector<HTMLImageElement>(
+							'[data-active="true"] img.print',
+						);
+						const directory = (
+							performance.getEntriesByType(
+								"resource",
+							) as PerformanceResourceTiming[]
+						).find((r) => r.name.endsWith("/v1/directory"));
+						const decoded = art
+							? await Promise.race([
+									art
+										.decode()
+										.then(() => Math.round(performance.now()))
+										.catch(() => null),
+									new Promise<null>((resolve) =>
+										setTimeout(() => resolve(null), 3000),
+									),
+								])
+							: null;
+						return {
+							usable: Math.round(usable),
+							decodedBy: decoded,
+							directoryTransfer: directory?.transferSize,
+						};
+					});
+					pair.push(result);
+					if (path === "/") await page.waitForTimeout(400);
+				}
+				pairs.push(pair);
+			} finally {
+				await context.close();
+			}
+		}
+		console.log(
+			"RIFFLE_RETURN " +
+				JSON.stringify({ project: info.project.name, profile, pairs }),
 		);
 	});
 }

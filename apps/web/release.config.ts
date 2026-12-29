@@ -7,6 +7,7 @@ export default defineConfig({
 		"private-cards.spec.ts",
 		"release.spec.ts",
 		"performance.spec.ts",
+		"media.spec.ts",
 		"development.spec.ts",
 		"listen-live.spec.ts",
 	],

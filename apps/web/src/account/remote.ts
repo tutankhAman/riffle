@@ -1,3 +1,4 @@
+import type { Visitor } from "../opening";
 import { notebookKey } from "../notes/store";
 import { authClient } from "@riffle/auth/client";
 import { createClient, createQueries } from "@riffle/api-client";
@@ -57,6 +58,7 @@ async function library(owner: string) {
 }
 export class UsernameTaken extends Error {}
 const updates = new BroadcastChannel("riffle-identity");
+window.dispatchEvent(new Event("riffle-account-ready"));
 updates.onmessage = ({ data }) => {
 	if (data?.type === "library") {
 		if (account instanceof Remote && account.owner === data.owner) refresh();
@@ -262,6 +264,7 @@ export class Remote implements AccountPort {
 		);
 		this.schedule();
 	}
+
 	change(before: ReaderData, after: ReaderData) {
 		for (const event of changes(before, after)) this.enqueue(event);
 	}
@@ -491,10 +494,10 @@ export async function readGuest() {
 	});
 	return guest;
 }
-export async function identify() {
-	const result = await authClient.getSession();
-	if (!result.data) return;
-	const { id, email, name, image } = result.data.user;
+export async function identify(visitor?: Visitor) {
+	const user = visitor ?? (await authClient.getSession()).data?.user;
+	if (!user) return;
+	const { id, email, name, image } = user;
 	return new Remote(
 		id,
 		email,
@@ -503,9 +506,11 @@ export async function identify() {
 		image?.startsWith("/v1/me/photo?v=") ? image : null,
 	);
 }
-export async function restore() {
+export async function restore(ready: Promise<unknown>, visitor?: Visitor) {
 	try {
-		await (await identify())?.start();
+		const reader = await identify(visitor);
+		await ready;
+		await reader?.start();
 	} catch {
 		queries.clear();
 	}

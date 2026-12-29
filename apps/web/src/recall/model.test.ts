@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { empty, record, clearHistory, schema } from "@riffle/core/library";
+import { schema } from "@riffle/core/librarySchema";
+import { empty, record, clearHistory } from "@riffle/core/library";
 import { allStories } from "@riffle/core/catalog";
 import { assess, complete, due, statistics, matchesReference } from "./model";
 const [crow] = allStories;

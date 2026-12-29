@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { probeHook, prepareHook } from "./hook";
+import { probeHook, prepareHook, nextRecording } from "./hook";
 
 function fixture(statuses: number[]) {
 	const calls: string[] = [];
@@ -84,4 +84,17 @@ test("a cached 404 cannot mask newly available audio during polling", async () =
 		return new Response(null, { status: 404 });
 	});
 	expect(cache).toBe("no-store");
+});
+
+test("prefetch joins one GET, never synthesizes and releases the consumed clip", async () => {
+	const { calls, send } = fixture([200, 404, 200]);
+	const next = nextRecording(send);
+	const signal = new AbortController().signal;
+	next.warm(url);
+	next.warm(url);
+	expect((await next.take(url, signal))?.size).toBeGreaterThan(0);
+	expect(calls).toEqual(["GET"]);
+	next.warm(url);
+	expect((await next.take(url, signal))?.size).toBeGreaterThan(0);
+	expect(calls).toEqual(["GET", "GET", "GET"]);
 });

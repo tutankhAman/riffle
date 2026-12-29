@@ -100,6 +100,25 @@ function palette(file: string, bytes: Uint8Array) {
 	};
 }
 
+// Similar covers can quantize to the same tint. Lighten only collisions,
+// retaining the source hue and contrast against the dark card.
+export function distinctAccents(
+	colors: Record<string, ReturnType<typeof palette>>,
+) {
+	const seen = new Set<string>();
+	for (const entry of Object.values(colors)) {
+		const seed = entry.accent;
+		for (let step = 1; seen.has(entry.accent); step++) {
+			if (step > 20) throw Error("Choose a distinct jacket accent");
+			entry.accent = overWhite(seed, 1 - step / 20);
+			entry.ink = overWhite(entry.accent, 0.1);
+			entry.muted = overWhite(entry.accent, 0.46);
+		}
+		seen.add(entry.accent);
+	}
+	return colors;
+}
+
 async function generatePalettes() {
 	const result: Record<string, ReturnType<typeof palette>> = {};
 	for (const [id, entry] of Object.entries(art)) {
@@ -112,7 +131,7 @@ async function generatePalettes() {
 			throw Error("Invalid cover " + id);
 		result[id] = palette(id, bytes);
 	}
-	return result;
+	return distinctAccents(result);
 }
 
 if (import.meta.main) {

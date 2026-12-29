@@ -219,6 +219,7 @@ test("listen and complete events dedupe by idea across reordered sync and guest 
 
 test("private engagement validates timestamps and prohibits foreign references or payloads", () => {
 	for (const [kind, key] of [
+		["visit", "visits"],
 		["listen", "listened"],
 		["complete", "previews"],
 	] as const) {
@@ -336,4 +337,27 @@ test("reading and narration share a reflow-independent place across sync and gue
 				volume: { ...exposure.volume, offset },
 			}).success,
 		).toBe(false);
+});
+
+test("visited ideas retain the newest timestamp across replay and account import", () => {
+	const visit = (at: number, idea = "bell") =>
+		eventSchema.parse({
+			...meta,
+			id: crypto.randomUUID(),
+			kind: "visit",
+			at,
+			idea,
+		});
+	const account = applyEvent(applyEvent(state, visit(200)), visit(100));
+	const guest = applyEvent(applyEvent(state, visit(50)), visit(300, "mirror"));
+	for (const order of [
+		[account, guest],
+		[guest, account],
+	] as const) {
+		const merged = mergeGuest(order[0], order[1], "account");
+		expect(merged.data.history.ledger?.visits).toEqual({
+			bell: 200,
+			mirror: 300,
+		});
+	}
 });

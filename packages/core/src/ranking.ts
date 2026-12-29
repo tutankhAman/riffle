@@ -1,3 +1,4 @@
+import connections from "../../../catalog/related.json" with { type: "json" };
 import type { Entry, ReaderData } from "./library";
 import { reviewAt } from "./library";
 
@@ -13,6 +14,8 @@ export type Profile = {
 	likes: readonly string[];
 	preferred: readonly string[];
 	avoided: readonly string[];
+	// Oldest first. Guest requests include only public idea IDs.
+	recent?: readonly string[];
 	data?: ReaderData;
 };
 const pools = ["active", "preferred", "related", "explore", "recall"] as const;
@@ -66,12 +69,39 @@ export function interest(
 	);
 }
 
-type Option = Candidate & { pool: Pool; score: number; deferred: boolean };
+export function recentVisits(data: ReaderData) {
+	return Object.values(data.history)
+		.flatMap((entry) => Object.entries(entry.visits ?? {}))
+		.sort((a, b) => a[1] - b[1])
+		.map(([id]) => id);
+}
+
+type Option = Candidate & { pool: Pool; score: number; order: number };
+// A title's rotation and author penalties are shared by all its cards.
+// Keep stable score order within each title and pool. At selection time
+// only the previous topic can move a lower-ranked card ahead of the first.
+type Queue = { book: string; pool: Pool; items: Option[] };
+function queues(rows: Option[]) {
+	const grouped = new Map<string, Queue>();
+	for (const row of rows) {
+		const key = row.pool + ":" + row.book;
+		let queue = grouped.get(key);
+		if (!queue) {
+			queue = { book: row.book, pool: row.pool, items: [] };
+			grouped.set(key, queue);
+		}
+		queue.items.push(row);
+	}
+	for (const { items } of grouped.values())
+		items.sort((a, b) => b.score - a.score);
+	return Array.from(grouped.values());
+}
+
 // A book that is the sole choice in one or more pools (e.g. active
 // and recall) can fill at most half the slots when alternatives exist.
 // Redistribute excess weight proportionally so blocked pools don't accrue
 // unpayable credit and starve smaller pools on subsequent pages.
-function rotationWeights(rows: readonly Option[], targets: typeof warm) {
+function rotationWeights(rows: readonly Queue[], targets: typeof warm) {
 	const sole = new Map<Pool, string | null>();
 	for (const { pool, book } of rows) {
 		if (!sole.has(pool)) sole.set(pool, book);
@@ -124,7 +154,8 @@ export function rankPage(
 	const authors = new Set<string>();
 	const known = new Set<string>(preferred);
 	const active = new Set<string>();
-	const seen = new Set<string>();
+	const recent = profile.recent ?? (data ? recentVisits(data) : []);
+	const seen = new Set(recent);
 	const counts = new Map<string, number>();
 	// Count recent selections only for rotation. They never become reading activity.
 	for (const id of delivered.slice(-30)) {
@@ -172,10 +203,22 @@ export function rankPage(
 		}
 		if (preferred.has(row.genre)) known.add(row.genre);
 	}
+	// Reviewed targets can bridge genres even when the two ideas use
+	// different topic labels. Only current catalog members can be selected.
+	const related = new Set<string>();
+	for (const [source, [target]] of Object.entries(connections)) {
+		const origin = byId.get(source);
+		if (origin && target && active.has(origin.book)) related.add(target);
+	}
 	const weightsByPool = active.size ? warm : cold;
 	const balance: Record<string, number> = { ...carry };
 	const exclude = new Set(delivered);
-	const options: Option[] = [];
+	// Exhaust fresh inventory across all genres before relaxing soft
+	// dislikes, then return to familiar cards. Never mix tiers for spacing.
+	const fresh: Option[] = [],
+		avoidedIdeas: Option[] = [],
+		revisits: Option[] = [];
+	const recency = new Map(recent.map((id, i) => [id, i]));
 	for (const row of byId.values()) {
 		if (exclude.has(row.id)) continue;
 		const entry = data?.history[row.book];
@@ -189,49 +232,64 @@ export function rankPage(
 				? "active"
 				: preferred.has(row.genre)
 					? "preferred"
-					: authors.has(row.author) || topic > 0 || known.has(row.genre)
+					: related.has(row.id) ||
+							authors.has(row.author) ||
+							topic > 0 ||
+							known.has(row.genre)
 						? "related"
 						: "explore";
+		const repeat = !due && seen.has(row.id);
+		const suppressed =
+			!due &&
+			!likes.has(row.book) &&
+			(avoided.has(row.book) || topic <= weights.skip * 2);
+		const target = repeat ? revisits : suppressed ? avoidedIdeas : fresh;
+		// Keep accumulated engagement comparable to a few rotation penalties.
 		const score =
-			(signals.get(row.book) ?? 0) +
-			topic +
+			Math.min(weights.like, signals.get(row.book) ?? 0) +
+			(related.has(row.id) ? weights.open : 0) +
+			Math.min(weights.save, topic) +
 			(saved.has(row.id) ? weights.save : 0) +
-			(attempt && attempt.outcome !== "skip" ? weights.recall : 0);
-		options.push({
-			...row,
-			pool,
-			score,
-			deferred:
-				!due &&
-				(seen.has(row.id) ||
-					(!likes.has(row.book) &&
-						(avoided.has(row.book) || topic <= weights.skip * 2))),
-		});
+			(attempt && attempt.outcome !== "skip" ? weights.recall : 0) -
+			(repeat
+				? 12 * ((recency.get(row.id) ?? 0) / Math.max(1, recent.length))
+				: 0);
+		target.push({ ...row, pool, score, order: target.length });
 	}
 	const picks: { id: string; pool: Pool }[] = [];
-	let last = byId.get(delivered.at(-1) ?? "");
-	while (picks.length < 15 && options.length) {
-		const fresh = options.some((c) => !c.deferred);
-		// Apply rotation across pools, but never pull a deferred card forward
-		// just to break a run of fresh ideas from the only remaining title.
-		const eligible = fresh ? options.filter((row) => !row.deferred) : options;
+	let last = byId.get(delivered.at(-1) ?? recent.at(-1) ?? "");
+	const tiers = [fresh, avoidedIdeas, revisits];
+	let options: Queue[] = [];
+	while (picks.length < 15) {
+		while (!options.length && tiers.length) options = queues(tiers.shift()!);
+		if (!options.length) break;
 		const { allocation, total, available } = rotationWeights(
-			eligible,
+			options,
 			weightsByPool,
 		);
-		const rotate = eligible.some(
+		const rotate = options.some(
 			(row) => row.book !== last?.book && (!total || allocation[row.pool] > 0),
 		);
-		const best = new Map<Pool, { index: number; score: number }>();
-		for (const [index, row] of options.entries()) {
-			if (fresh && row.deferred) continue;
-			if (rotate && row.book === last?.book) continue;
-			const score =
-				row.score -
-				(counts.get(row.book) ?? 0) * 4 -
-				(last?.author === row.author ? 100 : 0);
-			if (score > (best.get(row.pool)?.score ?? -Infinity))
-				best.set(row.pool, { index, score });
+		const best = new Map<Pool, { queue: Queue; row: Option; score: number }>();
+		for (const queue of options) {
+			if (rotate && queue.book === last?.book) continue;
+			const penalty = (counts.get(queue.book) ?? 0) * 4;
+			for (const row of queue.items) {
+				const current = best.get(row.pool);
+				const base = row.score - penalty;
+				if (current && base < current.score) break;
+				const score =
+					base -
+					(last?.topic === row.topic ? 3 : 0) -
+					(last?.author === row.author ? 100 : 0);
+				if (
+					!current ||
+					score > current.score ||
+					(score === current.score && row.order < current.row.order)
+				)
+					best.set(row.pool, { queue, row, score });
+				if (last?.topic !== row.topic) break;
+			}
 		}
 		let selected: Pool | undefined;
 		let priority = -Infinity;
@@ -245,7 +303,7 @@ export function rankPage(
 			balance[p] = (balance[p] ?? 0) + share;
 			const candidate = best.get(p);
 			if (!candidate) continue;
-			const top = options[candidate.index]!;
+			const top = candidate.row;
 			const value = balance[p] - (last?.author === top.author ? 0.1 : 0);
 			if (value > priority) {
 				priority = value;
@@ -253,8 +311,9 @@ export function rankPage(
 			}
 		}
 		if (!selected) break;
-		const [next] = options.splice(best.get(selected)!.index, 1);
-		if (!next) break;
+		const { queue, row: next } = best.get(selected)!;
+		queue.items.splice(queue.items.indexOf(next), 1);
+		if (!queue.items.length) options.splice(options.indexOf(queue), 1);
 		balance[selected] = (balance[selected] ?? 0) - 1;
 		counts.set(next.book, (counts.get(next.book) ?? 0) + 1);
 		picks.push({ id: next.id, pool: selected });

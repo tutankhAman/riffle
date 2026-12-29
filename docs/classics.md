@@ -1,6 +1,6 @@
-# The 24 classics
+# The 48 classics
 
-Each reading guide follows the story or argument of one book. The feed contains 30 cards per title. The two English lines on each card form one continuous quotation from the stored edition, with whitespace normalized between paragraphs. Hindi translations were drafted with IndicTrans2 and edited with AI assistance. The reading guides and recall prompts are editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
+Each reading guide follows the story or argument of one book. The first 24 books have 30 cards each. The next 24 have 7 to 13 cards each, selected for the passage and the line that follows. The two English lines on each card form one continuous quotation from the stored edition, with whitespace normalized between paragraphs. The first set of Hindi excerpts used IndicTrans2 drafts. The second set was written directly with AI assistance. The reading guides and recall prompts are editorial material. Each card cites an exact span in the selected source. The analysis discusses endings.
 
 | Work                              | Edition text                                    | Coverage                       | Guide                                                                        |
 | --------------------------------- | ----------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
@@ -75,3 +75,34 @@ Each title links to the Project Gutenberg transcription used for the reading tex
 ### Reading historical nonfiction
 
 The cards distinguish an author's claims from the observations used to support them. Le Bon's accounts of crowds contain prejudice and unverified anecdotes. Read them as historical arguments. Taylor's workplace studies report management's perspective. The science cards follow the evidence available to their authors at publication. Faraday's lectures describe historical demonstrations and are intended for reading only.
+
+## Second collection
+
+The 241 new cards use the English texts linked below. The [published covers](catalog-covers.md) and original Discover illustrations ship with the web app. The reading editions omit illustrations. Historical claims, especially in psychology, reflect their authors’ views.
+
+| Genre            | Text                                                                            | Cards | Guide                                                                           |
+| ---------------- | ------------------------------------------------------------------------------- | ----: | ------------------------------------------------------------------------------- |
+| Fiction          | [Frankenstein](https://www.gutenberg.org/ebooks/84)                             |    13 | [Guide](../catalog/fiction/frankenstein/analysis.md)                            |
+| Fiction          | [The Invisible Man](https://www.gutenberg.org/ebooks/5230)                      |    11 | [Guide](../catalog/fiction/the-invisible-man/analysis.md)                       |
+| Fiction          | [The Hungry Stones and Other Stories](https://www.gutenberg.org/ebooks/2518)    |    10 | [Guide](../catalog/fiction/the-hungry-stones-and-other-stories/analysis.md)     |
+| Mystery          | [The Moonstone](https://www.gutenberg.org/ebooks/155)                           |    12 | [Guide](../catalog/mystery/the-moonstone/analysis.md)                           |
+| Mystery          | [The Mystery of the Yellow Room](https://www.gutenberg.org/ebooks/1685)         |     8 | [Guide](../catalog/mystery/the-mystery-of-the-yellow-room/analysis.md)          |
+| Mystery          | [The Red House Mystery](https://www.gutenberg.org/ebooks/1872)                  |    10 | [Guide](../catalog/mystery/the-red-house-mystery/analysis.md)                   |
+| Romance          | [The Home and the World](https://www.gutenberg.org/ebooks/7166)                 |    11 | [Guide](../catalog/romance/the-home-and-the-world/analysis.md)                  |
+| Romance          | [Far from the Madding Crowd](https://www.gutenberg.org/ebooks/107)              |    10 | [Guide](../catalog/romance/far-from-the-madding-crowd/analysis.md)              |
+| Romance          | [Daddy-Long-Legs](https://www.gutenberg.org/ebooks/157)                         |    11 | [Guide](../catalog/romance/daddy-long-legs/analysis.md)                         |
+| Philosophy       | [The Dhammapada](https://www.gutenberg.org/ebooks/2017)                         |    11 | [Guide](../catalog/philosophy/the-dhammapada/analysis.md)                       |
+| Philosophy       | [On Liberty](https://www.gutenberg.org/ebooks/34901)                            |    10 | [Guide](../catalog/philosophy/on-liberty/analysis.md)                           |
+| Philosophy       | [Apology](https://www.gutenberg.org/ebooks/1656)                                |    10 | [Guide](../catalog/philosophy/apology/analysis.md)                              |
+| Psychology       | [Dream Psychology](https://www.gutenberg.org/ebooks/15489)                      |     8 | [Guide](../catalog/psychology/dream-psychology/analysis.md)                     |
+| Psychology       | [How We Think](https://www.gutenberg.org/ebooks/37423)                          |     9 | [Guide](../catalog/psychology/how-we-think/analysis.md)                         |
+| Psychology       | [Psychology and Industrial Efficiency](https://www.gutenberg.org/ebooks/15154)  |     7 | [Guide](../catalog/psychology/psychology-and-industrial-efficiency/analysis.md) |
+| Self-Improvement | [The Human Machine](https://www.gutenberg.org/ebooks/12811)                     |     8 | [Guide](../catalog/self-improvement/the-human-machine/analysis.md)              |
+| Self-Improvement | [Self-Help](https://www.gutenberg.org/ebooks/935)                               |     9 | [Guide](../catalog/self-improvement/self-help/analysis.md)                      |
+| Self-Improvement | [Up from Slavery](https://www.gutenberg.org/ebooks/2376)                        |    11 | [Guide](../catalog/self-improvement/up-from-slavery/analysis.md)                |
+| Business         | [The Art of War](https://www.gutenberg.org/ebooks/132)                          |    12 | [Guide](../catalog/business/the-art-of-war/analysis.md)                         |
+| Business         | [My Life and Work](https://www.gutenberg.org/ebooks/7213)                       |    10 | [Guide](../catalog/business/my-life-and-work/analysis.md)                       |
+| Business         | [Lombard Street](https://www.gutenberg.org/ebooks/4359)                         |     8 | [Guide](../catalog/business/lombard-street/analysis.md)                         |
+| Science          | [The Voyage of the Beagle](https://www.gutenberg.org/ebooks/944)                |    13 | [Guide](../catalog/science/the-voyage-of-the-beagle/analysis.md)                |
+| Science          | [Response in the Living and Non-Living](https://www.gutenberg.org/ebooks/18986) |     9 | [Guide](../catalog/science/response-in-the-living-and-non-living/analysis.md)   |
+| Science          | [The Life of the Spider](https://www.gutenberg.org/ebooks/1887)                 |    10 | [Guide](../catalog/science/the-life-of-the-spider/analysis.md)                  |

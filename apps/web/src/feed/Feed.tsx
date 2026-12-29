@@ -1,7 +1,11 @@
+import { useArtwork } from "./useArtwork";
+import { conserve } from "./buffer";
 import { Recovery } from "../errors/Recovery";
 import { useSelectionGuard } from "../useSelectionGuard";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import {
+	lazy,
+	Suspense,
 	useEffect,
 	useEffectEvent,
 	useState,
@@ -14,13 +18,23 @@ import { GuestInvite } from "../account/GuestInvite";
 import { account, live } from "../account/port";
 import { changeCard, openLink } from "../navigation";
 import { useActivity } from "../library/useActivity";
-import { Recall } from "../recall/Recall";
+
 import { useRecallSlot, type RecallSlot } from "./useRecallSlot";
-import { DiscoverAside } from "./DiscoverAside";
-import { BookDetails } from "./BookDetails";
+import { beginChange, cardPaint } from "./metrics";
+import { useMedia } from "../useMedia";
 import { PrivateCard, useCards, type Slot } from "./PrivateCard";
 import { Card } from "./Card";
 import { landingIndex, resolveDrag } from "./gestures";
+
+const Recall = lazy(() =>
+	import("../recall/Recall").then((m) => ({ default: m.Recall })),
+);
+const DiscoverAside = lazy(() =>
+	import("./DiscoverAside").then((m) => ({ default: m.DiscoverAside })),
+);
+const BookDetails = lazy(() =>
+	import("./BookDetails").then((m) => ({ default: m.BookDetails })),
+);
 
 type FeedProps = {
 	discovery: boolean;
@@ -32,6 +46,7 @@ type FeedProps = {
 	onSave: (story: Story) => void;
 	state: "idle" | "loading" | "ready" | "error";
 	retry: () => void;
+	revisit?: () => void;
 };
 export function Feed({
 	discovery,
@@ -43,6 +58,7 @@ export function Feed({
 	onSave,
 	state,
 	retry,
+	revisit,
 }: FeedProps) {
 	const scroller = useRef<HTMLDivElement>(null);
 	const current = useRef<HTMLDivElement>(null);
@@ -79,6 +95,7 @@ export function Feed({
 	// and text requests stay in the reader, never in the scrolling feed.
 	useEffect(() => {
 		if (
+			conserve() ||
 			!anchor ||
 			!isPrepared(anchor) ||
 			anchor.access !== "complete" ||
@@ -108,8 +125,35 @@ export function Feed({
 	const previous = feed[index - 1],
 		next = feed[index + 1];
 
+	// Give the opening image a short head start on narrow connections.
+	// Activating a neighbor always bypasses this delay.
+	const [showNeighbors, setShowNeighbors] = useState(!discovery);
+	useEffect(() => {
+		if (showNeighbors) return;
+		const timer = window.setTimeout(() => setShowNeighbors(true), 175);
+		return () => window.clearTimeout(timer);
+	}, [showNeighbors]);
+	const margins = useMedia("(min-width: 960px) and (min-height: 580px)");
+	const waiting = !next && state === "loading" && filter !== "My books";
+	useLayoutEffect(() => {
+		if (discovery && slideId) cardPaint(waiting);
+	}, [discovery, slideId, waiting]);
+	function upcoming(offset: number) {
+		const item = feed[index + offset];
+		if (
+			!item ||
+			coasting !== undefined ||
+			!("bookId" in item) ||
+			!isPrepared(item)
+		)
+			return;
+		return item;
+	}
+	useArtwork(upcoming(2)?.bookId, upcoming(3)?.bookId);
+
 	function go(item: Story | RecallSlot | Slot | undefined, fromScroll = false) {
 		if (!item) return;
+		if (discovery) beginChange();
 		userScroll.current = fromScroll;
 		setCoasting(undefined);
 		if ("idea" in item) {
@@ -383,9 +427,13 @@ export function Feed({
 									myBooks={filter === "My books"}
 								/>
 							) : "recallStory" in story ? (
-								<Recall story={story.recallStory} active={active} />
+								<Suspense fallback={<div role="status">Loading review…</div>}>
+									<Recall story={story.recallStory} active={active} />
+								</Suspense>
 							) : (
 								<Card
+									showArtwork={active || showNeighbors}
+									nextId={active ? upcoming(1)?.id : undefined}
 									story={story}
 									active={active}
 									liked={likes.includes(story.bookId)}
@@ -394,13 +442,13 @@ export function Feed({
 									onSave={() => onSave(story)}
 								/>
 							)}
-							{discovery && !("recallStory" in story) && (
-								<>
+							{discovery && margins && !("recallStory" in story) && (
+								<Suspense fallback={<div hidden className="book-details" />}>
 									<BookDetails story={story} />
 									{active && (
 										<DiscoverAside stories={feed} index={index} go={go} />
 									)}
-								</>
+								</Suspense>
 							)}
 						</div>
 					);
@@ -417,11 +465,17 @@ export function Feed({
 				>
 					<ChevronUp />
 				</button>
-				{!next && state !== "error" && (
-					<span className="feed-status" role="status">
-						{state === "ready" ? "End" : "Loading…"}
-					</span>
-				)}
+				{!next &&
+					state !== "error" &&
+					(state === "ready" && revisit && filter !== "My books" ? (
+						<button type="button" className="pill" onClick={revisit}>
+							Revisit cards
+						</button>
+					) : (
+						<span className="feed-status" role="status">
+							{state === "ready" ? "End" : "Loading…"}
+						</span>
+					))}
 				{state === "error" ? (
 					<button type="button" className="pill" onClick={retry}>
 						Retry feed

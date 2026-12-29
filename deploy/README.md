@@ -22,23 +22,15 @@ The Singapore Neon project `riffle-production` uses Postgres 18. The root .env t
 
 After release, verify Discover on mobile, open a volume, and test account access. Check Vercel transfer and Neon compute and egress regularly. Avoid periodic database polling so Neon can suspend. Cloudflare R2 allowances are account-wide and excess usage can incur charges.
 
-## Publish reader artwork
+## Publish reader media
 
-The Cloudflare Worker in `deploy/media` accepts GET and HEAD for the exact keys in `apps/web/src/feed/art.json`. The bucket stays private. Images are public and cacheable. Never add private documents or recordings to this manifest. Vercel needs no R2 credentials.
+The private R2 bucket holds the originals. The riffle-art Worker serves only keys in `apps/web/src/feed/art.json` and `apps/web/src/speech.json` over GET and HEAD. Use only approved public material. Keep reader uploads, private recordings and credentials out of both manifests.
 
-Use an authenticated Wrangler session. For a new JPEG cover or WebP illustration, compute its SHA-256 digest and upload the file under its immutable key. For example, with the path to a JPEG in `file`, run
+Use the Bun version in `.bun-version` and authenticate Wrangler on the publishing machine. For token-based publishing set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` there. The website build needs neither secret.
 
-```sh
-digest=$(shasum -a 256 "$file" | cut -d' ' -f1)
-bunx wrangler@4.177.0 r2 object put "riffle-production-private/art/$digest.jpg" --remote --file "$file" --content-type image/jpeg
-```
+1. Run `bun run media:art --publish book-id cover.jpg illustration.webp` from the repository root for each new book. For speech, use the relevant [publisher](../docs/reading-tools.md#reproduce-the-published-material) with `--publish`. Run publishers sequentially. Each uploads missing objects, reads them back, checks SHA-256 and updates its manifest. Art publishing also creates the 400 px WebP used on the first card.
+2. Review the manifest changes. Run `bun run media:deploy` to publish the Worker allowlist, then `bun run media:verify` to check all public URLs, hashes and audio ranges. When replacing an existing key, preserve access for older clients during rollout by keeping the prior key in the Worker allowlist until the previous release is retired.
+3. After art changes run `bun --cwd apps/web run palettes` and review colors. Use `bun run media:art --restore-thumbs` to rebuild missing thumbnails from live originals. Include manifests, thumbnails and palettes with the reader release. Keep originals outside Git.
+4. Run `bun run build:site` and serve the integrated build on an isolated test database. From apps/web run `RIFFLE_VERIFY_MEDIA=true RIFFLE_LOCAL_PORT=4176 bunx playwright test -c release.config.ts media.spec.ts --project=phone --project=desktop` with the actual port. Verify the reader before removing working copies. Release the website separately.
 
-Use .webp and image/webp for illustrations. Update the manifest for the book, then run
-
-```sh
-bunx wrangler@4.177.0 deploy --config deploy/media/wrangler.jsonc
-bun scripts/check-art.ts
-bun --cwd apps/web run palettes
-```
-
-Review the generated colors, then build and deploy the reader. The regular build uses checked-in colors and needs no network access for artwork. The Worker allowlist and frontend manifest must agree, including when rolling back.
+For rollback restore the matching reader and Worker manifests together. Keep previous R2 objects available. See the [migration checks and benchmark](../docs/media-migration.md).

@@ -1,12 +1,13 @@
-import { eligible } from "./directory";
-import { withSetup } from "./openings";
-import { Elysia, t } from "elysia";
-import { and, eq, asc, inArray, sql, gt } from "drizzle-orm";
-import { tables, type Database } from "@riffle/db";
-import { displayGenre, genres, empty } from "@riffle/core/library";
-import { rankPage, type Profile } from "@riffle/core/ranking";
+import { latest, withRevision } from "./catalogCache";
 import type { createAuth } from "@riffle/auth/server";
 import { digest } from "@riffle/core/edition";
+import { displayGenre, empty, genres } from "@riffle/core/library";
+import { type Profile, rankPage } from "@riffle/core/ranking";
+import { type Database, tables } from "@riffle/db";
+import { and, asc, eq, getTableColumns, gt, inArray, sql } from "drizzle-orm";
+import { Elysia, t } from "elysia";
+import { eligible } from "./directory";
+import { withSetup } from "./openings";
 
 const {
 	books,
@@ -36,6 +37,19 @@ const input = t.Object(
 		likes: prefs,
 		preferred: prefs,
 		avoided: prefs,
+		coverage: t.Optional(
+			t.Object(
+				{
+					version: uuid,
+					positions: t.Array(t.Integer({ minimum: 0, maximum: 10000000 }), {
+						maxItems: 1024,
+						uniqueItems: true,
+					}),
+				},
+				{ additionalProperties: false },
+			),
+		),
+		recent: t.Optional(t.Array(slug, { maxItems: 1024, uniqueItems: true })),
 	},
 	{ additionalProperties: false },
 );
@@ -52,7 +66,8 @@ const card = t.Object({
 type RequestBody = typeof input.static;
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 const ttl = 30 * 60;
-const maxPages = 64;
+// Limit session history independently of the pool so every title can rank.
+const maxPages = 96;
 
 async function loadProfile(
 	tx: Tx,
@@ -74,16 +89,12 @@ async function loadProfile(
 	};
 }
 
-async function selectPage(
-	tx: Tx,
-	state: typeof sessions.$inferSelect,
-	body: RequestBody,
-) {
-	const prior = state.pages.flatMap((page) => page.ids);
-	const pool = await tx
+async function loadCandidates(tx: Tx) {
+	const rows = await tx
 		.select({
 			id: ideas.id,
 			book: books.id,
+			edition: editions.id,
 			author: books.author,
 			genre: books.genre,
 			topic: supports.topic,
@@ -93,46 +104,82 @@ async function selectPage(
 		.innerJoin(manifests, eq(manifests.editionId, editions.id))
 		.innerJoin(books, eq(editions.bookId, books.id))
 		.innerJoin(supports, eq(supports.ideaId, ideas.id))
-		.where(
-			and(
-				eligible,
-				state.editionId ? eq(editions.id, state.editionId) : undefined,
-			),
-		)
+		.where(eligible)
 		.orderBy(
 			asc(editions.id),
 			asc(supports.ordinal),
 			asc(supports.start),
 			asc(ideas.ordinal),
-		)
-		.limit(maxPages * 15);
+		);
+	return {
+		pool: rows.map((row) => ({ ...row, genre: displayGenre(row.genre) })),
+		ids: rows.map((row) => row.id).sort(),
+	};
+}
+type CandidateCache = ReturnType<
+	typeof latest<Awaited<ReturnType<typeof loadCandidates>>>
+>;
+
+async function selectPage(
+	candidates: CandidateCache,
+	tx: Tx,
+	state: typeof sessions.$inferSelect & { catalogVersion: string },
+	body: RequestBody,
+) {
+	const prior = state.pages.flatMap((page) => page.ids);
+	const version = state.catalogVersion;
+	if (!version) throw Error("Missing catalog version");
+	const { pool: index, ids: catalogIds } = await candidates(version, () =>
+		loadCandidates(tx),
+	);
+	const pool = state.editionId
+		? index.filter((row) => row.edition === state.editionId)
+		: index;
 	const used = new Set(prior);
-	const remaining = pool.filter((r) => !used.has(r.id));
+	let remaining = 0;
 	let ids: string[];
 	let balance = state.balance;
-	if (state.editionId) ids = remaining.slice(0, 15).map((r) => r.id);
-	else {
+	if (state.editionId) {
+		const available = pool.filter((row) => !used.has(row.id));
+		remaining = available.length;
+		ids = available.slice(0, 15).map((row) => row.id);
+	} else {
+		for (const row of pool) if (!used.has(row.id)) remaining++;
 		const profile = await loadProfile(tx, state.userId, body);
-		const page = rankPage(
-			pool.map((r) => ({ ...r, genre: displayGenre(r.genre) })),
-			profile,
-			Date.now(),
-			prior,
-			balance,
-		);
+		if (!state.userId && body.coverage && body.coverage.version === version) {
+			profile.recent = body.coverage.positions.flatMap(
+				(position) => catalogIds[position] ?? [],
+			);
+		}
+		const page = rankPage(pool, profile, Date.now(), prior, balance);
 		ids = page.picks.map((p) => p.id);
 		balance = page.balance;
 	}
 	const next =
-		ids.length < remaining.length && state.pages.length + 1 < maxPages
-			? state.id + "." + crypto.randomUUID()
-			: null;
+		ids.length < remaining ? state.id + "." + crypto.randomUUID() : null;
 	const page = { ids, next, request: body.requestId };
+	// Keep a bounded replay window plus one checkpoint of covered IDs.
+	// PostgreSQL appends only the new payload on ordinary requests.
+	const pages =
+		state.pages.length < maxPages
+			? sql`${sessions.pages} || ${JSON.stringify([page])}::text::jsonb`
+			: compactPages(state.pages, page);
 	await tx
 		.update(sessions)
-		.set({ pages: [...state.pages, page], balance })
+		.set({ pages, balance })
 		.where(eq(sessions.id, state.id));
 	return page;
+}
+
+type Page = (typeof sessions.$inferSelect.pages)[number];
+export function compactPages(pages: readonly Page[], next: Page) {
+	const cut = Math.floor(pages.length / 2);
+	const checkpoint = {
+		request: "",
+		ids: pages.slice(0, cut).flatMap((page) => page.ids),
+		next: pages[cut - 1]!.next,
+	};
+	return [checkpoint, ...pages.slice(cut), next];
 }
 
 async function deliver(tx: Tx, ids: string[]) {
@@ -158,6 +205,8 @@ async function deliver(tx: Tx, ids: string[]) {
 }
 
 async function feed(
+	versioned: boolean,
+	candidates: CandidateCache,
 	tx: Tx,
 	body: RequestBody,
 	userId: string | null,
@@ -166,12 +215,20 @@ async function feed(
 	const start = digest([userId, body.requestId]);
 	const editionId = body.edition ?? null;
 	const cursor = body.cursor;
+	// Fetch the publication token in the same round trip as the session.
+	const fields = {
+		...getTableColumns(sessions),
+		catalogVersion: versioned
+			? sql<string>`(select revision from catalog_revision)`
+			: sql<string>`gen_random_uuid()`,
+	};
+	let created;
 	if (!cursor) {
 		// Bound reclamation work per new session. Never lock a session currently serving another request.
 		await tx.execute(sql`delete from feed_sessions where id in (
    select id from feed_sessions where expires_at<=now() order by expires_at limit 32 for update skip locked
   )`);
-		await tx
+		[created] = await tx
 			.insert(sessions)
 			.values({
 				id: crypto.randomUUID(),
@@ -181,30 +238,36 @@ async function feed(
 				editionId,
 				expires: new Date(Date.now() + ttl * 1000),
 			})
-			.onConflictDoNothing();
+			.onConflictDoNothing()
+			.returning(fields);
 	}
-	const [session] = await tx
-		.select()
-		.from(sessions)
-		.where(
-			and(
-				cursor
-					? eq(sessions.id, cursor.slice(0, 36))
-					: eq(sessions.start, start),
-				gt(sessions.expires, sql`now()`),
-			),
-		)
-		.for("update");
+	const session =
+		created ??
+		(
+			await tx
+				.select(fields)
+				.from(sessions)
+				.where(
+					and(
+						cursor
+							? eq(sessions.id, cursor.slice(0, 36))
+							: eq(sessions.start, start),
+						gt(sessions.expires, sql`now()`),
+					),
+				)
+				.for("update")
+		)[0];
 	if (!session || session.userId !== userId || session.editionId !== editionId)
 		return;
 	if (!userId && (cursor || guest) && session.guest !== guest) return;
 	const pos = cursor
 		? session.pages.findIndex((p) => p.next === cursor) + 1
 		: 0;
-	if (cursor && !pos) return;
+	if ((cursor && !pos) || (!pos && session.pages[0]?.request === "")) return;
 	const original = session.pages.findIndex((p) => p.request === body.requestId);
 	if (original !== -1 && original !== pos) return;
-	const page = session.pages[pos] ?? (await selectPage(tx, session, body));
+	const page =
+		session.pages[pos] ?? (await selectPage(candidates, tx, session, body));
 	return {
 		guest: session.guest,
 		payload: {
@@ -216,6 +279,7 @@ async function feed(
 }
 
 export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
+	const candidates: CandidateCache = latest();
 	return new Elysia().post(
 		"/v1/feed",
 		async ({ body, request, status, set }) => {
@@ -236,8 +300,17 @@ export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
 				request.headers
 					.get("cookie")
 					?.match(/(?:^|;\s*)riffle_guest=([a-f0-9-]{36})(?:;|$)/)?.[1] ?? null;
-			const result = await db.transaction((tx) =>
-				feed(tx, body, identity?.user.id ?? null, guest),
+			const result = await withRevision(db, (available) =>
+				db.transaction((tx) =>
+					feed(
+						available,
+						candidates,
+						tx,
+						body,
+						identity?.user.id ?? null,
+						guest,
+					),
+				),
 			);
 			if (!result) return status(409, { error: "stale_cursor" });
 			const cookies = headers.getSetCookie();
@@ -259,6 +332,29 @@ export function feedRoutes(db: Database, auth: ReturnType<typeof createAuth>) {
 		},
 		{
 			body: input,
+			mapResponse({ request, responseValue, set }) {
+				set.headers.vary = "Accept-Encoding";
+				if (
+					!request.headers
+						.get("accept-encoding")
+						?.split(",")
+						.some((v) => v.trim().toLowerCase() === "gzip") ||
+					!responseValue ||
+					typeof responseValue !== "object" ||
+					!("cards" in responseValue)
+				)
+					return;
+				return new Response(
+					Bun.gzipSync(JSON.stringify(responseValue), { level: 3 }),
+					{
+						headers: {
+							"content-encoding": "gzip",
+							"content-type": "application/json",
+							"cache-control": "no-store",
+						},
+					},
+				);
+			},
 			response: {
 				200: t.Object({
 					session: uuid,

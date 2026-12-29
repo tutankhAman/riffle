@@ -1,9 +1,12 @@
+import { illustration } from "./illustrations";
+import { feedError } from "./metrics";
+import { bufferSize, conserve } from "./buffer";
 import { Recovery } from "../errors/Recovery";
 import { discoverLanguage } from "@riffle/core/languages";
 import { AppLoader } from "../AppLoader";
 import { ReaderLoader } from "../reader/ReaderLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createClient, createQueries } from "@riffle/api-client";
+import type { createClient } from "@riffle/api-client";
 import {
 	installDirectory,
 	makePrepared,
@@ -15,26 +18,66 @@ import {
 import { translations } from "@riffle/core/hindi";
 import { displayGenre, reviewAt } from "@riffle/core/library";
 import { account } from "../account/port";
-import { interest } from "@riffle/core/ranking";
+import { interest, recentVisits } from "@riffle/core/ranking";
 import { currentData } from "../library/session";
 import { useRoutePath } from "../navigation";
 
-const queries = createQueries();
-const client = createClient(location.origin);
+type Client = ReturnType<typeof createClient>;
+type Groups = NonNullable<
+	Awaited<ReturnType<Client["directory"]["get"]>>["data"]
+>;
+type Batch = NonNullable<Awaited<ReturnType<Client["feed"]["post"]>>["data"]>;
+async function getPage(
+	input: Request,
+	signal: AbortSignal,
+	early?: Promise<Response | null>,
+) {
+	const response = early
+		? await early
+		: await fetch("/v1/feed", {
+				method: "POST",
+				credentials: "include",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(input),
+				signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+			});
+	if (response?.status === 409 && input.cursor) return;
+	if (!response?.ok) throw Error("Feed unavailable");
+	return (await response.json()) as Batch;
+}
 // A rejected edition invalidates the in-memory snapshot until the next catalog load.
 const revoked = new Set<string>();
 const directory = new Map<string, PreparedStory>();
+let version: string | null = null;
+const ordinal = new Map<string, number>();
+const activeBooks = new Set<string>();
 export async function loadDirectory() {
-	const result = await client.directory.get();
-	if (!result.data?.length) throw Error("Catalog unavailable");
+	const result = await fetch("/v1/directory", {
+		credentials: "include",
+		signal: AbortSignal.timeout(12000),
+	});
+	if (!result.ok) throw Error("Catalog unavailable");
+	const groups = (await result.json()) as Groups;
+	if (!groups.length) throw Error("Catalog unavailable");
 	const records = installDirectory(
-		result.data.flatMap(({ edition, items }) =>
+		groups.flatMap(({ edition, items }) =>
 			items.map((item) => ({ ...edition, ...item })),
 		),
 	);
 	directory.clear();
 	revoked.clear();
-	for (const story of records) directory.set(story.id, story);
+	version = result.headers.get("x-catalog-revision");
+	ordinal.clear();
+	activeBooks.clear();
+	for (const story of records) {
+		directory.set(story.id, story);
+		activeBooks.add(story.bookId);
+	}
+	Array.from(directory.keys())
+		.sort()
+		.forEach((id, index) => {
+			ordinal.set(id, index);
+		});
 }
 function available(item: { id: string }) {
 	const entry = directory.get(item.id);
@@ -58,10 +101,13 @@ export async function openEdition(
 	includeSource = false,
 	after?: string,
 ) {
-	const response = await client.editions({ id: story.editionId }).text.get({
-		query: after ? { after } : {},
-		fetch: { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) },
-	});
+	const { createClient } = await import("@riffle/api-client");
+	const response = await createClient(location.origin)
+		.editions({ id: story.editionId })
+		.text.get({
+			query: after ? { after } : {},
+			fetch: { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) },
+		});
 	signal.throwIfAborted();
 	const items = response.data;
 	const siblings = bookOrder(story);
@@ -104,12 +150,15 @@ function Unavailable() {
 }
 function preferences() {
 	const data = currentData();
-	const activeBooks = new Set(
-		Array.from(directory.values(), (story) => story.bookId),
-	);
+	const recent = account?.owner
+		? []
+		: recentVisits(data)
+				.filter((id) => ordinal.has(id))
+				.slice(-1024);
+	const now = Date.now();
 	const scores = Object.entries(data.history)
 		.filter(([id]) => activeBooks.has(id))
-		.map(([id, h]) => ({ id, score: interest(h, false, Date.now()) }))
+		.map(([id, h]) => ({ id, score: interest(h, false, now) }))
 		.sort((a, b) => b.score - a.score);
 	const preferred = new Set(scores.filter((s) => s.score > 0).map((s) => s.id));
 	for (const id of data.saved) {
@@ -125,6 +174,16 @@ function preferences() {
 		locale:
 			discoverLanguage(data.taste) === "hi" ? ("hi" as const) : ("en" as const),
 		genres: [...genres],
+		...(account?.owner
+			? {}
+			: version && recent.length > 32
+				? {
+						coverage: {
+							version,
+							positions: recent.map((id) => ordinal.get(id)!),
+						},
+					}
+				: { recent }),
 		likes: data.likes.filter((id) => activeBooks.has(id)).slice(-10),
 		preferred: [...preferred].slice(0, 8),
 		avoided: scores
@@ -170,6 +229,7 @@ function EditionGate({
 }) {
 	const [state, setState] = useState<Status>("loading");
 	const [attempt, retry] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Retry must reauthorize the same passage even when the story and position are unchanged.
 	useEffect(() => {
 		const controller = new AbortController();
 		setState("loading");
@@ -231,12 +291,25 @@ export function PreparedFeed({
 	const [status, setStatus] = useState<Status>("idle");
 	const pending = useRef<Request | null>(null);
 	const cursor = useRef<string | undefined>(undefined);
-	const [round, change] = useState(0);
 	const index = stories.findIndex((s) => s.id === target);
 	const discovery = page === "discover" || !page;
 	const missing = discovery && !!target && directory.has(target) && index < 0;
+	const latency = useRef(0);
+	const cadence = useRef({ at: 0, interval: 1000 });
+	useEffect(() => {
+		if (!discovery || !target) return;
+		const now = performance.now();
+		cadence.current = { at: now, interval: now - cadence.current.at };
+	}, [target, discovery]);
+	const buffer = bufferSize(
+		latency.current,
+		cadence.current.interval,
+		conserve(),
+	);
 	const near =
-		!stories.length || missing || (discovery && index >= stories.length - 5);
+		!stories.length ||
+		missing ||
+		(discovery && index >= stories.length - buffer);
 	const failed = status === "error";
 	const done = status === "ready";
 	const pinned = missing || !stories.length ? target : undefined;
@@ -266,22 +339,35 @@ export function PreparedFeed({
 			if (!input.cursor && account)
 				await account.flush().catch(() => undefined);
 			if (!active) return;
-			const result = await queries.fetchQuery({
-				queryKey: ["feed", input.requestId],
-				gcTime: 0,
-				queryFn: async () => {
-					const response = await client.feed.post(input);
-					if (!response.data) {
-						if (response.status === 409 && active) {
-							cursor.current = undefined;
-							pending.current = null;
-						}
-						throw Error("Unavailable");
-					}
-					return response.data;
-				},
-			});
+			const started = performance.now();
+			const opening = await window.riffleOpening;
+			delete window.riffleOpening;
+			const early =
+				opening &&
+				opening !== "returning" &&
+				"page" in opening &&
+				!input.cursor &&
+				!account &&
+				"recent" in input &&
+				input.recent.length === 0 &&
+				!input.genres.length &&
+				!input.likes.length &&
+				!input.preferred.length &&
+				!input.avoided.length &&
+				input.locale === "en"
+					? opening
+					: undefined;
+			if (early) input.requestId = early.requestId;
+			let result = await getPage(input, controller.signal, early?.page);
+			if (!result && active) {
+				// One recovery for a stale cursor. Keep the new ID for a manual retry.
+				cursor.current = undefined;
+				pending.current = request();
+				result = await getPage(pending.current, controller.signal);
+			}
+			if (!result) throw Error("Unavailable");
 			if (!active) return;
+			latency.current = performance.now() - started;
 			const delivered = new Set(stories.map((s) => s.id));
 			const fresh = result.cards
 				.filter(available)
@@ -304,29 +390,38 @@ export function PreparedFeed({
 				);
 			});
 			const append = unread.length ? unread : fresh;
+			if (early && append[0] && !pinned) {
+				const url = illustration(append[0].bookId);
+				if (url) {
+					const image = new Image();
+					image.fetchPriority = "high";
+
+					image.src = url;
+					void image.decode().catch(() => {});
+				}
+			}
 			cursor.current = result.cursor ?? undefined;
 			pending.current = null;
 			setStories([...stories, ...append].slice(-75));
 			setStatus(result.cursor ? "idle" : "ready");
 		};
 		start().catch(() => {
+			if (active) feedError();
 			if (active) setStatus("error");
 		});
 		return () => {
 			active = false;
 			controller.abort();
 		};
-	}, [near, round, stories, failed, done, missing, pinned]);
+	}, [near, stories, failed, done, missing, pinned]);
 	function restart() {
 		cursor.current = undefined;
 		pending.current = null;
 		setStories([]);
 		setStatus("idle");
-		change((n) => n + 1);
 	}
 	const retry = () => {
 		setStatus("idle");
-		change((n) => n + 1);
 	};
 	const requested = directory.get(
 		id ?? (discovery ? (stories[0]?.id ?? "") : ""),

@@ -166,13 +166,15 @@ bun apps/worker/src/publish/preview.ts --prepare
 bun apps/worker/src/publish/preview.ts --publish
 bun apps/worker/src/publish/questions.ts --publish
 bun apps/worker/src/publish/comparisons.ts --publish
+bun run media:deploy
+bun run media:verify
 bun apps/worker/src/publish/comparisons.ts --check
 bun apps/worker/src/publish/connections.ts --prepare
 # Review cross-book candidates in .riffle/related/matches.json and edit catalog/related.json.
 bun apps/worker/src/publish/connections.ts --check
 ```
 
-The [preview publisher](../apps/worker/src/publish/preview.ts) stores a job reference locally and ships only a fingerprint, edition revision, transcript and two 14-second recordings. It uses [Content Studio dubbing](https://docs.sarvam.ai/creative/api/dubbing/quickstart) without voice cloning. [Comparison publishing](../apps/worker/src/publish/comparisons.ts) keys each recording to the text, language, edition and voice. The offline check validates all 40 MP3 files. [Question publishing](../apps/worker/src/publish/questions.ts) reuses a local cache keyed by text. [Related passages](../apps/worker/src/publish/connections.ts) use Token Factory’s [EmbeddingGemma](https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2) during preparation. The offline check requires those cached vectors and validates each reviewed pair against the current top five and similarity threshold. Reader requests do not embed books.
+The [preview publisher](../apps/worker/src/publish/preview.ts) stores a job reference locally and ships only a fingerprint, edition revision, transcript and two 14-second recordings. It uses [Content Studio dubbing](https://docs.sarvam.ai/creative/api/dubbing/quickstart) without voice cloning. [Comparison publishing](../apps/worker/src/publish/comparisons.ts) keys each recording to the text, language, edition and voice. The online check validates all 40 published MP3 files. Each speech publisher uploads approved clips to R2 under `public-audio/` and updates `apps/web/src/speech.json`. Follow the [media release steps](../deploy/README.md#publish-reader-media) before releasing the reader. [Question publishing](../apps/worker/src/publish/questions.ts) reuses a local cache keyed by text. [Related passages](../apps/worker/src/publish/connections.ts) use Token Factory’s [EmbeddingGemma](https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2) during preparation. The offline check requires those cached vectors and validates each reviewed pair against the current top five and similarity threshold. Reader requests do not embed books.
 
 ## Release checks
 

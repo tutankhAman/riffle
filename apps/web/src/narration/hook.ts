@@ -64,3 +64,48 @@ export async function prepareHook(
 	}
 	throw Error("Recording still pending");
 }
+
+// One short-lived clip in memory for the very next public card. Only the
+// foreground player can authorize synthesis. Never persist a response or miss.
+export function nextRecording(send: Send = fetch) {
+	let slot:
+		| {
+				url: string;
+				controller: AbortController;
+				clip: Promise<Blob | null>;
+				expires: number;
+		  }
+		| undefined;
+	let expiry: ReturnType<typeof setTimeout> | undefined;
+	function clear() {
+		clearTimeout(expiry);
+		slot?.controller.abort();
+		slot = undefined;
+	}
+	function warm(url: string) {
+		if (slot?.url === url && slot.expires > performance.now()) return;
+		clear();
+		const controller = new AbortController();
+		const clip = probeHook(url, controller.signal, send).catch(() => null);
+		expiry = setTimeout(clear, 15000);
+		slot = { url, controller, clip, expires: performance.now() + 15000 };
+	}
+	async function take(url: string, signal: AbortSignal) {
+		const current = slot;
+		if (current?.url === url && current.expires > performance.now()) {
+			clearTimeout(expiry);
+			slot = undefined;
+			const cancel = () => current.controller.abort();
+			signal.addEventListener("abort", cancel, { once: true });
+			try {
+				const clip = await current.clip;
+				signal.throwIfAborted();
+				if (clip) return clip;
+			} finally {
+				signal.removeEventListener("abort", cancel);
+			}
+		}
+		return probeHook(url, signal, send);
+	}
+	return { warm, take, clear };
+}

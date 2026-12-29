@@ -1,4 +1,5 @@
-import { empty, schema } from "@riffle/core/library";
+import { schema } from "@riffle/core/librarySchema";
+import { empty } from "@riffle/core/library";
 import type { Snapshot } from "@riffle/core/sync";
 import { writeGuest } from "../library/storage";
 

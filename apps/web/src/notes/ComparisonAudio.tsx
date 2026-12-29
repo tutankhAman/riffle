@@ -1,17 +1,10 @@
+import { publishedAudio } from "../publishedAudio";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Pause, Volume2 } from "lucide-react";
 import {
 	narrationLanguages,
 	type NarrationLocale,
 } from "@riffle/core/languages";
-
-// Build-time URLs only. A mismatched server or an unpublished translation
-// keeps the text comparison without offering a broken player.
-const recordings = import.meta.glob<string>("./recordings/*.mp3", {
-	eager: true,
-	query: "?url",
-	import: "default",
-});
 
 export function ComparisonAudio({
 	file,
@@ -22,7 +15,7 @@ export function ComparisonAudio({
 	locale: NarrationLocale;
 	pause: () => void;
 }) {
-	const src = recordings["./recordings/" + file];
+	const src = publishedAudio("comparisons", file);
 	const ref = useRef<HTMLAudioElement>(null);
 	const [state, set] = useState<"Listen" | "Resume" | "Pause" | "error">(
 		"Listen",
