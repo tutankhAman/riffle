@@ -1,6 +1,18 @@
-# Covers for the second collection
+# Book cover credits
 
-Each jacket identifies the work in the library, Discover footer and recall cards. The cover edition may differ from the [reading text](classics.md). The large Discover illustration remains separate.
+For the first seven books the reel footer and recall card use published [Standard Ebooks](https://standardebooks.org/) covers. Standard Ebooks dedicates its contributions to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). These covers identify the works. The reading text follows the source edition recorded in the catalog, including Casaubon for _Meditations_.
+
+- [The Adventures of Sherlock Holmes](https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes)
+- [The Prince](https://standardebooks.org/ebooks/niccolo-machiavelli/the-prince/w-k-marriott)
+- [Pride and Prejudice](https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice)
+- [Meditations, George Long translation](https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long)
+- [The Great Gatsby](https://standardebooks.org/ebooks/f-scott-fitzgerald/the-great-gatsby)
+- [Jane Eyre](https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre)
+- [Beyond Good and Evil](https://standardebooks.org/ebooks/friedrich-nietzsche/beyond-good-and-evil/helen-zimmern)
+
+## Additional covers
+
+Each jacket identifies the work in the library, Discover footer and recall cards. The cover edition may differ from the [reading text](../../docs/catalog.md). The large Discover illustration remains separate.
 
 | Book                                  | Cover source                                                                                                        |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

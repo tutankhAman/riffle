@@ -35,9 +35,24 @@ The private R2 bucket holds the originals. The riffle-art Worker serves only key
 
 Use the Bun version in `.bun-version` and authenticate Wrangler on the publishing machine. For token-based publishing set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` there. The website build needs neither secret.
 
-1. Run `bun run media:art --publish book-id cover.jpg illustration.webp` from the repository root for each new book. For speech, use the relevant [publisher](../docs/reading-tools.md#reproduce-the-published-material) with `--publish`. Run publishers sequentially. Each uploads missing objects, reads them back, checks SHA-256 and updates its manifest. Art publishing also creates the 400 px WebP used on the first card.
+1. Run `bun run media:art --publish book-id cover.jpg illustration.webp` from the repository root for each new book. For speech, use the relevant [publisher](#publish-speech) with `--publish`. Run publishers sequentially. Each uploads missing objects, reads them back, checks SHA-256 and updates its manifest. Art publishing also creates the 400 px WebP used on the first card.
 2. Review the manifest changes. Run `bun run media:deploy` to publish the Worker allowlist, then `bun run media:verify` to check all public URLs, hashes and audio ranges. When replacing an existing key, preserve access for older clients during rollout by keeping the prior key in the Worker allowlist until the previous release is retired.
 3. After art changes run `bun --cwd apps/web run palettes` and review colors. Use `bun run media:art --restore-thumbs` to rebuild missing thumbnails from live originals. Include manifests, thumbnails and palettes with the reader release. Keep originals outside Git.
 4. Run `bun run build:site` and serve the integrated build on an isolated test database. From apps/web run `RIFFLE_VERIFY_MEDIA=true RIFFLE_LOCAL_PORT=4176 bunx playwright test -c release.config.ts media.spec.ts --project=phone --project=desktop` with the actual port. Verify the reader before removing working copies. Release the website separately.
 
 For rollback restore the matching reader and Worker manifests together. Keep previous R2 objects available.
+
+## Publish speech
+
+Select the appropriate script under [publish](../apps/worker/src/publish/) for [previews](../apps/worker/src/publish/preview.ts), [questions](../apps/worker/src/publish/questions.ts) or [comparisons](../apps/worker/src/publish/comparisons.ts). Generate and review material before publishing. These jobs can use paid provider credits.
+
+## Publish a catalog release
+
+Treat the cache as disposable. Sync replaces local edits. Work on a separate copy for publishing.
+
+1. Run `cp -R .catalog-cache .riffle/draft` with a fresh draft path. Edit the draft, keeping all editions, guides and indexes together. Review the complete diff. The archive is public.
+2. Run `digest=$(bun scripts/pack-catalog.ts .riffle/draft)`. Upload with `bunx wrangler r2 object put "riffle-production-private/catalog/$digest.json.gz" --remote --file ".riffle/releases/$digest.json.gz" --content-type application/gzip`.
+3. Add the digest to the allowlist in `deploy/catalog/index.js`, retaining prior releases. Deploy with `bunx wrangler deploy -c deploy/catalog/wrangler.jsonc`. Update the SHA-256 pin, sync, compare the restored tree with the draft, then run `bun run catalog:report`, `bun run verify` and `bash scripts/test-database.sh`.
+4. Publish to an isolated database before following [database deployment](#database). The app bundles the indexes at build time. Coordinate the app deployment with database publication. A full refresh can withdraw missing books.
+
+Roll back a build by reverting the pin and rebuilding. Database changes require separate reconciliation.

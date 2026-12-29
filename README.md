@@ -10,6 +10,8 @@ The [published directory](https://riffle.aamn.dev/v1/directory) lists the curren
 
 Try [Chapter 1 of _Pride and Prejudice_](https://riffle.aamn.dev/volume/pride-and-prejudice-v1-1/0). Select the first paragraph, choose **Translate**, then listen in Hindi. [Open the matching idea](https://riffle.aamn.dev/idea/pride-and-prejudice-v1-1) to return to its source.
 
+For the hackathon review, follow [one card through the reader](docs/implementation.md), see [how recommendations work](docs/catalog.md) or inspect the [Sarvam integrations](docs/sarvam.md).
+
 ## Suggested walkthrough
 
 Try the opening of Jane Austen’s _Pride and Prejudice_ as a guest. Keep the same browser tab open so Riffle can bring back your note.
@@ -48,7 +50,7 @@ Riffle prepares cards, recordings and related passages before you open a book. O
 | [Cowork](apps/api/src/weekly.ts)                        | Enabled by default for signed-in readers with a connected workspace, Cowork chooses a next step for **This week** in Reading Stats. Guests get a local suggestion.                              |
 | [Document AI](apps/api/src/cloudBooks.ts)               | Automatically reads scanned PDF pages within the shared OCR budget. Digital text stays local during extraction.                                                                                 |
 
-The walkthrough uses prepared translations and audio. Guests can type notes and answers without a microphone. See [reading tools and service checks](docs/reading-tools.md#service-checks) for live service requirements, tested examples and fallbacks.
+The walkthrough uses prepared translations and audio. Guests can type notes and answers without a microphone. See [Sarvam integrations](docs/sarvam.md) for live service requirements and fallbacks.
 
 ## Local setup
 
@@ -63,11 +65,11 @@ Open [127.0.0.1:4176](http://127.0.0.1:4176). The first install downloads the [v
 
 Press Ctrl+C to stop the app. Run `docker stop riffle-reader` to stop PostgreSQL. The next launch reuses the Docker volume and the credentials in `.riffle/reader.env`.
 
-| Optional setup                           | Instructions                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [Private imports](docs/private-books.md) | Start with `bun run local --imports` to build the Docker parser.                                                          |
-| [Live services](docs/reading-tools.md)   | Configure server-side credentials for new translations, [narration](docs/narration.md), Pico and private card generation. |
-| UI development                           | Run `bun run dev` for a small sample catalog without Docker or account sync.                                              |
+| Optional setup                                            | Instructions                                                                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Private imports](docs/implementation.md#private-imports) | Start with `bun run local --imports` to build the Docker parser.                                                                     |
+| [Live services](docs/sarvam.md)                           | Configure server-side credentials for new translations, [narration](docs/sarvam.md#while-reading), Pico and private card generation. |
+| UI development                                            | Run `bun run dev` for a small sample catalog without Docker or account sync.                                                         |
 
 ## Architecture
 
@@ -166,7 +168,7 @@ With no active books, the target mix is 80% preferred, 10% related and 10% unfam
 
 Signed-in clients send batches of reading events to `POST /v1/me/events`. The API records event IDs to prevent duplicate updates on retry. A revision identifies the current library state. Clearing history advances a separate counter so pending events from another device cannot restore erased progress.
 
-The first [recall question](docs/recall.md) becomes eligible 30 seconds after a passage counts as read. An incorrect answer schedules another review in ten minutes, a partial or uncertain answer in one day and a correct answer in one week. Skipping retires the question.
+The first [recall question](docs/implementation.md#recall) becomes eligible 30 seconds after a passage counts as read. An incorrect answer schedules another review in ten minutes, a partial or uncertain answer in one day and a correct answer in one week. Skipping retires the question.
 
 ### Friends
 
@@ -181,17 +183,17 @@ To try the live flow, run `bun run local` and sign in with two accounts in separ
 - **Data and deployment.** Run `bun run db:migrate` against the existing PostgreSQL database before deploying the API and `bun run build:site` bundle. The [Friends tables](packages/db/migrations/0015_friends.sql) store profiles, requests, friendships, blocks and manual reading logs. The [discovery migration](packages/db/migrations/0017_friend_discovery.sql) adds opt-in discovery and its index.
 - **API and privacy.** [Friends routes](apps/api/src/friends.ts) use the signed-in session and matching `x-riffle-owner` header, with an origin check on writes. `GET /v1/me/friends` returns a journal filtered for the viewer. `POST` applies an action and returns the updated journal. Under the same path, `/summary` powers Profile, `/search` looks up a username, `/suggestions` returns eight readers at a time and `/invite/:code` previews an invitation.
 - **Updates.** The [journal](apps/api/src/friendsJournal.ts) combines synced catalog activity with manual **Log reading** entries. Manual entries leave Library progress unchanged. [The client](apps/web/src/friends/live.ts) refreshes on open, focus, reconnect and every 30 seconds while visible. Failed social actions require a retry.
-- **Demo and tests.** `bun run dev` uses local sample readers. Set `VITE_RIFFLE_FRIENDS=demo` for an explicit demo build or `VITE_RIFFLE_FRIENDS=off` to hide the UI. Run `bun run e2e friends.spec.ts` for the sample flow. See the [Friends guide](docs/friends.md#running-and-testing) for separate-account tests against a disposable database.
+- **Demo and tests.** `bun run dev` uses local sample readers. Set `VITE_RIFFLE_FRIENDS=demo` for an explicit demo build or `VITE_RIFFLE_FRIENDS=off` to hide the UI. Run `bun run e2e friends.spec.ts` for the sample flow.
 
 ## Storage and privacy
 
-| Data                                                 | Where it lives                                                                                                                                                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Guest activity                                       | Detailed progress and recall history stay in the browser. The API keeps temporary feed sessions for pagination.                                                                                         |
-| Signed-in activity                                   | PostgreSQL stores [synced progress](docs/account-sync.md), preferences and saved ideas.                                                                                                                 |
-| Passage notes                                        | Notes stay in the browser, including after sign-in.                                                                                                                                                     |
-| Private imports                                      | The local setup stores files and extracted text in PostgreSQL. [Production](deploy/README.md) stores originals and recordings in private Cloudflare R2 storage. Imports never enter the public catalog. |
-| [Pico conversations](docs/reading-tools.md#ask-pico) | Riffle keeps chat history in memory until the chat closes. Sarvam receives questions and relevant book excerpts. Voice calls also send microphone audio.                                                |
+| Data                                          | Where it lives                                                                                                                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guest activity                                | Detailed progress and recall history stay in the browser. The API keeps temporary feed sessions for pagination.                                                                                         |
+| Signed-in activity                            | PostgreSQL stores [synced progress](docs/implementation.md#progress-and-privacy), preferences and saved ideas.                                                                                          |
+| Passage notes                                 | Notes stay in the browser, including after sign-in.                                                                                                                                                     |
+| Private imports                               | The local setup stores files and extracted text in PostgreSQL. [Production](deploy/README.md) stores originals and recordings in private Cloudflare R2 storage. Imports never enter the public catalog. |
+| [Pico conversations](docs/sarvam.md#ask-pico) | Riffle keeps chat history in memory until the chat closes. Sarvam receives questions and relevant book excerpts. Voice calls also send microphone audio.                                                |
 
 ## Development checks
 
