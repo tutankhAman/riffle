@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+bun scripts/catalog-sync.ts
 export POSTGRES_PASSWORD
 POSTGRES_PASSWORD="$(openssl rand -hex 32)"
 if [[ "${GITHUB_ACTIONS:-}" == true ]]; then

@@ -1,5 +1,7 @@
 import { isPrepared, type Story } from "./fixtures/catalog";
-import connections from "../../../catalog/related.json" with { type: "json" };
+import connections from "../../../.catalog-cache/related.json" with {
+	type: "json",
+};
 import { dayKey, lastReadAt, reviewAt, type ReaderData } from "./library";
 
 const reviewed = new Map<string, string[]>(Object.entries(connections));

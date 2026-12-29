@@ -5,7 +5,8 @@
 !apps/api/**
 !apps/web/**
 !apps/worker/**
-!catalog/**
+!scripts/**
+!catalog.lock.json
 !packages/**
 **/.env*
 **/node_modules

@@ -1,4 +1,6 @@
-import retired from "../../../catalog/retired.json" with { type: "json" };
+import retired from "../../../.catalog-cache/retired.json" with {
+	type: "json",
+};
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { tables, type Database } from "@riffle/db";
 import { empty, clearHistory } from "@riffle/core/library";

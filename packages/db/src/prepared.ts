@@ -1,4 +1,6 @@
-import retired from "../../../catalog/retired.json" with { type: "json" };
+import retired from "../../../.catalog-cache/retired.json" with {
+	type: "json",
+};
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { validateEdition, type Edition } from "@riffle/core/edition";
 import type { Database } from "./index";
@@ -12,7 +14,7 @@ import {
 } from "./schema";
 
 export async function loadCatalog(
-	root = import.meta.dir + "/../../../catalog",
+	root = import.meta.dir + "/../../../.catalog-cache",
 ) {
 	const files = Array.from(
 		new Bun.Glob("*/*/edition.json").scanSync({ cwd: root }),

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { makePrepared } from "./fixtures/catalog";
 import { dayKey, empty, type Entry } from "./library";
 import { reasons, related, selectedStep, weekly, weekOf } from "./weekly";
-import links from "../../../catalog/related.json" with { type: "json" };
+import links from "../../../.catalog-cache/related.json" with { type: "json" };
 
 function card(id: string) {
 	const editionId = id.slice(0, id.lastIndexOf("-"));

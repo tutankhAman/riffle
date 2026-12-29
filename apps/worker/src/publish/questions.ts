@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { bulbul } from "@riffle/ai/speech";
 import { conversationQuestion, followUp } from "@riffle/core/conversation";
 import { editorialCopy } from "@riffle/db/editorial";
-import edition from "../../../../catalog/romance/pride-and-prejudice/edition.json" with {
+import edition from "../../../../.catalog-cache/romance/pride-and-prejudice/edition.json" with {
 	type: "json",
 };
 

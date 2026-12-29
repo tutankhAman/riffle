@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
+bun scripts/catalog-sync.ts
 name=riffle-reader
 if [[ "${1:-}" == "--health" ]]; then
   [[ -f .riffle/reader.env && "$(docker inspect -f '{{.State.Running}}' "$name")" == true ]] || {

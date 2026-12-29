@@ -1,4 +1,4 @@
-import positions from "../../../../catalog/continuations.json" with {
+import positions from "../../../../.catalog-cache/continuations.json" with {
 	type: "json",
 };
 

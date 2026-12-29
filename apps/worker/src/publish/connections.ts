@@ -104,7 +104,7 @@ async function prepare(live: boolean) {
 	// never silently substitute a different passage.
 	const reviews = z
 		.record(z.string(), z.tuple([z.string(), z.string().min(1)]))
-		.parse(await Bun.file("catalog/related.json").json());
+		.parse(await Bun.file(".catalog-cache/related.json").json());
 	const verified = new Set<string>();
 	for (const { id, related } of matches) {
 		const review = reviews[id];

@@ -1,4 +1,6 @@
-import connections from "../../../catalog/related.json" with { type: "json" };
+import connections from "../../../.catalog-cache/related.json" with {
+	type: "json",
+};
 import type { Entry, ReaderData } from "./library";
 import { reviewAt } from "./library";
 

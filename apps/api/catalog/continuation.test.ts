@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { connect } from "@riffle/db";
 import { loadCatalog } from "@riffle/db/prepared";
-import positions from "../../../catalog/continuations.json" with {
+import positions from "../../../.catalog-cache/continuations.json" with {
 	type: "json",
 };
 import { directoryRoutes } from "../src/directory";

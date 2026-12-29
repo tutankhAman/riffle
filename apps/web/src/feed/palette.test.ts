@@ -5,7 +5,7 @@ import { coverPalette } from "./palette";
 
 test("each published jacket has a current and legible reel palette", () => {
 	const entries = Object.entries(art);
-	const catalog = import.meta.dir + "/../../../../catalog";
+	const catalog = import.meta.dir + "/../../../../.catalog-cache";
 	const books = Array.from(
 		new Bun.Glob("*/*/edition.json").scanSync(catalog),
 		(path) => path.split("/")[1]!,

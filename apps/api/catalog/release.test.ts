@@ -8,7 +8,7 @@ import { editorialCopy, opening } from "@riffle/db/editorial";
 import { LocalStore } from "@riffle/infrastructure";
 import { catalogClips, resolveClip } from "@riffle/media/jobs";
 import { release } from "@riffle/media/release";
-import positions from "../../../catalog/continuations.json" with {
+import positions from "../../../.catalog-cache/continuations.json" with {
 	type: "json",
 };
 import { audioRoutes } from "../src/audio";

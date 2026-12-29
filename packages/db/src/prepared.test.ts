@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import edits from "../../../catalog/editorial.json" with { type: "json" };
+import edits from "../../../.catalog-cache/editorial.json" with {
+	type: "json",
+};
 import { editorialCopy } from "./editorial";
 import { loadCatalog } from "./prepared";
 

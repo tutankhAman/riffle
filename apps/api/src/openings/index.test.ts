@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { loadCatalog } from "@riffle/db/prepared";
-import positions from "../../../../catalog/continuations.json" with {
+import positions from "../../../../.catalog-cache/continuations.json" with {
 	type: "json",
 };
 import { continuation, continuationPosition } from "./continuation";
 import { withSetup } from "./index";
 
 test("each seeded idea has its own opening in source order", async () => {
-	const root = import.meta.dir + "/../../../../catalog";
+	const root = import.meta.dir + "/../../../../.catalog-cache";
 	const originals = new Map<string, string[]>();
 	for (const path of new Bun.Glob("*.json").scanSync(import.meta.dir)) {
 		const book = (await Bun.file(

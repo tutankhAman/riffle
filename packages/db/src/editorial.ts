@@ -2,7 +2,9 @@ import classics from "../../../apps/api/src/openings/classics.json" with {
 	type: "json",
 };
 import type { Edition } from "@riffle/core/edition";
-import revisions from "../../../catalog/editorial.json" with { type: "json" };
+import revisions from "../../../.catalog-cache/editorial.json" with {
+	type: "json",
+};
 
 type Idea = Edition["ideas"][number];
 type Revision = Partial<
