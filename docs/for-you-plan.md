@@ -22,12 +22,12 @@ The reader should be able to open For you, see a useful next step and start it i
 
 ## 3. Connect each action
 
-| Surface          | Behavior                                                                                                                           | Fallback                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Today’s pick     | Use the existing resume target, cover and available passage metadata. Show a supported time estimate.                              | Offer a first read with no history. Hide unsupported details.                          |
-| Listen           | Pass a one-time playback intent to the existing reader after a user click. Start at the saved position and respect consent.        | Hide for unavailable audio. Keep a manual play control if the browser blocks playback. |
-| Weekly plan      | Let readers select any day and open a valid activity. Refresh on return.                                                           | Show an open day when no activity fits.                                                |
-| Worth revisiting | Share the review dialog and eligibility checks from [ThisWeek](../apps/web/src/profile/ThisWeek.tsx). Count due reviews only.      | Explain when reviews appear for new readers. Never equate a save with a due review.    |
+| Surface          | Behavior                                                                                                                                             | Fallback                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Today’s pick     | Use the existing resume target, cover and available passage metadata. Show a supported time estimate.                                                | Offer a first read with no history. Hide unsupported details.                          |
+| Listen           | Pass a one-time playback intent to the existing reader after a user click. Start at the saved position and respect consent.                          | Hide for unavailable audio. Keep a manual play control if the browser blocks playback. |
+| Weekly plan      | Let readers select any day and open a valid activity. Refresh on return.                                                                             | Show an open day when no activity fits.                                                |
+| Worth revisiting | Share the review dialog and eligibility checks from [ThisWeek](../apps/web/src/profile/ThisWeek.tsx). Count due reviews only.                        | Explain when reviews appear for new readers. Never equate a save with a due review.    |
 | Between books    | Use [reviewed pairs](catalog.md#catalog-files) (`related.json`) and their supplied rationale. Identify both works and link to the relevant passages. | Omit when no accessible match exists.                                                  |
 
 ## 4. Connect Indus Cowork
