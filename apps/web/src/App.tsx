@@ -70,9 +70,9 @@ const Tastes = lazy(() =>
 const LibraryView = lazy(() =>
 	import("./library/Library").then((m) => ({ default: m.LibraryView })),
 );
-const Reader = lazy(() =>
-	import("./reader/Reader").then((m) => ({ default: m.Reader })),
-);
+const loadReader = () =>
+	import("./reader/Reader").then((m) => ({ default: m.Reader }));
+const Reader = lazy(loadReader);
 const Source = lazy(() =>
 	import("./reader/Source").then((m) => ({ default: m.Source })),
 );
@@ -247,6 +247,11 @@ function Shell({ selection }: { selection?: Selection }) {
 	const main = useRef<HTMLElement>(null);
 	const route = parseRoute(routePath, stories, catalog.book);
 	const page = route.kind;
+	useEffect(() => {
+		// Sample passages ship with the cards. Warm their renderer while online.
+		if (!live && (page === "discover" || page === "mode"))
+			void loadReader().catch(() => {});
+	}, [page]);
 	const social = useSocialProfile(
 		friendsEnabled && !friendsDemo && (!desktop || page === "profile")
 			? account?.owner
@@ -717,6 +722,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							key={page}
 							discovery={page === "discover"}
 							feed={feed}
+							feedWindow={selection?.window}
 							state={mode ? "ready" : mixedFeed.state}
 							retry={mixedFeed.retry}
 							{...(selection && !mode && feed.length > 1

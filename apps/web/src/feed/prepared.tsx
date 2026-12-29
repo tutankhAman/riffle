@@ -1,4 +1,5 @@
 import { illustration } from "./illustrations";
+import { seenCards } from "./mix";
 import { feedError } from "./metrics";
 import { bufferSize, conserve } from "./buffer";
 import { Recovery } from "../errors/Recovery";
@@ -205,7 +206,12 @@ type Request = ReturnType<typeof preferences> & {
 	cursor?: string;
 };
 type Status = "loading" | "ready" | "idle" | "error";
+function newWindow() {
+	// Freeze priority for this run so viewing a card never reorders its neighbors.
+	return { offset: 0, seen: seenCards(account?.owner) };
+}
 export type Selection = {
+	window: ReturnType<typeof newWindow>;
 	stories: Story[];
 	passageNotice?: ReactNode;
 	state: Status;
@@ -320,6 +326,7 @@ export function PreparedFeed({
 	const routePath = useRoutePath();
 	const [, page, id] = routePath.split("?")[0]!.split("/");
 	const target = page === "discover" ? id : history.state?.mixed;
+	const [feedWindow, setFeedWindow] = useState(newWindow);
 	const [stories, setStories] = useState<Story[]>([]);
 	const [status, setStatus] = useState<Status>("idle");
 	const pending = useRef<Request | null>(null);
@@ -347,15 +354,20 @@ export function PreparedFeed({
 	const done = status === "ready";
 	const pinned = missing || !stories.length ? target : undefined;
 	useEffect(() => {
-		if (!near || failed) return;
+		if (!near) {
+			setStatus((status) => (status === "loading" ? "idle" : status));
+			return;
+		}
+		if (failed) return;
 		if (missing && stories.length) {
 			const anchor = directory.get(pinned);
 			if (!anchor) return;
 			const controller = new AbortController();
 			openEdition(anchor, controller.signal)
 				.then(() => {
-					if (!controller.signal.aborted)
-						setStories([anchor, ...stories.slice(0, 74)]);
+					if (controller.signal.aborted) return;
+					setFeedWindow(newWindow());
+					setStories([anchor, ...stories.slice(0, 74)]);
 				})
 				.catch(() => {
 					if (!controller.signal.aborted) setStatus("error");
@@ -435,7 +447,14 @@ export function PreparedFeed({
 			}
 			cursor.current = result.cursor ?? undefined;
 			pending.current = null;
-			setStories([...stories, ...append].slice(-75));
+			const combined = [...stories, ...append];
+			const dropped = combined.length - 75;
+			if (dropped > 0)
+				setFeedWindow((current) => ({
+					...current,
+					offset: current.offset + dropped,
+				}));
+			setStories(combined.slice(-75));
 			setStatus(result.cursor ? "idle" : "ready");
 		};
 		start().catch(() => {
@@ -450,6 +469,7 @@ export function PreparedFeed({
 	function restart() {
 		cursor.current = undefined;
 		pending.current = null;
+		setFeedWindow(newWindow());
 		setStories([]);
 		setStatus("idle");
 	}
@@ -467,6 +487,7 @@ export function PreparedFeed({
 		return <AppLoader />;
 	}
 	const selection = {
+		window: feedWindow,
 		stories: revoked.size ? stories.filter(available) : stories,
 		retry,
 		state: status,

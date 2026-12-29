@@ -3,6 +3,9 @@ import {
 	TourWelcome,
 	useWalkthrough,
 } from "../onboarding/Walkthrough";
+import { mix, rememberCard } from "./mix";
+import { rotate } from "./rotation";
+import type { Selection } from "./prepared";
 import { useArtwork } from "./useArtwork";
 import { conserve } from "./buffer";
 import { Recovery } from "../errors/Recovery";
@@ -52,6 +55,7 @@ const BookDetails = lazy(() =>
 type FeedProps = {
 	discovery: boolean;
 	feed: readonly Story[];
+	feedWindow: Selection["window"] | undefined;
 	index: number;
 	saved: readonly Story[];
 	likes: readonly string[];
@@ -64,6 +68,7 @@ type FeedProps = {
 export function Feed({
 	discovery,
 	feed: stories,
+	feedWindow,
 	index: anchorIndex,
 	saved,
 	likes,
@@ -91,11 +96,29 @@ export function Feed({
 	const [filter, select] = useState(returnTo?.myBooks ? "My books" : "For you");
 	const [personal, pick] = useState<string>(returnTo?.privateSlot ?? "");
 	const restoring = !!personal && !loaded && !failed;
+	const feed: (Story | RecallSlot | Slot)[] =
+		filter === "My books"
+			? slots.slice()
+			: filter === "Classics" || !slots.length
+				? [...stories]
+				: mix(
+						stories,
+						rotate(slots, feedWindow?.seen ?? new Set()),
+						feedWindow?.offset ?? 0,
+					);
 	const chosen =
 		filter === "Classics"
 			? undefined
 			: (slots.find((s) => s.id === personal) ??
-				(filter === "My books" || !anchor ? slots[0] : undefined));
+				(filter === "My books" ? slots[0] : undefined));
+	// A reload while reading can restore a private card outside the new window.
+	if (chosen && filter === "For you" && !feed.includes(chosen)) {
+		const at = feed.indexOf(anchor!) + 1;
+		feed.splice(at, "idea" in (feed[at] ?? {}) ? 1 : 0, chosen);
+	}
+	useEffect(() => {
+		if (chosen && !restoring) rememberCard(chosen.owner, chosen.id);
+	}, [chosen, restoring]);
 	const review = useRecallSlot(
 		discovery && !chosen && !restoring ? anchor : undefined,
 		coasting !== undefined,
@@ -121,11 +144,6 @@ export function Feed({
 		}, 350);
 		return () => window.clearTimeout(timer);
 	}, [anchor, review.active, coasting]);
-	const feed: (Story | RecallSlot | Slot)[] =
-		filter === "My books" ? slots.slice() : [...stories];
-	if (filter === "For you") {
-		for (const [i, slot] of slots.entries()) feed.splice(i * 4 + 1, 0, slot);
-	}
 	// A recall is entered from its classic. Never put a private card between
 	// them: private cards don't have a catalog anchor for review.enter().
 	if (review.slot && anchor && filter !== "My books") {
@@ -176,6 +194,9 @@ export function Feed({
 		userScroll.current = fromScroll;
 		setCoasting(undefined);
 		if ("idea" in item) {
+			// Keep pagination anchored to the preceding classic on jumps and flings.
+			const before = feed[feed.indexOf(item) - 1];
+			if (before && "bookId" in before && before !== anchor) changeCard(before);
 			pick(item.id);
 			if (review.active) review.leave(true);
 			return;
@@ -504,17 +525,17 @@ export function Feed({
 					<ChevronUp />
 				</button>
 				{!next &&
-					state !== "error" &&
+					(filter === "My books" || state === "ready" || waiting) &&
 					(state === "ready" && revisit && filter !== "My books" ? (
 						<button type="button" className="pill" onClick={revisit}>
 							Revisit cards
 						</button>
 					) : (
 						<span className="feed-status" role="status">
-							{state === "ready" ? "End" : "Loading…"}
+							{waiting ? "Loading…" : "End"}
 						</span>
 					))}
-				{state === "error" ? (
+				{state === "error" && filter !== "My books" ? (
 					<button type="button" className="pill" onClick={retry}>
 						Retry feed
 					</button>

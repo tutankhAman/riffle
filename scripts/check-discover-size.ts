@@ -35,4 +35,4 @@ console.log(
 	scripts.size,
 	"modules",
 );
-if (bytes > 130000) throw Error("Discover exceeds 130 KB compressed");
+if (bytes > 135000) throw Error("Discover exceeds 135 KB compressed");

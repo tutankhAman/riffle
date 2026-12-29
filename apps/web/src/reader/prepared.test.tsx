@@ -6,6 +6,7 @@ import { Player } from "../narration/Player";
 mock.module("../feed/covers", () => ({ coverUrl: () => undefined }));
 mock.module("../feed/illustrations", () => ({
 	illustration: () => undefined,
+	webpIllustration: () => undefined,
 }));
 const { Reader } = await import("./Reader");
 

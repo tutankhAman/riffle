@@ -32,6 +32,7 @@ test("likes and saves are independent across Greene stories", async ({
 
 test("quote is located in its chapter", async ({ page }) => {
 	await page.goto("/discover/bell");
+	await page.getByRole("button", { name: "Skip tour", exact: true }).click();
 	const quote = await page.getByRole("heading", { level: 1 }).innerText();
 	await page.getByRole("link", { name: "Open the ledger" }).click();
 	await expect(page.locator("mark")).toHaveText(quote);
@@ -93,6 +94,7 @@ test("vertical swipes snap once without expanding, then only a left swipe opens 
 	page,
 }, info) => {
 	await page.goto("/");
+	await page.getByRole("button", { name: "Skip tour", exact: true }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 	const cdp = await page.context().newCDPSession(page);
 	async function swipe(x: number, y: number, dx: number, dy: number) {
@@ -191,8 +193,8 @@ test("book details follow the active story when there is room", async ({
 	const details = page.locator('[data-active="true"] .book-details');
 	const row = page.locator('[data-active="true"] .copy .book');
 	if (testInfo.project.name === "phone") {
-		await expect(details).toHaveCount(0);
 		await expect(row).toBeVisible();
+		await expect(details).toHaveCount(0);
 		return;
 	}
 	await expect(details).toBeVisible();
