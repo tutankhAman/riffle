@@ -1,3 +1,4 @@
+import { publishSpeech } from "./publicMedia";
 import { mkdir, rename } from "node:fs/promises";
 import { bulbul } from "@riffle/ai/speech";
 import { reserveReading } from "@riffle/ai/budget";
@@ -185,19 +186,18 @@ async function publish() {
 	if (encoded.exitCode) throw Error("Unable to encode Hindi dub");
 	await mkdir(output, { recursive: true });
 	const tracks = [];
+	const files = new Map<string, Uint8Array>();
 	for (const locale of ["en", "hi"]) {
 		const file = folder + "/" + locale + ".mp3";
 		const duration = Math.round(seconds(file));
-		await Bun.write(
-			output + "/" + edition + "-" + locale + ".mp3",
-			Bun.file(file),
-		);
+		files.set(edition + "-" + locale + ".mp3", await Bun.file(file).bytes());
 		tracks.push({
 			locale,
 			duration,
 			transcript: locale === "en" ? script : hi,
 		});
 	}
+	await publishSpeech("previews", files);
 	const manifest = {
 		edition,
 		revision,

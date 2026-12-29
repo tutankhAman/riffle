@@ -12,6 +12,7 @@
 		"./catalog": "./src/fixtures/catalog.ts",
 		"./hindi": "./src/fixtures/hindi.ts",
 		"./languages": "./src/languages.ts",
+		"./librarySchema": "./src/librarySchema.ts",
 		"./library": "./src/library.ts",
 		"./conversation": "./src/conversation.ts",
 		"./weekly": "./src/weekly.ts",

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { expect, test } from "bun:test";
 import { createCatalog, makePrepared } from "./fixtures/catalog";
+import { attempt } from "./librarySchema";
 import {
-	attempt,
 	clearHistory,
 	empty,
 	lastReadAt,
@@ -202,4 +202,18 @@ test("discovery and out-of-order activity do not move a book ahead of its latest
 			lastReadAt(record(empty(), bell, { kind }, 600).history.ledger),
 		).toBe(0);
 	}
+});
+
+test("visits retain earlier cards independently of reading credit", () => {
+	const one = story("capone");
+	const two = catalog
+		.feed()
+		.find((s) => s.bookId === one.bookId && s.id !== one.id)!;
+	const first = record(empty(), one, { kind: "visit" }, 1);
+	const next = record(first, two, { kind: "visit" }, 2);
+	expect(next.history[one.bookId]?.visits).toEqual({
+		[one.id]: 1,
+		[two.id]: 2,
+	});
+	expect(next.history[one.bookId]?.seen).toEqual([]);
 });

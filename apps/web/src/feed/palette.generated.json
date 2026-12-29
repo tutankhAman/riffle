@@ -190,5 +190,197 @@
 		"accent": "#b3fbfd",
 		"ink": "#f7ffff",
 		"muted": "#dcfdfe"
+	},
+	"frankenstein": {
+		"shade": "#1d0e0a",
+		"dominant": "#1f0a1b",
+		"darkInk": false,
+		"accent": "#ff9c86",
+		"ink": "#fff5f3",
+		"muted": "#ffd1c7"
+	},
+	"the-invisible-man": {
+		"shade": "#1d0a0b",
+		"dominant": "#6d0c0f",
+		"darkInk": false,
+		"accent": "#ff9b9e",
+		"ink": "#fff5f5",
+		"muted": "#ffd1d2"
+	},
+	"the-hungry-stones-and-other-stories": {
+		"shade": "#0a1d0a",
+		"dominant": "#273327",
+		"darkInk": false,
+		"accent": "#d8eed8",
+		"ink": "#fbfdfb",
+		"muted": "#edf7ed"
+	},
+	"the-moonstone": {
+		"shade": "#1d0f0a",
+		"dominant": "#000000",
+		"darkInk": false,
+		"accent": "#ff9f80",
+		"ink": "#fff5f2",
+		"muted": "#ffd3c5"
+	},
+	"the-mystery-of-the-yellow-room": {
+		"shade": "#1d150a",
+		"dominant": "#9c7032",
+		"darkInk": false,
+		"accent": "#ffc675",
+		"ink": "#fff9f1",
+		"muted": "#ffe5c0"
+	},
+	"the-red-house-mystery": {
+		"shade": "#1d0c0a",
+		"dominant": "#bbb091",
+		"darkInk": true,
+		"accent": "#ff988b",
+		"ink": "#fff5f3",
+		"muted": "#ffd0ca"
+	},
+	"the-home-and-the-world": {
+		"shade": "#1d120a",
+		"dominant": "#56372e",
+		"darkInk": false,
+		"accent": "#ffb275",
+		"ink": "#fff7f1",
+		"muted": "#ffdcc0"
+	},
+	"far-from-the-madding-crowd": {
+		"shade": "#1d140a",
+		"dominant": "#20261a",
+		"darkInk": false,
+		"accent": "#faddbb",
+		"ink": "#fffcf8",
+		"muted": "#fdefe0"
+	},
+	"daddy-long-legs": {
+		"shade": "#1d0b0a",
+		"dominant": "#383217",
+		"darkInk": false,
+		"accent": "#ff9891",
+		"ink": "#fff5f4",
+		"muted": "#ffd0cc"
+	},
+	"the-dhammapada": {
+		"shade": "#0a141d",
+		"dominant": "#1b4d7c",
+		"darkInk": false,
+		"accent": "#78bdff",
+		"ink": "#f2f8ff",
+		"muted": "#c1e1ff"
+	},
+	"on-liberty": {
+		"shade": "#1d150a",
+		"dominant": "#1e1a10",
+		"darkInk": false,
+		"accent": "#ffc77f",
+		"ink": "#fff9f2",
+		"muted": "#ffe5c4"
+	},
+	"apology": {
+		"shade": "#1d100a",
+		"dominant": "#7d4026",
+		"darkInk": false,
+		"accent": "#ffa078",
+		"ink": "#fff6f2",
+		"muted": "#ffd3c1"
+	},
+	"dream-psychology": {
+		"shade": "#0a0d1d",
+		"dominant": "#acafbe",
+		"darkInk": true,
+		"accent": "#d1d6f1",
+		"ink": "#fafbfe",
+		"muted": "#eaecf9"
+	},
+	"how-we-think": {
+		"shade": "#1c1d0a",
+		"dominant": "#818453",
+		"darkInk": true,
+		"accent": "#faffa7",
+		"ink": "#fffff6",
+		"muted": "#fdffd7"
+	},
+	"psychology-and-industrial-efficiency": {
+		"shade": "#1d140a",
+		"dominant": "#8a6743",
+		"darkInk": false,
+		"accent": "#ffc07f",
+		"ink": "#fff9f2",
+		"muted": "#ffe2c4"
+	},
+	"the-human-machine": {
+		"shade": "#1d160a",
+		"dominant": "#746650",
+		"darkInk": false,
+		"accent": "#fae1b9",
+		"ink": "#fffcf8",
+		"muted": "#fdf1df"
+	},
+	"self-help": {
+		"shade": "#1d0b0a",
+		"dominant": "#df716b",
+		"darkInk": true,
+		"accent": "#ff9993",
+		"ink": "#fff5f4",
+		"muted": "#ffd0cd"
+	},
+	"up-from-slavery": {
+		"shade": "#1d120a",
+		"dominant": "#93684b",
+		"darkInk": false,
+		"accent": "#ffb27d",
+		"ink": "#fff7f2",
+		"muted": "#ffdcc3"
+	},
+	"the-art-of-war": {
+		"shade": "#1d0a0a",
+		"dominant": "#580807",
+		"darkInk": false,
+		"accent": "#ff9593",
+		"ink": "#fff4f4",
+		"muted": "#ffcecd"
+	},
+	"my-life-and-work": {
+		"shade": "#1d0a1d",
+		"dominant": "#1b181b",
+		"darkInk": false,
+		"accent": "#eae4ea",
+		"ink": "#fdfcfd",
+		"muted": "#f5f3f5"
+	},
+	"lombard-street": {
+		"shade": "#1d0a0b",
+		"dominant": "#89121a",
+		"darkInk": false,
+		"accent": "#ff969d",
+		"ink": "#fff5f5",
+		"muted": "#ffcfd2"
+	},
+	"the-voyage-of-the-beagle": {
+		"shade": "#0a161d",
+		"dominant": "#a3a3a3",
+		"darkInk": true,
+		"accent": "#bce2f9",
+		"ink": "#f8fcfe",
+		"muted": "#e0f2fc"
+	},
+	"response-in-the-living-and-non-living": {
+		"shade": "#0a0a0a",
+		"dominant": "#eeeeee",
+		"darkInk": true,
+		"accent": "#e9e9e9",
+		"ink": "#fdfdfd",
+		"muted": "#f5f5f5"
+	},
+	"the-life-of-the-spider": {
+		"shade": "#1d0d0a",
+		"dominant": "#811a05",
+		"darkInk": false,
+		"accent": "#ff9a86",
+		"ink": "#fff5f3",
+		"muted": "#ffd1c7"
 	}
 }

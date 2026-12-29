@@ -21,6 +21,7 @@ test("the first response, catalog wait and feed wait share a branded loader", as
 		await feed;
 		await route.continue();
 	});
+	const waiting = page.waitForRequest("**/v1/feed");
 	const response = await page.goto("/");
 	expect(await response?.text()).toContain('aria-label="Opening Riffle"');
 	const loader = page.getByRole("status", { name: "Opening Riffle" });
@@ -33,7 +34,6 @@ test("the first response, catalog wait and feed wait share a branded loader", as
 		await page.screenshot({ path: info.outputPath("launch.png") });
 	await page.clock.runFor(6100);
 	await expect(line).not.toHaveText(before);
-	const waiting = page.waitForRequest("**/v1/feed");
 	releaseDirectory();
 	await waiting;
 	await expect(loader).toBeInViewport();

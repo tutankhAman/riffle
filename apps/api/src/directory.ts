@@ -1,3 +1,4 @@
+import { latest, revision } from "./catalogCache";
 import { tables, type Database } from "@riffle/db";
 import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import type { DirectoryEntry } from "@riffle/core/catalog";
@@ -152,34 +153,74 @@ type DirectoryGroup = {
 	items: DirectoryItem[];
 };
 export function directoryRoutes(db: Database) {
+	const groupsFor = latest<DirectoryGroup[]>();
+	const compressed = latest<Uint8Array<ArrayBuffer>>();
 	return new Elysia()
-		.get("/v1/directory", async () => {
-			const groups = new Map<string, DirectoryGroup>();
-			for (const {
-				id,
-				number,
-				weight,
-				chapter,
-				blockCount,
-				sourceOrdinal,
-				...edition
-			} of await directory(db)) {
-				let group = groups.get(edition.editionId);
-				if (!group) {
-					group = { edition, items: [] };
-					groups.set(edition.editionId, group);
-				}
-				group.items.push({
-					id,
-					number,
-					weight,
-					chapter,
-					blockCount,
-					...(sourceOrdinal === undefined ? {} : { sourceOrdinal }),
+		.get(
+			"/v1/directory",
+			async ({ set, request, status }) => {
+				const version = await revision(db);
+				const tag = 'W/"directory-1-' + version + '"';
+				set.headers.etag = tag;
+				set.headers["x-catalog-revision"] = version;
+				set.headers["cache-control"] = "private, no-cache, must-revalidate";
+				set.headers.vary = "Accept-Encoding";
+				if (request.headers.get("if-none-match") === tag) return status(304);
+				return groupsFor(version, async () => {
+					const groups = new Map<string, DirectoryGroup>();
+					for (const {
+						id,
+						number,
+						weight,
+						chapter,
+						blockCount,
+						sourceOrdinal,
+						...edition
+					} of await directory(db)) {
+						let group = groups.get(edition.editionId);
+						if (!group) {
+							group = { edition, items: [] };
+							groups.set(edition.editionId, group);
+						}
+						group.items.push({
+							id,
+							number,
+							weight,
+							chapter,
+							blockCount,
+							...(sourceOrdinal === undefined ? {} : { sourceOrdinal }),
+						});
+					}
+					return [...groups.values()];
 				});
-			}
-			return [...groups.values()];
-		})
+			},
+			{
+				async mapResponse({ request, responseValue, set }) {
+					set.headers.vary = "Accept-Encoding";
+					const encodings = request.headers.get("accept-encoding")?.split(",");
+					if (
+						!encodings?.some(
+							(value) => value.trim().toLowerCase() === "gzip",
+						) ||
+						!Array.isArray(responseValue)
+					)
+						return;
+					// The directory contains public metadata only. Keep the rights
+					// check live on every load, even where there is no CDN.
+					return new Response(
+						await compressed(String(set.headers.etag), async () =>
+							Bun.gzipSync(JSON.stringify(responseValue), { level: 6 }),
+						),
+						{
+							headers: {
+								"content-encoding": "gzip",
+								"content-type": "application/json",
+							},
+						},
+					);
+				},
+			},
+		)
 		.get(
 			"/v1/editions/:id/volume",
 			async ({ params, query, status }) => {

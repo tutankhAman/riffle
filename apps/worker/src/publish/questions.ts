@@ -1,3 +1,4 @@
+import { publishSpeech } from "./publicMedia";
 import { mkdir } from "node:fs/promises";
 import { bulbul } from "@riffle/ai/speech";
 import { conversationQuestion, followUp } from "@riffle/core/conversation";
@@ -11,8 +12,7 @@ async function publish() {
 	const key = process.env.SARVAM_API_KEY;
 	if (!key || process.env.CI || !process.argv.includes("--publish"))
 		throw Error("Set a local Bulbul limit and use --publish");
-	const folder = "apps/web/src/recall/questions";
-	await mkdir(folder, { recursive: true });
+	const files = new Map<string, Uint8Array>();
 	for (const locale of ["en", "hi"] as const) {
 		const texts = edition.ideas.map((idea) => {
 			const text = conversationQuestion(
@@ -27,7 +27,7 @@ async function publish() {
 			...texts,
 			["detail", followUp[locale]] as const,
 		]) {
-			const file = folder + "/" + idea + "-" + locale + ".mp3";
+			const file = idea + "-" + locale + ".mp3";
 			const revision = new Bun.CryptoHasher("sha256")
 				.update(text)
 				.digest("hex");
@@ -42,9 +42,9 @@ async function publish() {
 					),
 				);
 			}
-			await Bun.write(file, Bun.file(cache));
-			console.log("Published", locale, idea);
+			files.set(file, await Bun.file(cache).bytes());
 		}
 	}
+	await publishSpeech("questions", files);
 }
 if (import.meta.main) await publish();

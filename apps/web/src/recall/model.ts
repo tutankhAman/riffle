@@ -1,11 +1,9 @@
-import { allStories, type Story } from "@riffle/core/catalog";
-import {
-	attempt,
-	reviewAt,
-	type ReaderData,
-	type Outcome,
-} from "@riffle/core/library";
+import { type Story } from "@riffle/core/catalog";
+import { attempt } from "@riffle/core/librarySchema";
+import { type ReaderData, type Outcome } from "@riffle/core/library";
 
+import { scheduled } from "./schedule";
+export { nextReview, due } from "./schedule";
 type Prompt = {
 	en: string;
 	hi: string;
@@ -104,30 +102,6 @@ export function assess(story: Story, text: string) {
 	return p.detail.test(text) ? "success" : "partial";
 }
 
-function scheduled(data: ReaderData, story: Story) {
-	const entry = data.history[story.bookId];
-	const read = entry?.finished[story.id];
-	return reviewAt(read, entry?.attempts[story.id]);
-}
-export function nextReview(data: ReaderData, deferred?: ReadonlySet<string>) {
-	return Math.min(
-		...allStories.map((item) =>
-			deferred?.has(item.id) ? Infinity : scheduled(data, item),
-		),
-	);
-}
-export function due(
-	data: ReaderData,
-	now: number,
-	deferred?: ReadonlySet<string>,
-) {
-	const first = nextReview(data, deferred);
-	return first <= now
-		? allStories.find(
-				(item) => !deferred?.has(item.id) && scheduled(data, item) === first,
-			)
-		: undefined;
-}
 export function complete(
 	data: ReaderData,
 	story: Story,

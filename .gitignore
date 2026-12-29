@@ -18,3 +18,9 @@ playwright-report/
 *.m4v
 *.vtt
 *.srt
+
+# Publish full-size reader assets to R2. Commit only the public manifests and thumbnails.
+/apps/web/src/feed/art/
+/apps/web/src/recall/questions/*.mp3
+/apps/web/src/notes/recordings/*.mp3
+/apps/web/src/reader/previews/*.mp3

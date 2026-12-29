@@ -174,7 +174,9 @@ test("a tall tablet uses the bottom pill without scroll buttons", async ({
 test("a failed classic illustration leaves the book cover intact", async ({
 	page,
 }) => {
-	await page.route("**/art/*.webp", (route) => route.abort());
+	await page.route(/\/assets\/[a-f0-9]{64}-[\w-]+\.webp$/, (route) =>
+		route.abort(),
+	);
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art svg.print.panel")).toBeVisible();
@@ -184,7 +186,7 @@ test("a failed classic illustration leaves the book cover intact", async ({
 test("a failed classic book cover leaves the illustration intact", async ({
 	page,
 }) => {
-	await page.route("**/art/*.jpg", (route) => route.abort());
+	await page.route(/\/art\/[a-f0-9]{64}\.jpg$/, (route) => route.abort());
 	await page.goto("/");
 	const active = page.locator('.slide[data-active="true"]');
 	await expect(active.locator(".art img.print.panel")).toBeVisible();

@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+import { compactPages } from "../src/feed";
 import { expect, test } from "bun:test";
 import type { Card } from "@riffle/core/catalog";
 import { empty } from "@riffle/core/library";
@@ -45,12 +47,75 @@ test("feed retries preserve membership, scoped continuation and withdrawal check
 		return page;
 	}
 	try {
+		// Simulate a web rollout before the additive revision migration.
+		await db.execute(
+			sql`alter table catalog_revision rename to pending_revision`,
+		);
+		try {
+			const legacy = connect(url);
+			try {
+				const reader = createApp(
+					legacy,
+					origin,
+					crypto.randomUUID() + crypto.randomUUID(),
+				);
+				const directory = () =>
+					reader.handle(new Request(origin + "/v1/directory"));
+				const a = await directory();
+				const b = await directory();
+				expect(a.status).toBe(200);
+				expect(b.status).toBe(200);
+				expect(a.headers.get("etag")).not.toBe(b.headers.get("etag"));
+				const response = await reader.handle(
+					new Request(origin + "/v1/feed", {
+						method: "POST",
+						headers: { origin, "content-type": "application/json" },
+						body: JSON.stringify({
+							...initial,
+							requestId: crypto.randomUUID(),
+						}),
+					}),
+				);
+				expect(response.status).toBe(200);
+				sessions.push((await response.json()).session);
+			} finally {
+				await legacy.$client.close();
+			}
+		} finally {
+			await db.execute(
+				sql`alter table pending_revision rename to catalog_revision`,
+			);
+		}
 		const first = await ok(initial);
 		expect(cookie).toContain("riffle_guest=");
 		expect(first.cards).toHaveLength(15);
 		for (const card of first.cards) expect(card.setup).toBeTruthy();
 		expect(first.cards[0]).not.toHaveProperty("paragraphs");
 		expect(await ok(initial)).toEqual(first);
+		const catalog = await app.handle(new Request(origin + "/v1/directory"));
+		const version = catalog.headers.get("x-catalog-revision");
+		const groups: { items: { id: string }[] }[] = await catalog.json();
+		const ids = groups
+			.flatMap((group) => group.items.map((item) => item.id))
+			.sort();
+		const positions = first.cards.map((card) => ids.indexOf(card.id));
+		const covered = await ok({
+			...initial,
+			requestId: crypto.randomUUID(),
+			coverage: { version, positions },
+		});
+		expect(
+			covered.cards.every((card) => !positions.includes(ids.indexOf(card.id))),
+		).toBe(true);
+		expect(
+			(
+				await post({
+					...initial,
+					requestId: crypto.randomUUID(),
+					coverage: { version, positions: [1, 1] },
+				})
+			).status,
+		).toBe(400);
 		const next = {
 			...initial,
 			requestId: crypto.randomUUID(),
@@ -205,4 +270,98 @@ test("a session follows committed preferences and cannot be continued by a guest
 		await db.delete(tables.user).where(eq(tables.user.email, email));
 		await db.$client.close();
 	}
+});
+
+test("mixed discovery reaches every published card across variable-length editions", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use isolated _test database");
+	const db = connect(url);
+	const origin = "http://localhost:4173";
+	const app = createApp(db, origin, crypto.randomUUID() + crypto.randomUUID());
+	let session = "";
+	try {
+		const directory = await app.handle(new Request(origin + "/v1/directory"));
+		const groups = (await directory.json()) as { items: { id: string }[] }[];
+		const remaining = new Set(groups.flatMap((g) => g.items.map((c) => c.id)));
+		let cookie = "";
+		let cursor: string | undefined;
+		do {
+			const response = await app.handle(
+				new Request(origin + "/v1/feed", {
+					method: "POST",
+					headers: { origin, cookie, "content-type": "application/json" },
+					body: JSON.stringify({
+						mode: "mixed",
+						requestId: crypto.randomUUID(),
+						locale: "en",
+						genres: [],
+						likes: [],
+						preferred: [],
+						avoided: [],
+						cursor,
+					}),
+				}),
+			);
+			expect(response.status).toBe(200);
+			const page = (await response.json()) as {
+				session: string;
+				cards: Card[];
+				cursor?: string;
+			};
+			if (!session) {
+				session = page.session;
+				cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
+			}
+			expect(page.cards.length).toBeGreaterThan(0);
+			for (const card of page.cards)
+				expect(remaining.delete(card.id)).toBe(true);
+			cursor = page.cursor;
+		} while (cursor);
+		expect(remaining.size).toBe(0);
+	} finally {
+		if (session)
+			await db
+				.delete(tables.feedSessions)
+				.where(eq(tables.feedSessions.id, session));
+		await db.$client.close();
+	}
+}, 30000);
+
+test("a GET fallback for the integrated site cannot shadow guest session checks", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use isolated _test database");
+	const db = connect(url);
+	try {
+		const origin = "http://localhost:4173";
+		const app = createApp(
+			db,
+			origin,
+			crypto.randomUUID() + crypto.randomUUID(),
+		).get("/*", ({ status }) => status(404, { error: "missing" }));
+		const response = await app.handle(
+			new Request(origin + "/api/auth/get-session"),
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toBeNull();
+	} finally {
+		await db.$client.close();
+	}
+});
+
+test("checkpointing preserves coverage, ordering and the earliest retained cursor", () => {
+	const pages = Array.from({ length: 98 }, (_, i) => ({
+		request: String(i),
+		next: "cursor" + i,
+		ids: ["a" + i, "b" + i],
+	}));
+	const result = compactPages(pages.slice(0, 96), pages[96]!);
+	expect(result).toHaveLength(50);
+	expect(result[0]?.request).toBe("");
+	expect(result[0]?.next).toBe(pages[47]?.next);
+	expect(result.slice(1)).toEqual(pages.slice(48, 97));
+	expect(result.flatMap((p) => p.ids)).toEqual(
+		pages.slice(0, 97).flatMap((p) => p.ids),
+	);
 });

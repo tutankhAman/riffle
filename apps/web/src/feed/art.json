@@ -94,5 +94,101 @@
 	"the-wealth-of-nations": {
 		"covers": "art/0ac29d5ddc99b5ba3c8ee6667ccad51b0178eea0b02f0bf79dfdac2e08eae261.jpg",
 		"prints": "art/484a101911596397214a28f37062b636c40444cc922aa74e81c73ea8443259b5.webp"
+	},
+	"frankenstein": {
+		"covers": "art/7e98f1cc572c7577576686fbbc49d68d07be2d8af2650651b807f1e27c628bf8.jpg",
+		"prints": "art/8189091bda4440cc39afeefbcec102b65aa7002c8f57d5a0d22f6592d6e220f2.webp"
+	},
+	"the-invisible-man": {
+		"covers": "art/28b5b8d5feb9f648c2c1c7a5758de74bd1a3fbf2cc0ca84608c546b3c053ee3d.jpg",
+		"prints": "art/0da9f7d7cd7ead6e2b2368554f403b316c945705459ee9de54cd2c5d4c3cd2ed.webp"
+	},
+	"the-hungry-stones-and-other-stories": {
+		"covers": "art/ee9e1d0ab1c589d799157afb4e417e255324fd7935492523d6f67d0b6efde07e.jpg",
+		"prints": "art/2f7db4b7c01842fc38ee2fcb8ef3050108e4f9807d529875bdabf6e0c6eb4ce7.webp"
+	},
+	"the-moonstone": {
+		"covers": "art/9683f8c6a5d610ecef2c27708999bbb2c76ab366242b9ea5d069c6888f246046.jpg",
+		"prints": "art/d8a2c5c3d0e3c47987edd8939945930f86f08c253c6afa67ccf840875030d56e.webp"
+	},
+	"the-mystery-of-the-yellow-room": {
+		"covers": "art/bb52226976e3651464382ec8dedaaa9333772c1bfb70db4ea50691dd7e396161.jpg",
+		"prints": "art/d5a9ba0ec1989c1e2436707488a8a1d975c277cfe23fcc40e95708a177f30392.webp"
+	},
+	"the-red-house-mystery": {
+		"covers": "art/217b8da41d4f777da7e95a9ad8964bc4b0be4826d2f98abdf6f194e1f3a99fec.jpg",
+		"prints": "art/28d1e164990c8530f7844dbaee9336c81cdfa1e2061f7d196abf73c893a5b812.webp"
+	},
+	"the-home-and-the-world": {
+		"covers": "art/1780d7c3a9b9dcd36b7962f7fa72b7547f81cb0c29b68f8f61946df44220cde3.jpg",
+		"prints": "art/7f129796dba71298391767748cf62c6d609e8da464a8b578a70fc8aad40e4798.webp"
+	},
+	"far-from-the-madding-crowd": {
+		"covers": "art/e16a12cf28c51e614e8a260c6a410d9064a1f55f3c7a9f7243fc2b9db155a08a.jpg",
+		"prints": "art/928c83ae511b330cf10d1eb0156db22d718aa8c49688a80b6ebd854682f7433e.webp"
+	},
+	"daddy-long-legs": {
+		"covers": "art/f6093110096284ef20c5c61ab6ae16e0671510563f9a11a0bcb8aed0ae0bd384.jpg",
+		"prints": "art/cdfcce4f8eec8dcb73fd55ee6754f2d2b9bef7c20a763268197e18c9a3c92d26.webp"
+	},
+	"the-dhammapada": {
+		"covers": "art/b42239ccaf3a7845ce313117f3a2560d791cef7ec5933880a81ee2d7401d6cd5.jpg",
+		"prints": "art/89d99def35c7b9cc9e5312147d16120524d10df425646818652f9e181532cb38.webp"
+	},
+	"on-liberty": {
+		"covers": "art/4e7be062f5de2b4b16b8d219e48c90578a1d7690aeeac18bff1c4e4a94b85b57.jpg",
+		"prints": "art/62e0593cc5501b2b8677420da0c60cbe6356d982c8b74ff9819cda7b6c5c590d.webp"
+	},
+	"apology": {
+		"covers": "art/9551e329c2e6c89bbc466524c12aa40813aee56fce97294bde4eb72252aee4f1.jpg",
+		"prints": "art/2928d224a7a9bc99a55921467d3d3104ed64bb7c3e76a0010926dda4de63366f.webp"
+	},
+	"dream-psychology": {
+		"covers": "art/f2f827995ace917c09d1cc0cf59f759d3e752763808ac6675b11adc0efd7df1c.jpg",
+		"prints": "art/bd8cee51a80ef69d021f881a46647e4a93a169723d92fa98b3e1e51f771addb9.webp"
+	},
+	"how-we-think": {
+		"covers": "art/2f3a1a36475da4aa748b81344fb9eeb4e103594a81fc4c086cc56cbb97e55ce6.jpg",
+		"prints": "art/8f965d3d6af0bfe4a3c79b4493bca9c75ccff49b016a882e4a4d13e437e1bbf7.webp"
+	},
+	"psychology-and-industrial-efficiency": {
+		"covers": "art/a52573f6751a0ca46755e5aabd8400368040bb2f23ed869f3c908630514b26d8.jpg",
+		"prints": "art/286097ee4ca7a06aa4d06bbc4e841e6de96435807f09beed6ad4cbf6911d2a9b.webp"
+	},
+	"the-human-machine": {
+		"covers": "art/3e2221cdc76183b6d1ba4f6ea71dd1ae1e01b1b658bfc30793c01c5679226dd2.jpg",
+		"prints": "art/0c7ffde6fbc3661181d63198b01185eda0206ba08cc49add115a2f7f59c25cb7.webp"
+	},
+	"self-help": {
+		"covers": "art/464f9ae201280607cd04f34d88d61e09bfd3455dc6b88363cb4ccb1014a2405e.jpg",
+		"prints": "art/50850d7bb44f7233be872c80d4aff21f37674bda517b6a179990862cdefdeb6f.webp"
+	},
+	"up-from-slavery": {
+		"covers": "art/cbe2203e836cc2efd801613317565e3f40755f321dee80030eb5c327b9e1af31.jpg",
+		"prints": "art/b870996fee7600720946f2f72974971b6c1830f44577277c517e349af5a61558.webp"
+	},
+	"the-art-of-war": {
+		"covers": "art/388ad42b7e0a03f156118a3d21ec4c3761fd48f2f4e49883aa63707f4b581f03.jpg",
+		"prints": "art/0528852f874fa7934bbed7a476bca72328af602286fefc54f61cf2629f905013.webp"
+	},
+	"my-life-and-work": {
+		"covers": "art/86f35eed7affbb4bd4a10e258a2fa480033907d039508685e8d93401a9310edd.jpg",
+		"prints": "art/87e463a57c1bd69010e64fa53a39329fa10c918c9e5a59eff63a9fb05ee8215a.webp"
+	},
+	"lombard-street": {
+		"covers": "art/d672a1b579d873a4d66bb471b825d98069a4923ae40f763d8b8b4760e9f7286e.jpg",
+		"prints": "art/4f1c0b1e02b253808ff4a6661cb039b4fe392795df2f2d8abf6adb11c9e80509.webp"
+	},
+	"the-voyage-of-the-beagle": {
+		"covers": "art/b8e86de5af74137d8269d42e55b67f9b70395a9e3c651216f96bcf95bf2b11ea.jpg",
+		"prints": "art/dce6fb1100c5ef7128ab38666832f5522c9f0e11f95836f0071b03f8ec7045c3.webp"
+	},
+	"response-in-the-living-and-non-living": {
+		"covers": "art/ae64a800bfdaa3a8aa3bb4291ac655e471a5b0ad8fcdb7c9f73eb7c45426501e.jpg",
+		"prints": "art/443de8a3f46ab3ca7f93bac6f113aa3b49f4dff8e4f40277e61fc7644a795cce.webp"
+	},
+	"the-life-of-the-spider": {
+		"covers": "art/da7e2f575bb6ab34bb59d355cf06320cb0fc87e30b7bd6c5109fbbe26bfc93c7.jpg",
+		"prints": "art/301ed36d3c0b1fa91639ff87fa8e3fb0ec2b7874497b170df8930aa51b253e13.webp"
 	}
 }

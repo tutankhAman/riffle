@@ -3098,5 +3098,969 @@
 	"how-to-live-on-24-hours-a-day-v1-30": {
 		"hook": "is one to which I have already referred--the risk of a failure at the commencement of the enterprise.",
 		"hookHi": "अंतिम और सबसे बड़ा खतरा, जिसका मैं संकेत दूंगा, वह है जिसका मैंने पहले ही उल्लेख किया है - उद्यम की शुरुआत में विफलता का जोखिम।"
+	},
+	"frankenstein-v1-1": {
+		"hook": "when I am glowing with the enthusiasm of success, there will be none to participate my joy;",
+		"hookHi": "मार्गरेट, मेरा कोई दोस्त नहीं। जब कामयाबी की खुशी से चमक रहा होऊँगा तब उसे बाँटने वाला कोई नहीं होगा।"
+	},
+	"frankenstein-v1-2": {
+		"hook": "why he had come so far upon the ice in so strange a vehicle.",
+		"hookHi": "एक दिन अफ़सर ने पूछा, बर्फ़ पर इतनी दूर आप इस अजीब सवारी में कैसे आ पहुँचे?"
+	},
+	"frankenstein-v1-3": {
+		"hook": "which I should first break through, and pour a torrent of light into our dark world.",
+		"hookHi": "जीवन और मृत्यु मुझे ऐसी हदें लगीं जिन्हें सबसे पहले मैं तोड़ूँगा और हमारी अँधेरी दुनिया को रोशनी से भर दूँगा।"
+	},
+	"frankenstein-v1-4": {
+		"hook": "I saw the dull yellow eye of the creature open;",
+		"hookHi": "बुझती हुई लौ की झिलमिलाहट में मैंने उसकी धुँधली पीली आँख खुलते देखी।"
+	},
+	"frankenstein-v1-5": {
+		"hook": "and was this his first crime?",
+		"hookHi": "उसे जीवन मिले लगभग दो साल हो गए थे। क्या यह उसका पहला अपराध था?"
+	},
+	"frankenstein-v1-6": {
+		"hook": "but am I not alone, miserably alone?",
+		"hookHi": "यकीन मानो, फ़्रैंकनस्टाइन, मेरे मन में सबके लिए प्यार था। फिर भी क्या मैं अकेला नहीं हूँ, बुरी तरह अकेला?"
+	},
+	"frankenstein-v1-7": {
+		"hook": "what hope can I gather from your fellow creatures, who owe me nothing?",
+		"hookHi": "तुमने मुझे बनाया और तुम्हीं मुझसे घृणा करते हो। फिर दूसरों से क्या उम्मीद रखूँ जिनका मुझ पर कोई कर्ज़ नहीं?"
+	},
+	"frankenstein-v1-8": {
+		"hook": "I was in the greatest fear lest my fire should be extinguished.",
+		"hookHi": "रात को नींद आने लगी तो मुझे एक ही डर था। कहीं मेरी आग बुझ न जाए।"
+	},
+	"frankenstein-v1-9": {
+		"hook": "no Eve soothed my sorrows nor shared my thoughts; I was alone.",
+		"hookHi": "वह सब सपना था। मेरा दुख बाँटने, मेरे मन की बात सुनने के लिए कोई ईव नहीं थी। मैं अकेला था।"
+	},
+	"frankenstein-v1-10": {
+		"hook": "with whom I can live in the interchange of those sympathies necessary for my being.",
+		"hookHi": "तुम्हें मेरे लिए एक साथी बनानी होगी। उसके साथ मैं वह अपनापन दे और पा सकूँगा जिसके बिना मैं जी नहीं सकता।"
+	},
+	"frankenstein-v1-11": {
+		"hook": "a greater abhorrence for it when it came before his eyes in the female form?",
+		"hookHi": "वे एक दूसरे से नफ़रत भी कर सकते थे। उसे अपनी ही बदसूरती से घिन थी। वही सूरत अपनी साथी में देखकर उसे और घिन क्यों न आती?"
+	},
+	"frankenstein-v1-12": {
+		"hook": "a dæmon whose delight is in death and wretchedness?",
+		"hookHi": "क्या मैं पूरे होश में एक ऐसी आफ़त को दुनिया में छोड़ दूँ जिसे दूसरों की मौत और तकलीफ़ से खुशी मिले?"
+	},
+	"frankenstein-v1-13": {
+		"hook": "I shall be with you on your wedding-night.”",
+		"hookHi": "मैं जा रहा हूँ। मगर याद रखना, तुम्हारी शादी की रात मैं तुम्हारे साथ होऊँगा।"
+	},
+	"the-invisible-man-v1-1": {
+		"hook": "projected in curious tails and horns, giving him the strangest appearance conceivable.",
+		"hookHi": "पट्टियों के बीच से घने काले बाल कहीं पूँछ तो कहीं सींग जैसे निकले थे। वह आदमी बड़ा अजीब दिखता था।"
+	},
+	"the-invisible-man-v1-2": {
+		"hook": "what seemed a handless arm waving towards him,",
+		"hookHi": "उसे पल भर के लिए एक अजीब चीज़ दिखी। एक बाँह उसकी ओर हिल रही थी, मगर उस पर हाथ नहीं था।"
+	},
+	"the-invisible-man-v1-3": {
+		"hook": "if there’s nothing in it?",
+		"hookHi": "आख़िर वह आस्तीन खाली है तो उसे हवा में तानकर कौन थामे हुए है?"
+	},
+	"the-invisible-man-v1-4": {
+		"hook": "and thumb it felt—nipped my nose.”",
+		"hookHi": "किसी चीज़ ने मेरी नाक दबाई। बिल्कुल ऐसा लगा जैसे किसी की उँगली और अँगूठा हो।"
+	},
+	"the-invisible-man-v1-5": {
+		"hook": "and then a violent sneeze.",
+		"hookHi": "नीचे उसके लिखने की मेज़ पर कोई साफ़ तौर पर कुछ टटोल रहा था। फिर ज़ोर की छींक आई।"
+	},
+	"the-invisible-man-v1-6": {
+		"hook": "and set off at once along the lane in pursuit.",
+		"hookHi": "उन्हें लगा कि अदृश्य आदमी अचानक दिखने लगा है। और सब उसके पीछे गली में दौड़ पड़े।"
+	},
+	"the-invisible-man-v1-7": {
+		"hook": "“and the night is chilly to a man without clothes.”",
+		"hookHi": "आवाज़ बोली, अपनी दलीलें रहने दो! मैं भूखा मर रहा हूँ और बिना कपड़ों के रात बड़ी ठंडी है।"
+	},
+	"the-invisible-man-v1-8": {
+		"hook": "and a cutlet hung in mid-air, with a sound of gnawing.",
+		"hookHi": "मेहमान ने कहा, चाकू की फ़िक्र छोड़ो। एक कटलेट हवा में लटक गया और चबाने की आवाज़ आने लगी।"
+	},
+	"the-invisible-man-v1-9": {
+		"hook": "and nothing was to be seen but the dim eyes and the claws.",
+		"hookHi": "काम ख़त्म होते रात हो गई। अब बस धुँधली आँखें और पंजों के नाखून दिखते थे।"
+	},
+	"the-invisible-man-v1-10": {
+		"hook": "to discover any forgotten chink, but it all seemed sound.",
+		"hookHi": "मैंने छोटे से आईने में ख़ुद को हर तरफ़ से देखा। कहीं कोई झिरी तो नहीं छूट गई? सब ठीक लगा।"
+	},
+	"the-invisible-man-v1-11": {
+		"hook": "must now establish a Reign of Terror.",
+		"hookHi": "और केम्प, अब उस अदृश्य आदमी को आतंक का राज कायम करना होगा।"
+	},
+	"the-hungry-stones-and-other-stories-v1-1": {
+		"hook": "weighed upon me like a nightmare.",
+		"hookHi": "शुरू में उस वीरान महल का सन्नाटा मुझ पर किसी बुरे सपने की तरह सवार था।"
+	},
+	"the-hungry-stones-and-other-stories-v1-2": {
+		"hook": "I looked back, but there was no one.",
+		"hookHi": "मैं सैर के लिए उठने ही वाला था कि पीछे सीढ़ियों पर किसी के पाँव की आहट सुनाई दी। मुड़कर देखा तो कोई नहीं था।"
+	},
+	"the-hungry-stones-and-other-stories-v1-3": {
+		"hook": "appeared to be the only reality in the world—and all else a mere dream.",
+		"hookHi": "फिर ऐसा जादू हुआ कि वही अनछुआ, अलौकिक दृश्य मुझे असली लगा और बाकी सब सपना।"
+	},
+	"the-hungry-stones-and-other-stories-v1-4": {
+		"hook": "and I sincerely trust it will not be used in text-books or primers for schools.",
+		"hookHi": "उम्मीद है कोई छोटा बच्चा यह कहानी नहीं पढ़ेगा। और मुझे पूरा भरोसा है कि इसे स्कूल की किताबों से दूर रखा जाएगा।"
+	},
+	"the-hungry-stones-and-other-stories-v1-5": {
+		"hook": "and strutting about like a peacock?",
+		"hookHi": "हुकुम का बादशाह कह रहा है, आख़िर चिड़ी का इक्का हर वक़्त गर्दन ताने मोर की तरह क्यों अकड़ता फिरता है?"
+	},
+	"the-hungry-stones-and-other-stories-v1-6": {
+		"hook": "it could not fill the mind.",
+		"hookHi": "आँखें चली गईं तब पहली बार समझा कि कलकत्ता सिर्फ़ आँखों को लुभाता था। मन को भरना उसके बस में नहीं था।"
+	},
+	"the-hungry-stones-and-other-stories-v1-7": {
+		"hook": "only the machine of her life had for some reason suddenly stopped.",
+		"hookHi": "कादम्बिनी मरी नहीं थी। बस किसी वजह से उसके जीवन की मशीन अचानक रुक गई थी।"
+	},
+	"the-hungry-stones-and-other-stories-v1-8": {
+		"hook": "when she saw her shadow in the lamp-light, her whole body shook.",
+		"hookHi": "आधी रात को कमरे में अकेली होती तो चीख उठती। शाम को दीये में अपनी ही परछाईं देख पूरा बदन काँप जाता।"
+	},
+	"the-hungry-stones-and-other-stories-v1-9": {
+		"hook": "there were perhaps two or three other children like herself.",
+		"hookHi": "उसे पक्का यकीन था कि उस बड़े आदमी की झोली में उसी जैसे दो या तीन बच्चे छिपे होंगे।"
+	},
+	"the-hungry-stones-and-other-stories-v1-10": {
+		"hook": "so patient a listener, save her father.",
+		"hookHi": "मेरी छोटी बेटी को अपने पिता के सिवा शायद ही कभी इतना सब्र वाला श्रोता मिला था।"
+	},
+	"the-moonstone-v1-1": {
+		"hook": "with a torch in one hand, and a dagger dripping with blood in the other.",
+		"hookHi": "मेरे घुसते ही वह आदमी मुड़ा। जॉन हर्नकासल के एक हाथ में मशाल थी और दूसरे में ख़ून टपकता ख़ंजर।"
+	},
+	"the-moonstone-v1-2": {
+		"hook": "lies the most horrible quicksand on the shores of Yorkshire.",
+		"hookHi": "दोनों के बीच मौसम के साथ जगह बदलता है यॉर्कशायर के पूरे तट का सबसे ख़ौफ़नाक दलदल।"
+	},
+	"the-moonstone-v1-3": {
+		"hook": "before he was two-and-twenty—never mind why.",
+		"hookHi": "बाईस साल का होने से पहले ही उसे गार्ड्स की नौकरी छोड़नी पड़ी। क्यों, यह मत पूछिए।"
+	},
+	"the-moonstone-v1-4": {
+		"hook": "and we only believe in a romance when we see it in a newspaper.”",
+		"hookHi": "बेटरेज, जो हमारे मामूली अनुभव में न आए वह हमें मुमकिन ही नहीं लगता। और किसी अनोखी कहानी पर हम तभी यकीन करते हैं जब वह अख़बार में छपे।"
+	},
+	"the-moonstone-v1-5": {
+		"hook": "that the cursed Diamond must have cast a blight on the whole company.",
+		"hookHi": "अब उस जन्मदिन को याद करता हूँ तो लगता है कि शायद उस मनहूस हीरे की छाया पूरी महफ़िल पर पड़ गई थी।"
+	},
+	"the-moonstone-v1-6": {
+		"hook": "The Diamond is gone!”",
+		"hookHi": "वह चीख़ी, पिताजी, भगवान के लिए ऊपर आइए! हीरा ग़ायब है!"
+	},
+	"the-moonstone-v1-7": {
+		"hook": "owned openly that she could make nothing of her.",
+		"hookHi": "मेरी मालकिन ही मिस रेचल से मिल सकती थीं। वे भी मान गईं कि उन्हें रेचल का बर्ताव समझ नहीं आ रहा था।"
+	},
+	"the-moonstone-v1-8": {
+		"hook": "“except that we all lost our heads together, myself included.”",
+		"hookHi": "मैंने कहा, मैंने बस इतना देखा कि हम सब एक साथ होश खो बैठे थे। मैं भी।"
+	},
+	"the-moonstone-v1-9": {
+		"hook": "her nightgown must have brushed the wet paint on the door.",
+		"hookHi": "अपने कमरे में लौटते वक़्त उसकी रात की पोशाक ज़रूर दरवाज़े के गीले रंग से छुई होगी।"
+	},
+	"the-moonstone-v1-10": {
+		"hook": "when patience is all that’s wanted to arrive at the truth?",
+		"hookHi": "बेटरेज, सब्र क्यों खो रहे हो? सच तक पहुँचने के लिए अभी तो बस सब्र ही चाहिए।"
+	},
+	"the-moonstone-v1-11": {
+		"hook": "and I only ventured out under cover of the night.",
+		"hookHi": "दिन भर जो भी आया उसे कहलवा दिया कि मैं घर पर नहीं हूँ। बाहर निकलने की हिम्मत भी अँधेरा होने पर ही हुई।"
+	},
+	"the-moonstone-v1-12": {
+		"hook": "what your interest is in the lost recollection—or what you believe that lost recollection to be?”",
+		"hookHi": "क्या आप ज़रा सा इशारा भी नहीं दे सकते कि उस भूली हुई याद में आपकी क्या दिलचस्पी है या आप उसे क्या समझते हैं?"
+	},
+	"the-mystery-of-the-yellow-room-v1-1": {
+		"hook": "and Mademoiselle still calling for help!—No!",
+		"hookHi": "कमरे का दरवाज़ा और इकलौती खिड़की के पट अंदर से बंद थे। और भीतर से मदद की पुकार अब भी आ रही थी! नहीं…"
+	},
+	"the-mystery-of-the-yellow-room-v1-2": {
+		"hook": "for the first time—had he already won his way on the press?",
+		"hookHi": "जब मैं उससे पहली बार मिला वह सिर्फ़ साढ़े सोलह साल का था। इतनी कम उम्र में अख़बार की दुनिया में उसने अपनी जगह कैसे बना ली?"
+	},
+	"the-mystery-of-the-yellow-room-v1-3": {
+		"hook": "that the murderer escaped—nobody knows how—by the window in the vestibule?”",
+		"hookHi": "तो जनाब, आपको यकीन है कि क़ातिल ड्योढ़ी की खिड़की से भागा। पर कैसे, यह किसी को नहीं पता?"
+	},
+	"the-mystery-of-the-yellow-room-v1-4": {
+		"hook": "that you borrowed Daddy Jacques’s revolver without telling him you had done so?",
+		"hookHi": "आपको इतना डर किस बात का था कि बिना बताए ही आपने डैडी जाक की रिवॉल्वर ले ली?"
+	},
+	"the-mystery-of-the-yellow-room-v1-5": {
+		"hook": "was he helping the reporter to find him?",
+		"hookHi": "अगर उसे सच में डर था कि क़ातिल पकड़ा जाएगा तो वह उसे ढूँढ़ने में रिपोर्टर की मदद क्यों कर रहा था?"
+	},
+	"the-mystery-of-the-yellow-room-v1-6": {
+		"hook": "why are we armed?”",
+		"hookHi": "अगर हमें उसे बस देखना है और निकल जाने देना है तो फिर हमारे हाथों में हथियार क्यों हैं?"
+	},
+	"the-mystery-of-the-yellow-room-v1-7": {
+		"hook": "“can you tell me how you employed your time, that night?”",
+		"hookHi": "मिस्टर दार्ज़ाक, मोन्स्यूर द मार्के ने फिर पूछा, आप बता सकते हैं कि उस रात आपने अपना वक़्त कैसे बिताया?"
+	},
+	"the-mystery-of-the-yellow-room-v1-8": {
+		"hook": "why did you not accuse him when he was present?",
+		"hookHi": "अगर आप अदालत से मज़ाक नहीं कर रहे हैं तो जब वह यहाँ मौजूद था तभी उस पर इल्ज़ाम क्यों नहीं लगाया?"
+	},
+	"the-red-house-mystery-v1-1": {
+		"hook": "but I was never so surprised in my life, not knowing he had a brother.",
+		"hookHi": "मैंने बड़ी शांति से कहा, जी हुज़ूर। पर इतनी हैरानी मुझे कभी नहीं हुई थी। मुझे पता ही नहीं था कि उनका कोई भाई है।"
+	},
+	"the-red-house-mystery-v1-2": {
+		"hook": "in order to get to the windows?",
+		"hookHi": "मसलन, खिड़कियों तक पहुँचने के लिए हमने पूरे घर का चक्कर क्यों लगाया?"
+	},
+	"the-red-house-mystery-v1-3": {
+		"hook": "so why should he lock you out?",
+		"hookHi": "मगर उसने तो अभी तुम्हें ज़रूरत पड़ने पर पास रहने को कहा था। फिर तुम्हें बाहर बंद क्यों कर देता?"
+	},
+	"the-red-house-mystery-v1-4": {
+		"hook": "the complete Watson?” he asked.",
+		"hookHi": "उसने पूछा, क्या तुम वॉटसन की पूरी भूमिका निभाने के लिए तैयार हो?"
+	},
+	"the-red-house-mystery-v1-5": {
+		"hook": "inspectors always do want to drag the pond first.”",
+		"hookHi": "उसने सूखे स्वर में कहा, मैंने जितनी जासूसी कहानियाँ पढ़ी हैं उनमें इंस्पेक्टर सबसे पहले तालाब ही खँगालना चाहते हैं।"
+	},
+	"the-red-house-mystery-v1-6": {
+		"hook": "and used the secret door just after dinner without being seen?",
+		"hookHi": "क्या मिस नॉरिस खाने के फ़ौरन बाद बिना किसी की नज़र में आए भोजन कक्ष में जाकर गुप्त दरवाज़ा इस्तेमाल कर सकती थीं?"
+	},
+	"the-red-house-mystery-v1-7": {
+		"hook": "watch him as he threw into the silence of the pond—what?",
+		"hookHi": "उस रात वे तालाब पर नज़र रखेंगे। चाँदनी में केयली को देखेंगे, जब वह उस शांत पानी में फेंकेगा… क्या?"
+	},
+	"the-red-house-mystery-v1-8": {
+		"hook": "after the police had come?”",
+		"hookHi": "मतलब केयली ने जाकर उसे बाद में मारा? तुम्हारे आने के बाद, पुलिस के आने के बाद भी?"
+	},
+	"the-red-house-mystery-v1-9": {
+		"hook": "when Cayley was the only person who saw him in brown?”",
+		"hookHi": "अगर मार्क को भूरे कपड़ों में सिर्फ़ केयली ने देखा था तो उसे भूरा बदलकर नीला पहनने की क्या ज़रूरत थी?"
+	},
+	"the-red-house-mystery-v1-10": {
+		"hook": "and is then confronted suddenly with an utterly new problem?",
+		"hookHi": "सोचो, एक क़ातिल जिसने अपने हिसाब से हर गुंजाइश का इंतज़ाम कर रखा हो, उसके सामने अचानक बिल्कुल नई मुश्किल आ जाए तो उस पर क्या बीतेगी?"
+	},
+	"the-home-and-the-world-v1-1": {
+		"hook": "because of their equal claim on each other.",
+		"hookHi": "मेरे पति कहते थे कि प्रेम में पति और पत्नी बराबर हैं क्योंकि दोनों का एक दूसरे पर बराबर हक़ है।"
+	},
+	"the-home-and-the-world-v1-2": {
+		"hook": "produced in our own country.",
+		"hookHi": "कॉलेज के दिनों से ही मेरे पति की कोशिश थी कि हमारे लोगों की ज़रूरत की चीज़ें हमारे ही देश में बनें।"
+	},
+	"the-home-and-the-world-v1-3": {
+		"hook": "but my worship I reserve for Right which is far greater than my country.",
+		"hookHi": "उन्होंने कहा, मैं देश की सेवा करने को तैयार हूँ। मगर पूजा सिर्फ़ न्याय की करूँगा, वह मेरे देश से भी बड़ा है।"
+	},
+	"the-home-and-the-world-v1-4": {
+		"hook": "and we the workers shall rally around you.",
+		"hookHi": "आप हमारे छत्ते की रानी हैं। हम सब कामगार मधुमक्खियाँ आपके इर्दगिर्द जुट जाएँगे।"
+	},
+	"the-home-and-the-world-v1-5": {
+		"hook": "then I shall know where my place is.",
+		"hookHi": "जब उसे इस आज़ादी की आदत हो जाएगी तभी जान पाऊँगा कि उसकी ज़िंदगी में मेरी जगह कहाँ है।"
+	},
+	"the-home-and-the-world-v1-6": {
+		"hook": "but those who know their inner minds are aware of their bondage.",
+		"hookHi": "पुरुष अपनी आज़ादी का ख़ूब दिखावा करते हैं। उनके मन को जानने वाले उनकी बेड़ियाँ भी जानते हैं।"
+	},
+	"the-home-and-the-world-v1-7": {
+		"hook": "Why cannot I sing?",
+		"hookHi": "नीले आसमान के प्यार की तरह सुबह की रोशनी धरती पर बरस रही है… फिर मैं गा क्यों नहीं पा रहा हूँ?"
+	},
+	"the-home-and-the-world-v1-8": {
+		"hook": "though we have never been able to agree.",
+		"hookHi": "मैंने कहा, इसीलिए तो मुझे उससे हमेशा लगाव रहा है, हालाँकि हम कभी किसी बात पर सहमत नहीं हो पाए।"
+	},
+	"the-home-and-the-world-v1-9": {
+		"hook": "but of trust, of righteousness?",
+		"hookHi": "मैंने जो किया, क्या वह पूरी दुनिया को लूटना नहीं था? सिर्फ़ पैसे की नहीं, भरोसे और ईमान की भी चोरी?"
+	},
+	"the-home-and-the-world-v1-10": {
+		"hook": "but may I never cease to fear for you.\"",
+		"hookHi": "अमूल्य की आँखों में देखकर मैंने कहा, मुझे अपने लिए कोई डर नहीं। पर तुम्हारे लिए डरना मैं कभी न छोड़ूँ।"
+	},
+	"the-home-and-the-world-v1-11": {
+		"hook": "that the very stars in the sky were afraid of me—that the whole of the night world was looking askance at me.",
+		"hookHi": "अचानक लगा जैसे आसमान के तारे भी मुझसे डर रहे हों और पूरी रात मुझे शक की नज़र से देख रही हो।"
+	},
+	"far-from-the-madding-crowd-v1-1": {
+		"hook": "“I never said I was going to marry you.”",
+		"hookHi": "फ़ार्मर ओक, उसने आँखें फैलाकर कहा, मैंने यह कब कहा कि मैं आपसे शादी करने वाली हूँ?"
+	},
+	"far-from-the-madding-crowd-v1-2": {
+		"hook": "I am too independent; and you would never be able to, I know.”",
+		"hookHi": "मुझे ऐसा कोई चाहिए जो मुझे काबू में कर सके। मैं बहुत आज़ादख़याल हूँ और मैं जानती हूँ तुम ऐसा कभी नहीं कर पाओगे।"
+	},
+	"far-from-the-madding-crowd-v1-3": {
+		"hook": "and found every shepherd an arrant traitor to his defenseless sheep.",
+		"hookHi": "उसके मन पर एक बात हमेशा साया बनकर रही। आख़िर भेड़ें मांस बन जाती हैं और हर चरवाहा अपनी बेबस भेड़ों से दग़ा करता है।"
+	},
+	"far-from-the-madding-crowd-v1-4": {
+		"hook": "to me—nobody knows—God only knows—how much you are to me!”",
+		"hookHi": "मैं बता नहीं सकता कि दुनिया की हर चीज़, हर ख़याल से कितनी ऊपर हो तुम। सिर्फ़ ईश्वर जानता है तुम मेरे लिए क्या हो।"
+	},
+	"far-from-the-madding-crowd-v1-5": {
+		"hook": "ranking with swords, bayonets, and lances, in their common necessity for point and edge.",
+		"hookHi": "तैयारी के वक़्त अमन और जंग गले मिलते हैं। हँसिए और कैंचियाँ भी तलवारों और भालों की तरह धार माँगते हैं।"
+	},
+	"far-from-the-madding-crowd-v1-6": {
+		"hook": "and why should you be so kind to me?”",
+		"hookHi": "मैंने कभी तुम्हारे लिए कुछ अच्छा नहीं किया। फिर तुम मेरे लिए इतने भले क्यों हो?"
+	},
+	"far-from-the-madding-crowd-v1-7": {
+		"hook": "“holding up this hive makes one’s arm ache worse than a week of sword-exercise.”",
+		"hookHi": "जाली के पीछे से ट्रॉय बोला, कसम से, इस छत्ते को थामने में तो हफ़्ते भर की तलवारबाज़ी से ज़्यादा बाँह दुखती है।"
+	},
+	"far-from-the-madding-crowd-v1-8": {
+		"hook": "“Have you heard anything strange said of Fanny?”",
+		"hookHi": "उसने अचानक बेचैनी से फुसफुसाकर पूछा, फ़ैनी के बारे में कोई अजीब बात सुनी है क्या?"
+	},
+	"far-from-the-madding-crowd-v1-9": {
+		"hook": "that I never shall love you as much as a woman ought to love a husband.",
+		"hookHi": "मुझे तुमसे प्यार नहीं है। और डर है कि कभी उतना प्यार कर भी नहीं पाऊँगी जितना एक पत्नी को अपने पति से करना चाहिए।"
+	},
+	"far-from-the-madding-crowd-v1-10": {
+		"hook": "with a wedding at the end?”",
+		"hookHi": "तो आज से छह साल की गुप्त प्रेम कहानी शुरू होगी और उसके अंत में शादी होगी?"
+	},
+	"daddy-long-legs-v1-1": {
+		"hook": "had to bear the brunt of it.",
+		"hookHi": "वह बड़ी मुश्किल घड़ी थी। बेचारी जेरूशा एबट सबसे बड़ी अनाथ लड़की थी, इसलिए सारा बोझ उसी पर पड़ा।"
+	},
+	"daddy-long-legs-v1-2": {
+		"hook": "that ran along the floor and up the wall of the corridor.",
+		"hookHi": "परछाईं की बाँहें और टाँगें इतनी लम्बी थीं कि फ़र्श से चलकर गलियारे की दीवार पर चढ़ गईं।"
+	},
+	"daddy-long-legs-v1-3": {
+		"hook": "he expressly stipulated that he was to remain unknown.'",
+		"hookHi": "मुझे उनका नाम बताने की इजाज़त नहीं है। उन्होंने साफ़ शर्त रखी थी कि उनकी पहचान गुप्त रहेगी।"
+	},
+	"daddy-long-legs-v1-4": {
+		"hook": "as letter-writing.",
+		"hookHi": "वे चिट्ठियाँ इसलिए लिखवाना चाहते हैं कि उनके हिसाब से लिखने की कला सीखने का इससे अच्छा तरीका नहीं है।"
+	},
+	"daddy-long-legs-v1-5": {
+		"hook": "to have to give yourself the only pet name you ever had?",
+		"hookHi": "बड़ी अफ़सोस की बात है न, ज़िंदगी में प्यार का एक ही नाम मिला और वह भी ख़ुद रखना पड़ा?"
+	},
+	"daddy-long-legs-v1-6": {
+		"hook": "and the Semples were grown-up and old and don't count.",
+		"hookHi": "लॉक विलो को छोड़कर मैं कभी किसी परिवार के साथ नहीं रही। और सेम्पल दंपती तो इतने बुज़ुर्ग थे कि उनकी बात अलग है।"
+	},
+	"daddy-long-legs-v1-7": {
+		"hook": "and am never going to fail again.",
+		"hookHi": "मैं हर विषय में बड़ी आसानी से पास हो गई। अब राज़ पता चल गया है, अब कभी फ़ेल नहीं होऊँगी।"
+	},
+	"daddy-long-legs-v1-8": {
+		"hook": "when you deflect me with such worldly frivolities?",
+		"hookHi": "जब आप ऐसी दुनियावी लुभावनी चीज़ों से मेरा ध्यान भटकाते हैं तो मैं पढ़ाई पर मन कैसे टिकाऊँ?"
+	},
+	"daddy-long-legs-v1-9": {
+		"hook": "it's making a great deal out of the little ones—I've discovered the true secret of happiness, Daddy, and that is to live in the now.",
+		"hookHi": "बड़ी खुशियाँ ही सब कुछ नहीं हैं। छोटी खुशियों को बड़ा बनाना है। डैडी, मैंने ख़ुशी का राज़ जान लिया है, इसी पल में जीना।"
+	},
+	"daddy-long-legs-v1-10": {
+		"hook": "more difficult than ice-cream soda water.",
+		"hookHi": "यह लड़की बहुत बिगड़ी है। इसे पहले पढ़ना सिखाना पड़ेगा। आइसक्रीम सोडा से मुश्किल किसी चीज़ पर इसने कभी ध्यान ही नहीं लगाया।"
+	},
+	"daddy-long-legs-v1-11": {
+		"hook": "because I had nothing precious to lose.",
+		"hookHi": "पहले मैं हँसी-मज़ाक में बेफ़िक्र रह सकती थी क्योंकि मेरे पास खोने को कुछ अनमोल था ही नहीं।"
+	},
+	"the-dhammapada-v1-1": {
+		"hook": "hatred will never cease.",
+		"hookHi": "उसने मुझे गाली दी, मारा, हराया, लूटा। जो मन में ये बातें पाले रहते हैं उनका बैर कभी नहीं मिटता।"
+	},
+	"the-dhammapada-v1-2": {
+		"hook": "a wise man makes straight his trembling and unsteady thought, which is difficult to guard, difficult to hold back.",
+		"hookHi": "जैसे तीर बनाने वाला टेढ़ा तीर सीधा करता है, वैसे ही बुद्धिमान अपने चंचल विचारों को साधता है जिन्हें रोकना इतना कठिन है।"
+	},
+	"the-dhammapada-v1-3": {
+		"hook": "before he is satiated in his pleasures.",
+		"hookHi": "एक आदमी फूल चुन रहा है। मन भटका है और सुखों से जी भी नहीं भरा कि मौत उसे दबोच लेती है।"
+	},
+	"the-dhammapada-v1-4": {
+		"hook": "so let a sage dwell in his village.",
+		"hookHi": "मधुमक्खी रस लेकर चली जाती है और फूल, उसका रंग और सुगंध सलामत रहते हैं। साधु भी गाँव में ऐसे ही रहे।"
+	},
+	"the-dhammapada-v1-5": {
+		"hook": "wise people falter not amidst blame and praise.",
+		"hookHi": "जैसे हवा ठोस चट्टान को हिला नहीं पाती, वैसे ही निंदा और प्रशंसा में बुद्धिमान डगमगाते नहीं।"
+	},
+	"the-dhammapada-v1-6": {
+		"hook": "he is the greatest of conquerors.",
+		"hookHi": "एक आदमी युद्ध में दस लाख लोगों को जीत ले और दूसरा ख़ुद को। सबसे बड़ा विजेता दूसरा है।"
+	},
+	"the-dhammapada-v1-7": {
+		"hook": "the wise man becomes full of good, even if he gather it little by little.",
+		"hookHi": "बूँद बूँद से घड़ा भरता है। ऐसे ही थोड़ी थोड़ी भलाई जोड़कर बुद्धिमान अच्छाई से भर जाता है।"
+	},
+	"the-dhammapada-v1-8": {
+		"hook": "and do not kill, nor cause slaughter.",
+		"hookHi": "सज़ा से सब काँपते हैं, मौत से सब डरते हैं। याद रखो तुम भी उन्हीं जैसे हो। न मारो, न किसी से मरवाओ।"
+	},
+	"the-dhammapada-v1-9": {
+		"hook": "like birds escaped from the net.",
+		"hookHi": "संसार अँधेरा है, कम ही लोग देख पाते हैं। जाल से छूटे पक्षियों की तरह कुछ ही स्वर्ग पहुँचते हैं।"
+	},
+	"the-dhammapada-v1-10": {
+		"hook": "he who is free from love knows neither grief nor fear.",
+		"hookHi": "प्रेम से शोक उपजता है, प्रेम से भय। जो प्रेम से मुक्त है उसे न शोक है न भय।"
+	},
+	"the-dhammapada-v1-11": {
+		"hook": "so let a man guard himself.",
+		"hookHi": "सरहद पर बने उस क़िले की तरह अपनी रक्षा करो जिसका पहरा भीतर भी है और बाहर भी।"
+	},
+	"on-liberty-v1-1": {
+		"hook": "is that which concerns others.",
+		"hookHi": "इंसान अपने आचरण के सिर्फ़ उसी हिस्से के लिए समाज के प्रति जवाबदेह है जिसका असर दूसरों पर पड़ता है।"
+	},
+	"on-liberty-v1-2": {
+		"hook": "the individual is sovereign.",
+		"hookHi": "अपने ऊपर, अपने शरीर और मन पर, व्यक्ति का अपना ही राज है।"
+	},
+	"on-liberty-v1-3": {
+		"hook": "mankind would be no more justified in silencing that one person,",
+		"hookHi": "मान लो एक इंसान को छोड़कर पूरी दुनिया एकमत हो। तब भी उस अकेली आवाज़ को दबाने का दुनिया को कोई ज़्यादा हक़ नहीं होगा।"
+	},
+	"on-liberty-v1-4": {
+		"hook": "is an assumption of infallibility.",
+		"hookHi": "किसी भी बहस को चुप कराने में यह मान्यता छिपी है कि हम ग़लत हो ही नहीं सकते।"
+	},
+	"on-liberty-v1-5": {
+		"hook": "knows little of that.",
+		"hookHi": "जो किसी बहस में सिर्फ़ अपना पक्ष जानता है, वह उसे भी बहुत कम जानता है।"
+	},
+	"on-liberty-v1-6": {
+		"hook": "what they have always heard lauded and never discussed.",
+		"hookHi": "वे उन बातों को वैसे ही मानते हैं जैसे लोग उसे मान लेते हैं जिसकी तारीफ़ हमेशा सुनी हो और चर्चा कभी नहीं।"
+	},
+	"on-liberty-v1-7": {
+		"hook": "would human intellect cease to be necessary?",
+		"hookHi": "अगर दुनिया में कुछ नया करना बाकी न रहे तो क्या इंसानी बुद्धि की ज़रूरत भी ख़त्म हो जाएगी?"
+	},
+	"on-liberty-v1-8": {
+		"hook": "and how much to society?",
+		"hookHi": "ज़िंदगी का कितना हिस्सा व्यक्ति का अपना हो और कितना समाज का?"
+	},
+	"on-liberty-v1-9": {
+		"hook": "it would be right to prohibit their manufacture and sale.",
+		"hookHi": "अगर ज़हर सिर्फ़ हत्या के लिए ख़रीदा या इस्तेमाल किया जाता तो उसे बनाने और बेचने पर रोक लगाना सही होता।"
+	},
+	"on-liberty-v1-10": {
+		"hook": "it might save itself the trouble of providing one.",
+		"hookHi": "अगर सरकार हर बच्चे के लिए अच्छी शिक्षा अनिवार्य कर दे तो शायद वह ख़ुद शिक्षा देने का झंझट बचा सकती है।"
+	},
+	"apology-v1-1": {
+		"hook": "let the speaker speak truly and the judge decide justly.",
+		"hookHi": "मेरे बोलने का ढंग अच्छा हो या बुरा, छोड़िए। सिर्फ़ बात की सच्चाई पर ध्यान दीजिए। वक्ता सच कहे और न्यायाधीश इंसाफ़ करे।"
+	},
+	"apology-v1-2": {
+		"hook": "and I alone am their corrupter?",
+		"hookHi": "तो एथेंस का हर आदमी नौजवानों को बेहतर बनाता है, सिवाय मेरे? उन्हें बिगाड़ने वाला अकेला मैं हूँ?"
+	},
+	"apology-v1-3": {
+		"hook": "and I am pretty sure that you do not believe yourself.",
+		"hookHi": "मेलेटस, कोई तुम्हारा यकीन नहीं करेगा। मुझे तो लगता है तुम्हें ख़ुद भी अपनी बात पर यकीन नहीं है।"
+	},
+	"apology-v1-4": {
+		"hook": "of a course of life which is likely to bring you to an untimely end?",
+		"hookHi": "कोई कहेगा, सुकरात, ऐसी ज़िंदगी पर तुम्हें शर्म नहीं आती जो तुम्हें असमय मौत तक पहुँचा सकती है?"
+	},
+	"apology-v1-5": {
+		"hook": "and all day long and in all places am always fastening upon you, arousing and persuading and reproaching you.",
+		"hookHi": "मैं वह डाँस हूँ जिसे ईश्वर ने इस राज्य के पीछे लगा दिया है। दिन भर हर जगह तुम्हें जगाता, समझाता और टोकता रहता हूँ।"
+	},
+	"apology-v1-6": {
+		"hook": "it always forbids but never commands me to do anything which I am going to do.",
+		"hookHi": "बचपन से ही मुझे एक आवाज़ सुनाई देती है। वह मुझे कोई काम करने से रोकती है, कभी कुछ करने का हुक्म नहीं देती।"
+	},
+	"apology-v1-7": {
+		"hook": "why should I propose a penalty which would certainly be an evil?",
+		"hookHi": "मुझे मालूम ही नहीं कि मौत अच्छी है या बुरी। फिर ऐसी सज़ा क्यों सुझाऊँ जिसका बुरा होना तय है?"
+	},
+	"apology-v1-8": {
+		"hook": "and then you may go into a foreign city, and no one will interfere with you?",
+		"hookHi": "कोई कहेगा, सुकरात, तुम चुप क्यों नहीं रह सकते? फिर किसी दूसरे शहर चले जाना, वहाँ कोई तुम्हें नहीं टोकेगा।"
+	},
+	"apology-v1-9": {
+		"hook": "and in the hour of death men are gifted with prophetic power.",
+		"hookHi": "जिन्होंने मुझे मौत की सज़ा दी, अब मैं उनके लिए भविष्यवाणी करूँगा। मरते वक़्त इंसान को भविष्य देखने की शक्ति मिलती है।"
+	},
+	"apology-v1-10": {
+		"hook": "for eternity is then only a single night.",
+		"hookHi": "अगर मौत ऐसी ही है तो मरना फ़ायदे का सौदा है। तब तो अनंत काल सिर्फ़ एक रात है।"
+	},
+	"dream-psychology-v1-1": {
+		"hook": "means nothing but \"people always do everything to you for love of you; you have had everything for nothing.\"",
+		"hookHi": "तुम्हारी आँखें हमेशा कितनी सुंदर रही हैं। इस तारीफ़ में फ़्रायड को सुनाई देता है कि लोग प्यार में तुम्हारे लिए सब कर देते हैं, तुम्हें सब मुफ़्त मिला।"
+	},
+	"dream-psychology-v1-2": {
+		"hook": "and adding: \"Tawberry, eggs, pap.\"",
+		"hookHi": "दिन भर भूखी रहने के बाद रात को नींद में वह बच्ची अपना नाम लेकर बोली, स्ट्रॉबेरी, अंडे, दलिया।"
+	},
+	"dream-psychology-v1-3": {
+		"hook": "thus striving to get rid of the sensation and to let sleep continue.",
+		"hookHi": "फ़्रायड के अनुसार रात में प्यास लगे तो हम अक्सर पानी पीने का सपना देखते हैं, ताकि प्यास का एहसास मिटे और नींद चलती रहे।"
+	},
+	"dream-psychology-v1-4": {
+		"hook": "but stands for myself also.",
+		"hookHi": "मेरे सपने में जो मैं हूँ वह सिर्फ़ मेरे दोस्त की जगह नहीं है। वह मैं भी हूँ।"
+	},
+	"dream-psychology-v1-5": {
+		"hook": "without the presence of any anxiety in the dream.",
+		"hookHi": "ऐसे भी सपने हैं जिनमें घटना दुखद है, फिर भी सपने में बेचैनी बिल्कुल नहीं होती।"
+	},
+	"dream-psychology-v1-6": {
+		"hook": "that some fragment of the dream is suddenly forgotten.",
+		"hookHi": "सपना सुनाते या उसका विश्लेषण करते हुए अचानक उसका कोई अंश भूल जाना काफ़ी आम है।"
+	},
+	"dream-psychology-v1-7": {
+		"hook": "but failed to show any wish-fulfillment.",
+		"hookHi": "रात को मेरी चिंता उस सपने में उतर आई। उसका कोई सिर पैर नहीं था और कोई इच्छा पूरी होती भी नहीं दिखी।"
+	},
+	"dream-psychology-v1-8": {
+		"hook": "for we know of nothing analogous to it in the normal psychic life accessible to consciousness.",
+		"hookHi": "फ़्रायड के मुताबिक सपने अजीब इसलिए लगते हैं कि कई बातें एक में सिमट जाती हैं। जागती चेतना में ऐसा कुछ नहीं दिखता।"
+	},
+	"how-we-think-v1-1": {
+		"hook": "is the steadying and guiding factor in the entire process of reflection.",
+		"hookHi": "किसी उलझन का हल पाने की ज़रूरत ही सोच को भटकने से बचाती है और उसे दिशा देती है।"
+	},
+	"how-we-think-v1-2": {
+		"hook": "one may have to learn to think well, but not to think.",
+		"hookHi": "अगर बिना प्रशिक्षण के सोचना असंभव होता तो कोई सोचना सीख भी नहीं पाता। सीखना पड़ता है अच्छी तरह सोचना।"
+	},
+	"how-we-think-v1-3": {
+		"hook": "without doubt, curiosity.",
+		"hookHi": "किसी नए ख़याल के लिए कच्चा माल कहाँ से आता है? सबसे बड़ी भूमिका निस्संदेह जिज्ञासा की है।"
+	},
+	"how-we-think-v1-4": {
+		"hook": "and a positive conclusion postponed.",
+		"hookHi": "फ़ैसला अभी रोक दिया जाता है। पक्के नतीजे पर पहुँचना भी टाल दिया जाता है।"
+	},
+	"how-we-think-v1-5": {
+		"hook": "the picking out of significant elements in a gross, vague whole.",
+		"hookHi": "विज्ञान में प्रयोग इतना काम क्यों आता है? वह धुँधली और उलझी तस्वीर में से ज़रूरी बातें अलग करने देता है।"
+	},
+	"how-we-think-v1-6": {
+		"hook": "more important consideration than play.",
+		"hookHi": "खेल से भी ज़्यादा ज़रूरी है मन का खिलंदड़ापन।"
+	},
+	"how-we-think-v1-7": {
+		"hook": "is obvious testimony to the fact that simply to see is not enough for many people;",
+		"hookHi": "दीर्घाओं में छड़ी और छाता ले जाने की मनाही बताती है कि बहुत से लोगों का सिर्फ़ देखकर मन नहीं भरता।"
+	},
+	"how-we-think-v1-8": {
+		"hook": "so that our whole being questions: What befell next?",
+		"hookHi": "कई रास्ते दिखते हैं पर कुछ साफ़ नहीं होता। तब हमारा रोम रोम पूछता है, फिर क्या हुआ?"
+	},
+	"how-we-think-v1-9": {
+		"hook": "and evasion are the consequences of having the repulsive imposed—not loyal love of duty.",
+		"hookHi": "किसी पर अप्रिय काम थोपने से वह कर्तव्य से प्रेम नहीं सीखता। वह उससे घिन खाना, जी चुराना और बचना सीखता है।"
+	},
+	"psychology-and-industrial-efficiency-v1-1": {
+		"hook": "the whole mental constitution of the motormen.",
+		"hookHi": "कुछ लोगों के मुताबिक ट्राम चालकों की थकान से भी ज़्यादा अहम था उनका पूरा मानसिक स्वभाव।"
+	},
+	"psychology-and-industrial-efficiency-v1-2": {
+		"hook": "without clear thought, they jump to the first decision which rushes to their minds.",
+		"hookHi": "कुछ लोगों को बस जल्दी फ़ैसला करना होता है। हड़बड़ी में बिना ठीक से सोचे वे पहला सूझा रास्ता चुन लेते हैं।"
+	},
+	"psychology-and-industrial-efficiency-v1-3": {
+		"hook": "without the knowledge of the working-women, as soon as the factory was empty.",
+		"hookHi": "कारखाना खाली होते ही हर शाम कुर्सियाँ कुछ मिलीमीटर ऊँची कर दी जातीं। मैनेजर ने कामगार महिलाओं को इसकी भनक भी नहीं लगने दी।"
+	},
+	"psychology-and-industrial-efficiency-v1-4": {
+		"hook": "his practical attitude to monotony in life.",
+		"hookHi": "प्रयोग के साथ मैंने हर व्यक्ति से अपने मन को टटोलकर बताने को कहा कि रोज़ के एक जैसे काम को वह कैसे देखता है।"
+	},
+	"psychology-and-industrial-efficiency-v1-5": {
+		"hook": "if it appears daily in the same place in the newspaper or is visible on every street corner.",
+		"hookHi": "रोज़ अख़बार में उसी जगह या हर नुक्कड़ पर दिखे तो मामूली सा विज्ञापन भी दिमाग़ में घर कर लेता है।"
+	},
+	"psychology-and-industrial-efficiency-v1-6": {
+		"hook": "to twelfth-page in size.",
+		"hookHi": "हमारे प्रयोग में कुछ विज्ञापन पूरा पन्ना घेरते थे और कुछ सिर्फ़ बारहवाँ हिस्सा।"
+	},
+	"psychology-and-industrial-efficiency-v1-7": {
+		"hook": "was sold under 12 different labels.",
+		"hookHi": "मसलन, एक ही तरह की चॉकलेट बारह अलग अलग लेबल लगाकर बेची गई।"
+	},
+	"the-human-machine-v1-1": {
+		"hook": "that you do possess a machine!",
+		"hookHi": "तुम्हें कभी सूझा ही नहीं कि तुम्हारे पास भी एक मशीन है!"
+	},
+	"the-human-machine-v1-2": {
+		"hook": "against reason, against desire, against morning resolves—and there he is!",
+		"hookHi": "उसका दिमाग़ अपनी ही रफ़्तार से भाग निकला। तर्क, इच्छा और सुबह के सारे इरादे पीछे छूट गए।"
+	},
+	"the-human-machine-v1-3": {
+		"hook": "and instead of living in the past live in the present or the future?",
+		"hookHi": "क्या दिमाग़ समझदारी दिखाकर उस निराशा को छोड़ देगा और बीते कल के बजाय आज या आने वाले कल में जीएगा?"
+	},
+	"the-human-machine-v1-4": {
+		"hook": "nothing harmful can enter except by your permission.",
+		"hookHi": "तुम्हारा मन एक पवित्र घेरा है। तुम्हारी इजाज़त के बिना कोई हानिकारक चीज़ उसमें दाखिल नहीं हो सकती।"
+	},
+	"the-human-machine-v1-5": {
+		"hook": "then so far as you are concerned these great teachers lived in vain.",
+		"hookHi": "सुबह बस ख़राब होने और टैक्सी लेने से ही तुम्हारा मूड बिगड़ गया तो तुम्हारे लिए उन महान गुरुओं का जीना बेकार गया।"
+	},
+	"the-human-machine-v1-6": {
+		"hook": "that I am 'improving myself' and learning to live?",
+		"hookHi": "रात को अपने कमरे में अकेले बैठ शेली, शेक्सपियर या हर्बर्ट स्पेंसर को पढ़कर मुग्ध होना ही क्या ख़ुद को सुधारना और जीना सीखना है?"
+	},
+	"the-human-machine-v1-7": {
+		"hook": "adopt a gentle, persuasive tone—just to see what the results are?",
+		"hookHi": "फिर पूछता हूँ, जानबूझकर नरमी से समझाने वाला लहजा क्यों न आज़माओ? बस इतना देखने के लिए कि होता क्या है।"
+	},
+	"the-human-machine-v1-8": {
+		"hook": "because the dear old thing always wants to do as has always been done.",
+		"hookHi": "दिल को तरक़्क़ी से चिढ़ है। बेचारा हमेशा वही करना चाहता है जो पहले से होता आया है।"
+	},
+	"self-help-v1-1": {
+		"hook": "the idea of it was born many centuries ago.",
+		"hookHi": "चलने वाला भाप इंजन भले हमारे दौर की देन हो, उसका ख़याल कई सदियों पहले पैदा हो गया था।"
+	},
+	"self-help-v1-2": {
+		"hook": "and he proceeded to manufacture it and sell it as porcelain.",
+		"hookHi": "उसने अनजाने में लाल चीनी मिट्टी खोज ली थी। अब वह उससे बर्तन बनाकर बेचने लगा।"
+	},
+	"self-help-v1-3": {
+		"hook": "and, like life, it can never be recalled.",
+		"hookHi": "अनंत काल का बस एक छोटा सा टुकड़ा इंसान का है, समय। ज़िंदगी की तरह उसे भी वापस नहीं बुलाया जा सकता।"
+	},
+	"self-help-v1-4": {
+		"hook": "and never leaving a drawing without having made a step in advance upon his previous work.",
+		"hookHi": "वह रोज़ी के साथ हुनर भी कमा रहा था। कोई चित्र तब तक नहीं छोड़ता जब तक पिछले चित्र से एक कदम आगे न बढ़ जाता।"
+	},
+	"self-help-v1-5": {
+		"hook": "“never to consider a book finished until it is mastered;” and “to study everything with the whole mind.”",
+		"hookHi": "उसकी पढ़ाई के नियम थे, किताब शुरू करो तो पूरी करो। उस पर पकड़ बने तभी पूरी मानो। और जो भी पढ़ो पूरे मन से पढ़ो।"
+	},
+	"self-help-v1-6": {
+		"hook": "and closes it against generous life and action.",
+		"hookHi": "बुराई की जड़ पैसा नहीं, पैसे का मोह है। वही मन को इतना छोटा कर देता है कि उदारता की जगह नहीं बचती।"
+	},
+	"self-help-v1-7": {
+		"hook": "but never lost his love of truth.",
+		"hookHi": "उस खोज में उसने आँखों की रोशनी खोई, सेहत खोई, पर सच से प्यार कभी नहीं खोया।"
+	},
+	"self-help-v1-8": {
+		"hook": "but men would be worth less.",
+		"hookHi": "मुश्किलों का सामना न करना पड़ता तो ज़िंदगी शायद आसान होती, मगर इंसान की क़ीमत घट जाती।"
+	},
+	"self-help-v1-9": {
+		"hook": "but they may be powers only for mischief.",
+		"hookHi": "दिल के बिना बुद्धि, आचरण के बिना समझ और अच्छाई के बिना चतुराई भी ताक़त हैं। मगर शायद सिर्फ़ नुक़सान करने की।"
+	},
+	"up-from-slavery-v1-1": {
+		"hook": "and also the cold, chilly air of winter.",
+		"hookHi": "झोपड़ी में शीशे की खिड़कियाँ नहीं थीं। दीवार के सुराखों से रोशनी के साथ सर्दी की बर्फ़ीली हवा भी आती थी।"
+	},
+	"up-from-slavery-v1-2": {
+		"hook": "as early as four o’clock in the morning.",
+		"hookHi": "अक्सर मेरा काम सुबह चार बजे ही शुरू हो जाता था।"
+	},
+	"up-from-slavery-v1-3": {
+		"hook": "but night-schools as well.",
+		"hookHi": "जैसे ही कोई पढ़ाने वाला मिलता, दिन के ही नहीं रात के स्कूल भी भर जाते थे।"
+	},
+	"up-from-slavery-v1-4": {
+		"hook": "and the school opened at nine, I found myself in a difficulty.",
+		"hookHi": "भट्ठी में मेरी पारी नौ बजे तक थी। स्कूल भी नौ बजे खुलता था और वहाँ तक पहुँचने में वक़्त लगता था। अब मैं क्या करता?"
+	},
+	"up-from-slavery-v1-5": {
+		"hook": "I many times found myself lost in the mine.",
+		"hookHi": "खदान कई कमरों में बँटी थी। मैं कभी सबका रास्ता याद नहीं रख पाया और कई बार भीतर ही भटक गया।"
+	},
+	"up-from-slavery-v1-6": {
+		"hook": "“The adjoining recitation-room needs sweeping.",
+		"hookHi": "कई घंटे बीते तो प्रधान अध्यापिका ने मुझसे कहा, बगल की कक्षा में झाड़ू लगनी है।"
+	},
+	"up-from-slavery-v1-7": {
+		"hook": "but in some way he had learned to read and write while a slave.",
+		"hookHi": "वह अपनी ज़िंदगी में एक दिन भी स्कूल नहीं गया था। फिर भी ग़ुलामी के दिनों में ही उसने पढ़ना लिखना सीख लिया था।"
+	},
+	"up-from-slavery-v1-8": {
+		"hook": "because of the anxiety and uncertainty which we were in regarding money.",
+		"hookHi": "टस्कीगी के शुरुआती दिनों में रात दर रात करवटें बदलता रहता था। पैसों की चिंता और अनिश्चितता सोने नहीं देती थी।"
+	},
+	"up-from-slavery-v1-9": {
+		"hook": "we directed our next efforts toward the industry of making bricks.",
+		"hookHi": "खेती का काम कुछ सँभला ही था कि हमने ईंटें बनाने की ठान ली।"
+	},
+	"up-from-slavery-v1-10": {
+		"hook": "were giving away thousands of dollars every year so quietly that the world knew nothing about it.",
+		"hookHi": "जिन्हें लोग एक पैसा भी दान न देने के लिए कोसते थे, उनमें से कई मेरी जानकारी में हर साल चुपचाप हज़ारों डॉलर दे रहे थे।"
+	},
+	"up-from-slavery-v1-11": {
+		"hook": "when they had no money with which to pay any part of their board in the regular day-school.",
+		"hookHi": "रात के स्कूल में दाख़िला तभी मिलता जब दिन के स्कूल में रहने खाने का एक भी पैसा देने की गुंजाइश न हो।"
+	},
+	"the-art-of-war-v1-1": {
+		"hook": "is based on deception.",
+		"hookHi": "सारी युद्धकला की बुनियाद छल है।"
+	},
+	"the-art-of-war-v1-2": {
+		"hook": "seek to irritate him.",
+		"hookHi": "अगर सामने वाला जल्दी भड़कता है तो उसे चिढ़ाने की कोशिश करो।"
+	},
+	"the-art-of-war-v1-3": {
+		"hook": "having benefited from prolonged warfare.",
+		"hookHi": "ऐसा एक भी उदाहरण नहीं जहाँ लम्बी खिंची लड़ाई से किसी देश का भला हुआ हो।"
+	},
+	"the-art-of-war-v1-4": {
+		"hook": "supreme excellence consists in breaking the enemy’s resistance without fighting.",
+		"hookHi": "हर लड़ाई जीत लेना सबसे बड़ी कुशलता नहीं। असली कमाल है बिना लड़े विरोधी का प्रतिरोध तोड़ देना।"
+	},
+	"the-art-of-war-v1-5": {
+		"hook": "you need not fear the result of a hundred battles.",
+		"hookHi": "दुश्मन को जानो और ख़ुद को जानो, फिर सौ लड़ाइयों के नतीजे से भी डरने की ज़रूरत नहीं।"
+	},
+	"the-art-of-war-v1-6": {
+		"hook": "but excels in winning with ease.",
+		"hookHi": "पुराने लोग चतुर योद्धा उसे कहते थे जो जीतता ही नहीं, बड़ी आसानी से जीतता था।"
+	},
+	"the-art-of-war-v1-7": {
+		"hook": "yet the combinations of these five give rise to more melodies than can ever be heard.",
+		"hookHi": "सुर बस पाँच हैं, फिर भी उनके मेल से इतनी धुनें बनती हैं कि कोई सारी सुन भी नहीं सकता।"
+	},
+	"the-art-of-war-v1-8": {
+		"hook": "50,000 on the next, and the night after only 20,000.",
+		"hookHi": "वेई में घुसते ही हुक्म हुआ कि पहली रात एक लाख आग जलती दिखें, अगली रात पचास हज़ार और तीसरी रात सिर्फ़ बीस हज़ार।"
+	},
+	"the-art-of-war-v1-9": {
+		"hook": "the soldier works out his victory in relation to the foe whom he is facing.",
+		"hookHi": "पानी ज़मीन के हिसाब से अपना रास्ता बनाता है। सैनिक सामने वाले दुश्मन के हिसाब से अपनी जीत का रास्ता बनाता है।"
+	},
+	"the-art-of-war-v1-10": {
+		"hook": "it means that the men are weary.",
+		"hookHi": "अफ़सर ग़ुस्से में हैं तो समझो सैनिक थक गए हैं।"
+	},
+	"the-art-of-war-v1-11": {
+		"hook": "points to disaffection amongst the rank and file.",
+		"hookHi": "सैनिक छोटे झुंडों में फुसफुसाते या धीमे बोलते दिखें तो समझिए कि उनके बीच असंतोष है।"
+	},
+	"the-art-of-war-v1-12": {
+		"hook": "is desperate ground.",
+		"hookHi": "जहाँ तुरंत लड़े बिना विनाश से बचने का कोई रास्ता न हो, वही है हताशा की ज़मीन।"
+	},
+	"my-life-and-work-v1-1": {
+		"hook": "for it was the first vehicle other than horse-drawn that I had ever seen.",
+		"hookHi": "वह इंजन मुझे कल की तरह याद है। ज़िंदगी में पहली बार मैंने ऐसी गाड़ी देखी थी जिसे घोड़े नहीं खींच रहे थे।"
+	},
+	"my-life-and-work-v1-2": {
+		"hook": "a great love for regularity.",
+		"hookHi": "मैंने देखा है कि एक ग़लत चाल से ज़िंदगी की लड़ाई हार जाने का भ्रम हमें बनी बनाई लीक का दीवाना बना देता है।"
+	},
+	"my-life-and-work-v1-3": {
+		"hook": "so long as it is black.\"",
+		"hookHi": "ग्राहक अपनी गाड़ी किसी भी रंग में रंगवा सकता है, बशर्ते वह रंग काला हो।"
+	},
+	"my-life-and-work-v1-4": {
+		"hook": "that cut down the assembly time to thirteen minutes, ten seconds.",
+		"hookHi": "जो काम एक आदमी करता था उसे उनतीस हिस्सों में बाँटा। अब पुर्ज़े जोड़ने में तेरह मिनट दस सेकंड लगते थे।"
+	},
+	"my-life-and-work-v1-5": {
+		"hook": "in 1914—and cut the time to seven minutes.",
+		"hookHi": "फिर 1914 में हमने असेंबली लाइन आठ इंच ऊँची कर दी। वक़्त घटकर सात मिनट रह गया।"
+	},
+	"my-life-and-work-v1-6": {
+		"hook": "were spent in walking.",
+		"hookHi": "उसने पाया कि नौ घंटे की पारी में चार घंटे तो पैदल चलने में ही निकल जाते थे।"
+	},
+	"my-life-and-work-v1-7": {
+		"hook": "\"How little can I get them to take?\"",
+		"hookHi": "मालिक अपने मज़दूरों को देखकर यह सोचे कि इन्हें कितने कम में राज़ी कर सकता हूँ तो उससे उसे कुछ हासिल नहीं होगा।"
+	},
+	"my-life-and-work-v1-8": {
+		"hook": "but I do not believe we have ever had an overproduction.",
+		"hookHi": "मैं जानता हूँ कि सामान की कमी हमेशा रही है। मुझे यकीन नहीं कि हमने कभी ज़रूरत से ज़्यादा कुछ बनाया है।"
+	},
+	"my-life-and-work-v1-9": {
+		"hook": "you increase the possible number of purchasers.",
+		"hookHi": "याद रखिए, जब भी आप गुणवत्ता घटाए बिना कार की क़ीमत घटाते हैं, उसे ख़रीद सकने वालों की गिनती बढ़ जाती है।"
+	},
+	"my-life-and-work-v1-10": {
+		"hook": "why should it not give the larger desire—to make hunger in our midst impossible?",
+		"hookHi": "इंसानियत भूखे को खाना देने के लिए उकसाती है तो उससे भी बड़ी चाह क्यों न जगाए कि हमारे बीच भूख की गुंजाइश ही न रहे?"
+	},
+	"lombard-street-v1-1": {
+		"hook": "as is now collected in London.",
+		"hookHi": "दुनिया में उधार का इतना पैसा कभी एक जगह जमा नहीं हुआ जितना आज लंदन में है।"
+	},
+	"lombard-street-v1-2": {
+		"hook": "and hints that the dividend ought to be more.",
+		"hookHi": "कोई हिस्सेदार पूछता है कि इतना पैसा बेकार क्यों पड़ा है और इशारा करता है कि मुनाफ़े में उसका हिस्सा बढ़ना चाहिए।"
+	},
+	"lombard-street-v1-3": {
+		"hook": "will always come to the principal dealers.",
+		"hookHi": "घबराहट फैलते ही पैसे का कारोबार करने वाले छोटे व्यापारी हमेशा बड़े कारोबारियों के पास पहुँचते हैं।"
+	},
+	"lombard-street-v1-4": {
+		"hook": "for all the rest of London want their money for themselves.",
+		"hookHi": "उन्हें यह पैसा सिर्फ़ बैंक ऑफ़ इंग्लैंड से मिल सकता है क्योंकि बाकी पूरा लंदन अपना पैसा अपने पास रखना चाहता है।"
+	},
+	"lombard-street-v1-5": {
+		"hook": "whose whole mind is a history of the district and its changes, is easily able to lend money safely there.",
+		"hookHi": "जिस बैंकर ने सारी उम्र उसी इलाक़े में बिताई हो, उसके ज़ेहन में वहाँ का पूरा इतिहास होता है। उसके लिए वहाँ सुरक्षित क़र्ज़ देना आसान है।"
+	},
+	"lombard-street-v1-6": {
+		"hook": "and which everyone knows will lead to nothing, is far worse than no inquiry at all.",
+		"hookHi": "एक दिखावटी जाँच जिसमें कोई दिमाग़ न लगाए और सब पहले से जानें कि कुछ नहीं निकलेगा, जाँच न होने से भी बदतर है।"
+	},
+	"lombard-street-v1-7": {
+		"hook": "to lend in a panic on every kind of current security, or every sort on which money is ordinarily and usually lent.",
+		"hookHi": "बैंक के लिए बहादुरी ही सुरक्षित रास्ता है। घबराहट में भी उन सभी ज़मानतों पर क़र्ज़ दे जिन पर आम दिनों में देता है।"
+	},
+	"lombard-street-v1-8": {
+		"hook": "and in a worry bad loans are apt to be made and money is apt to be lost.",
+		"hookHi": "बैंक में हर वक़्त बेचैनी रहेगी। और बेचैनी में ग़लत क़र्ज़ दिए जाते हैं और पैसा डूबता है।"
+	},
+	"the-voyage-of-the-beagle-v1-1": {
+		"hook": "I was more than once saluted by a jet of water, accompanied by a slight grating noise.",
+		"hookHi": "समुद्री जीव तलाशते हुए मेरा सिर चट्टानों से दो फ़ुट ऊपर था। कई बार हल्की खरखराहट के साथ पानी की धार ने मेरा स्वागत किया।"
+	},
+	"the-voyage-of-the-beagle-v1-2": {
+		"hook": "was slightly phosphorescent in the dark.",
+		"hookHi": "मैंने केबिन में एक को रखा था। अँधेरे में उसमें हल्की सी चमक दिखाई दी।"
+	},
+	"the-voyage-of-the-beagle-v1-3": {
+		"hook": "or suddenly drops from the web.",
+		"hookHi": "डरने पर यह नन्ही मकड़ी या तो आगे की टाँगें फैलाकर मरने का नाटक करती है या अचानक जाले से गिर जाती है।"
+	},
+	"the-voyage-of-the-beagle-v1-4": {
+		"hook": "with the gear of the recado for my bed.",
+		"hookHi": "खुले आसमान तले मेरी पहली रात थी। घोड़े की काठी का सामान ही मेरा बिस्तर बना।"
+	},
+	"the-voyage-of-the-beagle-v1-5": {
+		"hook": "Do ladies in any other part of the world wear such large combs?\"",
+		"hookHi": "फिर उसने कहा, मेरा एक और सवाल है। क्या दुनिया में कहीं और भी औरतें इतनी बड़ी कंघियाँ लगाती हैं?"
+	},
+	"the-voyage-of-the-beagle-v1-6": {
+		"hook": "on account of its strange and varied cries.",
+		"hookHi": "चिलोए के लोगों को चेउकाउ पक्षी से अजब डर लगता है क्योंकि उसकी पुकारें तरह तरह की और बड़ी विचित्र होती हैं।"
+	},
+	"the-voyage-of-the-beagle-v1-7": {
+		"hook": "how terrific would be the carnage!",
+		"hookHi": "अगर धरती की अगली हलचल आधी रात के किसी बड़े भूकंप से शुरू हुई तो कैसी भयानक तबाही होगी!"
+	},
+	"the-voyage-of-the-beagle-v1-8": {
+		"hook": "but from the chance of its becoming jammed by the movement of the walls.",
+		"hookHi": "भूकंप में दरवाज़ा खोलने में लगने वाला वक़्त असली ख़तरा नहीं है। दीवारें हिलें तो दरवाज़ा फँस सकता है।"
+	},
+	"the-voyage-of-the-beagle-v1-9": {
+		"hook": "one species had been taken and modified for different ends.",
+		"hookHi": "इन द्वीपों पर शुरू में इतने कम पक्षी रहे होंगे कि लगता है एक ही प्रजाति अलग अलग कामों के लिए बदल गई हो।"
+	},
+	"the-voyage-of-the-beagle-v1-10": {
+		"hook": "feed chiefly on the succulent cactus.",
+		"hookHi": "जिन द्वीपों पर पानी नहीं है और जहाँ ज़मीन नीची और सूखी है, वहाँ कछुए ज़्यादातर रसीला कैक्टस खाते हैं।"
+	},
+	"the-voyage-of-the-beagle-v1-11": {
+		"hook": "as far as the living mounds of coral, on which the swell of the open sea breaks.",
+		"hookHi": "समुद्र उस दिन इतना शांत था कि मैं मरी हुई चट्टान के पार पानी में चलता हुआ जीवित मूँगे तक जा पहुँचा, जहाँ खुले समुद्र की लहरें टूटती हैं।"
+	},
+	"the-voyage-of-the-beagle-v1-12": {
+		"hook": "I speak from experience: it is no trifling evil, cured in a week.",
+		"hookHi": "समुद्री सफ़र में तबीयत बिगड़ती है तो फ़ैसला करने से पहले इसे गंभीरता से सोच लेना। अपने अनुभव से कहता हूँ, यह कोई मामूली तकलीफ़ नहीं जो हफ़्ते भर में चली जाए।"
+	},
+	"the-voyage-of-the-beagle-v1-13": {
+		"hook": "have these arid wastes taken so firm a hold on my memory?",
+		"hookHi": "आख़िर इन सूने रेगिस्तानों ने मेरी यादों को इतनी मज़बूती से क्यों जकड़ लिया है? और ऐसा सिर्फ़ मेरे साथ नहीं हुआ।"
+	},
+	"response-in-the-living-and-non-living-v1-1": {
+		"hook": "but that effect may sometimes be conducted even to a considerable distance.",
+		"hookHi": "जहाँ उत्तेजना दी जाती है असर सिर्फ़ वहीं नहीं दिखता। कभी कभी वह काफ़ी दूर तक पहुँच जाता है।"
+	},
+	"response-in-the-living-and-non-living-v1-2": {
+		"hook": "indications of death being apparent only on the leaf surfaces.",
+		"hookHi": "डंठल देखने में पहले जैसे ही जीवित लगते थे। मौत के निशान सिर्फ़ पत्तों की सतह पर दिखे।"
+	},
+	"response-in-the-living-and-non-living-v1-3": {
+		"hook": "which, being disturbed, did not give rise to any resultant current.",
+		"hookHi": "मूली की जड़ पर मुझे कभी कभी ऐसी जगह मिली जहाँ छेड़ने पर भी कुल विद्युत धारा शून्य रही।"
+	},
+	"response-in-the-living-and-non-living-v1-4": {
+		"hook": "whereas others were only reduced to a condition of torpidity, from which there was revival on warming.",
+		"hookHi": "पाले से कुछ तो मर गए, मगर कुछ सिर्फ़ सुस्त पड़ गए थे। गर्मी मिलते ही उनमें फिर जान आ गई।"
+	},
+	"response-in-the-living-and-non-living-v1-5": {
+		"hook": "only after various indirect effects of death, such as withering, have begun to appear.",
+		"hookHi": "आम तौर पर हमें पौधे की मौत का पता तब चलता है जब मुरझाने जैसे उसके बाद के लक्षण दिखने लगते हैं।"
+	},
+	"response-in-the-living-and-non-living-v1-6": {
+		"hook": "but is also found in plants.",
+		"hookHi": "जिसे हम जीवन का विद्युत संकेत कहते हैं वह सिर्फ़ जानवरों में नहीं मिलता। पौधों में भी वह मौजूद है।"
+	},
+	"response-in-the-living-and-non-living-v1-7": {
+		"hook": "merely substituting, for the stalk of a plant, a metallic wire, say ‘tin’",
+		"hookHi": "उपकरण वही रहेंगे और उत्तेजना देने का तरीका भी वही। बस पौधे के डंठल की जगह धातु का एक तार रखेंगे, मान लीजिए टिन का।"
+	},
+	"response-in-the-living-and-non-living-v1-8": {
+		"hook": "is the response of metals exalted or depressed by the action of chemical reagents?",
+		"hookHi": "और आख़िर में, रसायनों के असर से धातुओं की प्रतिक्रिया बढ़ती है या घटती है?"
+	},
+	"response-in-the-living-and-non-living-v1-9": {
+		"hook": "but sometimes beyond that position.",
+		"hookHi": "यह उछाल उसे शून्य तक ही नहीं, कभी कभी उसके भी पार ले जाता है।"
+	},
+	"the-life-of-the-spider-v1-1": {
+		"hook": "which every one hastens to crush under foot.",
+		"hookHi": "मकड़ी की बड़ी बदनामी है। हममें से ज़्यादातर को वह ऐसी घिनौनी, हानिकारक चीज़ लगती है जिसे हर कोई पैर से कुचलने को उतावला रहता है।"
+	},
+	"the-life-of-the-spider-v1-2": {
+		"hook": "but the murder has been committed at night and has taught me nothing.",
+		"hookHi": "मधुमक्खियों और ततैयों के साथ कामयाबी तो मिली, मगर क़त्ल रात में हुआ। सो मैं कुछ भी नहीं सीख सका।"
+	},
+	"the-life-of-the-spider-v1-3": {
+		"hook": "that expert butcher, the Tarantula?",
+		"hookHi": "क्यों न आज मैं उस माहिर कसाई, टैरंटुला की नकल करूँ?"
+	},
+	"the-life-of-the-spider-v1-4": {
+		"hook": "or cross-bars, from the centre to the circumference.",
+		"hookHi": "इस ढाँचे पर एक ही धागा कुंडली बनाता हुआ चलता है। बीच से किनारे तक वही आड़ी कड़ियाँ जोड़ता है।"
+	},
+	"the-life-of-the-spider-v1-5": {
+		"hook": "whereas the eggs are destined to pass the winter in their downy snuggery.",
+		"hookHi": "पहली ठंड में उसे मरना है। अंडे अपने मुलायम घर में पूरी सर्दी बिताएँगे।"
+	},
+	"the-life-of-the-spider-v1-6": {
+		"hook": "without always losing by the change.",
+		"hookHi": "जब इंसानों का साथ नहीं मिलता तो हम जानवरों की शरण लेते हैं। इस सौदे में हमेशा घाटा नहीं होता।"
+	},
+	"the-life-of-the-spider-v1-7": {
+		"hook": "the youngsters do not budge from their camping-ground on her back.",
+		"hookHi": "माँ खाना चबाकर उसका रस निगल रही है। पीठ पर डेरा डाले बच्चे अपनी जगह से ज़रा भी नहीं हिलते।"
+	},
+	"the-life-of-the-spider-v1-8": {
+		"hook": "in the centre of the sticky network and nowhere else?",
+		"hookHi": "फिर यह धागा हमेशा चिपचिपे जाल के ठीक बीच से ही क्यों निकलता है, कहीं और से क्यों नहीं?"
+	},
+	"the-life-of-the-spider-v1-9": {
+		"hook": "is more than a foot-bridge: it is, above all, a signalling-apparatus, a telegraph-wire.",
+		"hookHi": "जाले से तिरछा बाहर निकला धागा सिर्फ़ पुल नहीं है। उसका सबसे बड़ा काम है ख़बर पहुँचाना, तार की तरह।"
+	},
+	"the-life-of-the-spider-v1-10": {
+		"hook": "she who feeds on blood much more than on flesh?",
+		"hookHi": "क्या इस मकड़ी को सच में लाश चाहिए? आख़िर वह मांस से कहीं ज़्यादा तो ख़ून पर जीती है।"
 	}
 }

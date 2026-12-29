@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Player } from "../narration/Player";
 // Bun does not run Vite's asset glob transform when rendering the reader.
 mock.module("../feed/covers", () => ({ coverUrl: () => undefined }));
-mock.module("../feed/illustrations", () => ({ illustration: () => undefined }));
+mock.module("../feed/illustrations", () => ({
+	illustration: () => undefined,
+}));
 const { Reader } = await import("./Reader");
 
 const story = {

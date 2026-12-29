@@ -1,5 +1,5 @@
 import { createStore, promisifyRequest, getMany, set } from "idb-keyval";
-import { empty, schema, type ReaderData } from "@riffle/core/library";
+import { empty, type ReaderData } from "@riffle/core/library";
 
 export const db = createStore("riffle-guest", "activity");
 export type Identity = "guest" | "preview";
@@ -28,7 +28,10 @@ export async function load(owner: Identity) {
 		[scope("reader:v1", owner), generationKey],
 		db,
 	);
-	const result = data === undefined ? empty() : schema.parse(data);
+	const result =
+		data === undefined
+			? empty()
+			: (await import("@riffle/core/librarySchema")).schema.parse(data);
 	if (owner === "guest") {
 		if (token !== undefined && typeof token !== "string")
 			throw Error("Invalid guest generation");

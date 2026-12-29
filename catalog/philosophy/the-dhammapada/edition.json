@@ -1,0 +1,2632 @@
+{
+	"schema": 1,
+	"id": "the-dhammapada-v1",
+	"bookId": "the-dhammapada",
+	"version": 1,
+	"title": "The Dhammapada",
+	"author": "Buddhist teachings, translated by Max Müller",
+	"genre": "philosophy",
+	"depth": "complete",
+	"provenance": "English translation by F. Max Müller from Project Gutenberg (https://www.gutenberg.org/ebooks/2017), public domain in the United States. Main reading text with normalized spacing and long paragraphs divided for reading. Illustrations and supplementary matter are outside this text edition. Riffle prepared the Hindi excerpts and reading prompts with AI assistance.",
+	"rights": {
+		"excerpt": true,
+		"full": true,
+		"translate": true,
+		"narrate": true,
+		"distribute": true
+	},
+	"sourceHash": "c25e4ea2b414730a7c15df754a9db6cf30e144711d819717e17a70823e5e0303",
+	"blocks": [
+		{
+			"id": "the-dhammapada-v1-s1",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "1. All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts. If a man speaks or acts with an evil thought, pain follows him, as the wheel follows the foot of the ox that draws the carriage."
+		},
+		{
+			"id": "the-dhammapada-v1-s2",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "2. All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts. If a man speaks or acts with a pure thought, happiness follows him, like a shadow that never leaves him."
+		},
+		{
+			"id": "the-dhammapada-v1-s3",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "3. \"He abused me, he beat me, he defeated me, he robbed me,\"—in those who harbour such thoughts hatred will never cease."
+		},
+		{
+			"id": "the-dhammapada-v1-s4",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "4. \"He abused me, he beat me, he defeated me, he robbed me,\"—in those who do not harbour such thoughts hatred will cease."
+		},
+		{
+			"id": "the-dhammapada-v1-s5",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "5. For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule."
+		},
+		{
+			"id": "the-dhammapada-v1-s6",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "6. The world does not know that we must all come to an end here;—but those who know it, their quarrels cease at once."
+		},
+		{
+			"id": "the-dhammapada-v1-s7",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "7. He who lives looking for pleasures only, his senses uncontrolled, immoderate in his food, idle, and weak, Mara (the tempter) will certainly overthrow him, as the wind throws down a weak tree."
+		},
+		{
+			"id": "the-dhammapada-v1-s8",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "8. He who lives without looking for pleasures, his senses well controlled, moderate in his food, faithful and strong, him Mara will certainly not overthrow, any more than the wind throws down a rocky mountain."
+		},
+		{
+			"id": "the-dhammapada-v1-s9",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "9. He who wishes to put on the yellow dress without having cleansed himself from sin, who disregards temperance and truth, is unworthy of the yellow dress."
+		},
+		{
+			"id": "the-dhammapada-v1-s10",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "10. But he who has cleansed himself from sin, is well grounded in all virtues, and regards also temperance and truth, he is indeed worthy of the yellow dress."
+		},
+		{
+			"id": "the-dhammapada-v1-s11",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "11. They who imagine truth in untruth, and see untruth in truth, never arrive at truth, but follow vain desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s12",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "12. They who know truth in truth, and untruth in untruth, arrive at truth, and follow true desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s13",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "13. As rain breaks through an ill-thatched house, passion will break through an unreflecting mind."
+		},
+		{
+			"id": "the-dhammapada-v1-s14",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "14. As rain does not break through a well-thatched house, passion will not break through a well-reflecting mind."
+		},
+		{
+			"id": "the-dhammapada-v1-s15",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "15. The evil-doer mourns in this world, and he mourns in the next; he mourns in both. He mourns and suffers when he sees the evil of his own work."
+		},
+		{
+			"id": "the-dhammapada-v1-s16",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "16. The virtuous man delights in this world, and he delights in the next; he delights in both. He delights and rejoices, when he sees the purity of his own work."
+		},
+		{
+			"id": "the-dhammapada-v1-s17",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "17. The evil-doer suffers in this world, and he suffers in the next; he suffers in both. He suffers when he thinks of the evil he has done; he suffers more when going on the evil path."
+		},
+		{
+			"id": "the-dhammapada-v1-s18",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "18. The virtuous man is happy in this world, and he is happy in the next; he is happy in both. He is happy when he thinks of the good he has done; he is still more happy when going on the good path."
+		},
+		{
+			"id": "the-dhammapada-v1-s19",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "19. The thoughtless man, even if he can recite a large portion (of the law), but is not a doer of it, has no share in the priesthood, but is like a cowherd counting the cows of others."
+		},
+		{
+			"id": "the-dhammapada-v1-s20",
+			"chapter": "Chapter I. The Twin-Verses",
+			"page": null,
+			"text": "20. The follower of the law, even if he can recite only a small portion (of the law), but, having forsaken passion and hatred and foolishness, possesses true knowledge and serenity of mind, he, caring for nothing in this world or that to come, has indeed a share in the priesthood."
+		},
+		{
+			"id": "the-dhammapada-v1-s21",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "21. Earnestness is the path of immortality (Nirvana), thoughtlessness the path of death. Those who are in earnest do not die, those who are thoughtless are as if dead already."
+		},
+		{
+			"id": "the-dhammapada-v1-s22",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "22. Those who are advanced in earnestness, having understood this clearly, delight in earnestness, and rejoice in the knowledge of the Ariyas (the elect)."
+		},
+		{
+			"id": "the-dhammapada-v1-s23",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "23. These wise people, meditative, steady, always possessed of strong powers, attain to Nirvana, the highest happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s24",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "24. If an earnest person has roused himself, if he is not forgetful, if his deeds are pure, if he acts with consideration, if he restrains himself, and lives according to law,—then his glory will increase."
+		},
+		{
+			"id": "the-dhammapada-v1-s25",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "25. By rousing himself, by earnestness, by restraint and control, the wise man may make for himself an island which no flood can overwhelm."
+		},
+		{
+			"id": "the-dhammapada-v1-s26",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "26. Fools follow after vanity, men of evil wisdom. The wise man keeps earnestness as his best jewel."
+		},
+		{
+			"id": "the-dhammapada-v1-s27",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "27. Follow not after vanity, nor after the enjoyment of love and lust! He who is earnest and meditative, obtains ample joy."
+		},
+		{
+			"id": "the-dhammapada-v1-s28",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "28. When the learned man drives away vanity by earnestness, he, the wise, climbing the terraced heights of wisdom, looks down upon the fools, serene he looks upon the toiling crowd, as one that stands on a mountain looks down upon them that stand upon the plain."
+		},
+		{
+			"id": "the-dhammapada-v1-s29",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "29. Earnest among the thoughtless, awake among the sleepers, the wise man advances like a racer, leaving behind the hack."
+		},
+		{
+			"id": "the-dhammapada-v1-s30",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "30. By earnestness did Maghavan (Indra) rise to the lordship of the gods. People praise earnestness; thoughtlessness is always blamed."
+		},
+		{
+			"id": "the-dhammapada-v1-s31",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "31. A Bhikshu (mendicant) who delights in earnestness, who looks with fear on thoughtlessness, moves about like fire, burning all his fetters, small or large."
+		},
+		{
+			"id": "the-dhammapada-v1-s32",
+			"chapter": "Chapter II. On Earnestness",
+			"page": null,
+			"text": "32. A Bhikshu (mendicant) who delights in reflection, who looks with fear on thoughtlessness, cannot fall away (from his perfect state)—he is close upon Nirvana."
+		},
+		{
+			"id": "the-dhammapada-v1-s33",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "33. As a fletcher makes straight his arrow, a wise man makes straight his trembling and unsteady thought, which is difficult to guard, difficult to hold back."
+		},
+		{
+			"id": "the-dhammapada-v1-s34",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "34. As a fish taken from his watery home and thrown on dry ground, our thought trembles all over in order to escape the dominion of Mara (the tempter)."
+		},
+		{
+			"id": "the-dhammapada-v1-s35",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "35. It is good to tame the mind, which is difficult to hold in and flighty, rushing wherever it listeth; a tamed mind brings happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s36",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "36. Let the wise man guard his thoughts, for they are difficult to perceive, very artful, and they rush wherever they list: thoughts well guarded bring happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s37",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "37. Those who bridle their mind which travels far, moves about alone, is without a body, and hides in the chamber (of the heart), will be free from the bonds of Mara (the tempter)."
+		},
+		{
+			"id": "the-dhammapada-v1-s38",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "38. If a man's thoughts are unsteady, if he does not know the true law, if his peace of mind is troubled, his knowledge will never be perfect."
+		},
+		{
+			"id": "the-dhammapada-v1-s39",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "39. If a man's thoughts are not dissipated, if his mind is not perplexed, if he has ceased to think of good or evil, then there is no fear for him while he is watchful."
+		},
+		{
+			"id": "the-dhammapada-v1-s40",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "40. Knowing that this body is (fragile) like a jar, and making this thought firm like a fortress, one should attack Mara (the tempter) with the weapon of knowledge, one should watch him when conquered, and should never rest."
+		},
+		{
+			"id": "the-dhammapada-v1-s41",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "41. Before long, alas! this body will lie on the earth, despised, without understanding, like a useless log."
+		},
+		{
+			"id": "the-dhammapada-v1-s42",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "42. Whatever a hater may do to a hater, or an enemy to an enemy, a wrongly-directed mind will do us greater mischief."
+		},
+		{
+			"id": "the-dhammapada-v1-s43",
+			"chapter": "Chapter III. Thought",
+			"page": null,
+			"text": "43. Not a mother, not a father will do so much, nor any other relative; a well-directed mind will do us greater service."
+		},
+		{
+			"id": "the-dhammapada-v1-s44",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "44. Who shall overcome this earth, and the world of Yama (the lord of the departed), and the world of the gods? Who shall find out the plainly shown path of virtue, as a clever man finds out the (right) flower?"
+		},
+		{
+			"id": "the-dhammapada-v1-s45",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "45. The disciple will overcome the earth, and the world of Yama, and the world of the gods. The disciple will find out the plainly shown path of virtue, as a clever man finds out the (right) flower."
+		},
+		{
+			"id": "the-dhammapada-v1-s46",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "46. He who knows that this body is like froth, and has learnt that it is as unsubstantial as a mirage, will break the flower-pointed arrow of Mara, and never see the king of death."
+		},
+		{
+			"id": "the-dhammapada-v1-s47",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "47. Death carries off a man who is gathering flowers and whose mind is distracted, as a flood carries off a sleeping village."
+		},
+		{
+			"id": "the-dhammapada-v1-s48",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "48. Death subdues a man who is gathering flowers, and whose mind is distracted, before he is satiated in his pleasures."
+		},
+		{
+			"id": "the-dhammapada-v1-s49",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "49. As the bee collects nectar and departs without injuring the flower, or its colour or scent, so let a sage dwell in his village."
+		},
+		{
+			"id": "the-dhammapada-v1-s50",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "50. Not the perversities of others, not their sins of commission or omission, but his own misdeeds and negligences should a sage take notice of."
+		},
+		{
+			"id": "the-dhammapada-v1-s51",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "51. Like a beautiful flower, full of colour, but without scent, are the fine but fruitless words of him who does not act accordingly."
+		},
+		{
+			"id": "the-dhammapada-v1-s52",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "52. But, like a beautiful flower, full of colour and full of scent, are the fine and fruitful words of him who acts accordingly."
+		},
+		{
+			"id": "the-dhammapada-v1-s53",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "53. As many kinds of wreaths can be made from a heap of flowers, so many good things may be achieved by a mortal when once he is born."
+		},
+		{
+			"id": "the-dhammapada-v1-s54",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "54. The scent of flowers does not travel against the wind, nor (that of) sandal-wood, or of Tagara and Mallika flowers; but the odour of good people travels even against the wind; a good man pervades every place."
+		},
+		{
+			"id": "the-dhammapada-v1-s55",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "55. Sandal-wood or Tagara, a lotus-flower, or a Vassiki, among these sorts of perfumes, the perfume of virtue is unsurpassed."
+		},
+		{
+			"id": "the-dhammapada-v1-s56",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "56. Mean is the scent that comes from Tagara and sandal-wood;—the perfume of those who possess virtue rises up to the gods as the highest."
+		},
+		{
+			"id": "the-dhammapada-v1-s57",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "57. Of the people who possess these virtues, who live without thoughtlessness, and who are emancipated through true knowledge, Mara, the tempter, never finds the way."
+		},
+		{
+			"id": "the-dhammapada-v1-s58",
+			"chapter": "Chapter IV. Flowers",
+			"page": null,
+			"text": "58, 59. As on a heap of rubbish cast upon the highway the lily will grow full of sweet perfume and delight, thus the disciple of the truly enlightened Buddha shines forth by his knowledge among those who are like rubbish, among the people that walk in darkness."
+		},
+		{
+			"id": "the-dhammapada-v1-s59",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "60. Long is the night to him who is awake; long is a mile to him who is tired; long is life to the foolish who do not know the true law."
+		},
+		{
+			"id": "the-dhammapada-v1-s60",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "61. If a traveller does not meet with one who is his better, or his equal, let him firmly keep to his solitary journey; there is no companionship with a fool."
+		},
+		{
+			"id": "the-dhammapada-v1-s61",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "62. \"These sons belong to me, and this wealth belongs to me,\" with such thoughts a fool is tormented. He himself does not belong to himself; how much less sons and wealth?"
+		},
+		{
+			"id": "the-dhammapada-v1-s62",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "63. The fool who knows his foolishness, is wise at least so far. But a fool who thinks himself wise, he is called a fool indeed."
+		},
+		{
+			"id": "the-dhammapada-v1-s63",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "64. If a fool be associated with a wise man even all his life, he will perceive the truth as little as a spoon perceives the taste of soup."
+		},
+		{
+			"id": "the-dhammapada-v1-s64",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "65. If an intelligent man be associated for one minute only with a wise man, he will soon perceive the truth, as the tongue perceives the taste of soup."
+		},
+		{
+			"id": "the-dhammapada-v1-s65",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "66. Fools of little understanding have themselves for their greatest enemies, for they do evil deeds which must bear bitter fruits."
+		},
+		{
+			"id": "the-dhammapada-v1-s66",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "67. That deed is not well done of which a man must repent, and the reward of which he receives crying and with a tearful face."
+		},
+		{
+			"id": "the-dhammapada-v1-s67",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "68. No, that deed is well done of which a man does not repent, and the reward of which he receives gladly and cheerfully."
+		},
+		{
+			"id": "the-dhammapada-v1-s68",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "69. As long as the evil deed done does not bear fruit, the fool thinks it is like honey; but when it ripens, then the fool suffers grief."
+		},
+		{
+			"id": "the-dhammapada-v1-s69",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "70. Let a fool month after month eat his food (like an ascetic) with the tip of a blade of Kusa grass, yet he is not worth the sixteenth particle of those who have well weighed the law."
+		},
+		{
+			"id": "the-dhammapada-v1-s70",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "71. An evil deed, like newly-drawn milk, does not turn (suddenly); smouldering, like fire covered by ashes, it follows the fool."
+		},
+		{
+			"id": "the-dhammapada-v1-s71",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "72. And when the evil deed, after it has become known, brings sorrow to the fool, then it destroys his bright lot, nay, it cleaves his head."
+		},
+		{
+			"id": "the-dhammapada-v1-s72",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "73. Let the fool wish for a false reputation, for precedence among the Bhikshus, for lordship in the convents, for worship among other people!"
+		},
+		{
+			"id": "the-dhammapada-v1-s73",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "74. \"May both the layman and he who has left the world think that this is done by me; may they be subject to me in everything which is to be done or is not to be done,\" thus is the mind of the fool, and his desire and pride increase."
+		},
+		{
+			"id": "the-dhammapada-v1-s74",
+			"chapter": "Chapter V. The Fool",
+			"page": null,
+			"text": "75. \"One is the road that leads to wealth, another the road that leads to Nirvana;\" if the Bhikshu, the disciple of Buddha, has learnt this, he will not yearn for honour, he will strive after separation from the world."
+		},
+		{
+			"id": "the-dhammapada-v1-s75",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "76. If you see an intelligent man who tells you where true treasures are to be found, who shows what is to be avoided, and administers reproofs, follow that wise man; it will be better, not worse, for those who follow him."
+		},
+		{
+			"id": "the-dhammapada-v1-s76",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "77. Let him admonish, let him teach, let him forbid what is improper!—he will be beloved of the good, by the bad he will be hated."
+		},
+		{
+			"id": "the-dhammapada-v1-s77",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "78. Do not have evil-doers for friends, do not have low people for friends: have virtuous people for friends, have for friends the best of men."
+		},
+		{
+			"id": "the-dhammapada-v1-s78",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "79. He who drinks in the law lives happily with a serene mind: the sage rejoices always in the law, as preached by the elect (Ariyas)."
+		},
+		{
+			"id": "the-dhammapada-v1-s79",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "80. Well-makers lead the water (wherever they like); fletchers bend the arrow; carpenters bend a log of wood; wise people fashion themselves."
+		},
+		{
+			"id": "the-dhammapada-v1-s80",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "81. As a solid rock is not shaken by the wind, wise people falter not amidst blame and praise."
+		},
+		{
+			"id": "the-dhammapada-v1-s81",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "82. Wise people, after they have listened to the laws, become serene, like a deep, smooth, and still lake."
+		},
+		{
+			"id": "the-dhammapada-v1-s82",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "83. Good people walk on whatever befall, the good do not prattle, longing for pleasure; whether touched by happiness or sorrow wise people never appear elated or depressed."
+		},
+		{
+			"id": "the-dhammapada-v1-s83",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "84. If, whether for his own sake, or for the sake of others, a man wishes neither for a son, nor for wealth, nor for lordship, and if he does not wish for his own success by unfair means, then he is good, wise, and virtuous."
+		},
+		{
+			"id": "the-dhammapada-v1-s84",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "85. Few are there among men who arrive at the other shore (become Arhats); the other people here run up and down the shore."
+		},
+		{
+			"id": "the-dhammapada-v1-s85",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "86. But those who, when the law has been well preached to them, follow the law, will pass across the dominion of death, however difficult to overcome."
+		},
+		{
+			"id": "the-dhammapada-v1-s86",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "87, 88. A wise man should leave the dark state (of ordinary life), and follow the bright state (of the Bhikshu). After going from his home to a homeless state, he should in his retirement look for enjoyment where there seemed to be no enjoyment. Leaving all pleasures behind, and calling nothing his own, the wise man should purge himself from all the troubles of the mind."
+		},
+		{
+			"id": "the-dhammapada-v1-s87",
+			"chapter": "Chapter VI. The Wise Man (Pandita)",
+			"page": null,
+			"text": "89. Those whose mind is well grounded in the (seven) elements of knowledge, who without clinging to anything, rejoice in freedom from attachment, whose appetites have been conquered, and who are full of light, are free (even) in this world."
+		},
+		{
+			"id": "the-dhammapada-v1-s88",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "90. There is no suffering for him who has finished his journey, and abandoned grief, who has freed himself on all sides, and thrown off all fetters."
+		},
+		{
+			"id": "the-dhammapada-v1-s89",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "91. They depart with their thoughts well-collected, they are not happy in their abode; like swans who have left their lake, they leave their house and home."
+		},
+		{
+			"id": "the-dhammapada-v1-s90",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "92. Men who have no riches, who live on recognised food, who have perceived void and unconditioned freedom (Nirvana), their path is difficult to understand, like that of birds in the air."
+		},
+		{
+			"id": "the-dhammapada-v1-s91",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "93. He whose appetites are stilled, who is not absorbed in enjoyment, who has perceived void and unconditioned freedom (Nirvana), his path is difficult to understand, like that of birds in the air."
+		},
+		{
+			"id": "the-dhammapada-v1-s92",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "94. The gods even envy him whose senses, like horses well broken in by the driver, have been subdued, who is free from pride, and free from appetites."
+		},
+		{
+			"id": "the-dhammapada-v1-s93",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "95. Such a one who does his duty is tolerant like the earth, like Indra's bolt; he is like a lake without mud; no new births are in store for him."
+		},
+		{
+			"id": "the-dhammapada-v1-s94",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "96. His thought is quiet, quiet are his word and deed, when he has obtained freedom by true knowledge, when he has thus become a quiet man."
+		},
+		{
+			"id": "the-dhammapada-v1-s95",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "97. The man who is free from credulity, but knows the uncreated, who has cut all ties, removed all temptations, renounced all desires, he is the greatest of men."
+		},
+		{
+			"id": "the-dhammapada-v1-s96",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "98. In a hamlet or in a forest, in the deep water or on the dry land, wherever venerable persons (Arhanta) dwell, that place is delightful."
+		},
+		{
+			"id": "the-dhammapada-v1-s97",
+			"chapter": "Chapter VII. The Venerable (Arhat).",
+			"page": null,
+			"text": "99. Forests are delightful; where the world finds no delight, there the passionless will find delight, for they look not for pleasures."
+		},
+		{
+			"id": "the-dhammapada-v1-s98",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "100. Even though a speech be a thousand (of words), but made up of senseless words, one word of sense is better, which if a man hears, he becomes quiet."
+		},
+		{
+			"id": "the-dhammapada-v1-s99",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "101. Even though a Gatha (poem) be a thousand (of words), but made up of senseless words, one word of a Gatha is better, which if a man hears, he becomes quiet."
+		},
+		{
+			"id": "the-dhammapada-v1-s100",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "102. Though a man recite a hundred Gathas made up of senseless words, one word of the law is better, which if a man hears, he becomes quiet."
+		},
+		{
+			"id": "the-dhammapada-v1-s101",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "103. If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors."
+		},
+		{
+			"id": "the-dhammapada-v1-s102",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "104, 105. One's own self conquered is better than all other people; not even a god, a Gandharva, not Mara with Brahman could change into defeat the victory of a man who has vanquished himself, and always lives under restraint."
+		},
+		{
+			"id": "the-dhammapada-v1-s103",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "106. If a man for a hundred years sacrifice month after month with a thousand, and if he but for one moment pay homage to a man whose soul is grounded (in true knowledge), better is that homage than sacrifice for a hundred years."
+		},
+		{
+			"id": "the-dhammapada-v1-s104",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "107. If a man for a hundred years worship Agni (fire) in the forest, and if he but for one moment pay homage to a man whose soul is grounded (in true knowledge), better is that homage than sacrifice for a hundred years."
+		},
+		{
+			"id": "the-dhammapada-v1-s105",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "108. Whatever a man sacrifice in this world as an offering or as an oblation for a whole year in order to gain merit, the whole of it is not worth a quarter (a farthing); reverence shown to the righteous is better."
+		},
+		{
+			"id": "the-dhammapada-v1-s106",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "109. He who always greets and constantly reveres the aged, four things will increase to him, viz. life, beauty, happiness, power."
+		},
+		{
+			"id": "the-dhammapada-v1-s107",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "110. But he who lives a hundred years, vicious and unrestrained, a life of one day is better if a man is virtuous and reflecting."
+		},
+		{
+			"id": "the-dhammapada-v1-s108",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "111. And he who lives a hundred years, ignorant and unrestrained, a life of one day is better if a man is wise and reflecting."
+		},
+		{
+			"id": "the-dhammapada-v1-s109",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "112. And he who lives a hundred years, idle and weak, a life of one day is better if a man has attained firm strength."
+		},
+		{
+			"id": "the-dhammapada-v1-s110",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "113. And he who lives a hundred years, not seeing beginning and end, a life of one day is better if a man sees beginning and end."
+		},
+		{
+			"id": "the-dhammapada-v1-s111",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "114. And he who lives a hundred years, not seeing the immortal place, a life of one day is better if a man sees the immortal place."
+		},
+		{
+			"id": "the-dhammapada-v1-s112",
+			"chapter": "Chapter VIII. The Thousands",
+			"page": null,
+			"text": "115. And he who lives a hundred years, not seeing the highest law, a life of one day is better if a man sees the highest law."
+		},
+		{
+			"id": "the-dhammapada-v1-s113",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "116. If a man would hasten towards the good, he should keep his thought away from evil; if a man does what is good slothfully, his mind delights in evil."
+		},
+		{
+			"id": "the-dhammapada-v1-s114",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "117. If a man commits a sin, let him not do it again; let him not delight in sin: pain is the outcome of evil."
+		},
+		{
+			"id": "the-dhammapada-v1-s115",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "118. If a man does what is good, let him do it again; let him delight in it: happiness is the outcome of good."
+		},
+		{
+			"id": "the-dhammapada-v1-s116",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "119. Even an evil-doer sees happiness as long as his evil deed has not ripened; but when his evil deed has ripened, then does the evil-doer see evil."
+		},
+		{
+			"id": "the-dhammapada-v1-s117",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "120. Even a good man sees evil days, as long as his good deed has not ripened; but when his good deed has ripened, then does the good man see happy days."
+		},
+		{
+			"id": "the-dhammapada-v1-s118",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "121. Let no man think lightly of evil, saying in his heart, It will not come nigh unto me. Even by the falling of water-drops a water-pot is filled; the fool becomes full of evil, even if he gather it little by little."
+		},
+		{
+			"id": "the-dhammapada-v1-s119",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "122. Let no man think lightly of good, saying in his heart, It will not come nigh unto me. Even by the falling of water-drops a water-pot is filled; the wise man becomes full of good, even if he gather it little by little."
+		},
+		{
+			"id": "the-dhammapada-v1-s120",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "123. Let a man avoid evil deeds, as a merchant, if he has few companions and carries much wealth, avoids a dangerous road; as a man who loves life avoids poison."
+		},
+		{
+			"id": "the-dhammapada-v1-s121",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "124. He who has no wound on his hand, may touch poison with his hand; poison does not affect one who has no wound; nor is there evil for one who does not commit evil."
+		},
+		{
+			"id": "the-dhammapada-v1-s122",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "125. If a man offend a harmless, pure, and innocent person, the evil falls back upon that fool, like light dust thrown up against the wind."
+		},
+		{
+			"id": "the-dhammapada-v1-s123",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "126. Some people are born again; evil-doers go to hell; righteous people go to heaven; those who are free from all worldly desires attain Nirvana."
+		},
+		{
+			"id": "the-dhammapada-v1-s124",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "127. Not in the sky, not in the midst of the sea, not if we enter into the clefts of the mountains, is there known a spot in the whole world where a man might be freed from an evil deed."
+		},
+		{
+			"id": "the-dhammapada-v1-s125",
+			"chapter": "Chapter IX. Evil",
+			"page": null,
+			"text": "128. Not in the sky, not in the midst of the sea, not if we enter into the clefts of the mountains, is there known a spot in the whole world where death could not overcome (the mortal)."
+		},
+		{
+			"id": "the-dhammapada-v1-s126",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "129. All men tremble at punishment, all men fear death; remember that you are like unto them, and do not kill, nor cause slaughter."
+		},
+		{
+			"id": "the-dhammapada-v1-s127",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "130. All men tremble at punishment, all men love life; remember that thou art like unto them, and do not kill, nor cause slaughter."
+		},
+		{
+			"id": "the-dhammapada-v1-s128",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "131. He who seeking his own happiness punishes or kills beings who also long for happiness, will not find happiness after death."
+		},
+		{
+			"id": "the-dhammapada-v1-s129",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "132. He who seeking his own happiness does not punish or kill beings who also long for happiness, will find happiness after death."
+		},
+		{
+			"id": "the-dhammapada-v1-s130",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "133. Do not speak harshly to anybody; those who are spoken to will answer thee in the same way. Angry speech is painful, blows for blows will touch thee."
+		},
+		{
+			"id": "the-dhammapada-v1-s131",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "134. If, like a shattered metal plate (gong), thou utter not, then thou hast reached Nirvana; contention is not known to thee."
+		},
+		{
+			"id": "the-dhammapada-v1-s132",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "135. As a cowherd with his staff drives his cows into the stable, so do Age and Death drive the life of men."
+		},
+		{
+			"id": "the-dhammapada-v1-s133",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "136. A fool does not know when he commits his evil deeds: but the wicked man burns by his own deeds, as if burnt by fire."
+		},
+		{
+			"id": "the-dhammapada-v1-s134",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "137. He who inflicts pain on innocent and harmless persons, will soon come to one of these ten states:"
+		},
+		{
+			"id": "the-dhammapada-v1-s135",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "138. He will have cruel suffering, loss, injury of the body, heavy affliction, or loss of mind,"
+		},
+		{
+			"id": "the-dhammapada-v1-s136",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "139. Or a misfortune coming from the king, or a fearful accusation, or loss of relations, or destruction of treasures,"
+		},
+		{
+			"id": "the-dhammapada-v1-s137",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "140. Or lightning-fire will burn his houses; and when his body is destroyed, the fool will go to hell."
+		},
+		{
+			"id": "the-dhammapada-v1-s138",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "141. Not nakedness, not platted hair, not dirt, not fasting, or lying on the earth, not rubbing with dust, not sitting motionless, can purify a mortal who has not overcome desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s139",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "142. He who, though dressed in fine apparel, exercises tranquillity, is quiet, subdued, restrained, chaste, and has ceased to find fault with all other beings, he indeed is a Brahmana, an ascetic (sramana), a friar (bhikshu)."
+		},
+		{
+			"id": "the-dhammapada-v1-s140",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "143. Is there in this world any man so restrained by humility that he does not mind reproof, as a well-trained horse the whip?"
+		},
+		{
+			"id": "the-dhammapada-v1-s141",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "144. Like a well-trained horse when touched by the whip, be ye active and lively, and by faith, by virtue, by energy, by meditation, by discernment of the law you will overcome this great pain (of reproof), perfect in knowledge and in behaviour, and never forgetful."
+		},
+		{
+			"id": "the-dhammapada-v1-s142",
+			"chapter": "Chapter X. Punishment",
+			"page": null,
+			"text": "145. Well-makers lead the water (wherever they like); fletchers bend the arrow; carpenters bend a log of wood; good people fashion themselves."
+		},
+		{
+			"id": "the-dhammapada-v1-s143",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "146. How is there laughter, how is there joy, as this world is always burning? Why do you not seek a light, ye who are surrounded by darkness?"
+		},
+		{
+			"id": "the-dhammapada-v1-s144",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "147. Look at this dressed-up lump, covered with wounds, joined together, sickly, full of many thoughts, which has no strength, no hold!"
+		},
+		{
+			"id": "the-dhammapada-v1-s145",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "148. This body is wasted, full of sickness, and frail; this heap of corruption breaks to pieces, life indeed ends in death."
+		},
+		{
+			"id": "the-dhammapada-v1-s146",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "149. Those white bones, like gourds thrown away in the autumn, what pleasure is there in looking at them?"
+		},
+		{
+			"id": "the-dhammapada-v1-s147",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "150. After a stronghold has been made of the bones, it is covered with flesh and blood, and there dwell in it old age and death, pride and deceit."
+		},
+		{
+			"id": "the-dhammapada-v1-s148",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "151. The brilliant chariots of kings are destroyed, the body also approaches destruction, but the virtue of good people never approaches destruction,—thus do the good say to the good."
+		},
+		{
+			"id": "the-dhammapada-v1-s149",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "152. A man who has learnt little, grows old like an ox; his flesh grows, but his knowledge does not grow."
+		},
+		{
+			"id": "the-dhammapada-v1-s150",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "153, 154. Looking for the maker of this tabernacle, I shall have to run through a course of many births, so long as I do not find (him); and painful is birth again and again. But now, maker of the tabernacle, thou hast been seen; thou shalt not make up this tabernacle again. All thy rafters are broken, thy ridge-pole is sundered; the mind, approaching the Eternal (visankhara, nirvana), has attained to the extinction of all desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s151",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "155. Men who have not observed proper discipline, and have not gained treasure in their youth, perish like old herons in a lake without fish."
+		},
+		{
+			"id": "the-dhammapada-v1-s152",
+			"chapter": "Chapter XI. Old Age",
+			"page": null,
+			"text": "156. Men who have not observed proper discipline, and have not gained treasure in their youth, lie, like broken bows, sighing after the past."
+		},
+		{
+			"id": "the-dhammapada-v1-s153",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "157. If a man hold himself dear, let him watch himself carefully; during one at least out of the three watches a wise man should be watchful."
+		},
+		{
+			"id": "the-dhammapada-v1-s154",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "158. Let each man direct himself first to what is proper, then let him teach others; thus a wise man will not suffer."
+		},
+		{
+			"id": "the-dhammapada-v1-s155",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "159. If a man make himself as he teaches others to be, then, being himself well subdued, he may subdue (others); one's own self is indeed difficult to subdue."
+		},
+		{
+			"id": "the-dhammapada-v1-s156",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "160. Self is the lord of self, who else could be the lord? With self well subdued, a man finds a lord such as few can find."
+		},
+		{
+			"id": "the-dhammapada-v1-s157",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "161. The evil done by oneself, self-begotten, self-bred, crushes the foolish, as a diamond breaks a precious stone."
+		},
+		{
+			"id": "the-dhammapada-v1-s158",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "162. He whose wickedness is very great brings himself down to that state where his enemy wishes him to be, as a creeper does with the tree which it surrounds."
+		},
+		{
+			"id": "the-dhammapada-v1-s159",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "163. Bad deeds, and deeds hurtful to ourselves, are easy to do; what is beneficial and good, that is very difficult to do."
+		},
+		{
+			"id": "the-dhammapada-v1-s160",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "164. The foolish man who scorns the rule of the venerable (Arahat), of the elect (Ariya), of the virtuous, and follows false doctrine, he bears fruit to his own destruction, like the fruits of the Katthaka reed."
+		},
+		{
+			"id": "the-dhammapada-v1-s161",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "165. By oneself the evil is done, by oneself one suffers; by oneself evil is left undone, by oneself one is purified. Purity and impurity belong to oneself, no one can purify another."
+		},
+		{
+			"id": "the-dhammapada-v1-s162",
+			"chapter": "Chapter XII. Self",
+			"page": null,
+			"text": "166. Let no one forget his own duty for the sake of another's, however great; let a man, after he has discerned his own duty, be always attentive to his duty."
+		},
+		{
+			"id": "the-dhammapada-v1-s163",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "167. Do not follow the evil law! Do not live on in thoughtlessness! Do not follow false doctrine! Be not a friend of the world."
+		},
+		{
+			"id": "the-dhammapada-v1-s164",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "168. Rouse thyself! do not be idle! Follow the law of virtue! The virtuous rests in bliss in this world and in the next."
+		},
+		{
+			"id": "the-dhammapada-v1-s165",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "169. Follow the law of virtue; do not follow that of sin. The virtuous rests in bliss in this world and in the next."
+		},
+		{
+			"id": "the-dhammapada-v1-s166",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "170. Look upon the world as a bubble, look upon it as a mirage: the king of death does not see him who thus looks down upon the world."
+		},
+		{
+			"id": "the-dhammapada-v1-s167",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "171. Come, look at this glittering world, like unto a royal chariot; the foolish are immersed in it, but the wise do not touch it."
+		},
+		{
+			"id": "the-dhammapada-v1-s168",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "172. He who formerly was reckless and afterwards became sober, brightens up this world, like the moon when freed from clouds."
+		},
+		{
+			"id": "the-dhammapada-v1-s169",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "173. He whose evil deeds are covered by good deeds, brightens up this world, like the moon when freed from clouds."
+		},
+		{
+			"id": "the-dhammapada-v1-s170",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "174. This world is dark, few only can see here; a few only go to heaven, like birds escaped from the net."
+		},
+		{
+			"id": "the-dhammapada-v1-s171",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "175. The swans go on the path of the sun, they go through the ether by means of their miraculous power; the wise are led out of this world, when they have conquered Mara and his train."
+		},
+		{
+			"id": "the-dhammapada-v1-s172",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "176. If a man has transgressed one law, and speaks lies, and scoffs at another world, there is no evil he will not do."
+		},
+		{
+			"id": "the-dhammapada-v1-s173",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "177. The uncharitable do not go to the world of the gods; fools only do not praise liberality; a wise man rejoices in liberality, and through it becomes blessed in the other world."
+		},
+		{
+			"id": "the-dhammapada-v1-s174",
+			"chapter": "Chapter XIII. The World",
+			"page": null,
+			"text": "178. Better than sovereignty over the earth, better than going to heaven, better than lordship over all worlds, is the reward of the first step in holiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s175",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "179. He whose conquest is not conquered again, into whose conquest no one in this world enters, by what track can you lead him, the Awakened, the Omniscient, the trackless?"
+		},
+		{
+			"id": "the-dhammapada-v1-s176",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "180. He whom no desire with its snares and poisons can lead astray, by what track can you lead him, the Awakened, the Omniscient, the trackless?"
+		},
+		{
+			"id": "the-dhammapada-v1-s177",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "181. Even the gods envy those who are awakened and not forgetful, who are given to meditation, who are wise, and who delight in the repose of retirement (from the world)."
+		},
+		{
+			"id": "the-dhammapada-v1-s178",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "182. Difficult (to obtain) is the conception of men, difficult is the life of mortals, difficult is the hearing of the True Law, difficult is the birth of the Awakened (the attainment of Buddhahood)."
+		},
+		{
+			"id": "the-dhammapada-v1-s179",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "183. Not to commit any sin, to do good, and to purify one's mind, that is the teaching of (all) the Awakened."
+		},
+		{
+			"id": "the-dhammapada-v1-s180",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "184. The Awakened call patience the highest penance, long-suffering the highest Nirvana; for he is not an anchorite (pravragita) who strikes others, he is not an ascetic (sramana) who insults others."
+		},
+		{
+			"id": "the-dhammapada-v1-s181",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "185. Not to blame, not to strike, to live restrained under the law, to be moderate in eating, to sleep and sit alone, and to dwell on the highest thoughts,—this is the teaching of the Awakened."
+		},
+		{
+			"id": "the-dhammapada-v1-s182",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "186. There is no satisfying lusts, even by a shower of gold pieces; he who knows that lusts have a short taste and cause pain, he is wise;"
+		},
+		{
+			"id": "the-dhammapada-v1-s183",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "187. Even in heavenly pleasures he finds no satisfaction, the disciple who is fully awakened delights only in the destruction of all desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s184",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "188. Men, driven by fear, go to many a refuge, to mountains and forests, to groves and sacred trees."
+		},
+		{
+			"id": "the-dhammapada-v1-s185",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "189. But that is not a safe refuge, that is not the best refuge; a man is not delivered from all pains after having gone to that refuge."
+		},
+		{
+			"id": "the-dhammapada-v1-s186",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "190. He who takes refuge with Buddha, the Law, and the Church; he who, with clear understanding, sees the four holy truths:—"
+		},
+		{
+			"id": "the-dhammapada-v1-s187",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "191. Viz. pain, the origin of pain, the destruction of pain, and the eightfold holy way that leads to the quieting of pain;—"
+		},
+		{
+			"id": "the-dhammapada-v1-s188",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "192. That is the safe refuge, that is the best refuge; having gone to that refuge, a man is delivered from all pain."
+		},
+		{
+			"id": "the-dhammapada-v1-s189",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "193. A supernatural person (a Buddha) is not easily found, he is not born everywhere. Wherever such a sage is born, that race prospers."
+		},
+		{
+			"id": "the-dhammapada-v1-s190",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "194. Happy is the arising of the awakened, happy is the teaching of the True Law, happy is peace in the church, happy is the devotion of those who are at peace."
+		},
+		{
+			"id": "the-dhammapada-v1-s191",
+			"chapter": "Chapter XIV. The Buddha (The Awakened)",
+			"page": null,
+			"text": "195, 196. He who pays homage to those who deserve homage, whether the awakened (Buddha) or their disciples, those who have overcome the host (of evils), and crossed the flood of sorrow, he who pays homage to such as have found deliverance and know no fear, his merit can never be measured by anybody."
+		},
+		{
+			"id": "the-dhammapada-v1-s192",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "197. Let us live happily then, not hating those who hate us! among men who hate us let us dwell free from hatred!"
+		},
+		{
+			"id": "the-dhammapada-v1-s193",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "198. Let us live happily then, free from ailments among the ailing! among men who are ailing let us dwell free from ailments!"
+		},
+		{
+			"id": "the-dhammapada-v1-s194",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "199. Let us live happily then, free from greed among the greedy! among men who are greedy let us dwell free from greed!"
+		},
+		{
+			"id": "the-dhammapada-v1-s195",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "200. Let us live happily then, though we call nothing our own! We shall be like the bright gods, feeding on happiness!"
+		},
+		{
+			"id": "the-dhammapada-v1-s196",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "201. Victory breeds hatred, for the conquered is unhappy. He who has given up both victory and defeat, he, the contented, is happy."
+		},
+		{
+			"id": "the-dhammapada-v1-s197",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "202. There is no fire like passion; there is no losing throw like hatred; there is no pain like this body; there is no happiness higher than rest."
+		},
+		{
+			"id": "the-dhammapada-v1-s198",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "203. Hunger is the worst of diseases, the body the greatest of pains; if one knows this truly, that is Nirvana, the highest happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s199",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "204. Health is the greatest of gifts, contentedness the best riches; trust is the best of relationships, Nirvana the highest happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s200",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "205. He who has tasted the sweetness of solitude and tranquillity, is free from fear and free from sin, while he tastes the sweetness of drinking in the law."
+		},
+		{
+			"id": "the-dhammapada-v1-s201",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "206. The sight of the elect (Arya) is good, to live with them is always happiness; if a man does not see fools, he will be truly happy."
+		},
+		{
+			"id": "the-dhammapada-v1-s202",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "207. He who walks in the company of fools suffers a long way; company with fools, as with an enemy, is always painful; company with the wise is pleasure, like meeting with kinsfolk."
+		},
+		{
+			"id": "the-dhammapada-v1-s203",
+			"chapter": "Chapter XV. Happiness",
+			"page": null,
+			"text": "208. Therefore, one ought to follow the wise, the intelligent, the learned, the much enduring, the dutiful, the elect; one ought to follow a good and wise man, as the moon follows the path of the stars."
+		},
+		{
+			"id": "the-dhammapada-v1-s204",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "209. He who gives himself to vanity, and does not give himself to meditation, forgetting the real aim (of life) and grasping at pleasure, will in time envy him who has exerted himself in meditation."
+		},
+		{
+			"id": "the-dhammapada-v1-s205",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "210. Let no man ever look for what is pleasant, or what is unpleasant. Not to see what is pleasant is pain, and it is pain to see what is unpleasant."
+		},
+		{
+			"id": "the-dhammapada-v1-s206",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "211. Let, therefore, no man love anything; loss of the beloved is evil. Those who love nothing and hate nothing, have no fetters."
+		},
+		{
+			"id": "the-dhammapada-v1-s207",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "212. From pleasure comes grief, from pleasure comes fear; he who is free from pleasure knows neither grief nor fear."
+		},
+		{
+			"id": "the-dhammapada-v1-s208",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "213. From affection comes grief, from affection comes fear; he who is free from affection knows neither grief nor fear."
+		},
+		{
+			"id": "the-dhammapada-v1-s209",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "214. From lust comes grief, from lust comes fear; he who is free from lust knows neither grief nor fear."
+		},
+		{
+			"id": "the-dhammapada-v1-s210",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "215. From love comes grief, from love comes fear; he who is free from love knows neither grief nor fear."
+		},
+		{
+			"id": "the-dhammapada-v1-s211",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "216. From greed comes grief, from greed comes fear; he who is free from greed knows neither grief nor fear."
+		},
+		{
+			"id": "the-dhammapada-v1-s212",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "217. He who possesses virtue and intelligence, who is just, speaks the truth, and does what is his own business, him the world will hold dear."
+		},
+		{
+			"id": "the-dhammapada-v1-s213",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "218. He in whom a desire for the Ineffable (Nirvana) has sprung up, who is satisfied in his mind, and whose thoughts are not bewildered by love, he is called urdhvamsrotas (carried upwards by the stream)."
+		},
+		{
+			"id": "the-dhammapada-v1-s214",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "219. Kinsmen, friends, and lovers salute a man who has been long away, and returns safe from afar."
+		},
+		{
+			"id": "the-dhammapada-v1-s215",
+			"chapter": "Chapter XVI. Pleasure",
+			"page": null,
+			"text": "220. In like manner his good works receive him who has done good, and has gone from this world to the other;—as kinsmen receive a friend on his return."
+		},
+		{
+			"id": "the-dhammapada-v1-s216",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "221. Let a man leave anger, let him forsake pride, let him overcome all bondage! No sufferings befall the man who is not attached to name and form, and who calls nothing his own."
+		},
+		{
+			"id": "the-dhammapada-v1-s217",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "222. He who holds back rising anger like a rolling chariot, him I call a real driver; other people are but holding the reins."
+		},
+		{
+			"id": "the-dhammapada-v1-s218",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "223. Let a man overcome anger by love, let him overcome evil by good; let him overcome the greedy by liberality, the liar by truth!"
+		},
+		{
+			"id": "the-dhammapada-v1-s219",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "224. Speak the truth, do not yield to anger; give, if thou art asked for little; by these three steps thou wilt go near the gods."
+		},
+		{
+			"id": "the-dhammapada-v1-s220",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "225. The sages who injure nobody, and who always control their body, they will go to the unchangeable place (Nirvana), where, if they have gone, they will suffer no more."
+		},
+		{
+			"id": "the-dhammapada-v1-s221",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "226. Those who are ever watchful, who study day and night, and who strive after Nirvana, their passions will come to an end."
+		},
+		{
+			"id": "the-dhammapada-v1-s222",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "227. This is an old saying, O Atula, this is not only of to-day: `They blame him who sits silent, they blame him who speaks much, they also blame him who says little; there is no one on earth who is not blamed.'"
+		},
+		{
+			"id": "the-dhammapada-v1-s223",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "228. There never was, there never will be, nor is there now, a man who is always blamed, or a man who is always praised."
+		},
+		{
+			"id": "the-dhammapada-v1-s224",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "229, 230. But he whom those who discriminate praise continually day after day, as without blemish, wise, rich in knowledge and virtue, who would dare to blame him, like a coin made of gold from the Gambu river? Even the gods praise him, he is praised even by Brahman."
+		},
+		{
+			"id": "the-dhammapada-v1-s225",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "231. Beware of bodily anger, and control thy body! Leave the sins of the body, and with thy body practise virtue!"
+		},
+		{
+			"id": "the-dhammapada-v1-s226",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "232. Beware of the anger of the tongue, and control thy tongue! Leave the sins of the tongue, and practise virtue with thy tongue!"
+		},
+		{
+			"id": "the-dhammapada-v1-s227",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "233. Beware of the anger of the mind, and control thy mind! Leave the sins of the mind, and practise virtue with thy mind!"
+		},
+		{
+			"id": "the-dhammapada-v1-s228",
+			"chapter": "Chapter XVII. Anger",
+			"page": null,
+			"text": "234. The wise who control their body, who control their tongue, the wise who control their mind, are indeed well controlled."
+		},
+		{
+			"id": "the-dhammapada-v1-s229",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "235. Thou art now like a sear leaf, the messengers of death (Yama) have come near to thee; thou standest at the door of thy departure, and thou hast no provision for thy journey."
+		},
+		{
+			"id": "the-dhammapada-v1-s230",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "236. Make thyself an island, work hard, be wise! When thy impurities are blown away, and thou art free from guilt, thou wilt enter into the heavenly world of the elect (Ariya)."
+		},
+		{
+			"id": "the-dhammapada-v1-s231",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "237. Thy life has come to an end, thou art come near to death (Yama), there is no resting-place for thee on the road, and thou hast no provision for thy journey."
+		},
+		{
+			"id": "the-dhammapada-v1-s232",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "238. Make thyself an island, work hard, be wise! When thy impurities are blown away, and thou art free from guilt, thou wilt not enter again into birth and decay."
+		},
+		{
+			"id": "the-dhammapada-v1-s233",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "239. Let a wise man blow off the impurities of his self, as a smith blows off the impurities of silver one by one, little by little, and from time to time."
+		},
+		{
+			"id": "the-dhammapada-v1-s234",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "240. As the impurity which springs from the iron, when it springs from it, destroys it; thus do a transgressor's own works lead him to the evil path."
+		},
+		{
+			"id": "the-dhammapada-v1-s235",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "241. The taint of prayers is non-repetition; the taint of houses, non-repair; the taint of the body is sloth; the taint of a watchman, thoughtlessness."
+		},
+		{
+			"id": "the-dhammapada-v1-s236",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "242. Bad conduct is the taint of woman, greediness the taint of a benefactor; tainted are all evil ways in this world and in the next."
+		},
+		{
+			"id": "the-dhammapada-v1-s237",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "243. But there is a taint worse than all taints,—ignorance is the greatest taint. O mendicants! throw off that taint, and become taintless!"
+		},
+		{
+			"id": "the-dhammapada-v1-s238",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "244. Life is easy to live for a man who is without shame, a crow hero, a mischief-maker, an insulting, bold, and wretched fellow."
+		},
+		{
+			"id": "the-dhammapada-v1-s239",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "245. But life is hard to live for a modest man, who always looks for what is pure, who is disinterested, quiet, spotless, and intelligent."
+		},
+		{
+			"id": "the-dhammapada-v1-s240",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "246. He who destroys life, who speaks untruth, who in this world takes what is not given him, who goes to another man's wife;"
+		},
+		{
+			"id": "the-dhammapada-v1-s241",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "247. And the man who gives himself to drinking intoxicating liquors, he, even in this world, digs up his own root."
+		},
+		{
+			"id": "the-dhammapada-v1-s242",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "248. O man, know this, that the unrestrained are in a bad state; take care that greediness and vice do not bring thee to grief for a long time!"
+		},
+		{
+			"id": "the-dhammapada-v1-s243",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "249. The world gives according to their faith or according to their pleasure: if a man frets about the food and the drink given to others, he will find no rest either by day or by night."
+		},
+		{
+			"id": "the-dhammapada-v1-s244",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "250. He in whom that feeling is destroyed, and taken out with the very root, finds rest by day and by night."
+		},
+		{
+			"id": "the-dhammapada-v1-s245",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "251. There is no fire like passion, there is no shark like hatred, there is no snare like folly, there is no torrent like greed."
+		},
+		{
+			"id": "the-dhammapada-v1-s246",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "252. The fault of others is easily perceived, but that of oneself is difficult to perceive; a man winnows his neighbour's faults like chaff, but his own fault he hides, as a cheat hides the bad die from the gambler."
+		},
+		{
+			"id": "the-dhammapada-v1-s247",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "253. If a man looks after the faults of others, and is always inclined to be offended, his own passions will grow, and he is far from the destruction of passions."
+		},
+		{
+			"id": "the-dhammapada-v1-s248",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "254. There is no path through the air, a man is not a Samana by outward acts. The world delights in vanity, the Tathagatas (the Buddhas) are free from vanity."
+		},
+		{
+			"id": "the-dhammapada-v1-s249",
+			"chapter": "Chapter XVIII. Impurity",
+			"page": null,
+			"text": "255. There is no path through the air, a man is not a Samana by outward acts. No creatures are eternal; but the awakened (Buddha) are never shaken."
+		},
+		{
+			"id": "the-dhammapada-v1-s250",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "256, 257. A man is not just if he carries a matter by violence; no, he who distinguishes both right and wrong, who is learned and leads others, not by violence, but by law and equity, and who is guarded by the law and intelligent, he is called just."
+		},
+		{
+			"id": "the-dhammapada-v1-s251",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "258. A man is not learned because he talks much; he who is patient, free from hatred and fear, he is called learned."
+		},
+		{
+			"id": "the-dhammapada-v1-s252",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "259. A man is not a supporter of the law because he talks much; even if a man has learnt little, but sees the law bodily, he is a supporter of the law, a man who never neglects the law."
+		},
+		{
+			"id": "the-dhammapada-v1-s253",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "260. A man is not an elder because his head is grey; his age may be ripe, but he is called `Old-in-vain.'"
+		},
+		{
+			"id": "the-dhammapada-v1-s254",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "261. He in whom there is truth, virtue, love, restraint, moderation, he who is free from impurity and is wise, he is called an elder."
+		},
+		{
+			"id": "the-dhammapada-v1-s255",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "262. An envious greedy, dishonest man does not become respectable by means of much talking only, or by the beauty of his complexion."
+		},
+		{
+			"id": "the-dhammapada-v1-s256",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "263. He in whom all this is destroyed, and taken out with the very root, he, when freed from hatred and wise, is called respectable."
+		},
+		{
+			"id": "the-dhammapada-v1-s257",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "264. Not by tonsure does an undisciplined man who speaks falsehood become a Samana; can a man be a Samana who is still held captive by desire and greediness?"
+		},
+		{
+			"id": "the-dhammapada-v1-s258",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "265. He who always quiets the evil, whether small or large, he is called a Samana (a quiet man), because he has quieted all evil."
+		},
+		{
+			"id": "the-dhammapada-v1-s259",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "266. A man is not a mendicant (Bhikshu) simply because he asks others for alms; he who adopts the whole law is a Bhikshu, not he who only begs."
+		},
+		{
+			"id": "the-dhammapada-v1-s260",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "267. He who is above good and evil, who is chaste, who with knowledge passes through the world, he indeed is called a Bhikshu."
+		},
+		{
+			"id": "the-dhammapada-v1-s261",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "268, 269. A man is not a Muni because he observes silence (mona, i.e. mauna), if he is foolish and ignorant; but the wise who, taking the balance, chooses the good and avoids evil, he is a Muni, and is a Muni thereby; he who in this world weighs both sides is called a Muni."
+		},
+		{
+			"id": "the-dhammapada-v1-s262",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "270. A man is not an elect (Ariya) because he injures living creatures; because he has pity on all living creatures, therefore is a man called Ariya."
+		},
+		{
+			"id": "the-dhammapada-v1-s263",
+			"chapter": "Chapter XIX. The Just",
+			"page": null,
+			"text": "271, 272. Not only by discipline and vows, not only by much learning, not by entering into a trance, not by sleeping alone, do I earn the happiness of release which no worldling can know. Bhikshu, be not confident as long as thou hast not attained the extinction of desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s264",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "273. The best of ways is the eightfold; the best of truths the four words; the best of virtues passionlessness; the best of men he who has eyes to see."
+		},
+		{
+			"id": "the-dhammapada-v1-s265",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "274. This is the way, there is no other that leads to the purifying of intelligence. Go on this way! Everything else is the deceit of Mara (the tempter)."
+		},
+		{
+			"id": "the-dhammapada-v1-s266",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "275. If you go on this way, you will make an end of pain! The way was preached by me, when I had understood the removal of the thorns (in the flesh)."
+		},
+		{
+			"id": "the-dhammapada-v1-s267",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "276. You yourself must make an effort. The Tathagatas (Buddhas) are only preachers. The thoughtful who enter the way are freed from the bondage of Mara."
+		},
+		{
+			"id": "the-dhammapada-v1-s268",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "277. `All created things perish,' he who knows and sees this becomes passive in pain; this is the way to purity."
+		},
+		{
+			"id": "the-dhammapada-v1-s269",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "278. `All created things are grief and pain,' he who knows and sees this becomes passive in pain; this is the way that leads to purity."
+		},
+		{
+			"id": "the-dhammapada-v1-s270",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "279. `All forms are unreal,' he who knows and sees this becomes passive in pain; this is the way that leads to purity."
+		},
+		{
+			"id": "the-dhammapada-v1-s271",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "280. He who does not rouse himself when it is time to rise, who, though young and strong, is full of sloth, whose will and thought are weak, that lazy and idle man will never find the way to knowledge."
+		},
+		{
+			"id": "the-dhammapada-v1-s272",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "281. Watching his speech, well restrained in mind, let a man never commit any wrong with his body! Let a man but keep these three roads of action clear, and he will achieve the way which is taught by the wise."
+		},
+		{
+			"id": "the-dhammapada-v1-s273",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "282. Through zeal knowledge is gotten, through lack of zeal knowledge is lost; let a man who knows this double path of gain and loss thus place himself that knowledge may grow."
+		},
+		{
+			"id": "the-dhammapada-v1-s274",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "283. Cut down the whole forest (of lust), not a tree only! Danger comes out of the forest (of lust). When you have cut down both the forest (of lust) and its undergrowth, then, Bhikshus, you will be rid of the forest and free!"
+		},
+		{
+			"id": "the-dhammapada-v1-s275",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "284. So long as the love of man towards women, even the smallest, is not destroyed, so long is his mind in bondage, as the calf that drinks milk is to its mother."
+		},
+		{
+			"id": "the-dhammapada-v1-s276",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "285. Cut out the love of self, like an autumn lotus, with thy hand! Cherish the road of peace. Nirvana has been shown by Sugata (Buddha)."
+		},
+		{
+			"id": "the-dhammapada-v1-s277",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "286. `Here I shall dwell in the rain, here in winter and summer,' thus the fool meditates, and does not think of his death."
+		},
+		{
+			"id": "the-dhammapada-v1-s278",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "287. Death comes and carries off that man, praised for his children and flocks, his mind distracted, as a flood carries off a sleeping village."
+		},
+		{
+			"id": "the-dhammapada-v1-s279",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "288. Sons are no help, nor a father, nor relations; there is no help from kinsfolk for one whom death has seized."
+		},
+		{
+			"id": "the-dhammapada-v1-s280",
+			"chapter": "Chapter XX. The Way",
+			"page": null,
+			"text": "289. A wise and good man who knows the meaning of this, should quickly clear the way that leads to Nirvana."
+		},
+		{
+			"id": "the-dhammapada-v1-s281",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "290. If by leaving a small pleasure one sees a great pleasure, let a wise man leave the small pleasure, and look to the great."
+		},
+		{
+			"id": "the-dhammapada-v1-s282",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "291. He who, by causing pain to others, wishes to obtain pleasure for himself, he, entangled in the bonds of hatred, will never be free from hatred."
+		},
+		{
+			"id": "the-dhammapada-v1-s283",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "292. What ought to be done is neglected, what ought not to be done is done; the desires of unruly, thoughtless people are always increasing."
+		},
+		{
+			"id": "the-dhammapada-v1-s284",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "293. But they whose whole watchfulness is always directed to their body, who do not follow what ought not to be done, and who steadfastly do what ought to be done, the desires of such watchful and wise people will come to an end."
+		},
+		{
+			"id": "the-dhammapada-v1-s285",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "294. A true Brahmana goes scatheless, though he have killed father and mother, and two valiant kings, though he has destroyed a kingdom with all its subjects."
+		},
+		{
+			"id": "the-dhammapada-v1-s286",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "295. A true Brahmana goes scatheless, though he have killed father and mother, and two holy kings, and an eminent man besides."
+		},
+		{
+			"id": "the-dhammapada-v1-s287",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "296. The disciples of Gotama (Buddha) are always well awake, and their thoughts day and night are always set on Buddha."
+		},
+		{
+			"id": "the-dhammapada-v1-s288",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "297. The disciples of Gotama are always well awake, and their thoughts day and night are always set on the law."
+		},
+		{
+			"id": "the-dhammapada-v1-s289",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "298. The disciples of Gotama are always well awake, and their thoughts day and night are always set on the church."
+		},
+		{
+			"id": "the-dhammapada-v1-s290",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "299. The disciples of Gotama are always well awake, and their thoughts day and night are always set on their body."
+		},
+		{
+			"id": "the-dhammapada-v1-s291",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "300. The disciples of Gotama are always well awake, and their mind day and night always delights in compassion."
+		},
+		{
+			"id": "the-dhammapada-v1-s292",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "301. The disciples of Gotama are always well awake, and their mind day and night always delights in meditation."
+		},
+		{
+			"id": "the-dhammapada-v1-s293",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "302. It is hard to leave the world (to become a friar), it is hard to enjoy the world; hard is the monastery, painful are the houses; painful it is to dwell with equals (to share everything in common) and the itinerant mendicant is beset with pain. Therefore let no man be an itinerant mendicant and he will not be beset with pain."
+		},
+		{
+			"id": "the-dhammapada-v1-s294",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "303. Whatever place a faithful, virtuous, celebrated, and wealthy man chooses, there he is respected."
+		},
+		{
+			"id": "the-dhammapada-v1-s295",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "304. Good people shine from afar, like the snowy mountains; bad people are not seen, like arrows shot by night."
+		},
+		{
+			"id": "the-dhammapada-v1-s296",
+			"chapter": "Chapter XXI. Miscellaneous",
+			"page": null,
+			"text": "305. He alone who, without ceasing, practises the duty of sitting alone and sleeping alone, he, subduing himself, will rejoice in the destruction of all desires alone, as if living in a forest."
+		},
+		{
+			"id": "the-dhammapada-v1-s297",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "306. He who says what is not, goes to hell; he also who, having done a thing, says I have not done it. After death both are equal, they are men with evil deeds in the next world."
+		},
+		{
+			"id": "the-dhammapada-v1-s298",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "307. Many men whose shoulders are covered with the yellow gown are ill-conditioned and unrestrained; such evil-doers by their evil deeds go to hell."
+		},
+		{
+			"id": "the-dhammapada-v1-s299",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "308. Better it would be to swallow a heated iron ball, like flaring fire, than that a bad unrestrained fellow should live on the charity of the land."
+		},
+		{
+			"id": "the-dhammapada-v1-s300",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "309. Four things does a wreckless man gain who covets his neighbour's wife,—a bad reputation, an uncomfortable bed, thirdly, punishment, and lastly, hell."
+		},
+		{
+			"id": "the-dhammapada-v1-s301",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "310. There is bad reputation, and the evil way (to hell), there is the short pleasure of the frightened in the arms of the frightened, and the king imposes heavy punishment; therefore let no man think of his neighbour's wife."
+		},
+		{
+			"id": "the-dhammapada-v1-s302",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "311. As a grass-blade, if badly grasped, cuts the arm, badly-practised asceticism leads to hell."
+		},
+		{
+			"id": "the-dhammapada-v1-s303",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "312. An act carelessly performed, a broken vow, and hesitating obedience to discipline, all this brings no great reward."
+		},
+		{
+			"id": "the-dhammapada-v1-s304",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "313. If anything is to be done, let a man do it, let him attack it vigorously! A careless pilgrim only scatters the dust of his passions more widely."
+		},
+		{
+			"id": "the-dhammapada-v1-s305",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "314. An evil deed is better left undone, for a man repents of it afterwards; a good deed is better done, for having done it, one does not repent."
+		},
+		{
+			"id": "the-dhammapada-v1-s306",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "315. Like a well-guarded frontier fort, with defences within and without, so let a man guard himself. Not a moment should escape, for they who allow the right moment to pass, suffer pain when they are in hell."
+		},
+		{
+			"id": "the-dhammapada-v1-s307",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "316. They who are ashamed of what they ought not to be ashamed of, and are not ashamed of what they ought to be ashamed of, such men, embracing false doctrines enter the evil path."
+		},
+		{
+			"id": "the-dhammapada-v1-s308",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "317. They who fear when they ought not to fear, and fear not when they ought to fear, such men, embracing false doctrines, enter the evil path."
+		},
+		{
+			"id": "the-dhammapada-v1-s309",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "318. They who forbid when there is nothing to be forbidden, and forbid not when there is something to be forbidden, such men, embracing false doctrines, enter the evil path."
+		},
+		{
+			"id": "the-dhammapada-v1-s310",
+			"chapter": "Chapter XXII. The Downward Course",
+			"page": null,
+			"text": "319. They who know what is forbidden as forbidden, and what is not forbidden as not forbidden, such men, embracing the true doctrine, enter the good path."
+		},
+		{
+			"id": "the-dhammapada-v1-s311",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "320. Silently shall I endure abuse as the elephant in battle endures the arrow sent from the bow: for the world is ill-natured."
+		},
+		{
+			"id": "the-dhammapada-v1-s312",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "321. They lead a tamed elephant to battle, the king mounts a tamed elephant; the tamed is the best among men, he who silently endures abuse."
+		},
+		{
+			"id": "the-dhammapada-v1-s313",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "322. Mules are good, if tamed, and noble Sindhu horses, and elephants with large tusks; but he who tames himself is better still."
+		},
+		{
+			"id": "the-dhammapada-v1-s314",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "323. For with these animals does no man reach the untrodden country (Nirvana), where a tamed man goes on a tamed animal, viz. on his own well-tamed self."
+		},
+		{
+			"id": "the-dhammapada-v1-s315",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "324. The elephant called Dhanapalaka, his temples running with sap, and difficult to hold, does not eat a morsel when bound; the elephant longs for the elephant grove."
+		},
+		{
+			"id": "the-dhammapada-v1-s316",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "325. If a man becomes fat and a great eater, if he is sleepy and rolls himself about, that fool, like a hog fed on wash, is born again and again."
+		},
+		{
+			"id": "the-dhammapada-v1-s317",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "326. This mind of mine went formerly wandering about as it liked, as it listed, as it pleased; but I shall now hold it in thoroughly, as the rider who holds the hook holds in the furious elephant."
+		},
+		{
+			"id": "the-dhammapada-v1-s318",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "327. Be not thoughtless, watch your thoughts! Draw yourself out of the evil way, like an elephant sunk in mud."
+		},
+		{
+			"id": "the-dhammapada-v1-s319",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "328. If a man find a prudent companion who walks with him, is wise, and lives soberly, he may walk with him, overcoming all dangers, happy, but considerate."
+		},
+		{
+			"id": "the-dhammapada-v1-s320",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "329. If a man find no prudent companion who walks with him, is wise, and lives soberly, let him walk alone, like a king who has left his conquered country behind,—like an elephant in the forest."
+		},
+		{
+			"id": "the-dhammapada-v1-s321",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "330. It is better to live alone, there is no companionship with a fool; let a man walk alone, let him commit no sin, with few wishes, like an elephant in the forest."
+		},
+		{
+			"id": "the-dhammapada-v1-s322",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "331. If an occasion arises, friends are pleasant; enjoyment is pleasant, whatever be the cause; a good work is pleasant in the hour of death; the giving up of all grief is pleasant."
+		},
+		{
+			"id": "the-dhammapada-v1-s323",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "332. Pleasant in the world is the state of a mother, pleasant the state of a father, pleasant the state of a Samana, pleasant the state of a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s324",
+			"chapter": "Chapter XXIII. The Elephant",
+			"page": null,
+			"text": "333. Pleasant is virtue lasting to old age, pleasant is a faith firmly rooted; pleasant is attainment of intelligence, pleasant is avoiding of sins."
+		},
+		{
+			"id": "the-dhammapada-v1-s325",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "334. The thirst of a thoughtless man grows like a creeper; he runs from life to life, like a monkey seeking fruit in the forest."
+		},
+		{
+			"id": "the-dhammapada-v1-s326",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "335. Whomsoever this fierce thirst overcomes, full of poison, in this world, his sufferings increase like the abounding Birana grass."
+		},
+		{
+			"id": "the-dhammapada-v1-s327",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "336. He who overcomes this fierce thirst, difficult to be conquered in this world, sufferings fall off from him, like water-drops from a lotus leaf."
+		},
+		{
+			"id": "the-dhammapada-v1-s328",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "337. This salutary word I tell you, `Do ye, as many as are here assembled, dig up the root of thirst, as he who wants the sweet-scented Usira root must dig up the Birana grass, that Mara (the tempter) may not crush you again and again, as the stream crushes the reeds.'"
+		},
+		{
+			"id": "the-dhammapada-v1-s329",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "338. As a tree, even though it has been cut down, is firm so long as its root is safe, and grows again, thus, unless the feeders of thirst are destroyed, the pain (of life) will return again and again."
+		},
+		{
+			"id": "the-dhammapada-v1-s330",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "339. He whose thirst running towards pleasure is exceeding strong in the thirty-six channels, the waves will carry away that misguided man, viz. his desires which are set on passion."
+		},
+		{
+			"id": "the-dhammapada-v1-s331",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "340. The channels run everywhere, the creeper (of passion) stands sprouting; if you see the creeper springing up, cut its root by means of knowledge."
+		},
+		{
+			"id": "the-dhammapada-v1-s332",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "341. A creature's pleasures are extravagant and luxurious; sunk in lust and looking for pleasure, men undergo (again and again) birth and decay."
+		},
+		{
+			"id": "the-dhammapada-v1-s333",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "342. Men, driven on by thirst, run about like a snared hare; held in fetters and bonds, they undergo pain for a long time, again and again."
+		},
+		{
+			"id": "the-dhammapada-v1-s334",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "343. Men, driven on by thirst, run about like a snared hare; let therefore the mendicant drive out thirst, by striving after passionlessness for himself."
+		},
+		{
+			"id": "the-dhammapada-v1-s335",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "344. He who having got rid of the forest (of lust) (i.e. after having reached Nirvana) gives himself over to forest-life (i.e. to lust), and who, when removed from the forest (i.e. from lust), runs to the forest (i.e. to lust), look at that man! though free, he runs into bondage."
+		},
+		{
+			"id": "the-dhammapada-v1-s336",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "345. Wise people do not call that a strong fetter which is made of iron, wood, or hemp; far stronger is the care for precious stones and rings, for sons and a wife."
+		},
+		{
+			"id": "the-dhammapada-v1-s337",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "346. That fetter wise people call strong which drags down, yields, but is difficult to undo; after having cut this at last, people leave the world, free from cares, and leaving desires and pleasures behind."
+		},
+		{
+			"id": "the-dhammapada-v1-s338",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "347. Those who are slaves to passions, run down with the stream (of desires), as a spider runs down the web which he has made himself; when they have cut this, at last, wise people leave the world free from cares, leaving all affection behind."
+		},
+		{
+			"id": "the-dhammapada-v1-s339",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "348. Give up what is before, give up what is behind, give up what is in the middle, when thou goest to the other shore of existence; if thy mind is altogether free, thou wilt not again enter into birth and decay."
+		},
+		{
+			"id": "the-dhammapada-v1-s340",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "349. If a man is tossed about by doubts, full of strong passions, and yearning only for what is delightful, his thirst will grow more and more, and he will indeed make his fetters strong."
+		},
+		{
+			"id": "the-dhammapada-v1-s341",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "350. If a man delights in quieting doubts, and, always reflecting, dwells on what is not delightful (the impurity of the body, &c.), he certainly will remove, nay, he will cut the fetter of Mara."
+		},
+		{
+			"id": "the-dhammapada-v1-s342",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "351. He who has reached the consummation, who does not tremble, who is without thirst and without sin, he has broken all the thorns of life: this will be his last body."
+		},
+		{
+			"id": "the-dhammapada-v1-s343",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "352. He who is without thirst and without affection, who understands the words and their interpretation, who knows the order of letters (those which are before and which are after), he has received his last body, he is called the great sage, the great man."
+		},
+		{
+			"id": "the-dhammapada-v1-s344",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "353. `I have conquered all, I know all, in all conditions of life I am free from taint; I have left all, and through the destruction of thirst I am free; having learnt myself, whom shall I teach?'"
+		},
+		{
+			"id": "the-dhammapada-v1-s345",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "354. The gift of the law exceeds all gifts; the sweetness of the law exceeds all sweetness; the delight in the law exceeds all delights; the extinction of thirst overcomes all pain."
+		},
+		{
+			"id": "the-dhammapada-v1-s346",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "355. Pleasures destroy the foolish, if they look not for the other shore; the foolish by his thirst for pleasures destroys himself, as if he were his own enemy."
+		},
+		{
+			"id": "the-dhammapada-v1-s347",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "356. The fields are damaged by weeds, mankind is damaged by passion: therefore a gift bestowed on the passionless brings great reward."
+		},
+		{
+			"id": "the-dhammapada-v1-s348",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "357. The fields are damaged by weeds, mankind is damaged by hatred: therefore a gift bestowed on those who do not hate brings great reward."
+		},
+		{
+			"id": "the-dhammapada-v1-s349",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "358. The fields are damaged by weeds, mankind is damaged by vanity: therefore a gift bestowed on those who are free from vanity brings great reward."
+		},
+		{
+			"id": "the-dhammapada-v1-s350",
+			"chapter": "Chapter XXIV. Thirst",
+			"page": null,
+			"text": "359. The fields are damaged by weeds, mankind is damaged by lust: therefore a gift bestowed on those who are free from lust brings great reward."
+		},
+		{
+			"id": "the-dhammapada-v1-s351",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "360. Restraint in the eye is good, good is restraint in the ear, in the nose restraint is good, good is restraint in the tongue."
+		},
+		{
+			"id": "the-dhammapada-v1-s352",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "361. In the body restraint is good, good is restraint in speech, in thought restraint is good, good is restraint in all things. A Bhikshu, restrained in all things, is freed from all pain."
+		},
+		{
+			"id": "the-dhammapada-v1-s353",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "362. He who controls his hand, he who controls his feet, he who controls his speech, he who is well controlled, he who delights inwardly, who is collected, who is solitary and content, him they call Bhikshu."
+		},
+		{
+			"id": "the-dhammapada-v1-s354",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "363. The Bhikshu who controls his mouth, who speaks wisely and calmly, who teaches the meaning and the law, his word is sweet."
+		},
+		{
+			"id": "the-dhammapada-v1-s355",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "364. He who dwells in the law, delights in the law, meditates on the law, follows the law, that Bhikshu will never fall away from the true law."
+		},
+		{
+			"id": "the-dhammapada-v1-s356",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "365. Let him not despise what he has received, nor ever envy others: a mendicant who envies others does not obtain peace of mind."
+		},
+		{
+			"id": "the-dhammapada-v1-s357",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "366. A Bhikshu who, though he receives little, does not despise what he has received, even the gods will praise him, if his life is pure, and if he is not slothful."
+		},
+		{
+			"id": "the-dhammapada-v1-s358",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "367. He who never identifies himself with name and form, and does not grieve over what is no more, he indeed is called a Bhikshu."
+		},
+		{
+			"id": "the-dhammapada-v1-s359",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "368. The Bhikshu who acts with kindness, who is calm in the doctrine of Buddha, will reach the quiet place (Nirvana), cessation of natural desires, and happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s360",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "369. O Bhikshu, empty this boat! if emptied, it will go quickly; having cut off passion and hatred thou wilt go to Nirvana."
+		},
+		{
+			"id": "the-dhammapada-v1-s361",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "370. Cut off the five (senses), leave the five, rise above the five. A Bhikshu, who has escaped from the five fetters, he is called Oghatinna, `saved from the flood.'"
+		},
+		{
+			"id": "the-dhammapada-v1-s362",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "371. Meditate, O Bhikshu, and be not heedless! Do not direct thy thought to what gives pleasure that thou mayest not for thy heedlessness have to swallow the iron ball (in hell), and that thou mayest not cry out when burning, `This is pain.'"
+		},
+		{
+			"id": "the-dhammapada-v1-s363",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "372. Without knowledge there is no meditation, without meditation there is no knowledge: he who has knowledge and meditation is near unto Nirvana."
+		},
+		{
+			"id": "the-dhammapada-v1-s364",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "373. A Bhikshu who has entered his empty house, and whose mind is tranquil, feels a more than human delight when he sees the law clearly."
+		},
+		{
+			"id": "the-dhammapada-v1-s365",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "374. As soon as he has considered the origin and destruction of the elements (khandha) of the body, he finds happiness and joy which belong to those who know the immortal (Nirvana)."
+		},
+		{
+			"id": "the-dhammapada-v1-s366",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "375. And this is the beginning here for a wise Bhikshu: watchfulness over the senses, contentedness, restraint under the law; keep noble friends whose life is pure, and who are not slothful."
+		},
+		{
+			"id": "the-dhammapada-v1-s367",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "376. Let him live in charity, let him be perfect in his duties; then in the fulness of delight he will make an end of suffering."
+		},
+		{
+			"id": "the-dhammapada-v1-s368",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "377. As the Vassika plant sheds its withered flowers, men should shed passion and hatred, O ye Bhikshus!"
+		},
+		{
+			"id": "the-dhammapada-v1-s369",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "378. The Bhikshu whose body and tongue and mind are quieted, who is collected, and has rejected the baits of the world, he is called quiet."
+		},
+		{
+			"id": "the-dhammapada-v1-s370",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "379. Rouse thyself by thyself, examine thyself by thyself, thus self-protected and attentive wilt thou live happily, O Bhikshu!"
+		},
+		{
+			"id": "the-dhammapada-v1-s371",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "380. For self is the lord of self, self is the refuge of self; therefore curb thyself as the merchant curbs a good horse."
+		},
+		{
+			"id": "the-dhammapada-v1-s372",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "381. The Bhikshu, full of delight, who is calm in the doctrine of Buddha will reach the quiet place (Nirvana), cessation of natural desires, and happiness."
+		},
+		{
+			"id": "the-dhammapada-v1-s373",
+			"chapter": "Chapter XXV. The Bhikshu (Mendicant)",
+			"page": null,
+			"text": "382. He who, even as a young Bhikshu, applies himself to the doctrine of Buddha, brightens up this world, like the moon when free from clouds."
+		},
+		{
+			"id": "the-dhammapada-v1-s374",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "383. Stop the stream valiantly, drive away the desires, O Brahmana! When you have understood the destruction of all that was made, you will understand that which was not made."
+		},
+		{
+			"id": "the-dhammapada-v1-s375",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "384. If the Brahmana has reached the other shore in both laws (in restraint and contemplation), all bonds vanish from him who has obtained knowledge."
+		},
+		{
+			"id": "the-dhammapada-v1-s376",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "385. He for whom there is neither this nor that shore, nor both, him, the fearless and unshackled, I call indeed a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s377",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "386. He who is thoughtful, blameless, settled, dutiful, without passions, and who has attained the highest end, him I call indeed a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s378",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "387. The sun is bright by day, the moon shines by night, the warrior is bright in his armour, the Brahmana is bright in his meditation; but Buddha, the Awakened, is bright with splendour day and night."
+		},
+		{
+			"id": "the-dhammapada-v1-s379",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "388. Because a man is rid of evil, therefore he is called Brahmana; because he walks quietly, therefore he is called Samana; because he has sent away his own impurities, therefore he is called Pravragita (Pabbagita, a pilgrim)."
+		},
+		{
+			"id": "the-dhammapada-v1-s380",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "389. No one should attack a Brahmana, but no Brahmana (if attacked) should let himself fly at his aggressor! Woe to him who strikes a Brahmana, more woe to him who flies at his aggressor!"
+		},
+		{
+			"id": "the-dhammapada-v1-s381",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "390. It advantages a Brahmana not a little if he holds his mind back from the pleasures of life; when all wish to injure has vanished, pain will cease."
+		},
+		{
+			"id": "the-dhammapada-v1-s382",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "391. Him I call indeed a Brahmana who does not offend by body, word, or thought, and is controlled on these three points."
+		},
+		{
+			"id": "the-dhammapada-v1-s383",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "392. After a man has once understood the law as taught by the Well-awakened (Buddha), let him worship it carefully, as the Brahmana worships the sacrificial fire."
+		},
+		{
+			"id": "the-dhammapada-v1-s384",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "393. A man does not become a Brahmana by his platted hair, by his family, or by birth; in whom there is truth and righteousness, he is blessed, he is a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s385",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "394. What is the use of platted hair, O fool! what of the raiment of goat-skins? Within thee there is ravening, but the outside thou makest clean."
+		},
+		{
+			"id": "the-dhammapada-v1-s386",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "395. The man who wears dirty raiments, who is emaciated and covered with veins, who lives alone in the forest, and meditates, him I call indeed a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s387",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "396. I do not call a man a Brahmana because of his origin or of his mother. He is indeed arrogant, and he is wealthy: but the poor, who is free from all attachments, him I call indeed a Brahmana."
+		},
+		{
+			"id": "the-dhammapada-v1-s388",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "397. Him I call indeed a Brahmana who has cut all fetters, who never trembles, is independent and unshackled."
+		},
+		{
+			"id": "the-dhammapada-v1-s389",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "398. Him I call indeed a Brahmana who has cut the strap and the thong, the chain with all that pertains to it, who has burst the bar, and is awakened."
+		},
+		{
+			"id": "the-dhammapada-v1-s390",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "399. Him I call indeed a Brahmana who, though he has committed no offence, endures reproach, bonds, and stripes, who has endurance for his force, and strength for his army."
+		},
+		{
+			"id": "the-dhammapada-v1-s391",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "400. Him I call indeed a Brahmana who is free from anger, dutiful, virtuous, without appetite, who is subdued, and has received his last body."
+		},
+		{
+			"id": "the-dhammapada-v1-s392",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "401. Him I call indeed a Brahmana who does not cling to pleasures, like water on a lotus leaf, like a mustard seed on the point of a needle."
+		},
+		{
+			"id": "the-dhammapada-v1-s393",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "402. Him I call indeed a Brahmana who, even here, knows the end of his suffering, has put down his burden, and is unshackled."
+		},
+		{
+			"id": "the-dhammapada-v1-s394",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "403. Him I call indeed a Brahmana whose knowledge is deep, who possesses wisdom, who knows the right way and the wrong, and has attained the highest end."
+		},
+		{
+			"id": "the-dhammapada-v1-s395",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "404. Him I call indeed a Brahmana who keeps aloof both from laymen and from mendicants, who frequents no houses, and has but few desires."
+		},
+		{
+			"id": "the-dhammapada-v1-s396",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "405. Him I call indeed a Brahmana who finds no fault with other beings, whether feeble or strong, and does not kill nor cause slaughter."
+		},
+		{
+			"id": "the-dhammapada-v1-s397",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "406. Him I call indeed a Brahmana who is tolerant with the intolerant, mild with fault-finders, and free from passion among the passionate."
+		},
+		{
+			"id": "the-dhammapada-v1-s398",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "407. Him I call indeed a Brahmana from whom anger and hatred, pride and envy have dropt like a mustard seed from the point of a needle."
+		},
+		{
+			"id": "the-dhammapada-v1-s399",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "408. Him I call indeed a Brahmana who utters true speech, instructive and free from harshness, so that he offend no one."
+		},
+		{
+			"id": "the-dhammapada-v1-s400",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "409. Him I call indeed a Brahmana who takes nothing in the world that is not given him, be it long or short, small or large, good or bad."
+		},
+		{
+			"id": "the-dhammapada-v1-s401",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "410. Him I call indeed a Brahmana who fosters no desires for this world or for the next, has no inclinations, and is unshackled."
+		},
+		{
+			"id": "the-dhammapada-v1-s402",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "411. Him I call indeed a Brahmana who has no interests, and when he has understood (the truth), does not say How, how? and who has reached the depth of the Immortal."
+		},
+		{
+			"id": "the-dhammapada-v1-s403",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "412. Him I call indeed a Brahmana who in this world is above good and evil, above the bondage of both, free from grief from sin, and from impurity."
+		},
+		{
+			"id": "the-dhammapada-v1-s404",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "413. Him I call indeed a Brahmana who is bright like the moon, pure, serene, undisturbed, and in whom all gaiety is extinct."
+		},
+		{
+			"id": "the-dhammapada-v1-s405",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "414. Him I call indeed a Brahmana who has traversed this miry road, the impassable world and its vanity, who has gone through, and reached the other shore, is thoughtful, guileless, free from doubts, free from attachment, and content."
+		},
+		{
+			"id": "the-dhammapada-v1-s406",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "415. Him I call indeed a Brahmana who in this world, leaving all desires, travels about without a home, and in whom all concupiscence is extinct."
+		},
+		{
+			"id": "the-dhammapada-v1-s407",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "416. Him I call indeed a Brahmana who, leaving all longings, travels about without a home, and in whom all covetousness is extinct."
+		},
+		{
+			"id": "the-dhammapada-v1-s408",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "417. Him I call indeed a Brahmana who, after leaving all bondage to men, has risen above all bondage to the gods, and is free from all and every bondage."
+		},
+		{
+			"id": "the-dhammapada-v1-s409",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "418. Him I call indeed a Brahmana who has left what gives pleasure and what gives pain, who is cold, and free from all germs (of renewed life), the hero who has conquered all the worlds."
+		},
+		{
+			"id": "the-dhammapada-v1-s410",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "419. Him I call indeed a Brahmana who knows the destruction and the return of beings everywhere, who is free from bondage, welfaring (Sugata), and awakened (Buddha)."
+		},
+		{
+			"id": "the-dhammapada-v1-s411",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "420. Him I call indeed a Brahmana whose path the gods do not know, nor spirits (Gandharvas), nor men, whose passions are extinct, and who is an Arhat (venerable)."
+		},
+		{
+			"id": "the-dhammapada-v1-s412",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "421. Him I call indeed a Brahmana who calls nothing his own, whether it be before, behind, or between, who is poor, and free from the love of the world."
+		},
+		{
+			"id": "the-dhammapada-v1-s413",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "422. Him I call indeed a Brahmana, the manly, the noble, the hero, the great sage, the conqueror, the impassible, the accomplished, the awakened."
+		},
+		{
+			"id": "the-dhammapada-v1-s414",
+			"chapter": "Chapter XXVI. The Brahmana (Arhat)",
+			"page": null,
+			"text": "423. Him I call indeed a Brahmana who knows his former abodes, who sees heaven and hell, has reached the end of births, is perfect in knowledge, a sage, and whose perfections are all perfect."
+		}
+	],
+	"ideas": [
+		{
+			"id": "the-dhammapada-v1-1",
+			"block": 2,
+			"quote": "\"He abused me, he beat me, he defeated me, he robbed me,\"—in those who harbour such thoughts hatred will never cease.",
+			"hook": "hatred will never cease.",
+			"hookHi": "उसने मुझे गाली दी, मारा, हराया, लूटा। जो मन में ये बातें पाले रहते हैं उनका बैर कभी नहीं मिटता।",
+			"reveal": "Rehearsing the wrong again and again keeps hatred alive.",
+			"topic": "Resentment",
+			"prompt": "What habit keeps a past injury alive in the opening verses?",
+			"answer": "Rehearsing the wrong again and again keeps hatred alive."
+		},
+		{
+			"id": "the-dhammapada-v1-2",
+			"block": 32,
+			"quote": "As a fletcher makes straight his arrow, a wise man makes straight his trembling and unsteady thought, which is difficult to guard, difficult to hold back.",
+			"hook": "a wise man makes straight his trembling and unsteady thought, which is difficult to guard, difficult to hold back.",
+			"hookHi": "जैसे तीर बनाने वाला टेढ़ा तीर सीधा करता है, वैसे ही बुद्धिमान अपने चंचल विचारों को साधता है जिन्हें रोकना इतना कठिन है।",
+			"reveal": "An arrow maker straightens a shaft as a wise person steadies a thought.",
+			"topic": "Attention",
+			"prompt": "Which craft illustrates the work of steadying a wandering mind?",
+			"answer": "An arrow maker straightens a shaft as a wise person steadies a thought."
+		},
+		{
+			"id": "the-dhammapada-v1-3",
+			"block": 47,
+			"quote": "Death subdues a man who is gathering flowers, and whose mind is distracted, before he is satiated in his pleasures.",
+			"hook": "before he is satiated in his pleasures.",
+			"hookHi": "एक आदमी फूल चुन रहा है। मन भटका है और सुखों से जी भी नहीं भरा कि मौत उसे दबोच लेती है।",
+			"reveal": "He is gathering flowers, still hungry for pleasure.",
+			"topic": "Mortality",
+			"prompt": "What is the distracted man still doing when death catches him?",
+			"answer": "He is gathering flowers, still hungry for pleasure."
+		},
+		{
+			"id": "the-dhammapada-v1-4",
+			"block": 48,
+			"quote": "As the bee collects nectar and departs without injuring the flower, or its colour or scent, so let a sage dwell in his village.",
+			"hook": "so let a sage dwell in his village.",
+			"hookHi": "मधुमक्खी रस लेकर चली जाती है और फूल, उसका रंग और सुगंध सलामत रहते हैं। साधु भी गाँव में ऐसे ही रहे।",
+			"reveal": "It takes nourishment while leaving the flower’s color and scent intact.",
+			"topic": "Restraint",
+			"prompt": "What does the bee teach about living among other people?",
+			"answer": "It takes nourishment while leaving the flower’s color and scent intact."
+		},
+		{
+			"id": "the-dhammapada-v1-5",
+			"block": 79,
+			"quote": "As a solid rock is not shaken by the wind, wise people falter not amidst blame and praise.",
+			"hook": "wise people falter not amidst blame and praise.",
+			"hookHi": "जैसे हवा ठोस चट्टान को हिला नहीं पाती, वैसे ही निंदा और प्रशंसा में बुद्धिमान डगमगाते नहीं।",
+			"reveal": "Praise and blame can each unsettle a person.",
+			"topic": "Equanimity",
+			"prompt": "Which two opposite judgments test the steadiness of the rock?",
+			"answer": "Praise and blame can each unsettle a person."
+		},
+		{
+			"id": "the-dhammapada-v1-6",
+			"block": 100,
+			"quote": "If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.",
+			"hook": "he is the greatest of conquerors.",
+			"hookHi": "एक आदमी युद्ध में दस लाख लोगों को जीत ले और दूसरा ख़ुद को। सबसे बड़ा विजेता दूसरा है।",
+			"reveal": "Mastering oneself counts as the greater conquest.",
+			"topic": "Self-control",
+			"prompt": "What victory outweighs defeating a million people in battle?",
+			"answer": "Mastering oneself counts as the greater conquest."
+		},
+		{
+			"id": "the-dhammapada-v1-7",
+			"block": 118,
+			"quote": "Even by the falling of water-drops a water-pot is filled; the wise man becomes full of good, even if he gather it little by little.",
+			"hook": "the wise man becomes full of good, even if he gather it little by little.",
+			"hookHi": "बूँद बूँद से घड़ा भरता है। ऐसे ही थोड़ी थोड़ी भलाई जोड़कर बुद्धिमान अच्छाई से भर जाता है।",
+			"reveal": "Small acts accumulate until they fill a life as drops fill a pot.",
+			"topic": "Habit",
+			"prompt": "Why does the verse compare goodness to drops of water?",
+			"answer": "Small acts accumulate until they fill a life as drops fill a pot."
+		},
+		{
+			"id": "the-dhammapada-v1-8",
+			"block": 125,
+			"quote": "All men tremble at punishment, all men fear death; remember that you are like unto them, and do not kill, nor cause slaughter.",
+			"hook": "and do not kill, nor cause slaughter.",
+			"hookHi": "सज़ा से सब काँपते हैं, मौत से सब डरते हैं। याद रखो तुम भी उन्हीं जैसे हो। न मारो, न किसी से मरवाओ।",
+			"reveal": "Recognizing our common fear of punishment and death invites restraint.",
+			"topic": "Compassion",
+			"prompt": "What shared experience grounds the appeal against killing?",
+			"answer": "Recognizing our common fear of punishment and death invites restraint."
+		},
+		{
+			"id": "the-dhammapada-v1-9",
+			"block": 169,
+			"quote": "This world is dark, few only can see here; a few only go to heaven, like birds escaped from the net.",
+			"hook": "like birds escaped from the net.",
+			"hookHi": "संसार अँधेरा है, कम ही लोग देख पाते हैं। जाल से छूटे पक्षियों की तरह कुछ ही स्वर्ग पहुँचते हैं।",
+			"reveal": "A few birds break free of a net.",
+			"topic": "Freedom",
+			"prompt": "What image captures the rarity of escape in a dark world?",
+			"answer": "A few birds break free of a net."
+		},
+		{
+			"id": "the-dhammapada-v1-10",
+			"block": 209,
+			"quote": "From love comes grief, from love comes fear; he who is free from love knows neither grief nor fear.",
+			"hook": "he who is free from love knows neither grief nor fear.",
+			"hookHi": "प्रेम से शोक उपजता है, प्रेम से भय। जो प्रेम से मुक्त है उसे न शोक है न भय।",
+			"reveal": "The verse links attachment to grief and fear.",
+			"topic": "Attachment",
+			"prompt": "Which two costs does this verse associate with love?",
+			"answer": "The verse links attachment to grief and fear."
+		},
+		{
+			"id": "the-dhammapada-v1-11",
+			"block": 305,
+			"quote": "Like a well-guarded frontier fort, with defences within and without, so let a man guard himself.",
+			"hook": "so let a man guard himself.",
+			"hookHi": "सरहद पर बने उस क़िले की तरह अपनी रक्षा करो जिसका पहरा भीतर भी है और बाहर भी।",
+			"reveal": "Its defenses face inward as well as outward.",
+			"topic": "Vigilance",
+			"prompt": "Where does the frontier fortress need defenses?",
+			"answer": "Its defenses face inward as well as outward."
+		}
+	],
+	"review": {
+		"by": "Riffle AI editorial pass",
+		"hash": "5c45f8c97908512f364aae7c233a7d384c5b829ec78d4a07e93b3b8fcd4b8674"
+	}
+}

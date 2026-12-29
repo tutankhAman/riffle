@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
 import { connect } from "@riffle/db";
 import { loadCatalog } from "@riffle/db/prepared";
+import positions from "../../../catalog/continuations.json" with {
+	type: "json",
+};
 import { directoryRoutes } from "../src/directory";
 import { continuationPosition } from "../src/openings/continuation";
 
@@ -51,7 +54,7 @@ test("only the requested card gets the exact next text from its published editio
 				checked++;
 			}
 		}
-		expect(checked).toBe(720);
+		expect(checked).toBe(Object.keys(positions).length);
 	} finally {
 		await db.$client.close();
 	}

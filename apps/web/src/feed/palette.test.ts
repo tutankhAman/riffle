@@ -11,9 +11,15 @@ test("each published jacket has a current and legible reel palette", () => {
 		(path) => path.split("/")[1]!,
 	).sort();
 	expect(entries.map(([id]) => id).sort()).toEqual(books);
+	expect(new Set(entries.map(([id]) => coverPalette(id)?.accent)).size).toBe(
+		entries.length,
+	);
 	for (const [id, keys] of entries) {
 		expect(keys.covers).toMatch(/^art\/[a-f0-9]{64}\.jpg$/);
 		expect(keys.prints).toMatch(/^art\/[a-f0-9]{64}\.webp$/);
+		const thumbnail =
+			import.meta.dir + "/thumbs/" + keys.prints.slice("art/".length);
+		expect(Bun.file(thumbnail).size).toBeGreaterThan(0);
 		const colors = coverPalette(id)!;
 		const { shade, ink, muted, accent, dominant, darkInk } = colors;
 		expect(dominant).toMatch(/^#[a-f0-9]{6}$/);

@@ -313,3 +313,62 @@ test("rotation doesn't promote an avoided book over fresh ideas", () => {
 	const { picks } = rankPage(rows, { ...inactive, avoided: ["b"] }, now);
 	expect(picks.slice(0, 3).map((p) => p.id)).toEqual(["a-0", "a-1", "a-2"]);
 });
+
+test("a new feed explores unread books before resurfacing previous visits", () => {
+	const rows = [
+		...book("a", "Fiction").slice(0, 2),
+		...book("b", "Science").slice(0, 2),
+	];
+	const profile = { ...inactive, recent: ["a-0", "a-1"] };
+	expect(rankPage(rows, profile, now).picks.map((p) => p.id)).toEqual([
+		"b-0",
+		"b-1",
+		"a-0",
+		"a-1",
+	]);
+});
+
+test("a high interest book cannot monopolize the first page when two other favorites exist", () => {
+	const data = empty();
+	data.history.favorite = {
+		...history(now),
+		previews: Object.fromEntries(
+			Array.from({ length: 40 }, (_, i) => ["favorite-" + i, now]),
+		),
+	};
+	const { picks } = rankPage(
+		catalog.slice(0, 360),
+		{ ...inactive, data, likes: ["neighbor", "more"] },
+		now,
+	);
+	expect(
+		picks.filter((p) => p.id.startsWith("favorite-")).length,
+	).toBeLessThanOrEqual(6);
+});
+
+test("when a favorite ends, a reviewed connection leads discovery across genres", () => {
+	const source = "the-art-of-money-getting-v1-1";
+	const target = "how-to-live-on-24-hours-a-day-v1-3";
+	const rows = [
+		...book("unrelated", "Fiction").slice(0, 4),
+		{ ...book("money", "Business")[0]!, id: source },
+		{ ...book("time", "Personal growth")[0]!, id: target },
+	];
+	const { picks } = rankPage(
+		rows,
+		{ ...inactive, genres: ["Business"], likes: ["money"] },
+		now,
+		[source],
+	);
+	expect(picks[0]).toEqual({ id: target, pool: "related" });
+	expect(new Set(picks.map((p) => p.id)).size).toBe(5);
+});
+
+test("a title queue can skip a repeated topic and retains source order on ties", () => {
+	const [a, b, c] = book("title", "Fiction");
+	const previous = { ...book("prior", "Fiction")[0]!, topic: "title" };
+	const rows = [previous, a!, { ...b!, topic: "different" }, c!];
+	expect(
+		rankPage(rows, inactive, now, [previous.id]).picks.map((p) => p.id),
+	).toEqual([b!.id, a!.id, c!.id]);
+});

@@ -12,7 +12,8 @@ import {
 	X,
 } from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { prepareHook, probeHook } from "./hook";
+import { conserve } from "../feed/buffer";
+import { prepareHook, nextRecording } from "./hook";
 import { streamAudio } from "./stream";
 import { CardLanguageMenu } from "../feed/CardLanguage";
 import type { NarrationLocale } from "@riffle/core/languages";
@@ -27,6 +28,7 @@ const labels = {
 	failed: "Retry audio",
 };
 
+const ahead = nextRecording();
 const muteKey = "riffle:mute-hooks";
 let sessionMuted: boolean | undefined;
 function readMute() {
@@ -53,11 +55,13 @@ function readSpeed() {
 
 export function HookPlayer({
 	story,
+	nextId,
 	waiting,
 	locale,
 	speaker,
 }: {
 	story: Story;
+	nextId?: string | undefined;
 	locale: NarrationLocale;
 	waiting: boolean;
 	speaker: HTMLDivElement;
@@ -108,6 +112,14 @@ export function HookPlayer({
 		window.addEventListener("storage", sync);
 		return () => window.removeEventListener("storage", sync);
 	}, []);
+	useLayoutEffect(() => {
+		if (muted) ahead.clear();
+		const clearHidden = () => {
+			if (document.hidden) ahead.clear();
+		};
+		document.addEventListener("visibilitychange", clearHidden);
+		return () => document.removeEventListener("visibilitychange", clearHidden);
+	}, [muted]);
 	const url = "/v1/audio/" + encodeURIComponent(story.id) + "/" + locale;
 	return (
 		<div className="hook-player" ref={menu}>
@@ -167,6 +179,11 @@ export function HookPlayer({
 					<Recording
 						key={url}
 						url={url}
+						next={
+							nextId && (locale === "en" || locale === "hi")
+								? "/v1/audio/" + encodeURIComponent(nextId) + "/" + locale
+								: undefined
+						}
 						speed={speed}
 						speaker={speaker}
 						onListen={onListen}
@@ -179,11 +196,13 @@ export function HookPlayer({
 
 function Recording({
 	url,
+	next,
 	onListen,
 	speed,
 	speaker,
 }: {
 	url: string;
+	next: string | undefined;
 	onListen: () => void;
 	speed: number;
 	speaker: HTMLDivElement;
@@ -302,7 +321,7 @@ function Recording({
 		if (!automatic) playback.current?.start();
 		try {
 			if (!player.src) {
-				const cached = await probeHook(url, signal);
+				const cached = await ahead.take(url, signal);
 				signal.throwIfAborted();
 				const recording = cached ?? (await prepareHook(url, signal));
 				signal.throwIfAborted();
@@ -324,6 +343,14 @@ function Recording({
 		}
 	}
 	const playing = state === "playing";
+	useLayoutEffect(() => {
+		if (!playing || !next || conserve()) return;
+		const timer = window.setTimeout(() => {
+			if (!document.hidden && audio.current && !audio.current.paused)
+				ahead.warm(next);
+		}, 1800);
+		return () => window.clearTimeout(timer);
+	}, [playing, next]);
 	const Icon = playing ? Pause : state === "waiting" ? X : Headphones;
 	return (
 		<>

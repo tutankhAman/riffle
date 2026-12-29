@@ -1,10 +1,9 @@
+import { expect, test } from "bun:test";
 import { loadCatalog } from "@riffle/db/prepared";
-import { continuation, continuationPosition } from "./continuation";
 import positions from "../../../../catalog/continuations.json" with {
 	type: "json",
 };
-
-import { expect, test } from "bun:test";
+import { continuation, continuationPosition } from "./continuation";
 import { withSetup } from "./index";
 
 test("each seeded idea has its own opening in source order", async () => {
@@ -15,11 +14,14 @@ test("each seeded idea has its own opening in source order", async () => {
 			import.meta.dir + "/" + path,
 		).json()) as Record<string, string[]>;
 		for (const [edition, lines] of Object.entries(book)) {
-			expect(lines).toHaveLength(30);
+			expect(lines.length).toBeGreaterThan(0);
 			originals.set(edition, lines);
 		}
 	}
-	expect(originals.size).toBe(24);
+	const total = [...originals.values()].reduce(
+		(sum, lines) => sum + lines.length,
+		0,
+	);
 	const ids = new Set<string>();
 	const setups = new Set<string>();
 	for (const path of new Bun.Glob("*/*/edition.json").scanSync(root)) {
@@ -27,7 +29,7 @@ test("each seeded idea has its own opening in source order", async () => {
 			id: string;
 			ideas: { id: string }[];
 		};
-		expect(edition.ideas).toHaveLength(30);
+		expect(originals.get(edition.id)).toHaveLength(edition.ideas.length);
 		for (const [i, idea] of edition.ideas.entries()) {
 			expect(idea.id).toBe(edition.id + "-" + (i + 1));
 			const { setup } = withSetup(idea);
@@ -37,8 +39,8 @@ test("each seeded idea has its own opening in source order", async () => {
 			setups.add(setup.trim());
 		}
 	}
-	expect(ids.size).toBe(720);
-	expect(setups.size).toBe(720);
+	expect(ids.size).toBe(total);
+	expect(setups.size).toBe(total);
 });
 
 test("a new edition never inherits an older edition’s opening", () => {

@@ -19,7 +19,7 @@ import {
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { account, prepared } from "./account/port";
 import { coverUrl } from "./feed/covers";
-import { uniqueBooks, useResumeTarget } from "./library/Library";
+import { uniqueBooks, useResumeTarget } from "./library/targets";
 import { useSession } from "./library/session";
 import { openLink } from "./navigation";
 import { PreparedCover } from "./reader/PreparedCover";

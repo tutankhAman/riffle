@@ -1,3 +1,4 @@
+import { publishedAudio } from "../publishedAudio";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -21,12 +22,6 @@ import { currentData } from "../library/session";
 import { useDictation, withDictation } from "./useDictation";
 import { startSession } from "./voiceSession";
 import "./conversation.css";
-
-const tracks = import.meta.glob<string>("./questions/*.mp3", {
-	eager: true,
-	query: "?url",
-	import: "default",
-});
 
 type Props = {
 	story: PreparedStory;
@@ -64,10 +59,10 @@ export default function Conversation({
 	const panel = useRef<HTMLDialogElement>(null);
 	const player = useRef<HTMLAudioElement>(null);
 	const session = useRef<ReturnType<typeof startSession> | null>(null);
-	const recording =
-		tracks[
-			"./questions/" + (detail ? "detail" : story.id) + "-" + language + ".mp3"
-		];
+	const recording = publishedAudio(
+		"questions",
+		(detail ? "detail" : story.id) + "-" + language + ".mp3",
+	);
 	const active = call === "connecting" || call === "live";
 	const voice = useDictation(
 		!active,
