@@ -1,7 +1,5 @@
 # On-demand narration
 
-[Discover hook](visuals/streaming/hook.png) · [Highlighted original](visuals/streaming/reading.png) · [Audiobook player](visuals/streaming/book.png)
-
 The speaker above the text toggles automatic narration across cards on this device. Use **Card settings** (•••) for language and playback speed. Language applies to card text and speech. Recall dictation detects the spoken language automatically. Changing speed uses local playback and keeps the same recording. English cards join the opening and hook into one request. Hindi cards use the complete localized passage.
 
 Sarvam uses the book genre to select a consistent narrator for Discover cards, including private imports. The [voice table](../packages/ai/src/speech.ts) selects genre-specific performances for English, Hindi and other languages. General and unknown genres and comparison clips retain the original narrator. Deepgram development voices are unchanged.

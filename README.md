@@ -1,4 +1,4 @@
-![Riffle — Doomscrolling, but rather productive](docs/visuals/readme-banner.png)
+# Riffle
 
 Built for the **Read More Books** track at the **Sarvam Year-End Hackathon**.
 
@@ -59,7 +59,7 @@ bun install --frozen-lockfile
 bun run local
 ```
 
-Open [127.0.0.1:4176](http://127.0.0.1:4176). The launcher starts PostgreSQL 18, runs migrations, loads the catalog and builds the reader. The catalog and bundled recordings work without API keys.
+Open [127.0.0.1:4176](http://127.0.0.1:4176). The first install downloads the [verified catalog](docs/catalog.md#catalog-files) from R2. Later runs reuse the local cache. The launcher starts PostgreSQL 18, runs migrations, loads the catalog and builds the reader. The catalog and bundled recordings work without API keys.
 
 Press Ctrl+C to stop the app. Run `docker stop riffle-reader` to stop PostgreSQL. The next launch reuses the Docker volume and the credentials in `.riffle/reader.env`.
 

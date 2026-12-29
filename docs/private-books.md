@@ -1,8 +1,6 @@
 # Private books
 
-Open [Private books](http://127.0.0.1:4280/imports) from Library after starting `bash scripts/rehearse.sh`. Sign in or create an account. Confirm that you can import the book. Select a UTF-8 TXT, digital PDF, scanned PDF or EPUB up to 16 MiB. Locked files and malformed input may fail. Choose **Read with Riffle** to save the book to Library and start card creation after extraction, or **Just read** to save it without cards. OCR finishes automatically. You can leave the page once the book appears in Library. There is no book-count limit.
-
-[Phone shelf](visuals/imports/private-shelf.png) · [Desktop](visuals/imports/desktop.png) · [Reader](visuals/imports/private-reader.png) · [Highlight during playback](visuals/imports/playing.png)
+Open [Private books](http://127.0.0.1:4176/imports) from Library after starting `bun run local --imports`. Sign in or create an account. Confirm that you can import the book. Select a UTF-8 TXT, digital PDF, scanned PDF or EPUB up to 16 MiB. Locked files and malformed input may fail. Choose **Read with Riffle** to save the book to Library and start card creation after extraction, or **Just read** to save it without cards. OCR finishes automatically. You can leave the page once the book appears in Library. There is no book-count limit.
 
 ## Covers and cards
 

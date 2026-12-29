@@ -27,3 +27,6 @@ playwright-report/
 /deploy/catalog/.wrangler/
 
 /.catalog-cache*
+
+# Local documentation captures
+/docs/visuals/

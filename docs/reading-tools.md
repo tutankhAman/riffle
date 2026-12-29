@@ -21,15 +21,11 @@ Only a new Riffle signup queues the tour in that browser. Signing in, finishing 
 
 Add `?preview=reader` to the book URL to replay the tour without changing the account’s tour status. For example, open `/volume/pride-and-prejudice-v1-1/0?preview=reader` and refresh to restart. Remove the query to return to ordinary reading.
 
-[Phone](visuals/reader-tour/phone.png) · [Reading controls](visuals/reader-tour/controls.png) · [Midnight with large text](visuals/reader-tour/midnight.png)
-
 ### Notes by book
 
 Select a phrase in one paragraph and choose **Add note**. The quotation appears above your own words. On translated pages, the note keeps the selected translation and links back to the original paragraph. On a phone, choose the reading language in **Aa**.
 
 In **Library → Your collection → Notes**, choose a book cover to see its notes. Edit your comment, remove it or use **Open passage** to return to the book. For older notes, Riffle tries to recover the quotation from the same edition when you open the notes.
-
-[Writing a note](visuals/notes/add-note.png) · [Saved notes](visuals/notes/book-notes.png) · [Translation](visuals/notes/compare.png) · [Language menu](visuals/notes/languages.png)
 
 ### Sample coverage
 
@@ -93,8 +89,6 @@ For the existing services, see [narration](narration.md), [recall](recall.md), [
 ## Ask Pico
 
 Open a full book and tap the orange tabby above the bottom-right page controls. A greeting appears on entry and every three minutes of uninterrupted reading. Tap the greeting to open chat or the × to hide reminders for this visit. It fades after 7.5 seconds. These prompts run on the device without microphone access or provider calls. If the reading controls are hidden, tap the middle of the page first. Select a phrase in one paragraph before opening Pico to ask about those words. Otherwise the conversation starts at the first visible paragraph. Opening the pane pauses narration. Closing it discards the chat and stops the microphone.
-
-[Reader](visuals/pico/reader.png) · [Phone](visuals/pico/chat.png) · [Desktop](visuals/pico/desktop.png) · [Tamil](visuals/pico/tamil.png) · [Live voice transcript](visuals/pico/transcript.png)
 
 - Select **Text** and type a question or choose a suggestion. The Reading and Discover language setting applies to cards, narration, the reader and Pico. An in-book change updates narration and sets the language for the next chat. The dropdown in Pico overrides it for that conversation only. Text streams from Sarvam 105B. Tap a source below a reply to return to that paragraph. Check interpretations against the original text.
 - Select **Voice**, read the microphone disclosure and choose **Start talking**. Both speakers appear in the conversation as transcripts arrive. **End conversation** keeps the chat open. Moving away from the page stops the call.
@@ -180,5 +174,3 @@ The [preview publisher](../apps/worker/src/publish/preview.ts) stores a job refe
 
 - Run `bun run verify`, `bun run e2e` and `bash scripts/test-database.sh`. The database script uses a disposable PostgreSQL instance. For `bun run catalog:e2e`, use an isolated database ending in `_test`, apply migrations, seed fixtures and load the catalog with `bun run db:catalog`. Set `CI=true` and omit paid keys.
 - The [reading tests](../apps/web/catalog/reading-tools.spec.ts) exercise the ten prepared languages, source return, account deletion, and delayed reflection. [Voice tests](../apps/web/catalog/conversation.spec.ts) simulate the signed connection and use a synthetic microphone. The [API tests](../apps/api/catalog/reading-tools.test.ts) exercise real PostgreSQL sessions and Cowork requests. These simulations do not prove that an external workspace is configured.
-- Live sample checks used a public Austen paragraph and the published preview audio. Translate returned Hindi and served a repeat from cache. Dictate returned editable Hindi from an MP4 and Saaras returned English from a WebM. The responses used `Cache-Control: no-store`. All 104 MP3 assets decoded. Phone-sized Chromium and WebKit checks exercised translation playback, pause, resume and return to the source in all ten Indian languages. No private book or real reader recording was needed.
-- Verify a published Voice Agent and a real Cowork run separately before claiming them in a submission. Test the anonymous hosted link and the signed-in route on physical devices. Keep the project’s live credentials and any user content out of recordings.

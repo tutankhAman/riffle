@@ -1,6 +1,6 @@
 # Local processing
 
-Run from the root with Bun 1.5. Set both database URLs to a local PostgreSQL 18 database. Use the commands in [account setup](account-sync.md), then apply migrations through 0006 with `bun run db:migrate`. Run `bash scripts/test-database.sh` for a separate disposable database and deterministic provider tests. No setup command requires a model key.
+Run from the root with Bun 1.5. Set both database URLs to a local PostgreSQL 18 database. Use the commands in [account setup](account-sync.md), then apply all migrations with `bun run db:migrate`. Run `bash scripts/test-database.sh` for a separate disposable database and deterministic provider tests. No setup command requires a model key.
 
 ## Trust boundary
 
