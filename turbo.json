@@ -1,6 +1,6 @@
 {
 	"$schema": "https://turbo.build/schema.json",
-	"globalDependencies": ["tsconfig.json"],
+	"globalDependencies": ["tsconfig.json", "catalog.lock.json"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
@@ -12,8 +12,7 @@
 		},
 		"lint": {},
 		"test": {
-			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/catalog/**/edition.json"]
+			"dependsOn": ["^build"]
 		}
 	}
 }
