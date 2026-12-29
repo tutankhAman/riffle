@@ -24,3 +24,4 @@ playwright-report/
 /apps/web/src/recall/questions/*.mp3
 /apps/web/src/notes/recordings/*.mp3
 /apps/web/src/reader/previews/*.mp3
+/deploy/catalog/.wrangler/
