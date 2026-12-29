@@ -14,6 +14,7 @@ test("offline sync repairs missing indexes and refuses corrupt releases without 
 		for (const file of [
 			"catalog.lock.json",
 			"scripts/catalog-sync.ts",
+			"scripts/download-release.ts",
 			archive,
 		])
 			await copyFile(join(root, file), join(cwd, file));
