@@ -317,6 +317,25 @@ test("weekly suggestions default on, disclose only aggregates, and reject mismat
 	expect((await take()).job).toBeTruthy();
 });
 
+test("weekly opt-out survives a reload and can be reversed", async () => {
+	process.env.RIFFLE_COWORK_SECRET = secret;
+	const a = await reader();
+	const disable = { ...enable, enabled: false };
+	await call(week, disable, a.headers);
+	const [row] = await db
+		.select()
+		.from(tables.weeklyChoices)
+		.where(eq(tables.weeklyChoices.userId, a.userId));
+	expect(row?.nextAt).toBeNull();
+	expect((await (await call(week, undefined, a.headers)).json()).enabled).toBe(
+		false,
+	);
+	expect((await (await call(week, enable, a.headers)).json()).enabled).toBe(
+		true,
+	);
+	await call(week, disable, a.headers);
+});
+
 test("expired jobs and suggestions for a cleared history cannot change Stats", async () => {
 	process.env.RIFFLE_COWORK_SECRET = secret;
 	const a = await reader();

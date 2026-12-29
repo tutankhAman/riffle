@@ -61,7 +61,7 @@ export default defineConfig({
 					// Share crawlers need the full URL after Vite fingerprints the banner.
 					return html.replace(
 						/(<meta (?:property="og:image"|name="twitter:image") content=")/g,
-						"$1https://riffle-gamma.vercel.app",
+						"$1https://riffle.aamn.dev",
 					);
 				},
 			},

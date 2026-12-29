@@ -82,6 +82,16 @@
 	}
 }
 @container (max-width: 310px) {
+	.journal-header.friends-row {
+		gap: 4px;
+		flex-wrap: wrap;
+	}
+	.journal-header .friends-primary {
+		padding-inline: 10px;
+	}
+	.journal-header > div {
+		gap: 5px;
+	}
 	.journal-nav a span:first-child {
 		display: none;
 	}

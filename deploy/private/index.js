@@ -1,4 +1,4 @@
-const origin = "https://riffle-gamma.vercel.app";
+const origin = "https://riffle.aamn.dev";
 const uuid = /^[a-f0-9-]{36}$/;
 const ok = () => new Response(null, { status: 204 });
 async function cleanup(bucket, prefix) {

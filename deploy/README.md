@@ -10,6 +10,13 @@ Set SARVAM_API_KEY and GATEWAY_KEY as sensitive Vercel production variables. Wra
 
 Private originals and private recordings use a book-specific R2 prefix. Deleting a book or account queues removal of that prefix. The shelf retries pending cleanup dispatch. Temporary upload parts expire through a delayed queue message after one hour. Check Worker errors and queue retries after a deployment. Submitted material remains subject to the provider’s own retention policy.
 
+## Reader upgrade checks
+
+1. Run `bash scripts/test-database.sh`. It tests four schema histories twice and restores a pre-upgrade backup on disposable Postgres. Before promotion, repeat on a private Neon branch created from the current production database and retain a recovery point.
+2. Apply migrations through 0019. Migration 0019 repairs older installations that skipped the auto_cards or nullable next_at changes. Keep the existing journal entries and timestamps intact. Verify OCR drafts, weekly opt-outs and existing Friends before releasing. Leave the published catalog intact during this schema update.
+3. Deploy the private Worker first. Check a controlled queued import reaches the canonical callback directly, retries pending work and completes once. Promote the reader redirect only after this passes. Verify a legacy browser link retains its path and query. API and authentication paths must bypass the redirect.
+4. Run `cd apps/web && bun run e2e -c published.config.ts` for a read-only check of the live directory, search and Book Mode boundaries. Check the reported totals against the intended catalog release.
+
 ## Release an update
 
 Use the pinned Bun and Node 22.13+ from the repository root. Run `bun install --frozen-lockfile`, `bun run check:types` and `bash scripts/build-vercel.sh`. Merge tested changes to main. For manual staging with production settings, link the repository root to the existing riffle project and run `bunx vercel deploy --prod --skip-domain`. Check the staged deployment before using `bunx vercel promote` with its URL.

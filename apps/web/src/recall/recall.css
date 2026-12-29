@@ -120,8 +120,11 @@
 .recall-body [role="alert"] {
 	color: var(--rust);
 }
+.recall-actions {
+	flex-wrap: wrap;
+}
 .recall-actions .pill {
-	padding-inline: clamp(0.75rem, 5cqi, 2rem);
+	padding-inline: clamp(0.65rem, 3cqi, 1.25rem);
 }
 .recall-feedback .primary,
 .recall-submit {

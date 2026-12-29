@@ -4,7 +4,9 @@
 
 Riffle is a web reader for discovering books through short, swipeable cards. Each card introduces an idea, links to the exact passage it came from and lets you continue reading the full book.
 
-The catalog covers **24 public-domain classics across eight genres**. Each book has 30 cards, for a total of **720 ideas** with English and Hindi introductions.
+The [published directory](https://riffle.aamn.dev/v1/directory) lists the current books and ideas across eight genres. Each book has its own set of cards with English and Hindi introductions.
+
+Try [Chapter 1 of _Pride and Prejudice_](https://riffle.aamn.dev/volume/pride-and-prejudice-v1-1/0). Select the first paragraph, choose **Translate**, then listen in Hindi. [Open the matching idea](https://riffle.aamn.dev/idea/pride-and-prejudice-v1-1) to return to its source.
 
 ## Suggested walkthrough
 
@@ -67,18 +69,23 @@ Press Ctrl+C to stop the app. Run `docker stop riffle-reader` to stop PostgreSQL
 
 ## Architecture
 
-The local Bun process serves the built React app and the API on the same origin. Catalog preparation runs separately. Browsing published cards requires no background worker or model calls.
+[riffle.aamn.dev](https://riffle.aamn.dev/) serves the React app and its API on one origin through Vercel. Local builds can serve both from Bun. Catalog preparation happens separately, so browsing published cards needs no model call.
 
 ```mermaid
-flowchart TD
-    Web["React + Vite"] <-->|HTTP| API["Bun + Elysia API"]
-    Web <--> Local["Browser storage"]
-    API <-->|Drizzle ORM| DB[("PostgreSQL 18")]
-    Worker["Catalog worker"] -->|Publish editions and cards| DB
-    API -->|Sessions| Auth["Better Auth"]
-    Auth --> DB
-    Worker -->|Card generation, audio and embeddings| Sarvam
-    API -->|Translation, Pico, recall and document processing| Sarvam
+flowchart LR
+    Web["React reader"] <--> Local["IndexedDB and local preferences"]
+    Web <-->|Same origin| API["Vercel · Bun and Elysia"]
+    Web -->|Published media| Media["Public Cloudflare Worker"]
+    Media --> Public[("R2 · published assets")]
+    API --> Auth["Better Auth"]
+    Auth --> DB[("Neon · PostgreSQL 18")]
+    API <-->|Drizzle| DB
+    Catalog["Catalog worker"] -->|Publish editions and cards| DB
+    API -->|Authenticated requests| Private["Private Cloudflare Worker"]
+    Private <--> Store[("R2 · private files and recordings")]
+    Private -->|Import job IDs| Queue["Cloudflare Queue"]
+    Queue -->|Worker callback on riffle.aamn.dev| API
+    API -->|Translation, narration, Pico, recall and OCR| Sarvam["Sarvam"]
 ```
 
 | Component                   | Responsibility                                                                                  |
@@ -91,28 +98,35 @@ flowchart TD
 
 ## Data flow
 
-The browser requests cards in pages. Opening the full reader fetches a section of the selected edition, so the initial feed response can omit the book text.
+The browser can load the directory while checking the session. It prefetches the next page based on swipe speed and network conditions. Opening a passage loads only the requested section of the book.
 
 ```mermaid
 sequenceDiagram
     participant Web as Browser
-    participant API as Bun API
-    participant DB as PostgreSQL
-    Web->>API: POST /v1/feed
-    API->>DB: Load eligible ideas and feed session
-    DB-->>API: Candidates and session state
-    API->>API: Rank ideas against reader preferences
-    API-->>Web: Cards and next cursor
+    participant API as Riffle API
+    participant DB as Neon
+    par Public metadata
+        Web->>API: GET /v1/directory
+        API-->>Web: Editions, idea references and catalog revision
+    and Identity
+        Web->>API: Check session
+        API-->>Web: Guest or signed-in reader
+    end
+    Web->>API: POST /v1/feed with preferences or cursor
+    API->>DB: Read session and catalog revision
+    opt Candidate cache missing or revision changed
+        API->>DB: Load eligible candidates
+    end
+    API->>API: Rank or replay a saved page
+    API->>DB: Check publication rights and load selected cards
+    API-->>Web: Up to 15 cards and next cursor
     Web->>API: GET /v1/editions/:id/volume
-    API->>DB: Check access and fetch source segments
-    DB-->>API: Text and chapter metadata
-    API-->>Web: Requested section of the book
+    API-->>Web: Text and chapter metadata
     alt Signed in
-        Web->>API: POST /v1/me/events
-        API->>DB: Save reading progress
-        API-->>Web: Updated reader state
+        Web->>API: Sync pending reading events
+        API->>DB: Apply events and update progress
     else Guest
-        Web->>Web: Save progress locally
+        Web->>Web: Keep progress on this device
     end
 ```
 
@@ -120,7 +134,31 @@ sequenceDiagram
 
 Each [edition](docs/catalog.md) contains ordered text blocks, chapter information and card references. Each quote must match exactly once in its block. The block reference and character offsets locate the passage even when font size or screen width changes.
 
-`POST /v1/feed` returns up to 15 cards and a cursor. The [ranking algorithm](packages/core/src/ranking.ts) balances books in progress, preferred genres, related topics, unfamiliar books and due reviews. It avoids repeating an idea within a session, even if the reader changes languages. The API rechecks publication rights when serving a saved page.
+### How recommendations work
+
+[Discover](apps/api/src/feed.ts) builds a page at a time. The [ranker](packages/core/src/ranking.ts) uses reading activity, likes, saves, skips and chosen genres. Displaying a recommendation alone does not count as reading.
+
+```mermaid
+flowchart TD
+    Request["Request a page"] --> Replay{"Already selected?"}
+    Replay -->|Yes| Check["Recheck publication rights"]
+    Replay -->|No| Filter["Exclude ideas already delivered in this session"]
+    Filter --> Mode{"Book Mode?"}
+    Mode -->|Yes| Order["Take the next ideas in edition order"]
+    Mode -->|No| Signals["Combine reader signals with eligible public ideas"]
+    Signals --> Tier["Use fresh ideas first, then less preferred ideas, then revisits"]
+    Tier --> Pools["Group by due review, active book, preferred genre, related or unfamiliar"]
+    Pools --> Rotate["Balance available groups and rotate books when possible"]
+    Rotate --> Page["Save up to 15 selections, balances and the next cursor"]
+    Order --> Page
+    Page --> Check
+    Check --> Show["Return available cards"]
+    Show -->|Reading, saves and skips| Signals
+```
+
+With no active books, the target mix is 80% preferred, 10% related and 10% unfamiliar. Once a reader has active books, the targets shift to 50% active, 25% preferred, 10% related, 10% unfamiliar and 5% due reviews. Empty groups redistribute their share. Balances carry across pages, so a single page can differ from those targets.
+
+[For You](apps/web/src/for-you/plan.ts) builds a weekly plan separately. It checks suggested slots against eligible reviews, bookmarks and related passages, then fills open slots with available reading. A short caption explains why a book was suggested.
 
 ### Progress and recall
 

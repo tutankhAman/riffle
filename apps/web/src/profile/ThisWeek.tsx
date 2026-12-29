@@ -71,7 +71,7 @@ export function Review({ story, close }: { story: Story; close: () => void }) {
 				<X />
 			</button>
 			{state === "ready" ? (
-				<Recall active story={story} />
+				<Recall active story={story} later={close} />
 			) : (
 				<p role="status">
 					{state === "loading"

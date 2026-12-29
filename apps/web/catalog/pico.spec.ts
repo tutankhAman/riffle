@@ -720,3 +720,26 @@ test("the Scholar pill reopens from an interrupted exit and releases modal focus
 	await page.keyboard.press("Escape");
 	await expect(dialog).toHaveCount(0);
 });
+
+test("a denied microphone returns to the existing text draft", async ({
+	page,
+}) => {
+	await page.addInitScript(() =>
+		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+			value: async () => {
+				throw new DOMException("Permission denied", "NotAllowedError");
+			},
+		}),
+	);
+	await page.goto(path);
+	await button(page, "Ask Pico").click();
+	await button(page, "Text").click();
+	const draft = page.getByLabel("Message Pico");
+	await draft.fill("Why does the family care?");
+	await button(page, "Voice").click();
+	await button(page, "Start talking").click();
+	await expect(draft).toHaveValue("Why does the family care?", {
+		timeout: 4500,
+	});
+	await expect(button(page, "Send message")).toBeEnabled();
+});

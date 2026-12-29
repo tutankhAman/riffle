@@ -18,7 +18,11 @@ import { initialize } from "./library/session";
 import { App } from "./App";
 // Route transitions restore either a paragraph anchor or the saved page offset.
 upgradeBookmark();
-if (import.meta.env.PROD && import.meta.env.VITE_RIFFLE_CLOUD === "true") {
+if (
+	import.meta.env.PROD &&
+	import.meta.env.VITE_RIFFLE_CLOUD === "true" &&
+	!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+) {
 	inject({
 		beforeSend(event) {
 			// Keep reading paths and intents, excluding auth callbacks and tokens.
@@ -56,7 +60,12 @@ async function start() {
 				return module.PreparedFeed;
 			})
 		: undefined;
-	const ready = Promise.all([initialize(), catalog]);
+	// The bundled sample reader must still open after the browser goes offline.
+	const ready = Promise.all([
+		initialize(),
+		catalog,
+		prepared ? undefined : import("./reader/Reader"),
+	]);
 	const identity = (async () => {
 		if (!live) return;
 		const opening = await window.riffleOpening;
@@ -93,10 +102,12 @@ async function start() {
 	}
 	if (account?.owner) {
 		// Warm offline controls without delaying the first card.
-		void Promise.allSettled([
+		const offline = Promise.allSettled([
+			import("./profile/Profile"),
 			import("./account/Account"),
 			import("./reader/Preferences"),
 		]);
+		if (!prepared) await offline;
 	}
 	view.render(
 		<AppBoundary>

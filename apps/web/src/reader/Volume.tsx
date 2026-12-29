@@ -374,7 +374,7 @@ function Pages({
 		const at = firstPosition(el);
 		if (at) {
 			remember(at);
-			moved();
+			moved(!playing || paused);
 		}
 		check();
 		if (
@@ -396,7 +396,7 @@ function Pages({
 			);
 		}
 	}
-	function captureScroll() {
+	function captureScroll(savePosition = false) {
 		if (!text.current || paged) return;
 		if (!scrollIntent.current) {
 			scrollAnchor.current = text.current.scrollTop;
@@ -417,7 +417,7 @@ function Pages({
 		const at = firstPosition(text.current);
 		if (at) {
 			remember(at);
-			moved();
+			moved(savePosition);
 			if (playing) detach(true);
 		}
 	}
@@ -467,7 +467,7 @@ function Pages({
 							: el.scrollTop +
 								(e.key === "ArrowDown" ? 1 : -1) * prefs.size * prefs.line * 2;
 			// The reader can close before the browser dispatches the scroll event.
-			captureScroll();
+			captureScroll(true);
 			check();
 			return;
 		}

@@ -15,7 +15,7 @@
 		"local": "bash scripts/local.sh",
 		"dev": "bun --cwd apps/web run dev",
 		"build": "turbo run build",
-		"verify": "biome format . && bun run check:types && turbo run lint check test build && bun test deploy/media/index.test.js",
+		"verify": "biome format . && bun run check:types && turbo run lint check test build && bun test deploy/media/index.test.js deploy/private/index.test.js",
 		"e2e": "bun --cwd apps/web run e2e",
 		"db:migrate": "bun packages/db/src/manage.ts migrate",
 		"db:seed": "bun packages/db/src/manage.ts seed",

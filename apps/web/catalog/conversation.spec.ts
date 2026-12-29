@@ -153,7 +153,7 @@ test("unattributed audio followed by a disconnect remains practice, including on
 		await socket.close();
 		await expect(page.getByText(/This won’t count/)).toBeVisible();
 		await button(page, "Close conversation").click();
-		await button(page, "Skip").click();
+		await button(page, "End practice").click();
 		await expect(
 			page.getByText("Practice · No attempt recorded."),
 		).toBeVisible();

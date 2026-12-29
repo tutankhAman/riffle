@@ -451,7 +451,11 @@ function Chat({
 			done: (reason) => {
 				session.current = null;
 				showPreview("");
-				stage("ready");
+				stage((current) =>
+					current === "connecting" && reason && features.text
+						? "idle"
+						: "ready",
+				);
 				speak(false);
 				reply(false);
 				notify(reason || "Call ended.");

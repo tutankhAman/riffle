@@ -205,12 +205,38 @@ export type Selection = {
 	retry: () => void;
 	restart: () => void;
 };
-function Failure({ retry }: { retry: () => void }) {
+function Failure({
+	retry,
+	discover = false,
+}: {
+	retry: () => void;
+	discover?: boolean;
+}) {
+	const sample =
+		discover &&
+		Array.from(directory.values()).find(
+			(story) =>
+				story.access === "complete" &&
+				available(story) &&
+				!currentData().history[story.bookId],
+		);
 	return (
 		<Recovery
 			standalone
 			title="Reading paused"
-			message="We couldn’t load this selection. Check your connection or choose a book from your library."
+			message={
+				sample
+					? "Discover is unavailable. You can still read a sample or open your library."
+					: "We couldn’t load this selection. Try again or choose a book from your library."
+			}
+			{...(sample
+				? {
+						secondary: {
+							href: "/volume/" + sample.id + "/0",
+							label: "Read a sample",
+						},
+					}
+				: {})}
 			retry={{ label: "Try again", run: retry }}
 			destination={{ href: "/library", label: "My library" }}
 		/>
@@ -428,8 +454,9 @@ export function PreparedFeed({
 	);
 	if (requested && !available(requested)) return <Unavailable />;
 	if (discovery && (!stories.length || missing)) {
-		if (status === "error") return <Failure retry={retry} />;
-		if (status === "ready" && !missing) return <Failure retry={restart} />;
+		if (status === "error") return <Failure discover retry={retry} />;
+		if (status === "ready" && !missing)
+			return <Failure discover retry={restart} />;
 		return <AppLoader />;
 	}
 	const selection = {

@@ -18,7 +18,7 @@ import { openLink } from "../navigation";
 import { Review, useReadingDate, useWeeklyChoice } from "../profile/ThisWeek";
 import { duration } from "../profile/calendar";
 import { marks } from "../profile/marks";
-import { readingPlan, estimate, type Reading } from "./plan";
+import { readingPlan, estimate, readingReason, type Reading } from "./plan";
 import cowork from "./cowork.svg";
 import "./for-you.css";
 
@@ -93,17 +93,14 @@ function ReadingLink({
 					{story.author} · {description}
 				</p>
 				<p>
-					{bookmark
-						? "Pick up where you left off."
-						: (story.hook &&
-								(isPrepared(story) ? "“" + story.hook + "”" : story.hook)) ||
-							(data.saved.includes(story.id)
-								? "From your saved ideas."
-								: kind === "related"
-									? "A connection to a passage you finished."
-									: isPrepared(story)
-										? displayGenre(story.genre)
-										: story.genre)}
+					{readingReason(item, data) ??
+						(story.hook
+							? isPrepared(story)
+								? "“" + story.hook + "”"
+								: story.hook
+							: isPrepared(story)
+								? displayGenre(story.genre)
+								: story.genre)}
 				</p>
 			</div>
 			<div className="fy-actions">

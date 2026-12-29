@@ -190,9 +190,8 @@ test("book details follow the active story when there is room", async ({
 	await page.goto("/discover/crow");
 	const details = page.locator('[data-active="true"] .book-details');
 	const row = page.locator('[data-active="true"] .copy .book');
-	await expect(details).toHaveCount(1);
 	if (testInfo.project.name === "phone") {
-		await expect(details).toBeHidden();
+		await expect(details).toHaveCount(0);
 		await expect(row).toBeVisible();
 		return;
 	}
@@ -316,6 +315,7 @@ test("Discover switches both panels and sidebar without changing stories", async
 	// The card ends above the viewport to expose the next story. Its
 	// side panels must travel through that gap before they are clipped.
 	for (const panel of [left, right]) {
+		await expect(panel).toBeVisible();
 		expect(
 			await panel.evaluate(
 				(el) =>

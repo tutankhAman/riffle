@@ -128,6 +128,19 @@
 	padding: 8px 0;
 	min-width: 0;
 }
+.upload-book:has(.upload-progress) .import-consent button {
+	display: none;
+}
+.upload-progress {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.upload-progress p {
+	margin: 0;
+}
 .import-consent label {
 	display: flex;
 	text-align: left;

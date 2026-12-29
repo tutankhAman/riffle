@@ -901,3 +901,16 @@ test("automatic OCR preserves digital pages, resumes a partial batch and saves u
 		});
 	}
 });
+
+test("the integrated site's GET fallback cannot intercept account sessions", async () => {
+	const integrated = createApp(
+		db,
+		origin,
+		crypto.randomUUID() + crypto.randomUUID(),
+	).get("/*", ({ status }) => status(404, { error: "missing" }));
+	const response = await integrated.handle(
+		new Request(origin + "/api/auth/get-session"),
+	);
+	expect(response.status).toBe(200);
+	expect(await response.json()).toBeNull();
+});

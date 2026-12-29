@@ -102,7 +102,8 @@ export function ChooseBook({
 			) : (
 				<fieldset className="import-consent" disabled={busy}>
 					<p>
-						By adding this book, you confirm you have permission to import it.
+						Riffle stores the original file and extracted text privately in your
+						account. Only import books you have permission to use.
 					</p>
 					{cloud && /\.pdf$/i.test(file.name) && (
 						<p>

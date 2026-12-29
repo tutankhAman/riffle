@@ -90,8 +90,8 @@ test("skipping a reflection sends nothing", async ({ page }) => {
 	});
 	await openReview(page);
 	await page.getByLabel("Your answer").fill("Unsent draft");
-	await page.getByRole("button", { name: "Skip", exact: true }).click();
-	await expect(page.getByRole("heading", { name: "Skipped" })).toBeVisible();
+	await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+	await expect(page.getByRole("heading", { name: "Dismissed" })).toBeVisible();
 	expect(requests).toBe(0);
 });
 for (const outcome of ["partial", "offline"]) {
@@ -331,4 +331,22 @@ test("local captions follow the draft and are replaced by one Saaras transcript"
 	expect(
 		await page.evaluate(() => sessionStorage.getItem("local-stopped")),
 	).toBe("yes");
+});
+
+test("Later keeps the question due for a future visit without submitting", async ({
+	page,
+}) => {
+	let posts = 0;
+	page.on("request", (r) => {
+		if (r.url().endsWith("/v1/recall")) posts++;
+	});
+	await openReview(page);
+	await page
+		.getByRole("button", { name: "Later", exact: true })
+		.click({ timeout: 3000 });
+	await expect(page.getByLabel("Your answer")).toHaveCount(0);
+	await page.goto("/discover/" + idea);
+	await page.clock.runFor(1600);
+	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
+	expect(posts).toBe(0);
 });

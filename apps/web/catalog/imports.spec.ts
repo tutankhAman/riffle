@@ -3,7 +3,7 @@ test.skip(
 	process.env.RIFFLE_TEST_IMPORTS !== "true",
 	"Use the isolated rehearsal stack.",
 );
-test("import private books, review scans, recover and delete", async ({
+test("import private books, read scans, recover and delete", async ({
 	page,
 	baseURL,
 }, info) => {
@@ -22,6 +22,9 @@ test("import private books, review scans, recover and delete", async ({
 	await button("Create account").click();
 	try {
 		await page.getByRole("button", { name: "Skip", exact: true }).click();
+		await expect(
+			page.getByRole("heading", { name: /get you started/ }),
+		).toBeHidden();
 		await page.goto("/imports");
 		const file = page.getByLabel("Choose a book");
 		const add = async (name: string) => {
@@ -32,8 +35,7 @@ test("import private books, review scans, recover and delete", async ({
 					buffer: Buffer.from("corrupt"),
 				});
 			else await file.setInputFiles("catalog/examples/" + name);
-			await page.getByRole("checkbox").check();
-			await button("Import book").click();
+			await button("Just read").click();
 		};
 		async function remove() {
 			const manage = page.getByRole("button", { name: /Manage books/ });
@@ -56,54 +58,23 @@ test("import private books, review scans, recover and delete", async ({
 			"scan.pdf",
 		]) {
 			await add(name);
-			if (name === "scan.pdf") {
-				await button("Review scanned pages").click();
-				await expect(page.getByLabel("Page 1")).toHaveValue(/small bird/);
-				await page.getByLabel("Page 1").fill("I checked this page.");
-				await page.screenshot({
-					animations: "disabled",
-					path: info.outputPath("review.png"),
-				});
-				await button("Approve reviewed text").click();
-				await button("Continue").click();
-				await page.getByRole("button", { name: /Just read/ }).click();
-				await expect(page.getByText("I checked this page.")).toBeVisible();
-			} else {
-				await button("Continue").waitFor();
-				if (name.endsWith(".txt")) {
-					await expect(page.locator(".cloth-cover")).toBeVisible();
-					await page.getByLabel("Author", { exact: true }).fill("Mira Patel");
-					await page.screenshot({
-						animations: "disabled",
-						path: info.outputPath("details.png"),
-					});
-				}
-				if (name === "digital.pdf")
-					await expect(page.locator(".book-proof img")).toBeVisible();
-				await button("Continue").click();
-				await page.screenshot({
-					animations: "disabled",
-					path: info.outputPath("choice.png"),
-				});
-				await page.getByRole("button", { name: /Just read/ }).click();
-				await expect(
-					page.getByText("A small bird stopped at the gate."),
-				).toBeVisible();
-			}
+			await expect(page).toHaveURL(/\/library\//);
+			await page.locator(".desk-read").click({ timeout: 30000 });
+			await expect(page.locator(".volume-text")).toContainText(/small bird/i);
 			if (name.endsWith(".txt")) {
-				const listen = button(
-					info.project.name === "phone"
-						? "Start listening"
-						: "Listen from here",
-				);
-				await page.locator("summary").click();
-				await expect(listen).toHaveCount(0);
-				await page.getByRole("checkbox").check();
-				await expect(listen).toBeVisible();
-				await page.screenshot({
-					animations: "disabled",
-					path: info.outputPath("private-reader.png"),
-				});
+				await page.locator(".private-audio summary").click();
+				await expect(
+					page.getByLabel(/Listen from here|Start listening/),
+				).toHaveCount(0);
+				await page
+					.locator(".private-audio input[type=checkbox]")
+					.first()
+					.check();
+				await expect(
+					page
+						.getByRole("button", { name: /Listen from here|Start listening/ })
+						.first(),
+				).toBeVisible();
 			}
 			await page.goto("/library");
 			await expect(page.locator(".volumes button")).toHaveCount(1);
@@ -115,11 +86,12 @@ test("import private books, review scans, recover and delete", async ({
 			await page.getByRole("button", { name: /Manage books/ }).waitFor();
 			if (name.endsWith(".txt")) {
 				await add(name);
-				await expect(page.getByText(/Already imported/)).toBeVisible();
+				await expect(page.getByText(/already in your library/)).toBeVisible();
 			}
 			await remove();
 		}
 		await add("bad.pdf");
+		await page.getByRole("link", { name: "Retry import" }).click();
 		await button("Retry import").click();
 		await expect(button("Retry import")).toBeVisible();
 		await remove();

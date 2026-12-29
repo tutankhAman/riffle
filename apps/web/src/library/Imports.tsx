@@ -142,9 +142,17 @@ function Collection({
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [remove, setRemove] = useState("");
+	const [upload, setUpload] = useState<{
+		controller: AbortController;
+		part: number;
+		total: number;
+	}>();
+	const [cancelled, setCancelled] = useState(false);
 	async function act(path: string, init: RequestInit, form?: HTMLFormElement) {
 		setError("");
 		setBusy(true);
+		setCancelled(false);
+		let chunks: AbortController | undefined;
 		try {
 			let pdfIndex = "";
 			if (
@@ -174,11 +182,20 @@ function Collection({
 			) {
 				const file = init.body,
 					id = crypto.randomUUID();
-				for (let offset = 0; offset < file.size; offset += size)
+				chunks = new AbortController();
+				const total = Math.ceil(file.size / size);
+				for (let offset = 0; offset < file.size; offset += size) {
+					setUpload({ controller: chunks, part: offset / size + 1, total });
 					await request(owner, "chunk?id=" + id + "&n=" + offset / size, {
 						method: "POST",
 						body: file.slice(offset, offset + size),
+						signal: chunks.signal,
 					});
+					chunks.signal.throwIfAborted();
+				}
+				// Once the server starts creating a book, cancellation cannot undo it.
+				setUpload(undefined);
+				chunks = undefined;
 				init = {
 					method: "POST",
 					headers: {
@@ -224,15 +241,22 @@ function Collection({
 			setRemove("");
 			reload();
 		} catch (e) {
-			setError(
-				e instanceof Error && e.message === "402"
-					? "The ₹10 testing budget can’t cover this request."
-					: e instanceof Error && e.message === "409"
-						? "This book is already in your library."
-						: "Couldn’t finish. Check the file and your connection.",
-			);
+			if (chunks?.signal.aborted) setCancelled(true);
+			else if (chunks)
+				setError(
+					"Upload interrupted. Check your connection and try importing again.",
+				);
+			else
+				setError(
+					e instanceof Error && e.message === "402"
+						? "The ₹10 testing budget can’t cover this request."
+						: e instanceof Error && e.message === "409"
+							? "This book is already in your library."
+							: "Couldn’t finish. Check the file and your connection.",
+				);
 		} finally {
 			setProgress("");
+			setUpload(undefined);
 			setBusy(false);
 		}
 	}
@@ -276,6 +300,10 @@ function Collection({
 			) : shelf?.enabled ? (
 				<form
 					className="upload-book"
+					onChange={() => {
+						setCancelled(false);
+						setError("");
+					}}
 					onSubmit={(e) => {
 						e.preventDefault();
 						const data = new FormData(
@@ -319,7 +347,22 @@ function Collection({
 						busy={busy}
 						cloud={shelf.cloud}
 					/>
-					{busy && progress && <p role="status">{progress}</p>}
+					{busy && !upload && progress && <p role="status">{progress}</p>}
+					{upload && (
+						<div className="upload-progress">
+							<p role="status">
+								Uploading part {upload.part} of {upload.total}…
+							</p>
+							<button
+								className="manage"
+								type="button"
+								onClick={() => upload.controller.abort()}
+							>
+								Cancel upload
+							</button>
+						</div>
+					)}
+					{cancelled && <p role="status">Upload cancelled.</p>}
 				</form>
 			) : (
 				<p role="status">

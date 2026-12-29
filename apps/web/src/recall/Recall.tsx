@@ -32,7 +32,7 @@ import { assess, complete, matchesReference, prompts } from "./model";
 import { useDictation, withDictation } from "./useDictation";
 import "./recall.css";
 
-type Props = { story: Story; active: boolean };
+type Props = { story: Story; active: boolean; later: () => void };
 const limit = 2000;
 const Conversation = lazy(() => import("./Conversation"));
 
@@ -42,6 +42,7 @@ function Answer({
 	busy,
 	expired,
 	check,
+	later,
 	skip,
 }: Props & {
 	busy: boolean;
@@ -182,14 +183,29 @@ function Answer({
 						: "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
 					: "Sample feedback. Your text stays on this page."}
 			</small>
+			{!practice && (
+				<small>
+					Later keeps this question due. Dismiss removes it from reviews.
+				</small>
+			)}
 			<div className="recall-actions">
+				{!practice && (
+					<button
+						className="pill"
+						type="button"
+						disabled={disabled}
+						onClick={later}
+					>
+						Later
+					</button>
+				)}
 				<button
 					className="pill"
 					type="button"
 					disabled={disabled}
 					onClick={() => skip(practice)}
 				>
-					Skip
+					{practice ? "End practice" : "Dismiss"}
 				</button>
 				<button
 					className="recall-submit"
@@ -247,7 +263,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 	const sample = prepared ? undefined : prompts[story.id];
 	const status = review ?? outcome;
 	const title = {
-		skip: "Skipped",
+		skip: "Dismissed",
 		uncertain: "Review it yourself",
 		partial: "Partly recalled",
 		success: prepared ? "You recalled the idea" : "You recalled both details",
@@ -335,7 +351,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 	);
 }
 
-export function Recall({ story, active }: Props) {
+export function Recall({ story, active, later }: Props) {
 	const { data } = useSession();
 	const [result, setResult] = useState<Outcome>();
 	const [expired, setExpired] = useState(false);
@@ -432,6 +448,7 @@ export function Recall({ story, active }: Props) {
 					</>
 				) : (
 					<Answer
+						later={later}
 						story={story}
 						active={active}
 						busy={busy}

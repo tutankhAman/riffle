@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { makePrepared } from "@riffle/core/catalog";
 import { empty, dayKey, type Entry } from "@riffle/core/library";
 import { reasons } from "@riffle/core/weekly";
-import { readingPlan } from "./plan";
+import { readingPlan, readingReason } from "./plan";
 
 function story(bookId: string, number = 1) {
 	const editionId = bookId + "-v1";
@@ -123,5 +123,18 @@ test("a fresh suggestion keeps its planned day after midnight", () => {
 	const tuesday = readingPlan(data, catalog, new Date(2026, 11, 22));
 	expect(tuesday.days[1]?.reading?.story).toEqual(
 		monday.days[1]?.reading?.story,
+	);
+});
+
+test("a pick only explains signals the reader actually gave", () => {
+	const data = empty();
+	const item = { story: first, kind: "start" as const };
+	expect(readingReason(item, data)).toBeUndefined();
+	data.likes.push(first.bookId);
+	expect(readingReason(item, data)).toBe("From a book you liked.");
+	data.saved.push(first.id);
+	expect(readingReason(item, data)).toBe("From your saved ideas.");
+	expect(readingReason({ ...item, kind: "resume" }, data)).toBe(
+		"Pick up where you left off.",
 	);
 });

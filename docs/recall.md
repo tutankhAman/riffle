@@ -1,8 +1,8 @@
 # Recall in Discover
 
-After you finish a passage, the next question becomes eligible after 30 seconds. Scroll to the next card to answer. Scrolling past the question defers it until another visit. Choose Skip to dismiss it. Each question uses the published book cover and links back to its source after feedback.
+After you finish a passage, the next question becomes eligible after 30 seconds. Scroll to the next card to answer. Scrolling past the question defers it until another visit. Choose Later to leave it due for another visit. Choose Dismiss to retire it. Each question uses the published book cover and links back to its source after feedback.
 
-A correct response returns after a week. A partial or uncertain response returns in a day. A contradiction returns in ten minutes. Skip retires the question. The profile counts the latest result for each idea. Sync rejects older replays.
+A correct response returns after a week. A partial or uncertain response returns in a day. A contradiction returns in ten minutes. The profile counts the latest result for each idea. Sync rejects older replays.
 
 Every recall card has a **Dictate** button inside the answer field. As the browser recognizes speech, provisional words appear after the existing draft. Corrections replace those words in place. Cancel restores the original draft. Guests and local readers without a transcription service can dictate using the browser’s speech recognition in their Discover language. The browser may send audio to its speech service. Riffle does not receive that recording. Without speech recognition, tapping Dictate focuses the field so the reader can use the keyboard microphone or type.
 
@@ -10,7 +10,7 @@ Signed-in readers on the hosted site can choose Dictate to start recording. When
 
 On a due _Pride and Prejudice_ question, **Talk it through** lets the reader hear the question in English or Hindi, draft an answer and ask for one more prompt. **Use draft** returns the editable text to the card. A live agent that gives a hint makes the conversation practice only. Practice never adds an attempt.
 
-The web reader sends a reflection only when the reader submits it. Skip and cancel make no assessment request. The client determines which ideas are due and uses the reviewed answer for self-review.
+The web reader sends a reflection only when the reader submits it. Later, Dismiss and cancel make no assessment request. The client determines which ideas are due and uses the reviewed answer for self-review.
 
 ## API contract
 

@@ -22,6 +22,7 @@ for attempt in {1..60}; do
   fi
   sleep 1
 done
+bash scripts/test-upgrades.sh "$container"
 bun run db:migrate
 bun run db:seed
 bun test apps/api/integration --timeout=45000

@@ -330,3 +330,20 @@ test("exhausting a tiny mix offers an intentional new cycle", async ({
 	await expect(link).not.toHaveAttribute("href", previous!);
 	expect(requests).toBe(2);
 });
+
+test("a first visit can open a sample when the feed fails", async ({
+	page,
+}) => {
+	await page.route("**/v1/feed", (r) =>
+		r.fulfill({ status: 503, json: { error: "unavailable" } }),
+	);
+	await page.goto("/");
+	await expect(
+		page.getByRole("heading", { name: "Reading paused" }),
+	).toBeVisible();
+	await page
+		.getByRole("link", { name: "Read a sample" })
+		.click({ timeout: 3000 });
+	await expect(page.locator(".volume-text")).toBeVisible();
+	await expect(page.locator('[data-volume="0"]')).toBeInViewport();
+});

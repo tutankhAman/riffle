@@ -96,7 +96,7 @@ test("test account preview requires consent and isolates guest data", async ({
 	await page.getByText("Continue", { exact: true }).click();
 	await expect(page).toHaveURL(/\/discover/);
 	await page.locator(".welcome-quote").waitFor({ state: "detached" });
-	await page.getByText("Profile", { exact: true }).click();
+	await page.getByRole("link", { name: "Profile", exact: true }).click();
 	await expect(
 		page.getByRole("heading", { name: "Local test account" }),
 	).toBeVisible();
@@ -360,9 +360,11 @@ test("shelf previews, selection, and collection controls work together", async (
 		await page.mouse.down();
 		await page.mouse.move(box.x + 50, box.y + 100, { steps: 10 });
 		await page.mouse.up();
+		const range = await rail.evaluate((n) => n.scrollWidth - n.clientWidth);
+		expect(range).toBeGreaterThan(0);
 		await expect
 			.poll(() => rail.evaluate((n) => n.scrollLeft))
-			.toBeGreaterThan(80);
+			.toBe(Math.min(150, range));
 		await expect(title).toContainText("Crow");
 	}
 });

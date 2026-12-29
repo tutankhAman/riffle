@@ -1,4 +1,5 @@
 [data-page="friends"] .sheet.folio {
+	width: 100%;
 	background: #fffefa;
 	color: var(--ink);
 }

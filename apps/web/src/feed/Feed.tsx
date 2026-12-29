@@ -428,7 +428,11 @@ export function Feed({
 								/>
 							) : "recallStory" in story ? (
 								<Suspense fallback={<div role="status">Loading review…</div>}>
-									<Recall story={story.recallStory} active={active} />
+									<Recall
+										story={story.recallStory}
+										active={active}
+										later={() => (next ? go(next) : review.leave(true))}
+									/>
 								</Suspense>
 							) : (
 								<Card

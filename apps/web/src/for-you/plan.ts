@@ -1,5 +1,5 @@
 import { isPrepared, type Story } from "@riffle/core/catalog";
-import { dayKey, rank, type ReaderData } from "@riffle/core/library";
+import { dayKey, rank, labelsFor, type ReaderData } from "@riffle/core/library";
 import {
 	candidates,
 	related,
@@ -10,6 +10,15 @@ import {
 import { startOf } from "../profile/calendar";
 
 export type Reading = { kind: "start" | "resume" | "related"; story: Story };
+export function readingReason({ kind, story }: Reading, data: ReaderData) {
+	if (kind === "resume") return "Pick up where you left off.";
+	if (kind === "related") return "Connected to a passage you finished.";
+	if (data.saved.includes(story.id)) return "From your saved ideas.";
+	if (data.likes.includes(story.bookId)) return "From a book you liked.";
+	if (labelsFor(story).some((label) => data.taste.genres.includes(label)))
+		return "Matches your reading interests.";
+}
+
 type Day = {
 	date: Date;
 	history: { story: Story; ms: number }[];
