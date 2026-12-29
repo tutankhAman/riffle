@@ -460,7 +460,11 @@ export function Feed({
 										onSave(story);
 										if (!saved.includes(story)) tour.complete("save");
 									}}
-									onRead={() => tour.complete("browse", "open")}
+									onRead={() => {
+										if (isPrepared(story) && story.access === "complete")
+											tour.complete("browse", "open");
+										else tour.complete("browse", "open", "turn");
+									}}
 								/>
 							)}
 							{active &&

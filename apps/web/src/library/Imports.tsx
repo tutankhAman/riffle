@@ -3,6 +3,7 @@ import { Recovery } from "../errors/Recovery";
 import { removeImportNotes } from "../notes/store";
 import { useEffect, useState, useLayoutEffect } from "react";
 import { LockKeyhole } from "lucide-react";
+import { update } from "./session";
 import { account } from "../account/port";
 
 import Volume from "../reader/Volume";
@@ -233,6 +234,17 @@ function Collection({
 				if (path === editing) editBook(undefined);
 				storePrivate(owner, path);
 				mark(owner, path);
+				if (account?.owner === owner) {
+					const retained = (id: string) =>
+						!id.startsWith("private-" + path + "-");
+					update((data) => ({
+						...data,
+						saved: data.saved.filter(retained),
+						...(data.ideaLikes && {
+							ideaLikes: data.ideaLikes.filter(retained),
+						}),
+					}));
+				}
 				await removeImportNotes(owner, path);
 			}
 			form?.reset();

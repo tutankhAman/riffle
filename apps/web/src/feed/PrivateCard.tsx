@@ -135,6 +135,12 @@ export function PrivateCard({
 	const { owner, item, idea, number } = slot;
 	const { data } = useSession();
 	const key = privateCardId(item.id, number);
+	const [, refreshMarks] = useState(0);
+	useEffect(() => {
+		const refresh = () => refreshMarks((n) => n + 1);
+		window.addEventListener("private-marks", refresh);
+		return () => window.removeEventListener("private-marks", refresh);
+	}, []);
 	const liked = data.ideaLikes?.includes(key) ?? false;
 	const { locale, copy, notice, waiting } = useCardLanguage(active, item.id, {
 		owner,

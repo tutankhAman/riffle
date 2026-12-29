@@ -2,7 +2,7 @@ import { schema } from "@riffle/core/librarySchema";
 import { empty } from "@riffle/core/library";
 import type { Snapshot } from "@riffle/core/sync";
 import { get } from "idb-keyval";
-import { db, writeGuest } from "../library/storage";
+import { db, writeGuest, removeAudio } from "../library/storage";
 
 // Read without switching the active account or advancing the guest generation.
 export async function guestBookmarks() {
@@ -66,7 +66,7 @@ export async function clearMergedGuest(
 			}
 			for (const key of records) store.delete(key);
 			for (const book of Object.keys(copy.data.history))
-				store.delete("audio:v1:" + book);
+				removeAudio(store, book, "guest");
 			store.delete(mergeKey);
 			reset();
 		};

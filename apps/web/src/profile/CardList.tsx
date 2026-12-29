@@ -39,7 +39,7 @@ export function CardTabs({ current }: { current: Kind | undefined }) {
 
 type Preview = { id: string; hook: string; hookHi: string; setup?: string };
 function usePreviews(ids: string[]) {
-	const [copy, setCopy] = useState(new Map<string, Preview>());
+	const [copy, setCopy] = useState(new Map<string, Preview | undefined>());
 	const missing = ids.filter((id) => !copy.has(id)).slice(0, 20);
 	const request = missing.length ? JSON.stringify({ ids: missing }) : "";
 	useEffect(() => {
@@ -54,9 +54,11 @@ function usePreviews(ids: string[]) {
 			});
 			if (!response.ok) return;
 			const cards: Preview[] = await response.json();
-			if (cards.length && !controller.signal.aborted)
+			if (!controller.signal.aborted)
 				setCopy((previous) => {
 					const next = new Map(previous);
+					// A successful response can omit withdrawn ideas. Continue to the next batch.
+					for (const id of JSON.parse(request).ids) next.set(id, undefined);
 					for (const card of cards) next.set(card.id, card);
 					return next;
 				});

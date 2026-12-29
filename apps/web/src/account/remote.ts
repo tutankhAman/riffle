@@ -1,3 +1,4 @@
+import { mark, marks } from "../library/private";
 import type { Visitor } from "../opening";
 import { notebookKey } from "../notes/store";
 import { authClient } from "@riffle/auth/client";
@@ -86,6 +87,7 @@ export class Remote implements AccountPort {
 	private unconfirmedSize = 0;
 	private refreshing = false;
 	private refreshAgain = false;
+	private unwritten = new Set<string>();
 	private writes: Promise<void> = Promise.resolve();
 	conflict = false;
 	private get choicePending() {
@@ -254,9 +256,10 @@ export class Remote implements AccountPort {
 		this.queue.push(pending);
 		this.writes = this.writes
 			.then(() => set(this.key(event.id), pending, db))
-			.catch(() =>
-				this.notify("Device storage unavailable. Keep this tab open."),
-			);
+			.catch(() => {
+				this.unwritten.add(event.id);
+				this.notify("Device storage unavailable. Keep this tab open.");
+			});
 		this.notify(
 			this.retryDelay
 				? "Sync paused. Retrying automatically…"
@@ -265,7 +268,9 @@ export class Remote implements AccountPort {
 		this.schedule();
 	}
 	localWrites() {
-		return this.writes;
+		return this.writes.then(
+			() => !this.queue.some(({ event }) => this.unwritten.has(event.id)),
+		);
 	}
 	change(before: ReaderData, after: ReaderData) {
 		for (const event of changes(before, after)) this.enqueue(event);
@@ -341,6 +346,7 @@ export class Remote implements AccountPort {
 				batch.map((p) => this.key(p.event.id)),
 				db,
 			);
+			for (const { event } of batch) this.unwritten.delete(event.id);
 			this.queue.splice(0, batch.length);
 			this.unconfirmedSize = 0;
 			if (response.data.accepted.length || response.data.duplicates.length)
@@ -397,6 +403,19 @@ export class Remote implements AccountPort {
 				discarded.map((p) => this.key(p.event.id)),
 				db,
 			);
+			// Discarding a migrated save must also retire its legacy local source.
+			for (const { event } of discarded) {
+				this.unwritten.delete(event.id);
+				if (event.kind !== "saved" || !event.enabled) continue;
+				const match = /^private-(.+)-(\d+)$/.exec(event.key);
+				if (!match) continue;
+				const id = match[1]!;
+				const saved = marks(this.owner, id).saved;
+				if (saved.includes(Number(match[2])))
+					mark(this.owner, id, {
+						saved: saved.filter((n) => n !== Number(match[2])),
+					});
+			}
 			this.queue = this.queue.filter((p) => !discarded.includes(p));
 			this.replay();
 		}

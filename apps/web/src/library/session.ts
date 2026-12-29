@@ -81,9 +81,11 @@ export async function initialize() {
 	}
 }
 // A guest write or the account's offline queue must commit before we confirm a save.
-let guestWrite = Promise.resolve();
+let guestWrite = Promise.resolve(true);
 export function localWrites() {
-	return account?.localWrites?.() ?? guestWrite;
+	return account
+		? (account.localWrites?.() ?? Promise.resolve(false))
+		: guestWrite;
 }
 export function update(change: (current: ReaderData) => ReaderData) {
 	const data = change(state.data);
@@ -93,7 +95,13 @@ export function update(change: (current: ReaderData) => ReaderData) {
 		return true;
 	}
 	publish({ ...state, data });
-	guestWrite = persist(data).catch(failed);
+	guestWrite = persist(data).then(
+		() => true,
+		() => {
+			failed();
+			return false;
+		},
+	);
 	return true;
 }
 export function activity(story: Story, event: Activity) {

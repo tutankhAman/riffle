@@ -80,6 +80,18 @@ export function persistValue(key: string, value: unknown, owner = identity) {
 export function persist(data: ReaderData, owner = identity) {
 	return persistValue("reader:v1", data, owner);
 }
+export function removeAudio(
+	store: IDBObjectStore,
+	book: string,
+	owner: Identity,
+) {
+	const base = scope("audio:v1:" + book, owner);
+	store.delete(base);
+	for (const variant of [":translated:", ":voice:"]) {
+		const prefix = base + variant;
+		store.delete(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+	}
+}
 export function persistRemoval(
 	data: ReaderData,
 	ids: readonly string[],
@@ -90,7 +102,7 @@ export function persistRemoval(
 		for (const id of ids) {
 			store.delete(scope("position:v1:" + id, owner));
 			store.delete(scope("mode:v1:" + id, owner));
-			store.delete(scope("audio:v1:" + id, owner));
+			removeAudio(store, id, owner);
 		}
 	}
 	if (owner === "guest")

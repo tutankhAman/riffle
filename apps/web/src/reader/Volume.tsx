@@ -144,7 +144,12 @@ function Pages({
 	const [consent, allow] = useState(false);
 	const [paused, pause] = useState(false);
 	const [playing, play] = useState(false);
-	const [detached, detach] = useState(false);
+	const [detached, setDetached] = useState(false);
+	const turnVersion = useRef(0);
+	function detach(value: boolean) {
+		turnVersion.current++;
+		setDetached(value);
+	}
 	const [session, reset] = useState(0);
 	const [controlsHidden, hide] = useState(false);
 	const [full, fullscreen] = useState(false);
@@ -401,8 +406,12 @@ function Pages({
 		}
 		if (playing) {
 			// Let a paused manual bookmark reach local storage before showing the return action.
-			if (paused) void localWrites().then(() => detach(true));
-			else detach(true);
+			if (paused) {
+				const turn = ++turnVersion.current;
+				void localWrites().then(() => {
+					if (turn === turnVersion.current) detach(true);
+				});
+			} else detach(true);
 		}
 		check();
 		if (

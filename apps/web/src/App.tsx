@@ -198,7 +198,7 @@ function Shell({ selection }: { selection?: Selection }) {
 	const likes = [
 		...new Set([
 			...data.likes,
-			...editorial.filter((s) => likedIdeas.has(s.id)).map((s) => s.bookId),
+			...allStories.filter((s) => likedIdeas.has(s.id)).map((s) => s.bookId),
 		]),
 	];
 	const { large, hindi } = taste;

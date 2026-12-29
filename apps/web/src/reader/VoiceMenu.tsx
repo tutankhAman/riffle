@@ -71,6 +71,7 @@ export function VoiceMenu({
 	const [choice, select] = useState(value);
 	const [preview, setPreview] = useState<ReaderVoice>();
 	const [loading, setLoading] = useState(false);
+	const [storageError, setStorageError] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(false);
 	useLayoutEffect(() => {
@@ -118,7 +119,11 @@ export function VoiceMenu({
 				...data,
 				taste: { ...data.taste, readerVoice: choice },
 			}));
-			await localWrites();
+			if (!(await localWrites())) {
+				setSaving(false);
+				setStorageError(true);
+				return;
+			}
 			if (!backButton.current) return;
 		}
 		back();
@@ -178,6 +183,11 @@ export function VoiceMenu({
 				</div>
 			</div>
 			<footer>
+				{storageError && (
+					<small role="alert">
+						Voice changed in this tab. Device storage unavailable.
+					</small>
+				)}
 				{error && <small role="status">Preview unavailable. Try again.</small>}
 				<button
 					className="voice-confirm"

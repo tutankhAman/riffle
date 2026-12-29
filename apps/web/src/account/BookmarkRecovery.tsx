@@ -57,6 +57,14 @@ export function BookmarkRecovery({ reader }: { reader: Remote }) {
 				...before,
 				saved: [...new Set([...before.saved, ...next.additions])],
 			}));
+			const stored = await reader.localWrites();
+			if (account !== reader) return;
+			if (!stored) {
+				setError(
+					"Device storage unavailable. Keep this tab open until sync completes. Guest bookmarks are unchanged.",
+				);
+				return;
+			}
 			setCopied(true);
 		} catch {
 			setError("Couldn’t check bookmarks on this browser. Please try again.");
