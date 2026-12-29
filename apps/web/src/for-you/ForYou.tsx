@@ -20,6 +20,7 @@ import { duration } from "../profile/calendar";
 import { marks } from "../profile/marks";
 import { readingPlan, estimate, readingReason, type Reading } from "./plan";
 import cowork from "./cowork.svg";
+import "../profile/stats.css";
 import "./for-you.css";
 
 function Ink({ index }: { index: number }) {

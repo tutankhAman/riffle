@@ -1,4 +1,3 @@
-import { AccountTour } from "./onboarding/AccountTour";
 import { accountPreview } from "./onboarding/Walkthrough";
 import { MissingPage } from "./errors/Recovery";
 import { Daybook } from "./for-you/Daybook";
@@ -37,6 +36,7 @@ import {
 import { MobileBookSearch, Sidebar } from "./Sidebar";
 import { useMedia } from "./useMedia";
 import { Feed } from "./feed/Feed";
+import { JudgesGuide } from "./feed/JudgesGuide";
 import { ViewToggle, useZenMode } from "./feed/ViewToggle";
 import { useFeed } from "./fixtures/useFeed";
 
@@ -58,6 +58,12 @@ import { rememberMode } from "./reader/positions";
 import { goTo, back, openLink, parseRoute, useRoutePath } from "./navigation";
 import type { PreparedFeed as CatalogFeed, Selection } from "./feed/prepared";
 import { Portrait } from "./profile/Portrait";
+const AccountTour = lazy(() =>
+	import("./onboarding/AccountTour").then(
+		(m) => ({ default: m.AccountTour }),
+		() => ({ default: () => null }),
+	),
+);
 const Tastes = lazy(() =>
 	import("./onboarding/Tastes").then((m) => ({ default: m.Tastes })),
 );
@@ -706,6 +712,7 @@ function Shell({ selection }: { selection?: Selection }) {
 							</div>
 						)}
 						{canSwitchView && <ViewToggle zen={zen} setZen={setZen} />}
+						{canSwitchView && <JudgesGuide />}
 						<Feed
 							key={page}
 							discovery={page === "discover"}
@@ -762,7 +769,9 @@ function Shell({ selection }: { selection?: Selection }) {
 				)}
 			</main>
 			{(owner === "account" || accountPreview) && (
-				<AccountTour page={page} preview={accountPreview} />
+				<Suspense fallback={null}>
+					<AccountTour page={page} preview={accountPreview} />
+				</Suspense>
 			)}
 		</div>
 	);

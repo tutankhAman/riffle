@@ -449,6 +449,7 @@ export function Feed({
 								</Suspense>
 							) : (
 								<Card
+									discovery={discovery}
 									showArtwork={active || showNeighbors}
 									nextId={active ? upcoming(1)?.id : undefined}
 									story={story}

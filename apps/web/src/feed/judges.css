@@ -1,0 +1,155 @@
+.judges-button,
+.judges-panel {
+	--edge: clamp(12px, 1.5vw, 24px);
+	position: fixed;
+	inset: 68px var(--edge) auto auto;
+	color: #222627;
+}
+button.judges-button {
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 9px 0 12px;
+	border-radius: 99px;
+	background: linear-gradient(110deg, #fff2df, #fffdf9 54%, #e6ecff);
+	border: 1px solid #ffffffdb;
+	box-shadow:
+		0 2px 8px #20203316,
+		0 1px 2px #20203315;
+	min-height: 38px;
+	font-size: 13px;
+	font-weight: 600;
+}
+.judges-button img {
+	width: 60px;
+}
+.judges-button span {
+	border-left: 1px solid #22262733;
+	padding-left: 7px;
+}
+button.judges-button:is(:hover, :has(+ :popover-open)) {
+	background: white;
+}
+.judges-panel {
+	--start: 115px;
+	top: var(--start);
+	margin: 0;
+	width: min(366px, calc(100vw - 2 * var(--edge)));
+	max-height: calc(100dvh - var(--start) - 14px - env(safe-area-inset-bottom));
+	overflow: auto;
+	padding: 14px 18px 8px;
+	background: #fffefa;
+	border-radius: 22px;
+	border: 1px solid #27223d19;
+	box-shadow:
+		0 12px 48px #23243829,
+		0 2px 7px #23243812;
+	font:
+		400 13px / 1.4 "DM Sans Variable",
+		sans-serif;
+}
+.judges-panel:popover-open {
+	display: flex;
+	flex-direction: column;
+}
+.judges-heading,
+.judges-panel a,
+.judges-panel li {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+}
+.judges-heading {
+	justify-content: space-between;
+	margin-bottom: 10px;
+}
+.judges-heading h2 {
+	font-size: 21px;
+	font-weight: 700;
+	letter-spacing: -0.04em;
+}
+.judges-heading button {
+	background: #f2f1ec;
+	color: inherit;
+	border-radius: 50%;
+	width: 32px;
+	min-height: 32px;
+	padding: 0;
+}
+.judges-panel a {
+	background: linear-gradient(115deg, #ffe0b6, #ffebe2 48%, #dce5ff);
+	padding: 12px 14px;
+	border-radius: 14px;
+	color: inherit;
+	text-decoration: none;
+}
+.judges-panel a span {
+	flex: 1;
+	font-size: 12px;
+}
+.judges-panel strong {
+	font-weight: 700;
+	color: #20242b;
+}
+.judges-panel a strong {
+	display: block;
+	font-size: 15px;
+}
+.judges-panel h3 {
+	margin: 17px 0 5px;
+	font-size: 15px;
+	font-weight: 700;
+}
+.judges-panel ul {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.judges-panel li {
+	padding: 8px 0;
+	color: #50545b;
+	align-items: flex-start;
+}
+.judges-panel li + li {
+	border-top: 1px solid #20242b10;
+}
+.judges-panel li img {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}
+.judges-panel li strong {
+	margin-right: 3px;
+}
+.card button.judges-button {
+	position: absolute;
+	inset: calc(60px + env(safe-area-inset-top)) clamp(10px, 4cqi, 18px) auto auto;
+	width: 44px;
+	min-height: 44px;
+	padding: 0;
+	justify-content: center;
+	background: #fffdf7;
+}
+.card .judges-button img {
+	width: 24px;
+}
+.card:has(.judges-button) .hook-player,
+.card:has(.judges-button) .art .switch-text {
+	right: calc(clamp(10px, 4cqi, 18px) + 52px);
+}
+@media (width < 960px) {
+	.judges-panel {
+		--start: calc(58px + env(safe-area-inset-top));
+	}
+}
+.judges-panel a:hover strong {
+	text-decoration: underline;
+}
+.judges-button:has(+ :popover-open) svg {
+	transform: rotate(180deg);
+}
+/* Keep the playback menu aligned with the card edge after moving its trigger. */
+.card:has(.judges-button) .hook-player .card-menu {
+	right: -52px;
+}

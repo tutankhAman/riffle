@@ -1,3 +1,4 @@
+import { JudgesGuide } from "./JudgesGuide";
 import { useCardLanguage } from "./CardLanguage";
 import { languageTag } from "@riffle/core/languages";
 import { isPrepared, type Story } from "@riffle/core/catalog";
@@ -116,6 +117,7 @@ function Artwork({ story, active }: { story: Story; active: boolean }) {
 
 export function Card({
 	active = true,
+	discovery = false,
 	showArtwork = true,
 	nextId,
 	liked,
@@ -127,6 +129,7 @@ export function Card({
 }: {
 	story: Story;
 	active?: boolean;
+	discovery?: boolean;
 	showArtwork?: boolean;
 	nextId?: string | undefined;
 	liked: boolean;
@@ -190,6 +193,7 @@ export function Card({
 	return (
 		<>
 			<article className="card" style={cardTheme(story.bookId)}>
+				{active && discovery && !desktop && <JudgesGuide compact />}
 				<div className="art">
 					{showArtwork && <Artwork story={story} active={active} />}
 					{active && !isPrepared(story) && (

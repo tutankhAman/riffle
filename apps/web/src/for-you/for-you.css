@@ -316,3 +316,27 @@ button.fy-task > span {
 [data-full-bleed] .fy-days {
 	margin-block: 10px;
 }
+
+@container (max-width: 340px) {
+	.fy-pick {
+		padding: 14px;
+		gap: 12px;
+	}
+	.fy-copy strong {
+		font-size: 10px;
+		letter-spacing: 0.05em;
+	}
+	.fy-pick h2 {
+		font-size: 20px;
+	}
+	.fy-line {
+		flex-wrap: wrap;
+		gap: 4px 8px;
+	}
+	.fy-plan {
+		padding: 12px;
+	}
+	.fy-actions {
+		gap: 8px;
+	}
+}
