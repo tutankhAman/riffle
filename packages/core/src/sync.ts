@@ -82,7 +82,7 @@ export const eventInput = z.discriminatedUnion("kind", [
 	z.strictObject({ ...meta, kind: z.literal("taste"), taste: tasteSchema }),
 	z.strictObject({
 		...meta,
-		kind: z.enum(["likes", "saved"]),
+		kind: z.enum(["likes", "ideaLikes", "saved"]),
 		key: catalogId,
 		enabled: z.boolean(),
 	}),
@@ -136,9 +136,24 @@ export function applyEvent(
 ): Snapshot {
 	const { data } = state;
 	const withData = (next: ReaderData) => ({ ...state, data: next });
-	if (event.kind === "taste") return withData({ ...data, taste: event.taste });
+	if (event.kind === "taste") {
+		// Offline preference updates must not undo steps learned on another device.
+		const previous = data.taste.walkthrough;
+		const taste = previous
+			? {
+					...event.taste,
+					walkthrough: [
+						...new Set([...previous, ...(event.taste.walkthrough ?? [])]),
+					],
+				}
+			: event.taste;
+		const stage = data.taste.accountTour;
+		if (stage !== undefined && (taste.accountTour ?? 0) < stage)
+			return withData({ ...data, taste: { ...taste, accountTour: stage } });
+		return withData({ ...data, taste });
+	}
 	if ("key" in event) {
-		const values = data[event.kind];
+		const values = data[event.kind] ?? [];
 		return values.includes(event.key) === event.enabled
 			? state
 			: withData({ ...data, [event.kind]: toggle(values, event.key) });
@@ -204,7 +219,9 @@ export function allowsGuest(
 ) {
 	if (
 		!data.likes.every((key) => books.has(key)) ||
-		![...data.saved, ...data.taste.samples].every((key) => byIdea.has(key))
+		![...data.saved, ...(data.ideaLikes ?? []), ...data.taste.samples].every(
+			(key) => byIdea.has(key),
+		)
 	)
 		return false;
 	const latest = Date.now() + 60000;
@@ -331,6 +348,12 @@ export function mergeGuest(
 			history,
 			taste: account.revision === 0 ? guest.data.taste : account.data.taste,
 			likes: [...new Set([...account.data.likes, ...guest.data.likes])],
+			ideaLikes: [
+				...new Set([
+					...(account.data.ideaLikes ?? []),
+					...(guest.data.ideaLikes ?? []),
+				]),
+			],
 			saved: [...new Set([...account.data.saved, ...guest.data.saved])],
 		},
 	};

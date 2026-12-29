@@ -119,7 +119,7 @@ test("private discovery uses the selected cover, exact passage, saves and recall
 		await card.getByLabel("Card language").selectOption("ta");
 		await expect(card.locator("h1:lang(ta)")).toHaveText("வாசலில் நின்றது எது?");
 		await card.getByLabel("Card language").selectOption("en");
-		await card.getByRole("button", { name: "Like book" }).click();
+		await card.getByRole("button", { name: "Like idea" }).click();
 		await card.getByRole("button", { name: "Save idea" }).click();
 		const readPassage = card.getByRole("link", { name: "Read passage" });
 		await readPassage.click();

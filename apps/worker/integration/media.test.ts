@@ -124,6 +124,7 @@ test("coalesced requests speak only the approved hook and reuse stored bytes acr
 		expect(requests.filter((r) => r.created)).toHaveLength(1);
 		const [{ id, key }] = requests;
 		const clip: Clip = {
+			reelGenre: "science",
 			locale: "hi",
 			text: "कागज़ क्यों?",
 			scope: "public/" + editionId,
@@ -253,13 +254,16 @@ test("cleanup failures leave the edition unpublished and withdrawal can retry de
 test("withdrawing a reviewed edition purges both release languages even without a development job", () =>
 	fixture(async ({ db, ideaId, editionId, store }) => {
 		for (const locale of ["en", "hi"] as const) {
-			const key = speechKey("bulbul", {
-				locale,
-				text: locale === "en" ? "Why paper?" : "कागज़ क्यों?",
-				idea: ideaId,
-				scope: "public/" + editionId,
-			});
-			store.files.set(key, new Uint8Array([1]));
+			for (const reelGenre of [undefined, "science"]) {
+				const key = speechKey("bulbul", {
+					reelGenre,
+					locale,
+					text: locale === "en" ? "Why paper?" : "कागज़ क्यों?",
+					idea: ideaId,
+					scope: "public/" + editionId,
+				});
+				store.files.set(key, new Uint8Array([1]));
+			}
 		}
 		await withdraw(db, editionId, store);
 		expect(store.files.size).toBe(0);

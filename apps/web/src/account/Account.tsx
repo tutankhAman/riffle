@@ -1,3 +1,4 @@
+import { BookmarkRecovery } from "./BookmarkRecovery";
 import { CloudCheck, Cloud, LogOut, Trash2 } from "lucide-react";
 import "./editor.css";
 import { useAccountAction } from "./useAccountAction";
@@ -28,6 +29,7 @@ export default function Account() {
 							{sync || "Synced"}
 						</div>
 					</div>
+					<BookmarkRecovery key={remote.owner} reader={remote} />
 					<div className="actions">
 						{remote.conflict && (
 							<>

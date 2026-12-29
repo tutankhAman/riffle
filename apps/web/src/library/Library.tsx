@@ -152,6 +152,7 @@ function collection(
 	notes: readonly Note[] = [],
 ) {
 	const byId = new Map(stories.map((story) => [story.id, story]));
+	const likedCards = new Set(data.ideaLikes?.map((id) => byId.get(id)?.bookId));
 	const savedByBook = new Map<string, Story[]>();
 	for (const id of data.saved) {
 		const story = byId.get(id);
@@ -164,7 +165,8 @@ function collection(
 		.flatMap((book) => {
 			const entry = data.history[book.bookId];
 			const saved = savedByBook.get(book.bookId) ?? [];
-			const liked = data.likes.includes(book.bookId);
+			const liked =
+				data.likes.includes(book.bookId) || likedCards.has(book.bookId);
 			if (
 				!entry &&
 				!saved.length &&
@@ -186,6 +188,7 @@ function collection(
 					entry,
 					saved,
 					liked,
+					bookLiked: data.likes.includes(book.bookId),
 					stats,
 					reading,
 					finished,
@@ -219,7 +222,7 @@ function percent(book: LibraryBook) {
 					: stats.ideasPercent));
 }
 function ReadingDesk({ book }: { book: CatalogBook }) {
-	const { story, entry, reading, finished, saved, liked, stats } = book;
+	const { story, entry, reading, finished, saved, stats } = book;
 	const target = useResumeTarget(story, entry);
 	const full = isPrepared(story) && story.access === "complete";
 	const volume =
@@ -348,7 +351,7 @@ function ReadingDesk({ book }: { book: CatalogBook }) {
 						<div>
 							<ManageBook
 								bookId={story.bookId}
-								liked={liked}
+								liked={book.bookLiked}
 								history={!!entry}
 							/>
 						</div>
@@ -394,7 +397,7 @@ export function LibraryView({
 		[data, stories, notebook],
 	);
 	const books: LibraryBook[] = personal
-		? [...catalog, ...privateBooks(owner, personal.items)].sort(
+		? [...catalog, ...privateBooks(owner, personal.items, data)].sort(
 				sorts["Recently read"],
 			)
 		: catalog;

@@ -1,7 +1,14 @@
 import { schema } from "@riffle/core/librarySchema";
 import { empty } from "@riffle/core/library";
 import type { Snapshot } from "@riffle/core/sync";
-import { writeGuest } from "../library/storage";
+import { get } from "idb-keyval";
+import { db, writeGuest } from "../library/storage";
+
+// Read without switching the active account or advancing the guest generation.
+export async function guestBookmarks() {
+	const value = await get<unknown>("reader:v1", db);
+	return value === undefined ? [] : schema.parse(value).saved;
+}
 
 export function guestUnchanged(copy: Snapshot, key: string, value: unknown) {
 	if (key === "reader:v1") {

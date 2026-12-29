@@ -80,6 +80,7 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	]);
 	await second.context().setOffline(true);
 	await second.getByLabel("Save idea").click();
+	await second.getByLabel("Like idea").click();
 	await second.getByRole("link", { name: "Profile", exact: true }).click();
 	await expect(second.getByText(/Saving changes|Sync paused/)).toBeVisible();
 	await second.context().setOffline(false);
@@ -89,6 +90,18 @@ test("guest merge, offline replay, two browsers, deletion and sign-out", async (
 	await expect(page.locator(".stats").getByText("Saved ideas")).toContainText(
 		"1",
 	);
+	const sections = page.getByRole("navigation", { name: "Profile sections" });
+	await sections.getByText("Liked").click();
+	await expect(page.locator(".journal-card")).toHaveAttribute(
+		"href",
+		"/discover/bell",
+	);
+	await sections.getByText("Saved").click();
+	await expect(page.locator(".journal-card")).toHaveAttribute(
+		"href",
+		"/discover/bell",
+	);
+	await sections.getByText("Overview").click();
 	await page.getByText("Clear all history").click();
 	await page
 		.getByRole("group", { name: "Confirm deletion" })

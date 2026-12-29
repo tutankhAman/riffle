@@ -1,6 +1,7 @@
 import {
 	narrationLanguages,
 	type NarrationLocale,
+	type ReaderVoice,
 } from "@riffle/core/languages";
 import { openLink } from "../navigation";
 import { SpokenWords } from "./SpokenWords";
@@ -34,6 +35,7 @@ export function BookPlayer({
 	chapter,
 	privateReader,
 	locale = "en",
+	voice,
 	translated = false,
 	locateSpeech,
 	firstBlock,
@@ -57,6 +59,7 @@ export function BookPlayer({
 	onActiveChange?: (active: boolean, paused: boolean) => void;
 	privateReader?: string;
 	locale?: NarrationLocale;
+	voice?: ReaderVoice | undefined;
 	translated?: boolean;
 	locateSpeech?: (
 		passage: Omit<Passage, "player">,
@@ -70,7 +73,7 @@ export function BookPlayer({
 	const highlight = useContext(SpokenDispatch);
 	const [passage, setPassage] = useState<Passage | null>(null);
 	const [marks] = useState(() =>
-		bookmarks(story, account, translated ? locale : undefined),
+		bookmarks(story, account, translated ? locale : undefined, voice),
 	);
 	const [saved, setSaved] = useState<Bookmark | null>(null);
 	const [state, setState] = useState<AudioState>("idle");
@@ -235,6 +238,7 @@ export function BookPlayer({
 				privateReader,
 				locale,
 				translated && typeof target !== "number" ? target.fraction : undefined,
+				voice,
 			);
 		current.current = clip;
 		const { player, signal } = clip;
@@ -282,7 +286,14 @@ export function BookPlayer({
 			const remaining =
 				(player.duration - player.currentTime) / player.playbackRate;
 			if (next && !ahead.current && remaining > 0 && remaining <= 5)
-				ahead.current = prepare(story.id, next, privateReader, locale);
+				ahead.current = prepare(
+					story.id,
+					next,
+					privateReader,
+					locale,
+					undefined,
+					voice,
+				);
 			if (Math.abs(player.currentTime - (last.current?.seconds ?? 0)) >= 2)
 				remember();
 		}

@@ -331,9 +331,9 @@ export function openLink(
 	);
 	goTo(destination);
 }
-export function exploreImport(id: string) {
+export function exploreImport(id: string, number = 0) {
 	history.pushState(
-		{ riffle: true, privateSlot: id + ":0", myBooks: true },
+		{ riffle: true, privateSlot: id + ":" + number, myBooks: true },
 		"",
 		"/discover",
 	);

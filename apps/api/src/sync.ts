@@ -163,7 +163,12 @@ async function validCoverage(
 		volume.read.every(([key, value]) => source.get(key) === value)
 	);
 }
-async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
+async function validate(
+	tx: Tx,
+	batch: unknown[],
+	current: Snapshot,
+	userId: string,
+) {
 	const parsed = batch.map((raw) => eventInput.safeParse(raw));
 	const requested = { ideas: [] as string[], books: [] as string[] };
 	for (const result of parsed) {
@@ -176,6 +181,24 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 		else requested.ideas.push(e.key);
 	}
 	const catalog = await readerCatalog(tx, requested);
+	// Imported cards use owner-scoped IDs. Only read counts, never private text.
+	const privateIds = requested.ideas.flatMap((key) => {
+		const match = /^private-([a-f0-9-]{36})-\d+$/.exec(key);
+		return match ? [match[1]!] : [];
+	});
+	const owned = new Set<string>();
+	if (privateIds.length) {
+		const books = tables.imports;
+		const rows = await tx
+			.select({
+				id: books.id,
+				count: sql<number>`jsonb_array_length(${books.cards}->'ideas')`,
+			})
+			.from(books)
+			.where(and(eq(books.userId, userId), inArray(books.id, privateIds)));
+		for (const row of rows)
+			for (let i = 0; i < row.count; i++) owned.add(`private-${row.id}-${i}`);
+	}
 	// Preference edits send the full sample list, including previously retired ideas.
 	const retainedSamples = new Set(
 		current.data.taste.samples.filter((id) => archivedIdeas.has(id)),
@@ -192,10 +215,12 @@ async function validate(tx: Tx, batch: unknown[], current: Snapshot) {
 		const removing =
 			"key" in event &&
 			!event.enabled &&
-			current.data[event.kind].includes(event.key);
+			current.data[event.kind]?.includes(event.key);
 		if (
 			event.at > Date.now() + 60000 ||
-			(!removing && !allowsEvent(event, catalog, retainedSamples))
+			(!removing &&
+				!("key" in event && event.kind !== "likes" && owned.has(event.key)) &&
+				!allowsEvent(event, catalog, retainedSamples))
 		) {
 			invalid.push(index);
 			continue;
@@ -314,7 +339,7 @@ export async function synchronize(
 			duplicates: string[] = [],
 			invalid: number[] = [];
 		if (command.kind === "events") {
-			const batch = await validate(tx, command.events, current);
+			const batch = await validate(tx, command.events, current, userId);
 			invalid = batch.invalid;
 			if (command.revision !== current.revision) {
 				const ids = batch.valid.map((e) => e.id);
@@ -351,7 +376,11 @@ export async function synchronize(
 				return { error: "revision" } as const;
 			const { data, positions, modes } = guest.data;
 			const catalog = await readerCatalog(tx, {
-				ideas: [...data.saved, ...data.taste.samples],
+				ideas: [
+					...data.saved,
+					...(data.ideaLikes ?? []),
+					...data.taste.samples,
+				],
 				books: [
 					...data.likes,
 					...Object.keys(data.history),

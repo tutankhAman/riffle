@@ -36,7 +36,7 @@ test("prepared swipes, language, passage and Back retain the same idea", async (
 
 	const link = await current.locator('[href^="/read/"]').getAttribute("href");
 	await current.getByRole("button", { name: "Save idea" }).click();
-	await current.getByRole("button", { name: "Like book" }).click();
+	await current.getByRole("button", { name: "Like idea" }).click();
 	await current.getByRole("button", { name: "Card settings" }).click();
 	await current.getByLabel("Card language").click();
 	await current
@@ -120,7 +120,7 @@ test("later pages follow their cursors and preserve the active card across cache
 	const read = active.locator('a[href^="/read/"]');
 
 	await expect(read).toBeVisible();
-	await active.getByRole("button", { name: "Like book" }).click();
+	await active.getByRole("button", { name: "Like idea" }).click();
 	const ids: string[] = [];
 	const requests = new Set<string>();
 	let session: string | undefined;

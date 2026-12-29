@@ -4,6 +4,7 @@ export default defineConfig({
 	testMatch: [
 		"account.spec.ts",
 		"imports.spec.ts",
+		"import-shelf.spec.ts",
 		"private-cards.spec.ts",
 		"release.spec.ts",
 		"performance.spec.ts",

@@ -2,6 +2,8 @@ import { BudgetExhausted, withLocalBudget, openLedger } from "./localBudget";
 export { BudgetExhausted };
 import {
 	isNarrationLocale,
+	readerVoices,
+	type ReaderVoice,
 	type NarrationLocale,
 } from "@riffle/core/languages";
 
@@ -13,19 +15,71 @@ export type Clip = {
 	text: string;
 	scope: string;
 	idea: string;
+	reelGenre?: string | undefined;
+	readerVoice?: ReaderVoice | undefined;
 };
 export type BulbulClip = Omit<Clip, "locale"> & { locale: NarrationLocale };
 type Provider = "flux" | "bulbul";
 
 const voices = {
 	flux: { en: "flux-haley-en", hi: "flux-divya-hi" },
-	bulbul: "girish_en_documentary",
+	bulbul: readerVoices.girish.speaker,
 };
-export function speechKey(
-	provider: Provider,
-	{ locale, text, scope, idea }: BulbulClip,
-) {
-	let voice = voices.bulbul;
+// English selections are independent of the existing multilingual and Hindi defaults.
+const reelVoices = new Map<
+	string,
+	readonly [english: string, hindi: string, other?: string]
+>([
+	[
+		"romance",
+		[
+			readerVoices.neha.speaker,
+			"sanchita_hi_romantic",
+			"ishita_enhi_companion",
+		],
+	],
+	[
+		"fiction",
+		[
+			readerVoices.chandrika.speaker,
+			"shubh_hi_stories_mixed",
+			"aditi_en_stories",
+		],
+	],
+	[
+		"mystery",
+		[readerVoices.varun.speaker, "mukul_hi_suspense", "rustom_en_suspense"],
+	],
+	[
+		"psychology",
+		[readerVoices.shubh.speaker, "simran_hi_narration", "simran_en_therapist"],
+	],
+	["philosophy", [readerVoices.shubh.speaker, "ratan_hi_latenight_warm"]],
+	[
+		"business",
+		[readerVoices.simran.speaker, "ashok_hi_news", "kalpit_en_edtech"],
+	],
+	[
+		"self-improvement",
+		[readerVoices.shubh.speaker, "ritu_hi_reels", "ritu_en_reels"],
+	],
+	[
+		"science",
+		[readerVoices.girish.speaker, "ishita_hi_edtech", "aparna_en_edtech"],
+	],
+	["history", [voices.bulbul, "anand_hi_documentary"]],
+	["biography", ["sarang_en_narration", "roopa_hi_narration"]],
+]);
+function bulbulVoice({ reelGenre, locale, readerVoice }: BulbulClip) {
+	if (readerVoice) return readerVoices[readerVoice].speaker;
+	const pair = reelVoices.get(reelGenre?.toLowerCase() ?? "");
+	if (!pair) return voices.bulbul;
+	const [english, hindi, other = english] = pair;
+	return locale === "hi" ? hindi : locale === "en" ? english : other;
+}
+export function speechKey(provider: Provider, clip: BulbulClip) {
+	const { locale, text, scope, idea } = clip;
+	let voice: string = bulbulVoice(clip);
 	if (provider === "flux") {
 		if (locale !== "en" && locale !== "hi")
 			throw Error("Unsupported Flux locale");
@@ -106,7 +160,8 @@ export async function streamFlux(clip: Clip, key: string) {
 	);
 	return post(fluxURL(locale), { Authorization: "Token " + key }, { text });
 }
-export function bulbulPayload({ text, locale }: BulbulClip) {
+export function bulbulPayload(clip: BulbulClip) {
+	const { text, locale } = clip;
 	if (
 		!text.trim() ||
 		Array.from(text).length > 2500 ||
@@ -116,7 +171,7 @@ export function bulbulPayload({ text, locale }: BulbulClip) {
 	return {
 		text,
 		model: "bulbul:v4-flash",
-		speaker: voices.bulbul,
+		speaker: bulbulVoice(clip),
 		language_code: locale + "-IN",
 		output_audio_codec: "mp3",
 	};

@@ -144,11 +144,16 @@ export function rankPage(
 	const data = profile.data;
 	const likes = new Set(profile.likes);
 	const saved = new Set(data?.saved);
+	const likedIdeas = new Set(data?.ideaLikes);
 	const samples = new Set(data?.taste.samples);
 	const avoided = new Set(profile.avoided);
 	const frequent = new Set(profile.preferred);
 	const preferred = new Set(profile.genres);
 	const byId = new Map(candidates.map((c) => [c.id, c]));
+	for (const id of likedIdeas) {
+		const row = byId.get(id);
+		if (row) likes.add(row.book);
+	}
 	const signals = new Map<string, number>();
 	const topics = new Map<string, number>();
 	const authors = new Set<string>();

@@ -1,5 +1,5 @@
 import { test, expect, afterAll } from "bun:test";
-import { connect } from "@riffle/db";
+import { connect, tables } from "@riffle/db";
 import { createApp } from "../src/app";
 const url = process.env.DATABASE_URL;
 if (!url || !new URL(url).pathname.endsWith("_test"))
@@ -90,6 +90,103 @@ test("a revoked session is unusable", async () => {
 	expect((await call("/api/auth/sign-out", cookie, {})).status).toBe(200);
 	expect(await (await call("/api/auth/get-session", cookie)).json()).toBeNull();
 });
+test("card reactions survive a fresh library read and toggle independently", async () => {
+	const { cookie } = await register();
+	const read = async () => (await call("/v1/me/library", cookie)).json();
+	const initial = await read();
+	const send = (revision: number, events: unknown[]) =>
+		call("/v1/me/events", cookie, {
+			owner: initial.userId,
+			epoch: 0,
+			revision,
+			events,
+		});
+	const reaction = (kind: string, key: string, enabled = true) => ({
+		at: Date.now(),
+		visit: crypto.randomUUID(),
+		id: crypto.randomUUID(),
+		version: 1,
+		kind,
+		key,
+		enabled,
+	});
+	const result = await send(0, [
+		reaction("ideaLikes", "capone"),
+		reaction("ideaLikes", "david"),
+		reaction("saved", "capone"),
+		reaction("ideaLikes", "unknown-card"),
+		reaction("saved", "private-" + crypto.randomUUID() + "-0"),
+	]);
+	expect((await result.json()).invalid).toEqual([3, 4]);
+	const first = await read();
+	expect(first.data.ideaLikes).toEqual(["capone", "david"]);
+	expect(first.data.likes).toEqual([]);
+	await send(first.revision, [reaction("ideaLikes", "capone", false)]);
+	expect((await read()).data).toMatchObject({
+		ideaLikes: ["david"],
+		saved: ["capone"],
+	});
+});
+test("imported card sync checks the reader and idea index", async () => {
+	const { cookie } = await register();
+	const other = await register();
+	const id = crypto.randomUUID();
+	const read = async (session: string) =>
+		(await call("/v1/me/library", session)).json();
+	const owner = (await read(cookie)).userId;
+	await db.insert(tables.imports).values({
+		id,
+		userId: owner,
+		title: "Private",
+		format: "txt",
+		original: id,
+		digest: id,
+		stage: "ready",
+		cards: {
+			status: "ready",
+			target: 1,
+			cost: 0,
+			synopsis: "",
+			ideas: [
+				{
+					block: 0,
+					quote: "",
+					hook: "",
+					hookHi: "",
+					topic: "",
+					reveal: "",
+					prompt: "",
+					answer: "",
+					chapter: "",
+				},
+			],
+		},
+	});
+	const key = "private-" + id + "-";
+	const react = async (session: string) => {
+		const response = await call("/v1/me/events", session, {
+			owner: (await read(session)).userId,
+			epoch: 0,
+			revision: 0,
+			events: ["ideaLikes", "saved", "ideaLikes"].map((kind, i) => ({
+				id: crypto.randomUUID(),
+				visit: crypto.randomUUID(),
+				at: Date.now(),
+				version: 1,
+				kind,
+				key: key + (i === 2 ? 1 : 0),
+				enabled: true,
+			})),
+		});
+		return (await response.json()).invalid;
+	};
+	expect(await react(cookie)).toEqual([2]);
+	expect((await read(cookie)).data).toMatchObject({
+		ideaLikes: [key + "0"],
+		saved: [key + "0"],
+	});
+	expect(await react(other.cookie)).toEqual([0, 1, 2]);
+});
 test("concurrent events deduplicate, reject stale revisions and respect deletion", async () => {
 	const { cookie } = await register();
 	const other = await register();
@@ -174,7 +271,7 @@ test("consented merges replay safely and account deletion revokes access", async
 		consent: true,
 		guest: {
 			...original,
-			data: { ...original.data, saved: ["bell"] },
+			data: { ...original.data, saved: ["bell"], ideaLikes: ["tide"] },
 			positions: { ledger: { id: "bell", at: Date.now(), paragraph: 2 } },
 		},
 	};
@@ -187,6 +284,7 @@ test("consented merges replay safely and account deletion revokes access", async
 	expect(again.duplicates).toEqual([id]);
 	expect(again.revision).toBe(1);
 	expect(again.data.saved).toEqual(["bell"]);
+	expect(again.data.ideaLikes).toEqual(["tide"]);
 	const receipt = await call("/v1/reports", cookie, {
 		owner,
 		idea: "bell",
@@ -520,6 +618,36 @@ test("two accounts cannot see, download, narrate or delete one another’s impor
 		expect(odia.headers.get("X-Speech-Text")).toBe("Reviewed%20text.");
 		await odia.bytes();
 		expect(locales).toEqual(["en", "od"]);
+		const reel = privateSpeech(db, async (clip) => {
+			expect(clip.reelGenre).toBe("fiction");
+			return new Response(frames, {
+				headers: { "Content-Type": "audio/mpeg" },
+			});
+		});
+		const hook = await reel(
+			userId,
+			id,
+			new URLSearchParams("part=hook&number=0"),
+			new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+		);
+		expect(await hook.bytes()).toEqual(frames);
+		const narrators: string[] = [];
+		const book = privateSpeech(db, async (clip) => {
+			narrators.push(clip.readerVoice ?? "default");
+			return new Response(frames, {
+				headers: { "Content-Type": "audio/mpeg" },
+			});
+		});
+		for (const voice of ["neha", "shubh", "neha"]) {
+			const audio = await book(
+				userId,
+				id,
+				new URLSearchParams({ part: "book", voice }),
+				new Request(origin, { headers: { "x-narration-consent": "sarvam" } }),
+			);
+			expect(await audio.bytes()).toEqual(frames);
+		}
+		expect(narrators).toEqual(["neha", "shubh"]);
 		await call(path + id, a.cookie, undefined, "DELETE");
 		expect((await listen(userId)).status).toBe(404);
 		expect(

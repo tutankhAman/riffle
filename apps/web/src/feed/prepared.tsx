@@ -184,7 +184,14 @@ function preferences() {
 						},
 					}
 				: { recent }),
-		likes: data.likes.filter((id) => activeBooks.has(id)).slice(-10),
+		likes: [
+			...new Set([
+				...data.likes,
+				...(data.ideaLikes ?? []).map((id) => directory.get(id)?.bookId ?? ""),
+			]),
+		]
+			.filter((id) => activeBooks.has(id))
+			.slice(-10),
 		preferred: [...preferred].slice(0, 8),
 		avoided: scores
 			.filter((s) => s.score < 0)

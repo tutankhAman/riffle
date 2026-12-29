@@ -25,11 +25,13 @@ export function changes(before: ReaderData, after: ReaderData) {
 	const events: ReaderEvent[] = [];
 	if (before.taste !== after.taste)
 		events.push({ ...metadata(), kind: "taste", taste: after.taste });
-	for (const kind of ["likes", "saved"] as const) {
+	for (const kind of ["likes", "ideaLikes", "saved"] as const) {
 		if (before[kind] === after[kind]) continue;
-		for (const key of new Set([...before[kind], ...after[kind]])) {
-			const enabled = after[kind].includes(key);
-			if (enabled !== before[kind].includes(key))
+		const previous = before[kind] ?? [];
+		const next = after[kind] ?? [];
+		for (const key of new Set([...previous, ...next])) {
+			const enabled = next.includes(key);
+			if (enabled !== previous.includes(key))
 				events.push({ ...metadata(), kind, key, enabled });
 		}
 	}

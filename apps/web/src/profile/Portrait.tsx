@@ -1,11 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import tabby from "../account/stretching-tabby.webp";
 import portraits from "../friends/readers.webp";
 export function useImageFailure() {
 	const [failed, setFailed] = useState<string>();
+	const retried = useRef<string | undefined>(undefined);
 	useEffect(() => {
 		if (!failed) return;
-		const retry = () => setFailed(undefined);
+		const retry = () => {
+			retried.current = failed;
+			setFailed(undefined);
+		};
+		// The connection can return before the offline image error reaches React.
+		if (navigator.onLine && retried.current !== failed) {
+			retry();
+			return;
+		}
 		window.addEventListener("online", retry);
 		return () => window.removeEventListener("online", retry);
 	}, [failed]);

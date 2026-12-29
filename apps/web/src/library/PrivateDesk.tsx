@@ -2,13 +2,31 @@ import { ArrowRight, Headphones } from "lucide-react";
 import { privateProgress } from "../reader/bookmark";
 import { openLink } from "../navigation";
 import { PrivateCover } from "./PrivateCover";
-import { defaults, mark, marks, status, type Item } from "./private";
+import { update } from "./session";
+import type { ReaderData } from "@riffle/core/library";
+import {
+	privateCardId,
+	defaults,
+	mark,
+	marks,
+	status,
+	type Item,
+} from "./private";
 
-export function privateBooks(owner: string, items: Item[]) {
+export function privateBooks(owner: string, items: Item[], data: ReaderData) {
 	return items.map((item) => {
 		const personal = item.details ?? defaults(item.title);
 		const progress = privateProgress(owner, item.id, item.total);
 		const state = marks(owner, item.id);
+		const keys = Array.from({ length: item.cardInfo?.count ?? 0 }, (_, i) =>
+			privateCardId(item.id, i),
+		);
+		state.saved = [
+			...new Set([
+				...state.saved,
+				...keys.flatMap((id, i) => (data.saved.includes(id) ? [i] : [])),
+			]),
+		];
 		const finished = !!state.finished;
 		return {
 			private: true as const,
@@ -21,7 +39,7 @@ export function privateBooks(owner: string, items: Item[]) {
 			story: { ...personal, personal, bookId: item.id, pages: item.pages },
 			finished,
 			reading: !!progress && !finished,
-			liked: state.liked,
+			liked: state.liked || keys.some((id) => data.ideaLikes?.includes(id)),
 			saved: state.saved,
 		};
 	});
@@ -133,11 +151,19 @@ export function PrivateDesk({
 								</a>
 								<button
 									type="button"
-									onClick={() =>
+									onClick={() => {
 										mark(owner, item.id, {
-											saved: state.saved.filter((n) => n !== index),
-										})
-									}
+											saved: marks(owner, item.id).saved.filter(
+												(n) => n !== index,
+											),
+										});
+										update((value) => ({
+											...value,
+											saved: value.saved.filter(
+												(id) => id !== privateCardId(item.id, index),
+											),
+										}));
+									}}
 								>
 									Unsave
 								</button>

@@ -404,6 +404,16 @@ export const picoMinutes = pgTable(
 	(t) => [index("pico_minutes_due").on(t.due)],
 );
 
+export const voiceDemos = pgTable(
+	"voice_demos",
+	{
+		speaker: text().notNull(),
+		locale: text().notNull(),
+		audio: text().notNull(),
+	},
+	(t) => [primaryKey({ columns: [t.speaker, t.locale] })],
+);
+
 export type FriendStamp =
 	"dawn" | "stack" | "sprout" | "cheer" | "letter" | "cup";
 export const friendProfiles = pgTable(

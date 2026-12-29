@@ -44,7 +44,7 @@ test("only active books persist, and removing history preserves explicit signals
 	await page.getByText("Skip", { exact: true }).click();
 	await nextStory(page);
 	await page.getByLabel("Save idea").click();
-	await page.getByLabel("Like book").click();
+	await page.getByLabel("Like idea").click();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.reload();
 	await expect(page.locator(".cover-grid button")).toHaveCount(2);

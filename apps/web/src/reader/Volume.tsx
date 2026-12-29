@@ -1,12 +1,12 @@
 import { PdfFigure } from "./PdfFigure";
 import { Recovery } from "../errors/Recovery";
-import { account } from "../account/port";
-import { pendingTour, finishTour } from "./tourState";
+import { Walkthrough, useWalkthrough } from "../onboarding/Walkthrough";
+
 import { ReaderTour } from "./ReaderTour";
 import { Pico } from "../pico/Pico";
 import { PassageTools } from "../notes/PassageTools";
 import { useNotes } from "../notes/store";
-import { currentData } from "../library/session";
+import { localWrites, useSession } from "../library/session";
 import {
 	discoverLanguage,
 	languageTag,
@@ -111,13 +111,12 @@ function Pages({
 	intent,
 }: Props) {
 	const phone = useMedia(phoneQuery);
-	const [tour, setTour] = useState(() =>
-		intent === "listen" ? "" : pendingTour(account?.owner),
+	const [tour, setTour] = useState(
+		() => new URLSearchParams(location.search).get("preview") === "reader",
 	);
 	const closeTour = useCallback(() => {
-		finishTour(tour);
-		setTour("");
-	}, [tour]);
+		setTour(false);
+	}, []);
 
 	const [opening] = useState(() => {
 		if ("owner" in story)
@@ -147,7 +146,7 @@ function Pages({
 	const [playing, play] = useState(false);
 	const [detached, detach] = useState(false);
 	const [session, reset] = useState(0);
-	const [quiet, hide] = useState(false);
+	const [controlsHidden, hide] = useState(false);
 	const [full, fullscreen] = useState(false);
 	const text = useRef<HTMLElement>(null);
 	const audioControl = useRef<{ pause: () => void }>(null);
@@ -156,7 +155,8 @@ function Pages({
 		story,
 		fromCard ? Math.max(0, opening.ordinal - 6) : opening.ordinal,
 	);
-	const taste = currentData().taste;
+	const taste = useSession().data.taste;
+	const voice = taste.readerVoice ?? "girish";
 	const preferred =
 		taste.narrationLocale ??
 		taste.discoverLocale ??
@@ -175,7 +175,20 @@ function Pages({
 		},
 	);
 	const { lines, language: locale } = translation;
-	const { prefs, style, panel } = usePreferences(translation.control);
+	const { prefs, style, panel } = usePreferences(
+		translation.control,
+		false,
+		locale && import.meta.env?.VITE_RIFFLE_READER_ONLY !== "true"
+			? {
+					locale,
+					value: voice,
+					pause() {
+						setResumeAudio(false);
+						audioControl.current?.pause();
+					},
+				}
+			: undefined,
+	);
 	const paged = prefs.mode === "page";
 	const { moved, heard } = useReading(
 		story,
@@ -341,6 +354,16 @@ function Pages({
 			check();
 		} else load({ start: ordinal, append: false });
 	}
+	const guide = useWalkthrough(
+		fromCard ? "passage" : "reader",
+		!!data &&
+			!tour &&
+			intent !== "listen" &&
+			!noteId &&
+			!playing &&
+			!location.search.includes("preview=reader"),
+	);
+	const quiet = controlsHidden && !guide.step;
 	function turn(dir: number) {
 		const el = text.current;
 		if (!el || first === undefined || !data) return;
@@ -370,11 +393,16 @@ function Pages({
 			el.scrollLeft = (Math.round(current / step) + dir) * step;
 		} else el.scrollTop = current + dir * Math.round(el.clientHeight * 0.9);
 		if ((paged ? el.scrollLeft : el.scrollTop) === current) return;
-		if (playing) detach(true);
+		guide.complete("turn");
 		const at = firstPosition(el);
 		if (at) {
 			remember(at);
 			moved(!playing || paused);
+		}
+		if (playing) {
+			// Let a paused manual bookmark reach local storage before showing the return action.
+			if (paused) void localWrites().then(() => detach(true));
+			else detach(true);
 		}
 		check();
 		if (
@@ -403,6 +431,8 @@ function Pages({
 			return;
 		}
 		const el = text.current;
+		if (Math.abs(el.scrollTop - scrollAnchor.current) >= 8)
+			guide.complete("turn");
 		if (phone) {
 			const top = Math.max(
 				0,
@@ -645,6 +675,9 @@ function Pages({
 						onClick={back}
 					>
 						<ArrowLeft />
+						{fromCard && guide.step === "turn" && (
+							<span className="tour-back-label">Back to feed</span>
+						)}
 					</button>
 					<ChapterMenu
 						contents={
@@ -709,7 +742,8 @@ function Pages({
 								locateSpeech={translation.locateSpeech}
 								{...("owner" in story ? { privateReader: story.owner } : {})}
 								locale={locale}
-								key={locale + ":" + session}
+								voice={voice}
+								key={locale + ":" + voice + ":" + session}
 								story={story}
 								firstBlock={initial}
 								autoPlay={resumeAudio}
@@ -818,9 +852,18 @@ function Pages({
 						pause={() => audioControl.current?.pause()}
 						quiet={quiet}
 						narrating={playing && !paused}
-						touring={!!tour}
+						touring={tour || !!guide.step}
 					/>
 				</div>
+				{guide.step && (
+					<Walkthrough
+						step={guide.step}
+						number={guide.number}
+						mobile={phone}
+						paged={paged}
+						skip={guide.skip}
+					/>
+				)}
 				<div className="volume-footer" inert={quiet}>
 					<button
 						type="button"

@@ -13,7 +13,7 @@ Private originals and private recordings use a book-specific R2 prefix. Deleting
 ## Reader upgrade checks
 
 1. Run `bash scripts/test-database.sh`. It tests four schema histories twice and restores a pre-upgrade backup on disposable Postgres. Before promotion, repeat on a private Neon branch created from the current production database and retain a recovery point.
-2. Apply migrations through 0019. Migration 0019 repairs older installations that skipped the auto_cards or nullable next_at changes. Keep the existing journal entries and timestamps intact. Verify OCR drafts, weekly opt-outs and existing Friends before releasing. Leave the published catalog intact during this schema update.
+2. Apply migrations through 0020. Migration 0020 adds the voice_demos table. The migration command installs the 66 prerecorded samples. Migration 0019 repairs older installations that skipped the auto_cards or nullable next_at changes. Keep the existing journal entries and timestamps intact. Verify OCR drafts, weekly opt-outs and existing Friends before releasing. Leave the published catalog intact during this schema update.
 3. Deploy the private Worker first. Check a controlled queued import reaches the canonical callback directly, retries pending work and completes once. Promote the reader redirect only after this passes. Verify a legacy browser link retains its path and query. API and authentication paths must bypass the redirect.
 4. Run `cd apps/web && bun run e2e -c published.config.ts` for a read-only check of the live directory, search and Book Mode boundaries. Check the reported totals against the intended catalog release.
 

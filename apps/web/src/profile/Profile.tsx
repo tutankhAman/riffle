@@ -5,6 +5,7 @@ import type { SocialProfile } from "./useSocialProfile";
 
 import { calendar, duration } from "./calendar";
 import "./profile.css";
+import { CardTabs, CardList } from "./CardList";
 import {
 	UsersRound,
 	Pencil,
@@ -224,7 +225,14 @@ export function Profile({
 }) {
 	const { data, owner } = useSession();
 	const [editing, edit] = useState(false);
-	const editRoute = useRoutePath() === "/profile?edit";
+	const path = useRoutePath();
+	const editRoute = path === "/profile?edit";
+	const collection =
+		path === "/profile?liked"
+			? "ideaLikes"
+			: path === "/profile?saved"
+				? "saved"
+				: undefined;
 
 	const books = uniqueBooks(stories).filter(
 		(item) => data.history[item.bookId],
@@ -310,6 +318,10 @@ export function Profile({
 					)}
 				</div>
 			</header>
+			<CardTabs current={collection} />
+			{collection && (
+				<CardList key={collection} kind={collection} stories={stories} />
+			)}
 			{reader && (editing || editRoute) && (
 				<Suspense fallback={<span role="status">Opening editor…</span>}>
 					<EditProfile
@@ -322,28 +334,38 @@ export function Profile({
 					/>
 				</Suspense>
 			)}
-			{friendsEnabled && <FriendsPanel social={social} guest={guest} />}
-			<Week books={books} />
-			<div className="stats">
-				{[
-					[books.length, "Discovered"],
-					[started.length, "Started"],
-					[completed.length, "Completed"],
-					[
-						stories.filter((story) => data.saved.includes(story.id)).length,
-						"Saved ideas",
-					],
-				].map(([value, label]) => (
-					<div key={label}>
-						<strong>{value}</strong>
-						{label}
+			{!collection && (
+				<>
+					{friendsEnabled && <FriendsPanel social={social} guest={guest} />}
+					<Week books={books} />
+					<div className="stats">
+						{[
+							[books.length, "Discovered"],
+							[started.length, "Started"],
+							[completed.length, "Completed"],
+							[data.saved.length, "Saved ideas"],
+						].map(([value, label]) => (
+							<div key={label}>
+								{label === "Saved ideas" ? (
+									<a href="/profile?saved" onClick={openLink}>
+										<strong>{value}</strong>
+										{label}
+									</a>
+								) : (
+									<>
+										<strong>{value}</strong>
+										{label}
+									</>
+								)}
+							</div>
+						))}
 					</div>
-				))}
-			</div>
-			<a className="setting" href="/stats" onClick={openLink}>
-				<ChartNoAxesColumn aria-hidden="true" /> Reading stats
-				<ChevronRight aria-hidden="true" />
-			</a>
+					<a className="setting" href="/stats" onClick={openLink}>
+						<ChartNoAxesColumn aria-hidden="true" /> Reading stats
+						<ChevronRight aria-hidden="true" />
+					</a>
+				</>
+			)}
 			<h2 className="journal-section" id="profile-settings" tabIndex={-1}>
 				Settings
 			</h2>

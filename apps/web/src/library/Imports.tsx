@@ -364,7 +364,7 @@ function Collection({
 					)}
 					{cancelled && <p role="status">Upload cancelled.</p>}
 				</form>
-			) : (
+			) : failed ? null : (
 				<p role="status">
 					{shelf
 						? "Imports are offline on this server. Existing books are still available."

@@ -103,3 +103,26 @@ test("a bookmarked volume preserves the resume intent and reader preview on refr
 	await page.reload();
 	await expect(page.locator(".volume")).toBeVisible();
 });
+
+test("a direct weekly plan keeps dates on one line across a month boundary", async ({
+	page,
+}) => {
+	await page.clock.setFixedTime(new Date(2026, 11, 29, 12));
+	await page.goto("/for-you");
+	const dates = page.locator(".fy-days button b");
+	await expect(dates).toHaveCount(7);
+	await page.evaluate(() => document.fonts.ready);
+	for (const width of [320, 390, 430, 768, 1440]) {
+		await page.setViewportSize({ width, height: 844 });
+		const wrapped = await dates.evaluateAll((nodes) =>
+			nodes
+				.filter((node) => {
+					const range = document.createRange();
+					range.selectNodeContents(node);
+					return range.getClientRects().length > 1;
+				})
+				.map((node) => node.textContent),
+		);
+		expect(wrapped, `wrapped dates at ${width}px`).toEqual([]);
+	}
+});

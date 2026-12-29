@@ -205,13 +205,14 @@ test("a new account can edit preferences after importing a retired sample", asyn
 						visit: crypto.randomUUID(),
 						at: Date.now(),
 						version: 1,
-						taste: { ...data.taste, large: true, samples },
+						taste: { ...data.taste, large: true, samples, readerVoice: "neha" },
 					},
 				],
 			});
 		const changed = await edit(merged.revision, [sample, "meditations-v1-1"]);
 		if ("error" in changed) throw Error(changed.error);
 		expect(changed.data.taste.large).toBe(true);
+		expect(changed.data.taste.readerVoice).toBe("neha");
 		expect(changed.invalid).toEqual([]);
 		expect(
 			await edit(changed.revision, [sample, "the-rain-yard-v1-2"]),

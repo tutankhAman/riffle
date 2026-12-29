@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
+import { toggle } from "@riffle/core/library";
+import { account } from "../account/port";
+import { useSession, update } from "../library/session";
 import { Heart, Bookmark, ArrowRight } from "lucide-react";
 import type { PrivateIdea } from "@riffle/core/imports";
 import {
 	defaults,
+	privateCardId,
 	marks,
 	mark,
 	request,
@@ -23,16 +27,70 @@ export type Slot = {
 	idea: PrivateIdea;
 	number: number;
 };
-export function useCards(enabled: boolean) {
+// Older releases saved private card numbers only on this device. Keep the
+// local copy until the account confirms the import, including after offline use.
+function importBookmarks(owner: string, items: Item[]) {
+	const reader = account;
+	if (!reader || reader.owner !== owner) return;
+	const previous = items.flatMap((item) => {
+		const saved = marks(owner, item.id).saved.filter(
+			(n) => Number.isInteger(n) && n >= 0 && n < (item.cardInfo?.count ?? 0),
+		);
+		return saved.length ? [{ id: item.id, saved }] : [];
+	});
+	if (!previous.length) return;
+	const ids = previous.flatMap(({ id, saved }) =>
+		saved.map((n) => privateCardId(id, n)),
+	);
+	update((value) => ({
+		...value,
+		saved: [...new Set([...value.saved, ...ids])],
+	}));
+	void reader
+		.flush()
+		.then(() => {
+			if (
+				account !== reader ||
+				!ids.every((id) => reader.snapshot.data.saved.includes(id))
+			)
+				return;
+			for (const { id, saved } of previous) {
+				mark(owner, id, {
+					saved: marks(owner, id).saved.filter((n) => !saved.includes(n)),
+				});
+			}
+		})
+		.catch(() => {
+			/* Retry on the next shelf load. */
+		});
+}
+
+export function useCards(enabled: boolean, selected?: readonly string[]) {
 	const { owner, shelf, reload, failed: offline } = usePrivateShelf(enabled);
 	const [slots, set] = useState<Slot[]>([]);
 	const [failed, fail] = useState(false);
 	const [loaded, ready] = useState(false);
+	const filter = selected
+		?.filter((key) => key.startsWith("private-"))
+		.join(",");
 	useEffect(() => {
 		if (!shelf || !owner) return;
+		importBookmarks(owner, shelf.items);
+		const books =
+			filter === undefined
+				? undefined
+				: new Set(
+						filter
+							.split(",")
+							.map((key) => key.slice("private-".length, key.lastIndexOf("-"))),
+					);
 		const controller = new AbortController();
 		async function load(item: Item) {
-			if (!item.cardInfo?.count) return [];
+			if (
+				!item.cardInfo?.count ||
+				(books && !books.has(item.id) && !marks(owner, item.id).saved.length)
+			)
+				return [];
 			const ideas: PrivateIdea[] = await (
 				await request(owner, item.id + "/ideas", { signal: controller.signal })
 			).json();
@@ -55,7 +113,7 @@ export function useCards(enabled: boolean) {
 				if (!controller.signal.aborted) fail(true);
 			});
 		return () => controller.abort();
-	}, [shelf, owner]);
+	}, [shelf, owner, filter]);
 	return {
 		slots: slots.filter((s) => s.owner === owner),
 		loaded,
@@ -75,28 +133,32 @@ export function PrivateCard({
 	myBooks: boolean;
 }) {
 	const { owner, item, idea, number } = slot;
-	const [state, set] = useState(() => marks(owner, item.id));
+	const { data } = useSession();
+	const key = privateCardId(item.id, number);
+	const liked = data.ideaLikes?.includes(key) ?? false;
 	const { locale, copy, notice, waiting } = useCardLanguage(active, item.id, {
 		owner,
 		number,
 	});
 	const hi = locale === "hi";
 	const d = item.details ?? defaults(item.title);
-	function update(patch: Partial<typeof state>) {
-		mark(owner, item.id, patch);
-		set(marks(owner, item.id));
-	}
 	const lang = waiting ? "en" : languageTag(locale);
 	const setup = copy?.setup ?? (hi ? idea.setupHi : idea.setup);
-	const saved = state.saved.includes(number);
+	const saved =
+		data.saved.includes(key) || marks(owner, item.id).saved.includes(number);
 	const actions = (
 		<div className="card-actions">
 			<button
 				type="button"
 				className="circle"
-				aria-label="Like book"
-				aria-pressed={state.liked}
-				onClick={() => update({ liked: !marks(owner, item.id).liked })}
+				aria-label="Like idea"
+				aria-pressed={liked}
+				onClick={() =>
+					update((value) => ({
+						...value,
+						ideaLikes: toggle(value.ideaLikes ?? [], key),
+					}))
+				}
 			>
 				<Heart />
 			</button>
@@ -106,12 +168,15 @@ export function PrivateCard({
 				aria-label="Save idea"
 				aria-pressed={saved}
 				onClick={() => {
-					const current = marks(owner, item.id).saved;
-					update({
-						saved: current.includes(number)
-							? current.filter((n) => n !== number)
-							: [...current, number],
-					});
+					const old = marks(owner, item.id).saved;
+					if (old.includes(number))
+						mark(owner, item.id, { saved: old.filter((n) => n !== number) });
+					update((value) => ({
+						...value,
+						saved: saved
+							? value.saved.filter((id) => id !== key)
+							: [...value.saved, key],
+					}));
 				}}
 			>
 				<Bookmark />

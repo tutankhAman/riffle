@@ -32,7 +32,7 @@ const queries = createQueries();
 type Pending = { event: ReaderEvent; epoch: number; revision: number };
 // Activity and progress can advance a revision without touching reader choices.
 function sameChoices(a: ReaderData, b: ReaderData) {
-	return (["likes", "saved", "taste"] as const).every(
+	return (["likes", "ideaLikes", "saved", "taste"] as const).every(
 		(key) =>
 			a[key] === b[key] || JSON.stringify(a[key]) === JSON.stringify(b[key]),
 	);
@@ -92,7 +92,7 @@ export class Remote implements AccountPort {
 		return this.queue.some(
 			(p) =>
 				p.revision !== this.confirmed.revision &&
-				["likes", "saved", "taste"].includes(p.event.kind),
+				["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 		);
 	}
 	private get warning() {
@@ -264,7 +264,9 @@ export class Remote implements AccountPort {
 		);
 		this.schedule();
 	}
-
+	localWrites() {
+		return this.writes;
+	}
 	change(before: ReaderData, after: ReaderData) {
 		for (const event of changes(before, after)) this.enqueue(event);
 	}
@@ -321,7 +323,7 @@ export class Remote implements AccountPort {
 					!sameChoices(previous, this.confirmed.data) &&
 					!sameChoices(this.snapshot.data, this.confirmed.data) &&
 					this.queue.some((p) =>
-						["likes", "saved", "taste"].includes(p.event.kind),
+						["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 					)
 				) {
 					this.conflict = true;
@@ -389,7 +391,7 @@ export class Remote implements AccountPort {
 		if (!keep) {
 			await this.writes;
 			const discarded = this.queue.filter((p) =>
-				["likes", "saved", "taste"].includes(p.event.kind),
+				["likes", "ideaLikes", "saved", "taste"].includes(p.event.kind),
 			);
 			await delMany(
 				discarded.map((p) => this.key(p.event.id)),
