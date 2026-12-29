@@ -8,3 +8,4 @@ apps/video
 **/test-results
 **/playwright-report
 **/.turbo
+.catalog-cache*
