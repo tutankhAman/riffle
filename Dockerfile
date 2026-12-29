@@ -14,9 +14,9 @@ USER node
 CMD ["bun","--no-install","packages/ingestion/src/service.ts"]
 
 FROM deps AS site
-COPY --parents tsconfig.json apps/api/src apps/worker/src apps/web/src apps/web/*.ts apps/web/index.html apps/web/tsconfig.json ./
+COPY --parents tsconfig.json apps/api/src apps/worker/src apps/web/src apps/web/*.ts apps/web/*.html apps/web/tsconfig.json ./
 COPY --parents packages/*/src packages/db/migrations scripts catalog.lock.json ./
-RUN bun scripts/catalog-sync.ts && bun run build:site && install -d -m 700 -o node /app/.riffle
+RUN bun run build:site && chown -R node:node /app/.catalog-cache && install -d -m 700 -o node /app/.riffle
 USER node
 ENV NODE_ENV=production RIFFLE_SERVE_SITE=true RIFFLE_AUDIO_MODE=release
 CMD ["bun","apps/api/src/index.ts"]
