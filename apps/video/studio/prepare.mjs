@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+execFileSync("bun", ["../../../scripts/catalog-sync.ts"], { stdio: "inherit" });
 import { copyFileSync as copy } from "node:fs";
 const web = "../../web/";
 for (const name of ["money", "bell", "tide", "station", "crow"])
@@ -34,7 +36,7 @@ const catalog = [
 	["philosophy", "beyond-good-and-evil", "Read the argument"],
 ].map(([genre, book, action]) => {
 	const edition = read(
-		"../../../catalog/" + genre + "/" + book + "/edition.json",
+		"../../../.catalog-cache/" + genre + "/" + book + "/edition.json",
 	);
 	const { title, author, id } = edition;
 	const { hook, reveal, prompt, answer, topic, block } = edition.ideas[0];
@@ -71,7 +73,8 @@ for (const file of readdirSync("../assets/preview"))
 writeFileSync(
 	"src/ending.json",
 	JSON.stringify(
-		read("../../../catalog/fiction/the-great-gatsby/edition.json").blocks.at(-1)
-			.text,
+		read(
+			"../../../.catalog-cache/fiction/the-great-gatsby/edition.json",
+		).blocks.at(-1).text,
 	) + "\n",
 );

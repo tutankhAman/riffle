@@ -14,7 +14,6 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run catalog:sync
       - name: Install the video studio dependencies for project type checks
         working-directory: apps/video/studio
         run: npm ci --ignore-scripts --no-audit --no-fund
