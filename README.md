@@ -1,4 +1,4 @@
-# Riffle
+![Riffle — Doomscrolling, but rather productive](https://riffle-art.tutankhaman.workers.dev/art/69b87b83e59528b1cd72a11b3c2c5f9151b0159dba7ef9a145a9a918ad235213.png)
 
 Built for the **Read More Books** track at the **Sarvam Year-End Hackathon**.
 

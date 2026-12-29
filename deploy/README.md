@@ -31,7 +31,7 @@ After release, verify Discover on mobile, open a volume, and test account access
 
 ## Publish reader media
 
-The private R2 bucket holds the originals. The riffle-art Worker serves only keys in `apps/web/src/feed/art.json` and `apps/web/src/speech.json` over GET and HEAD. Use only approved public material. Keep reader uploads, private recordings and credentials out of both manifests.
+The private R2 bucket holds the originals. The riffle-art Worker serves the README banner and keys in `apps/web/src/feed/art.json` and `apps/web/src/speech.json` over GET and HEAD. Use only approved public material. Keep reader uploads, private recordings and credentials out of both manifests.
 
 Use the Bun version in `.bun-version` and authenticate Wrangler on the publishing machine. For token-based publishing set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` there. The website build needs neither secret.
 

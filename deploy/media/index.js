@@ -2,7 +2,9 @@ import art from "../../apps/web/src/feed/art.json";
 import speech from "../../apps/web/src/speech.json";
 
 // Never map an arbitrary request to the shared private bucket.
-const published = new Set();
+const banner =
+	"art/69b87b83e59528b1cd72a11b3c2c5f9151b0159dba7ef9a145a9a918ad235213.png";
+const published = new Set([banner]);
 for (const { covers, prints } of Object.values(art)) {
 	if (
 		!/^art\/[0-9a-f]{64}\.jpg$/.test(covers) ||
@@ -69,11 +71,14 @@ export default {
 		if (!object) return new Response(null, { status: 404 });
 		const response = new Response(object.body, {
 			headers: {
-				"Content-Type": key.endsWith(".jpg")
-					? "image/jpeg"
-					: key.endsWith(".mp3")
-						? "audio/mpeg"
-						: "image/webp",
+				"Content-Type":
+					key === banner
+						? "image/png"
+						: key.endsWith(".jpg")
+							? "image/jpeg"
+							: key.endsWith(".mp3")
+								? "audio/mpeg"
+								: "image/webp",
 				"Cache-Control": "public, max-age=31536000, immutable",
 				"Accept-Ranges": "bytes",
 				"Content-Length": String(object.size),
