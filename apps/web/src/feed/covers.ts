@@ -1,4 +1,4 @@
-import { artUrl } from "./art";
+import { artUrl, previewUrl } from "./art";
 export function coverUrl(bookId: string) {
-	return artUrl(bookId, "covers");
+	return previewUrl(bookId, "covers") ?? artUrl(bookId, "covers");
 }

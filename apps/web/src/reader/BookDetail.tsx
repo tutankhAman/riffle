@@ -1,3 +1,4 @@
+import { artUrl } from "../feed/art";
 import { coverUrl } from "../feed/covers";
 import { synopses } from "../feed/synopses";
 import { update, useSession } from "../library/session";
@@ -22,7 +23,15 @@ export function BookDetail({ story }: { story: Story }) {
 	const volume = data.history[story.bookId]?.volume;
 	const liked = data.likes.includes(story.bookId);
 	const chapters = bookOrder(story);
-	const art = isPrepared(story) ? coverUrl(story.bookId) : story.cover;
+	const original = isPrepared(story)
+		? artUrl(story.bookId, "covers")
+		: undefined;
+	const [broken, setBroken] = useState<string>();
+	const art = isPrepared(story)
+		? broken === original
+			? coverUrl(story.bookId)
+			: original
+		: story.cover;
 	const [artFailed, setArtFailed] = useState(false);
 	const synopsis = synopses[story.bookId];
 	const first = chapters[0] ?? story;
@@ -61,7 +70,11 @@ export function BookDetail({ story }: { story: Story }) {
 						className="cover"
 						alt=""
 						src={art}
-						onError={() => setArtFailed(true)}
+						onError={() => {
+							if (art === original && original !== coverUrl(story.bookId))
+								setBroken(original);
+							else setArtFailed(true);
+						}}
 					/>
 				)}
 				<div>

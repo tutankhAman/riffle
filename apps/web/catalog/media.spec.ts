@@ -19,7 +19,7 @@ if (process.env.RIFFLE_VERIFY_MEDIA === "true") {
 		page.on("request", (r) => requests.push(r.url()));
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		const active = page.locator("[data-active=true] img.print");
-		await expect(active).toHaveAttribute("src", /\/assets\/.+\.webp$/);
+		await expect(active).toHaveAttribute("src", /\/assets\/.+\.(webp|avif)$/);
 		await expect(active).toHaveAttribute(
 			"src",
 			/^https:\/\/riffle-art\.tutankhaman\.workers\.dev\/art\/.+\.webp$/,

@@ -1,3 +1,4 @@
+import { artUrl } from "../feed/art";
 import { Check, ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { preload } from "react-dom";
@@ -87,7 +88,12 @@ export function Genres({
 											alt={book.title}
 											draggable={false}
 											onError={(event) => {
-												event.currentTarget.hidden = true;
+												const image = event.currentTarget;
+												const original =
+													isPrepared(book) && artUrl(book.bookId, "covers");
+												if (original && image.src !== original)
+													image.src = original;
+												else image.hidden = true;
 											}}
 										/>
 									</span>

@@ -6,7 +6,7 @@ import { translations } from "@riffle/core/hindi";
 import { ArrowRight, Bookmark, ChevronRight, Heart } from "lucide-react";
 import { cardTheme } from "./cardTheme";
 import { coverUrl } from "./covers";
-import { illustration } from "./illustrations";
+import { illustration, webpIllustration } from "./illustrations";
 import { useState, useEffect } from "react";
 import { artUrl } from "./art";
 import { conserve } from "./buffer";
@@ -54,7 +54,12 @@ export function BookLink({
 
 function Artwork({ story, active }: { story: Story; active: boolean }) {
 	const [failed, setFailed] = useState(false);
-	const small = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	const [broken, setBroken] = useState<string>();
+	const preview = isPrepared(story) ? illustration(story.bookId) : story.cover;
+	const small =
+		isPrepared(story) && broken === preview
+			? webpIllustration(story.bookId)
+			: preview;
 	const [full, setFull] = useState<string>();
 	const original = isPrepared(story)
 		? artUrl(story.bookId, "prints")
@@ -110,7 +115,10 @@ function Artwork({ story, active }: { story: Story; active: boolean }) {
 			fetchPriority={active ? "high" : "low"}
 			decoding="async"
 			src={print}
-			onError={() => setFailed(true)}
+			onError={() => {
+				if (print.endsWith(".avif")) setBroken(print);
+				else setFailed(true);
+			}}
 		/>
 	);
 }
