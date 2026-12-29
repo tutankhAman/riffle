@@ -1,10 +1,10 @@
-import { previewSpeech } from "../pico/captions";
+import { type ConversationLanguage, followUp } from "@riffle/core/conversation";
 import {
-	narrationLanguages,
 	type NarrationLocale,
+	narrationLanguages,
 } from "@riffle/core/languages";
-import { followUp, type ConversationLanguage } from "@riffle/core/conversation";
 import { account } from "../account/port";
+import { previewSpeech } from "../pico/captions";
 import microphone from "./microphone.js?worker&url";
 
 type Options = {
@@ -13,6 +13,16 @@ type Options = {
 } & (
 	| {
 			pico?: false;
+			notices: Record<
+				| "failed"
+				| "timeout"
+				| "offTopic"
+				| "unavailable"
+				| "expired"
+				| "blocked"
+				| "ended",
+				string
+			>;
 			language: ConversationLanguage;
 			idea: string;
 			question: string;
@@ -179,9 +189,14 @@ export function startSession(options: Options) {
 		stop(
 			options.pico
 				? "Call interrupted. You can still type."
-				: "Call interrupted. Review your draft or type your answer.",
+				: options.notices.failed,
 		);
-	const hide = () => stop("Call ended when you left the page.");
+	const hide = () =>
+		stop(
+			options.pico
+				? "Call ended when you left the page."
+				: options.notices.ended,
+		);
 	const visibility = () => {
 		if (document.hidden) hide();
 	};
@@ -249,16 +264,13 @@ export function startSession(options: Options) {
 		}, left - 3000);
 	}
 	if (!options.pico)
-		timer = window.setTimeout(
-			() => stop("The one-minute conversation has ended."),
-			60000,
-		);
+		timer = window.setTimeout(() => stop(options.notices.timeout), 60000);
 	const connectTimer = window.setTimeout(
 		() =>
 			stop(
 				options.pico
 					? "Couldn’t reach Pico. Try again later."
-					: "Couldn’t connect. Try the recorded questions instead.",
+					: options.notices.unavailable,
 			),
 		18000,
 	);
@@ -383,9 +395,7 @@ export function startSession(options: Options) {
 						asked.has(text)
 					) {
 						markPractice();
-						return stop(
-							"The conversation moved beyond the question. This is practice only.",
-						);
+						return stop(options.notices.offTopic);
 					}
 					asked.add(text);
 					options.prompt(text);
@@ -440,8 +450,8 @@ export function startSession(options: Options) {
 							? "Please wait a minute before calling again."
 							: "Voice is unavailable. Try typing instead."
 						: response.status === 409
-							? "This question is no longer due."
-							: "Live conversation unavailable. You can use the recorded questions.",
+							? options.notices.expired
+							: options.notices.unavailable,
 				);
 			const session = await response.json();
 			signal.throwIfAborted();
@@ -517,7 +527,11 @@ export function startSession(options: Options) {
 			};
 		} catch (error) {
 			if (error instanceof DOMException && error.name === "NotAllowedError")
-				stop("Microphone blocked. You can still type.");
+				stop(
+					options.pico
+						? "Microphone blocked. You can still type."
+						: options.notices.blocked,
+				);
 			else failed();
 		}
 	}

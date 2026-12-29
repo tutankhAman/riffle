@@ -4,39 +4,43 @@ import {
 	type PreparedStory,
 	type Story,
 } from "@riffle/core/catalog";
-import { discoverLanguage } from "@riffle/core/languages";
 import { conversationQuestion } from "@riffle/core/conversation";
-import { useReadingFeatures } from "../reader/useReadingFeatures";
-import { useNotes } from "../notes/store";
+import { discoverLanguage, languageTag } from "@riffle/core/languages";
+import { type Outcome, reviewAt } from "@riffle/core/library";
 import { related } from "@riffle/core/weekly";
-import { account } from "../account/port";
-
-import { reviewAt, type Outcome } from "@riffle/core/library";
 import {
 	ArrowRight,
 	Check,
 	CircleDashed,
 	CornerDownRight,
-	Mic,
 	MessagesSquare,
+	Mic,
 	Square,
 	X,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { account } from "../account/port";
 import { BookLink } from "../feed/Card";
 import { cardTheme } from "../feed/cardTheme";
 import { coverUrl } from "../feed/covers";
-import { useSession, update } from "../library/session";
+import { update, useSession } from "../library/session";
 import { openLink } from "../navigation";
+import { useNotes } from "../notes/store";
+import { useReadingFeatures } from "../reader/useReadingFeatures";
+import { recallCopy } from "./copy";
 import { assess, complete, matchesReference, prompts } from "./model";
 import { useDictation, withDictation } from "./useDictation";
+import { type RecallText, useRecallText } from "./useRecallText";
 import "./recall.css";
 
 type Props = { story: Story; active: boolean; later: () => void };
 const limit = 2000;
 const Conversation = lazy(() => import("./Conversation"));
 
+type Copy = typeof recallCopy.en;
 function Answer({
+	copy,
+	question,
 	active,
 	story,
 	busy,
@@ -45,6 +49,8 @@ function Answer({
 	later,
 	skip,
 }: Props & {
+	copy: Copy;
+	question: string;
 	busy: boolean;
 	expired: boolean;
 	check: (text: string, practice: boolean) => void;
@@ -90,8 +96,8 @@ function Answer({
 			<div className="recall-input">
 				<textarea
 					ref={voice.field}
-					aria-label="Your answer"
-					placeholder="In your own words…"
+					aria-label={copy.answer}
+					placeholder={copy.placeholder}
 					required
 					readOnly={disabled}
 					name="answer"
@@ -108,17 +114,17 @@ function Answer({
 							disabled={disabled}
 							onClick={() => open(true)}
 						>
-							<MessagesSquare /> Talk it through
+							<MessagesSquare /> {copy.talk}
 						</button>
 					)}
 					{voice.phase !== "idle" ? (
 						<>
 							<button type="button" onClick={voice.cancel}>
-								Cancel
+								{copy.cancel}
 							</button>
 							{voice.phase === "recording" && (
 								<button type="button" onClick={voice.stop}>
-									<Square fill="currentColor" /> Stop
+									<Square fill="currentColor" /> {copy.stop}
 								</button>
 							)}
 						</>
@@ -131,14 +137,15 @@ function Answer({
 								void voice.start();
 							}}
 						>
-							<Mic /> Dictate
+							<Mic /> {copy.dictate}
 						</button>
 					)}
 				</div>
 			</div>
 			{talk && allowed && active && isPrepared(story) && (
-				<Suspense fallback={<p role="status">Opening conversation…</p>}>
+				<Suspense fallback={<p role="status">{copy.opening}</p>}>
 					<Conversation
+						question={question}
 						story={story}
 						draft={answer}
 						speak={enabled}
@@ -152,23 +159,17 @@ function Answer({
 					/>
 				</Suspense>
 			)}
-			{practice && (
-				<small>
-					Practice only · Review your answer without recording a result.
-				</small>
-			)}
-			{expired && (
-				<p role="alert">This question has expired. Nothing was recorded.</p>
-			)}
+			{practice && <small>{copy.practiceOnly}</small>}
+			{expired && <p role="alert">{copy.expired}</p>}
 			{tooLong && (
-				<p role="alert">Shorten your answer to {limit} characters.</p>
+				<p role="alert">{copy.tooLong.replace("{limit}", String(limit))}</p>
 			)}
 			<small role="status">
 				{
 					{
 						idle: voice.notice,
-						requesting: "Waiting for microphone access…",
-						recording: "Recording… Stops after 28 seconds.",
+						requesting: copy.requesting,
+						recording: copy.recording,
 						transcribing: voice.processing,
 					}[voice.phase]
 				}
@@ -178,16 +179,12 @@ function Answer({
 				{isPrepared(story)
 					? import.meta.env?.VITE_RIFFLE_CLOUD === "true"
 						? account
-							? "Sarvam Prism checks your submitted answer. Riffle saves only results and timing."
-							: "Sign in for AI feedback or check your own answer."
-						: "Riffle and optional Sarvam Prism check submitted text. Riffle saves only results and timing."
-					: "Sample feedback. Your text stays on this page."}
+							? copy.cloud
+							: copy.signIn
+						: copy.local
+					: copy.sample}
 			</small>
-			{!practice && (
-				<small>
-					Later keeps this question due. Dismiss removes it from reviews.
-				</small>
-			)}
+			{!practice && <small>{copy.reviewHint}</small>}
 			<div className="recall-actions">
 				{!practice && (
 					<button
@@ -196,7 +193,7 @@ function Answer({
 						disabled={disabled}
 						onClick={later}
 					>
-						Later
+						{copy.later}
 					</button>
 				)}
 				<button
@@ -205,14 +202,14 @@ function Answer({
 					disabled={disabled}
 					onClick={() => skip(practice)}
 				>
-					{practice ? "End practice" : "Dismiss"}
+					{practice ? copy.endPractice : copy.dismiss}
 				</button>
 				<button
 					className="recall-submit"
 					type="submit"
 					disabled={disabled || tooLong || !answer.trim()}
 				>
-					{busy ? "Checking…" : practice ? "Review answer" : "Submit"}{" "}
+					{busy ? copy.checking : practice ? copy.review : copy.submit}{" "}
 					<ArrowRight />
 				</button>
 			</div>
@@ -220,7 +217,7 @@ function Answer({
 	);
 }
 
-function Reflection({ story }: { story: PreparedStory }) {
+function Reflection({ story, copy }: { story: PreparedStory; copy: Copy }) {
 	const notebook = useNotes();
 	const note = notebook?.notes.find(
 		(n) =>
@@ -245,13 +242,25 @@ function Reflection({ story }: { story: PreparedStory }) {
 	}, [note, story]);
 	return note ? (
 		<details className="earlier-thought" open>
-			<summary>Your earlier note</summary>
+			<summary>{copy.earlierNote}</summary>
 			{quote && <blockquote lang={note.quoteLanguage}>{quote}</blockquote>}
 			<p dir="auto">{note.body}</p>
 		</details>
 	) : null;
 }
-function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
+function Feedback({
+	story,
+	outcome,
+	copy,
+	text,
+	lang,
+}: {
+	story: Story;
+	outcome: Outcome;
+	copy: Copy;
+	text: RecallText;
+	lang: string;
+}) {
 	const [review, setReview] = useState<"correct" | "incorrect">();
 	const heading = useRef<HTMLHeadingElement>(null);
 	useEffect(() => {
@@ -263,12 +272,12 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 	const sample = prepared ? undefined : prompts[story.id];
 	const status = review ?? outcome;
 	const title = {
-		skip: "Dismissed",
-		uncertain: "Review it yourself",
-		partial: "Partly recalled",
-		success: prepared ? "You recalled the idea" : "You recalled both details",
-		correct: "You got it",
-		incorrect: "Not quite",
+		skip: copy.dismissed,
+		uncertain: copy.uncertain,
+		partial: copy.partial,
+		success: prepared ? copy.success : copy.sampleSuccess,
+		correct: copy.correct,
+		incorrect: copy.incorrect,
 	}[status];
 	const Icon = {
 		skip: ArrowRight,
@@ -287,7 +296,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 				{title}
 			</h2>
 			<div className="recall-explanation">
-				<strong>{prepared ? story.answer : sample?.captured}</strong>
+				<strong lang={lang}>{text.captured}</strong>
 				{outcome === "uncertain" && (
 					<div className="recall-actions">
 						<button
@@ -296,7 +305,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 							aria-pressed={review === "incorrect"}
 							onClick={() => setReview("incorrect")}
 						>
-							<X /> Missed it
+							<X /> {copy.missed}
 						</button>
 						<button
 							className="pill"
@@ -304,22 +313,24 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 							aria-pressed={review === "correct"}
 							onClick={() => setReview("correct")}
 						>
-							<Check /> Got it
+							<Check /> {copy.gotIt}
 						</button>
 					</div>
 				)}
-				<p>{prepared ? story.reveal : sample?.missing}</p>
-				{prepared && outcome !== "skip" && <Reflection story={story} />}
+				<p lang={lang}>{text.missing}</p>
+				{prepared && outcome !== "skip" && (
+					<Reflection story={story} copy={copy} />
+				)}
 			</div>
 			<small>
 				{outcome === "uncertain" || outcome === "skip"
-					? "Unassessed"
-					: "Assessed"}
-				{!prepared && " · Simulated feedback"}
+					? copy.unassessed
+					: copy.assessed}
+				{!prepared && " · " + copy.simulated}
 			</small>
 			{prepared && story.access === "complete" && (
 				<a className="primary" onClick={openLink} href={"/read/" + story.id}>
-					Continue reading <ArrowRight />
+					{copy.continueReading} <ArrowRight />
 				</a>
 			)}
 			<a
@@ -335,7 +346,7 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 						: "/read/" + story.id
 				}
 			>
-				{original ? "Revisit passage" : "Revisit retelling"} <ArrowRight />
+				{original ? copy.revisitPassage : copy.revisitRetelling} <ArrowRight />
 			</a>
 			{connection && outcome !== "skip" && (
 				<a
@@ -343,8 +354,11 @@ function Feedback({ story, outcome }: { story: Story; outcome: Outcome }) {
 					href={"/read/" + connection.story.id}
 					onClick={openLink}
 				>
-					<span>Related passage · {connection.story.title}</span>
-					{connection.reason} <ArrowRight />
+					<span>
+						{copy.related} · {connection.story.title}
+					</span>
+					<span lang={lang}>{text.reason ?? connection.reason}</span>{" "}
+					<ArrowRight />
 				</a>
 			)}
 		</section>
@@ -359,11 +373,16 @@ export function Recall({ story, active, later }: Props) {
 	const [busy, setBusy] = useState(false);
 	const pending = useRef<AbortController | null>(null);
 	useEffect(() => () => pending.current?.abort(), []);
-	const prepared = isPrepared(story);
-	const hindi = !prepared && data.taste.hindi;
-	const question = prepared
-		? story.prompt
-		: prompts[story.id]?.[hindi ? "hi" : "en"];
+	const language = discoverLanguage(data.taste);
+	const copy = recallCopy[language];
+	const {
+		text,
+		pending: translating,
+		failed,
+		retry,
+	} = useRecallText(story, language, active);
+	const lang = failed || translating ? "en" : languageTag(language);
+	const question = text?.question;
 
 	function submit(outcome: Outcome) {
 		if (!update((current) => complete(current, story, outcome, Date.now()))) {
@@ -415,7 +434,8 @@ export function Recall({ story, active, later }: Props) {
 				outcome = decision;
 			else if (
 				decision === "uncertain" &&
-				matchesReference(answer, story.answer)
+				(matchesReference(answer, story.answer) ||
+					(text && matchesReference(answer, text.captured)))
 			)
 				outcome = "success";
 		} catch {
@@ -431,24 +451,39 @@ export function Recall({ story, active, later }: Props) {
 		<article
 			className="card recall"
 			style={cardTheme(story.bookId)}
-			aria-label="Recall"
+			aria-label={copy.recall}
+			lang={languageTag(language)}
 		>
 			<div className="recall-body" data-answered={Boolean(result)}>
 				<BookLink story={story} print={coverUrl(story.bookId)} />
 				<div className="recall-question">
-					<span className="label">Recall</span>
-					<h1 lang={hindi ? "hi" : "en"}>{question}</h1>
+					<span className="label">{copy.recall}</span>
+					<h1 lang={lang}>{question}</h1>
+					{translating && <small role="status">{copy.translating}</small>}
+					{failed && (
+						<button type="button" className="pill" onClick={retry}>
+							{copy.retry}
+						</button>
+					)}
 				</div>
-				{!question ? (
-					<p role="status">Question unavailable.</p>
+				{!text || !question ? (
+					<p role="status">{copy.unavailable}</p>
 				) : result ? (
 					<>
-						<Feedback story={story} outcome={result} />
-						{practice && <small>Practice · No attempt recorded.</small>}
+						<Feedback
+							lang={lang}
+							text={text}
+							copy={copy}
+							story={story}
+							outcome={result}
+						/>
+						{practice && <small>{copy.practice}</small>}
 					</>
 				) : (
 					<Answer
 						later={later}
+						question={question}
+						copy={copy}
 						story={story}
 						active={active}
 						busy={busy}

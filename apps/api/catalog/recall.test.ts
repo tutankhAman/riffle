@@ -120,3 +120,66 @@ test("the assessor sees the revised recall pair with its original passage", asyn
 		await db.$client.close();
 	}
 });
+
+test("Recall translates published questions and feedback only, and rechecks availability", async () => {
+	const url = process.env.DATABASE_URL;
+	if (!url || !new URL(url).pathname.endsWith("_test"))
+		throw Error("Use isolated _test database");
+	const db = connect(url, 1);
+	const id = "pride-and-prejudice-v1-1";
+	const filter = eq(tables.ideas.id, id);
+	const sent: unknown[] = [];
+	const copy = {
+		question: "கேள்வி",
+		captured: "பதில்",
+		missing: "விளக்கம்",
+		reason: "காரணம்",
+	};
+	const app = recallRoutes(
+		db,
+		origin,
+		{ assess: async () => "uncertain" },
+		async (_, owner, fields, locale) => {
+			sent.push({ owner, fields, locale });
+			if (sent.length === 2)
+				await db.update(tables.ideas).set({ published: false }).where(filter);
+			return {
+				1: copy.question,
+				2: copy.captured,
+				3: copy.missing,
+				4: copy.reason,
+			};
+		},
+	);
+	const request = (locale: string, sender = origin) =>
+		app.handle(
+			new Request(origin + "/v1/recall/" + id + "/" + locale, {
+				method: "POST",
+				headers: { origin: sender },
+			}),
+		);
+	try {
+		expect((await request("ta", "https://example.org")).status).toBe(403);
+		expect((await request("xx")).status).toBe(400);
+		expect(sent).toHaveLength(0);
+		expect(await (await request("ta")).json()).toEqual(copy);
+		expect(sent).toEqual([
+			{
+				owner: { edition: "pride-and-prejudice-v1" },
+				locale: "ta",
+				fields: expect.objectContaining({
+					1: "What do neighboring families treat the new tenant as?",
+					2: "A possible husband for one of their daughters.",
+					4: expect.any(String),
+					3: expect.stringContaining(
+						"The neighboring families have decided it for him.",
+					),
+				}),
+			},
+		]);
+		expect((await request("hi")).status).toBe(404);
+	} finally {
+		await db.update(tables.ideas).set({ published: true }).where(filter);
+		await db.$client.close();
+	}
+});

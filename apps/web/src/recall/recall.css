@@ -60,7 +60,7 @@
 	font: 450 clamp(1.45rem, 7.75cqi, 2.6rem) / 1.14 var(--serif);
 	letter-spacing: -0.02em;
 }
-.recall-question h1:lang(hi) {
+.recall-question h1:not(:lang(en)) {
 	line-height: 1.48;
 	letter-spacing: normal;
 }
@@ -335,7 +335,7 @@
 	font: 1.08rem / 1.34 var(--serif);
 	position: relative;
 }
-.related-idea span {
+.related-idea span:first-child {
 	display: block;
 	margin-bottom: 0.3rem;
 	font:
@@ -363,5 +363,15 @@
 	}
 	.recall-mic svg {
 		width: 1rem;
+	}
+}
+
+@media (max-width: 959px) {
+	/* Discover's floating navigation can reappear while editing an answer. */
+	[data-page="discover"] .card.recall .recall-body {
+		padding-bottom: max(
+			6.5cqi,
+			calc(var(--nav-clearance) + 4px - var(--bottom-edge))
+		);
 	}
 }

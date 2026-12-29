@@ -1,6 +1,10 @@
-import { publishedAudio } from "../publishedAudio";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import type { PreparedStory } from "@riffle/core/catalog";
+import {
+	type ConversationLanguage,
+	conversationQuestion,
+	followUp,
+} from "@riffle/core/conversation";
+import { discoverLanguage, languageTag } from "@riffle/core/languages";
 import {
 	ArrowRight,
 	Mic,
@@ -11,19 +15,19 @@ import {
 	Square,
 	X,
 } from "lucide-react";
-import { type PreparedStory } from "@riffle/core/catalog";
-import {
-	conversationQuestion,
-	followUp,
-	type ConversationLanguage,
-} from "@riffle/core/conversation";
-import { discoverLanguage } from "@riffle/core/languages";
-import { currentData } from "../library/session";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useSession } from "../library/session";
+import { publishedAudio } from "../publishedAudio";
+import { conversationCopy } from "./conversationCopy";
+import { recallCopy } from "./copy";
+import { dictationCopy } from "./dictationCopy";
 import { useDictation, withDictation } from "./useDictation";
 import { startSession } from "./voiceSession";
 import "./conversation.css";
 
 type Props = {
+	question: string;
 	story: PreparedStory;
 	draft: string;
 	speak: boolean;
@@ -34,6 +38,7 @@ type Props = {
 };
 
 export default function Conversation({
+	question: localizedQuestion,
 	story,
 	draft,
 	speak,
@@ -42,9 +47,14 @@ export default function Conversation({
 	applyDraft,
 	practice,
 }: Props) {
-	const [language, choose] = useState<ConversationLanguage>(() =>
-		discoverLanguage(currentData().taste) === "hi" ? "hi" : "en",
-	);
+	const locale = discoverLanguage(useSession().data.taste);
+	const copy = conversationCopy[locale];
+	const labels = recallCopy[locale];
+	// Calls and published recordings must use the exact reviewed prompt.
+	const [selected, choose] = useState<ConversationLanguage>();
+	const language = selected ?? locale;
+	const reviewed =
+		language === "en" || language === "hi" ? language : undefined;
 	const [detail, ask] = useState(false);
 	const [text, change] = useState(draft);
 	const [notice, notify] = useState("");
@@ -53,24 +63,33 @@ export default function Conversation({
 	const [call, stage] = useState<"idle" | "connecting" | "live" | "ended">(
 		"idle",
 	);
-	const question =
-		conversationQuestion(story.id, story.prompt, language) ?? story.prompt;
-	const prompt = detail ? followUp[language] : question;
+	const question = reviewed
+		? (conversationQuestion(story.id, story.prompt, reviewed) ?? story.prompt)
+		: localizedQuestion;
+	const prompt = detail
+		? reviewed
+			? followUp[reviewed]
+			: copy.followUp
+		: question;
 	const panel = useRef<HTMLDialogElement>(null);
 	const player = useRef<HTMLAudioElement>(null);
 	const session = useRef<ReturnType<typeof startSession> | null>(null);
-	const recording = publishedAudio(
-		"questions",
-		(detail ? "detail" : story.id) + "-" + language + ".mp3",
-	);
+	const recording =
+		reviewed &&
+		publishedAudio(
+			"questions",
+			(detail ? "detail" : story.id) + "-" + language + ".mp3",
+		);
 	const active = call === "connecting" || call === "live";
 	const voice = useDictation(
 		!active,
 		(words) => change((current) => withDictation(current, words)),
 		speak ? { sarvam: language } : { browser: language },
+		locale,
 	);
 	const locked = active || voice.phase !== "idle";
 	const canCall =
+		!!reviewed &&
 		live &&
 		!!navigator.mediaDevices?.getUserMedia &&
 		typeof AudioWorkletNode !== "undefined";
@@ -84,6 +103,7 @@ export default function Conversation({
 		};
 	}, []);
 	useEffect(() => {
+		if (!recording || active) return;
 		const audio = player.current;
 		function stop() {
 			audio?.pause();
@@ -93,9 +113,9 @@ export default function Conversation({
 			document.removeEventListener("visibilitychange", stop);
 			stop();
 		};
-	}, [recording]);
+	}, [recording, active]);
 	function connect() {
-		if (locked || session.current || !canCall) return;
+		if (!reviewed || locked || session.current || !canCall) return;
 		player.current?.pause();
 		stage("connecting");
 		notify("");
@@ -103,9 +123,14 @@ export default function Conversation({
 		session.current = startSession({
 			idea: story.id,
 			question,
-			language,
+			language: reviewed,
+			notices: {
+				...copy,
+				blocked: dictationCopy[locale].blocked,
+				expired: labels.expired,
+			},
 			listening: () => stage("live"),
-			prompt: (line) => ask(line === followUp[language]),
+			prompt: (line) => ask(line === followUp[reviewed]),
 			words: (words) => change([before, words].filter(Boolean).join(" ")),
 			practice: () => {
 				mark(true);
@@ -113,46 +138,66 @@ export default function Conversation({
 			},
 			done: (reason) => {
 				stage("ended");
-				notify(reason || "Call ended. Review your words before using them.");
+				notify(reason || copy.ended);
 				session.current = null;
 			},
 		});
 	}
 	return createPortal(
 		<dialog
+			lang={languageTag(locale)}
 			className="talk-panel"
-			aria-label="Talk it through"
+			aria-label={labels.talk}
 			ref={panel}
 			onCancel={close}
 			onKeyDown={(e) => e.stopPropagation()}
 		>
 			<header>
-				<span>Talk it through</span>
+				<span>{labels.talk}</span>
 				<select
-					aria-label="Conversation language"
+					aria-label={copy.language}
 					disabled={locked}
 					value={language}
 					onChange={(e) => {
 						player.current?.pause();
 						play(false);
-						choose(e.currentTarget.value === "hi" ? "hi" : "en");
+						const value = e.currentTarget.value;
+						choose(value === "hi" || value === "en" ? value : undefined);
 					}}
 				>
-					<option value="en">English</option>
-					<option value="hi">हिन्दी</option>
+					{locale !== "hi" && locale !== "en" && (
+						<option value={locale}>
+							{new Intl.DisplayNames([languageTag(locale)], {
+								type: "language",
+							}).of(languageTag(locale))}
+						</option>
+					)}
+					<option value="en" lang="en">
+						English
+					</option>
+					<option value="hi" lang="hi">
+						हिन्दी
+					</option>
 				</select>
-				<button type="button" aria-label="Close conversation" onClick={close}>
+				<button type="button" aria-label={copy.close} onClick={close}>
 					<X />
 				</button>
 			</header>
 			<small>
-				{story.title} · {detail ? "Follow-up" : "Question"}
+				{story.title} · {detail ? copy.detail : copy.question}
 			</small>
-			<p className="talk-prompt" aria-live="polite" lang={language}>
+			<p
+				className="talk-prompt"
+				aria-live="polite"
+				lang={languageTag(
+					!detail && !reviewed && question === story.prompt ? "en" : language,
+				)}
+			>
 				{prompt}
 			</p>
 			{recording && !active && (
 				<>
+					{/* biome-ignore lint/a11y/useMediaCaption: The complete spoken prompt is displayed immediately above the player. */}
 					<audio
 						key={recording}
 						ref={player}
@@ -172,34 +217,33 @@ export default function Conversation({
 							if (!audio.paused) audio.pause();
 							else
 								void audio.play().catch((err) => {
-									if (err.name !== "AbortError")
-										notify("Recording unavailable. Read the question above.");
+									if (err.name !== "AbortError") notify(copy.audioFail);
 								});
 						}}
 					>
 						{playing ? <Pause /> : <Play />}
-						{playing ? "Pause" : detail ? "Hear follow-up" : "Hear question"}
+						{playing
+							? copy.pause
+							: detail
+								? copy.hearDetail
+								: copy.hearQuestion}
 					</button>
 				</>
 			)}
 			{canCall && call === "idle" && !detail && (
 				<div className="talk-call">
-					<small>
-						A live call shares your microphone and this question with Sarvam for
-						up to one minute. Sarvam may retain audio and transcripts in its
-						call logs. Riffle saves neither.
-					</small>
+					<small>{copy.privacy}</small>
 					<button
 						className="talk-button"
 						type="button"
 						disabled={locked}
 						onClick={connect}
 					>
-						<Phone /> Start voice call
+						<Phone /> {copy.start}
 					</button>
 				</div>
 			)}
-			<label htmlFor="talk-draft">Your words</label>
+			<label htmlFor="talk-draft">{copy.words}</label>
 			<textarea
 				id="talk-draft"
 				readOnly={locked}
@@ -208,9 +252,7 @@ export default function Conversation({
 				dir="auto"
 				rows={4}
 				maxLength={2000}
-				placeholder={
-					active ? "Your words will appear here…" : "What do you remember?"
-				}
+				placeholder={active ? copy.active : copy.placeholder}
 				onChange={(e) => change(e.currentTarget.value)}
 			/>
 			{active ? (
@@ -220,7 +262,7 @@ export default function Conversation({
 					onClick={() => session.current?.end()}
 				>
 					<PhoneOff />
-					End call
+					{copy.end}
 				</button>
 			) : (
 				voice.available && (
@@ -235,19 +277,19 @@ export default function Conversation({
 										void voice.start();
 									}}
 								>
-									<Mic /> Dictate
+									<Mic /> {labels.dictate}
 								</button>
 								<small>{voice.disclosure}</small>
 							</>
 						) : (
 							<>
 								<button type="button" onClick={voice.cancel}>
-									Cancel
+									{labels.cancel}
 								</button>
 								{voice.phase === "recording" && (
 									<button type="button" onClick={voice.stop}>
 										<Square />
-										Stop
+										{labels.stop}
 									</button>
 								)}
 							</>
@@ -258,25 +300,19 @@ export default function Conversation({
 			<small role="status">
 				{active
 					? call === "connecting"
-						? "Connecting…"
-						: "Call in progress · Up to 60 seconds"
+						? copy.connecting
+						: copy.live
 					: {
 							idle: voice.notice || notice,
-							requesting: "Waiting for microphone access…",
-							recording: "Recording… Stops after 28 seconds.",
+							requesting: labels.requesting,
+							recording: labels.recording,
 							transcribing: voice.processing,
 						}[voice.phase]}
 			</small>
 			{text.length > 2000 && (
-				<p role="alert">Shorten your draft to 2,000 characters.</p>
+				<p role="alert">{labels.tooLong.replace("{limit}", "2000")}</p>
 			)}
-			{assisted ? (
-				<small>
-					Practice only. This won’t count toward your recall results.
-				</small>
-			) : (
-				<small>Your draft is editable. Nothing is submitted here.</small>
-			)}
+			{assisted ? <small>{copy.practice}</small> : <small>{copy.edit}</small>}
 			<footer>
 				{!detail && !active && (
 					<button
@@ -288,7 +324,7 @@ export default function Conversation({
 							ask(true);
 						}}
 					>
-						One more question
+						{copy.more}
 					</button>
 				)}
 				<button
@@ -297,7 +333,7 @@ export default function Conversation({
 					disabled={locked || !text.trim() || text.length > 2000}
 					onClick={() => applyDraft(text.trim())}
 				>
-					Use draft <ArrowRight />
+					{copy.useDraft} <ArrowRight />
 				</button>
 			</footer>
 		</dialog>,

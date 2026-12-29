@@ -5,6 +5,9 @@ import connections from "../../../.catalog-cache/related.json" with {
 import { dayKey, lastReadAt, reviewAt, type ReaderData } from "./library";
 
 const reviewed = new Map<string, string[]>(Object.entries(connections));
+export function relatedReason(id: string) {
+	return reviewed.get(id)?.[1];
+}
 export function related(story: Story, stories: readonly Story[]) {
 	const [id, reason] = reviewed.get(story.id) ?? [];
 	if (!id || !reason || !isPrepared(story)) return;

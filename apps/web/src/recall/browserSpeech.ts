@@ -39,7 +39,7 @@ export function recognize(
 	language: NarrationLocale,
 	preview: (text: string) => void,
 	accept: (text: string) => void,
-	fail: (message: string) => void,
+	fail: (message: "silent" | "failed" | "blocked") => void,
 ) {
 	const recognition = new Recognition();
 	recognition.lang = languageTag(language) + "-IN";
@@ -51,10 +51,10 @@ export function recognize(
 		if (confirmed) return accept(confirmed);
 		fail(
 			error === "not-allowed" || error === "service-not-allowed"
-				? "Microphone blocked. You can still type."
+				? "blocked"
 				: error === "no-speech"
-					? "No speech detected. Try again or type."
-					: "Couldn’t dictate. Try the microphone on your keyboard or type.",
+					? "silent"
+					: "failed",
 		);
 	};
 	recognition.onresult = ({ results }) => {
@@ -69,7 +69,7 @@ export function recognize(
 	};
 	function finish() {
 		if (confirmed) accept(confirmed);
-		else fail("No speech detected. Try again or type.");
+		else fail("silent");
 	}
 	recognition.onend = finish;
 	return {

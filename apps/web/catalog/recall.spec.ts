@@ -1,12 +1,12 @@
-import { syntheticMic } from "./reader-session";
+import { expect, type Page, test } from "@playwright/test";
 import { nextStory } from "../e2e/navigation";
-import { expect, test, type Page } from "@playwright/test";
+import { syntheticMic } from "./reader-session";
 
 const idea = "pride-and-prejudice-v1-1";
 const answer = "A possible husband for one of their daughters.";
 const paragraph = `[data-chapter="${idea}"][data-paragraph="1"]`;
 
-async function openReview(page: Page) {
+async function openReview(page: Page, tamil = false) {
 	const source = page.locator(paragraph);
 	await page.clock.install();
 	await page.goto("/idea/" + idea);
@@ -21,14 +21,25 @@ async function openReview(page: Page) {
 	await expect(page.locator('[data-active="true"] h1')).toBeVisible();
 	const review = page.getByRole("link", { name: "Recall an idea" });
 	await expect(review).toHaveCount(0);
+	if (tamil) {
+		const card = page.locator('[data-active="true"]');
+		await card.getByRole("button", { name: "Card settings" }).click();
+		await card.getByLabel("Card language").click();
+		await card
+			.getByLabel("Choose language")
+			.getByRole("button", { name: "Tamil" })
+			.click();
+		await page.keyboard.press("Escape");
+	}
 	await page.clock.fastForward(31000);
 	await expect(page.locator(".slide[inert] textarea")).toHaveCount(1);
 	await nextStory(page);
 	await expect(page).toHaveURL(/\/discover/);
 	await expect(page.locator('[data-active="true"] img').first()).toBeVisible();
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-		"What do neighboring families treat the new tenant as?",
-	);
+	if (!tamil)
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			"What do neighboring families treat the new tenant as?",
+		);
 	return source;
 }
 
@@ -331,6 +342,57 @@ test("local captions follow the draft and are replaced by one Saaras transcript"
 	expect(
 		await page.evaluate(() => sessionStorage.getItem("local-stopped")),
 	).toBe("yes");
+});
+
+test("Tamil Recall retries without losing the draft and shows localized feedback", async ({
+	page,
+}, info) => {
+	const copy = {
+		question: "புதிய குடியிருப்பவரை அக்கம்பக்கத்துக் குடும்பங்கள் எப்படிப் பார்க்கின்றன?",
+		captured: "தங்கள் மகள்களில் ஒருவருக்கு வரக்கூடிய மாப்பிள்ளையாக.",
+		missing: "அக்கம்பக்கத்துக் குடும்பங்களே அவருக்காக முடிவு செய்துவிட்டன.",
+		reason: "ஒரு குடும்பப் பதிவேடு மகளின் எதிர்கால வாய்ப்புகளை எப்படி அளவிடுகிறது?",
+	};
+	let calls = 0;
+	await page.route("**/v1/recall/" + idea + "/ta", (route) => {
+		expect(route.request().postData()).toBeNull();
+		return ++calls === 1
+			? route.fulfill({ status: 503 })
+			: route.fulfill({ json: copy });
+	});
+	await openReview(page, true);
+	const card = page.locator(".card.recall");
+	await expect(card).toHaveAttribute("lang", "ta");
+	const answerField = card.getByLabel("உங்கள் பதில்");
+	await answerField.fill(copy.captured);
+	await card.getByRole("button", { name: /மீண்டும் முயலுங்கள்/ }).click();
+	await expect(card.locator("h1")).toHaveText(copy.question);
+	await card.getByRole("button", { name: "பேசிப் பாருங்கள்" }).click();
+	const dialog = page.getByRole("dialog", { name: "பேசிப் பாருங்கள்" });
+	await expect(dialog.locator(".talk-prompt")).toHaveText(copy.question);
+	await dialog.getByRole("button", { name: "உரையாடலை மூடு" }).click();
+	await expect(answerField).toHaveValue(copy.captured);
+	await page.screenshot({
+		path: info.outputPath("tamil.png"),
+		animations: "disabled",
+	});
+	await card.getByRole("button", { name: "அனுப்பு" }).click();
+	await expect(card.locator("h2")).toHaveText("கருத்தை நினைவுகூர்ந்தீர்கள்");
+	await expect(card.locator(".recall-explanation strong")).toHaveText(
+		copy.captured,
+	);
+	await expect(card.locator(".recall-explanation p").first()).toHaveText(
+		copy.missing,
+	);
+	await expect(
+		card.getByRole("link", { name: "பகுதியை மீண்டும் படியுங்கள்" }),
+	).toHaveAttribute("href", "/source/" + idea + "/1");
+	await expect(card.locator(".related-idea")).toContainText(copy.reason);
+	await page.screenshot({
+		path: info.outputPath("feedback-ta.png"),
+		animations: "disabled",
+	});
+	expect(calls).toBe(2);
 });
 
 test("Later keeps the question due for a future visit without submitting", async ({

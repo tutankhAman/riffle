@@ -1,7 +1,14 @@
 import type { NarrationLocale } from "@riffle/core/languages";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { previewSpeech } from "../pico/captions";
 import { browserSpeech, recognize } from "./browserSpeech";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { dictationCopy } from "./dictationCopy";
 
 type Session = {
 	controller: AbortController;
@@ -36,6 +43,7 @@ export function useDictation(
 		| { owner: string; book?: string | undefined }
 		| { browser: NarrationLocale }
 		| { sarvam: NarrationLocale },
+	locale?: NarrationLocale,
 ) {
 	const note = options && "owner" in options ? options : undefined;
 	const browser = options && "browser" in options ? options.browser : undefined;
@@ -51,7 +59,8 @@ export function useDictation(
 		const el = field.current;
 		if (el && preview) el.scrollTop = el.scrollHeight;
 	}, [preview]);
-	const [notice, setNotice] = useState("");
+	const copy = dictationCopy[locale ?? browser ?? sarvam ?? "en"];
+	const [notice, setNotice] = useState<keyof typeof copy>();
 	const mimeType =
 		!browser &&
 		typeof MediaRecorder !== "undefined" &&
@@ -65,7 +74,7 @@ export function useDictation(
 				].find((type) => MediaRecorder.isTypeSupported(type))
 			: undefined;
 
-	function cancel() {
+	const cancel = useCallback(() => {
 		const session = current.current;
 		if (!session) return;
 		current.current = null;
@@ -73,8 +82,9 @@ export function useDictation(
 		release(session);
 		show("");
 		setPhase("idle");
-	}
+	}, []);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Changing language, microphone provider, or notebook must cancel the previous recording.
 	useEffect(() => {
 		if (!active) return;
 		function hide() {
@@ -87,7 +97,7 @@ export function useDictation(
 			window.removeEventListener("pagehide", cancel);
 			cancel();
 		};
-	}, [active, browser, sarvam, note?.owner, note?.book]);
+	}, [active, cancel, browser, sarvam, note?.owner, note?.book]);
 
 	function stop() {
 		const session = current.current;
@@ -108,16 +118,14 @@ export function useDictation(
 	async function start() {
 		if (!active || current.current) return;
 		if (!mimeType && !Recognition) {
-			setNotice(
-				"Tap the microphone on your keyboard to dictate, or type your answer.",
-			);
+			setNotice("keyboard");
 			return;
 		}
 		const session: Session = { controller: new AbortController() };
 		current.current = session;
 		setPhase("requesting");
-		setNotice("");
-		function fail(message: string) {
+		setNotice(undefined);
+		function fail(message: keyof typeof copy) {
 			if (current.current !== session) return;
 			cancel();
 			setNotice(message);
@@ -144,7 +152,7 @@ export function useDictation(
 				session.speech.start();
 				return;
 			}
-			if (!mimeType) return fail("Recording unavailable. You can still type.");
+			if (!mimeType) return fail("failed");
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 			if (current.current !== session) {
 				for (const track of stream.getTracks()) track.stop();
@@ -157,12 +165,12 @@ export function useDictation(
 			session.recorder = recorder;
 			const chunks: Blob[] = [];
 			recorder.ondataavailable = (event) => chunks.push(event.data);
-			recorder.onerror = () => fail("Recording failed. Try again or type.");
+			recorder.onerror = () => fail("failed");
 			recorder.onstop = async () => {
 				if (current.current !== session) return;
 				release(session);
 				const body = new Blob(chunks, { type: mimeType });
-				if (!body.size) return fail("No audio recorded. Try again or type.");
+				if (!body.size) return fail("silent");
 				setPhase("transcribing");
 				try {
 					const response = await fetch(
@@ -183,16 +191,16 @@ export function useDictation(
 							]),
 						},
 					);
-					if (response.status === 401) return fail("Sign in again to dictate.");
+					if (response.status === 401) return fail("login");
 					if (!response.ok) throw Error();
 					const { transcript } = await response.json();
 					if (current.current !== session) return;
 					if (typeof transcript !== "string" || !transcript.trim())
-						return fail("No speech detected. Try again or type.");
+						return fail("silent");
 					append(transcript.trim());
 					cancel();
 				} catch {
-					fail("Couldn’t transcribe. Try again or type.");
+					fail("transcriptionError");
 				}
 			};
 			recorder.start();
@@ -215,20 +223,18 @@ export function useDictation(
 				for (const track of stream?.getTracks() ?? []) track.stop();
 			fail(
 				error instanceof DOMException && error.name === "NotAllowedError"
-					? "Microphone blocked. You can still type."
-					: "Couldn’t start dictation. You can still type.",
+					? "blocked"
+					: "failed",
 			);
 		}
 	}
 	const available = Boolean(mimeType || Recognition);
 	const disclosure = !available
-		? "Dictate opens your keyboard. Use its microphone if available."
+		? copy.keyboardHint
 		: browser
-			? "Your browser’s speech service may process audio online."
-			: "Dictate sends audio to Sarvam for transcription.";
-	const processing = browser
-		? "Finishing dictation…"
-		: "Transcribing with Sarvam…";
+			? copy.browser
+			: copy.sarvam;
+	const processing = browser ? copy.finishing : copy.transcribing;
 	return {
 		field,
 		preview,
@@ -236,7 +242,7 @@ export function useDictation(
 		disclosure,
 		processing,
 		phase,
-		notice,
+		notice: notice ? copy[notice] : "",
 		start,
 		stop,
 		cancel,

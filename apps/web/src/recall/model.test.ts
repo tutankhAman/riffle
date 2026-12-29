@@ -1,8 +1,17 @@
 import { expect, test } from "bun:test";
-import { schema } from "@riffle/core/librarySchema";
-import { empty, record, clearHistory } from "@riffle/core/library";
 import { allStories } from "@riffle/core/catalog";
-import { assess, complete, due, statistics, matchesReference } from "./model";
+import { narrationLocales } from "@riffle/core/languages";
+import { clearHistory, empty, record } from "@riffle/core/library";
+import { schema } from "@riffle/core/librarySchema";
+import {
+	assess,
+	complete,
+	due,
+	matchesReference,
+	sampleRecall,
+	statistics,
+} from "./model";
+
 const [crow] = allStories;
 if (!crow) throw new Error("Missing fixture");
 const read = record(
@@ -55,6 +64,29 @@ test("fixture recognizes bilingual answers and abstains on unfamiliar wording", 
 	expect(assess(crow, "pebbles")).toBe("partial");
 	expect(assess(crow, "no idea")).toBe("uncertain");
 });
+test("all sample cards have localized questions, feedback and answer checks", () => {
+	for (const story of allStories) {
+		const english = sampleRecall(story.id, "en");
+		for (const locale of narrationLocales) {
+			const copy = sampleRecall(story.id, locale);
+			if (!copy) throw new Error(`Missing sample: ${story.id} ${locale}`);
+			for (const field of ["question", "captured", "missing"] as const) {
+				expect(copy[field].trim()).not.toBe("");
+				if (locale !== "en") expect(copy[field]).not.toBe(english?.[field]);
+			}
+			expect(assess(story, copy.captured)).toBe("partial");
+			expect(assess(story, `${copy.captured} ${copy.missing}`)).toBe("success");
+		}
+	}
+	expect(sampleRecall("not-a-sample", "ta")).toBeUndefined();
+});
+
+test("sample assessment handles readers’ own words across scripts", () => {
+	expect(assess(crow, "கல் போட்டதும் தண்ணீர் மேலே வந்தது")).toBe("success");
+	expect(assess(crow, "কাক পাথর ফেলেছিল")).toBe("partial");
+	expect(assess(crow, "ମୁଁ ଜାଣିନି")).toBe("uncertain");
+});
+
 test("a pending question cannot restore cleared history", () => {
 	const cleared = clearHistory(read);
 	expect(complete(cleared, crow, "success", 32000)).toBe(cleared);
